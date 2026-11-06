@@ -1172,6 +1172,27 @@ async function tick(preloadedState) {
   const idsToVerifySet = new Set(
     Object.keys(state.known).filter((id) => state.known[id].forSale && !currentIds.has(id))
   );
+  // (6 nov 2026) Items "calientes": detectados hace menos de 7 dias, o con fecha de fin de venta cercana. Son los
+  // que suelen salir de venta pronto y, como siguen apareciendo en la busqueda, antes solo se revisaban en la
+  // revalidacion completa (cada 5 min) y con 2 confirmaciones: el aviso de salida llegaba 5-10 min tarde
+  // (Alebrije Griffin Pet: ~9 min despues que Mr. Notifier). Ahora se revisan en CADA pasada (cada 30 s) y la
+  // segunda confirmacion llega en la pasada siguiente. Son pocos, asi que cuesta 1 consulta mas por pasada.
+  const HOT_FRESH_MS = 7 * 24 * 60 * 60 * 1000;
+  const HOT_DEADLINE_MS = 24 * 60 * 60 * 1000;
+  let hotCount = 0;
+  for (const [id, k] of Object.entries(state.known)) {
+    if (!k.forSale || k.skippedAsOld) continue;
+    const fresh = k.firstSeenAt && now - k.firstSeenAt < HOT_FRESH_MS;
+    const deadline = k.offSaleDeadline ? Date.parse(k.offSaleDeadline) : NaN;
+    const nearDeadline = Number.isFinite(deadline) && Math.abs(deadline - now) < HOT_DEADLINE_MS;
+    if (fresh || nearDeadline) {
+      if (!idsToVerifySet.has(id)) hotCount += 1;
+      idsToVerifySet.add(id);
+    }
+  }
+  if (hotCount > 0 && !dueForFullRecheck) {
+    console.log(`Revision rapida: ${hotCount} item(s) reciente(s) o con fin de venta cercano`);
+  }
   if (dueForFullRecheck) {
     for (const id of Object.keys(state.known)) {
       if (state.known[id].forSale) idsToVerifySet.add(id);
