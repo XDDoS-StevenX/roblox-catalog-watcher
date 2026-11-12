@@ -165,7 +165,20 @@ const ASSET_TYPE_INFO = {
   71: { name: "Right Shoe Accessory", bodySlot: "Feet (right)" },
   72: { name: "Dress/Skirt Accessory", bodySlot: "Legs" },
   76: { name: "Eyebrow Accessory", bodySlot: "Face" },
+  77: { name: "Eyelash Accessory", bodySlot: "Face" },
+  // (12 nov 2026) Tipos nuevos de Roblox que NO son accesorios (ver NON_ACCESSORY_TYPES)
+  88: { name: "Face Makeup", bodySlot: "Face (makeup)" },
+  89: { name: "Lip Makeup", bodySlot: "Face (makeup)" },
+  90: { name: "Eye Makeup", bodySlot: "Face (makeup)" },
+  92: { name: "Avatar Background", bodySlot: "None" },
 };
+
+// (12 nov 2026) Fondos de avatar (92) y maquillaje (88 cara, 89 labios, 90 ojos): Roblox los publica en el
+// catalogo, pero no son accesorios que se puedan probar o lucir en el juego. El 11 nov el bot aviso 12 fondos
+// ("Lavender", "Charcoal", "Teal"...) como "Type 92" y quedaron primeros en el catalogo del juego. Ahora se
+// guardan como conocidos SIN avisar a Discord ni al juego, y no entran a las revisiones de relist / lanzamiento.
+const NON_ACCESSORY_TYPES = new Set([88, 89, 90, 92]);
+const isNonAccessory = (it) => it != null && NON_ACCESSORY_TYPES.has(it.assetTypeId);
 
 function getAssetTypeInfo(assetTypeId) {
   if (assetTypeId == null) return { name: null, bodySlot: null };
@@ -930,6 +943,29 @@ async function tick(preloadedState) {
       !item.isLimited &&
       !item.isLimitedUnique;
 
+    if (isNonAccessory(item)) {
+      console.log(`No es un accesorio (${item.assetTypeName}), se guarda sin notificar: ${item.name} (${item.id})`);
+      state.known[item.id] = {
+        name: item.name,
+        price: item.price ?? null,
+        forSale: false,
+        itemType: item.itemType,
+        assetTypeId: item.assetTypeId,
+        assetTypeName: item.assetTypeName,
+        bodySlot: item.bodySlot,
+        taxonomyTags: item.taxonomyTags ?? [],
+        isLimited: false,
+        isLimitedUnique: false,
+        offSaleDeadline: null,
+        unitsAvailableForConsumption: null,
+        originalUnits: null,
+        isHighValue: false,
+        firstSeenAt: Date.now(),
+        nonAccessory: true,
+      };
+      continue;
+    }
+
     if (isLoosePiece) {
       console.log(`Asset sin precio ni venta propia (probable pieza de bundle), se guarda fuera de venta sin notificar: ${item.name} (${item.id})`);
       state.known[item.id] = {
@@ -1266,13 +1302,13 @@ async function tick(preloadedState) {
   const UPCOMING_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
   const isUpcomingCandidate = (id) => {
     const k = state.known[id];
-    if (k.forSale !== false || k.itemType === "Bundle" || k.loosePiece || k.released || k.skippedAsOld) return false;
+    if (k.forSale !== false || k.itemType === "Bundle" || k.loosePiece || k.released || k.skippedAsOld || isNonAccessory(k)) return false;
     if (!k.firstSeenAt || now - k.firstSeenAt > UPCOMING_WINDOW_MS) return false;
     return k.upcoming === true || k.price == null || k.price <= 1;
   };
   if (dueForFullRecheck) {
     const offSaleIds = Object.keys(state.known).filter(
-      (id) => state.known[id].forSale === false && !isUpcomingCandidate(id)
+      (id) => state.known[id].forSale === false && !isUpcomingCandidate(id) && !isNonAccessory(state.known[id])
     );
     if (offSaleIds.length > 0) {
       const relistStatus = await checkStillForSale(
