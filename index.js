@@ -56,6 +56,12 @@ const {
   DISCORD_BOT_TOKEN,
   ROLIMONS_CHANNEL_ID, // canal de "New Item" de Rolimons
   ROLIMONS_LIMITED_CHANNEL_ID, // canal de "New Limited" de Rolimons
+  // (15 nov 2026) Avisos de Roblox (Experience Notifications) cuando sale un item nuevo, para los
+  // jugadores que tocaron "Notify me" en el tablero del juego (DataStore DropNotifySubs_v1). Opcional:
+  // si no esta definido, se salta sin romper nada. Es el Asset ID del texto del aviso (Creator
+  // Dashboard > Engagement > Notifications > ... > Copy Asset ID). La ROBLOX_API_KEY necesita ademas
+  // los permisos "user.user-notification:write" y "universe-datastores.objects:list".
+  DROP_NOTIFY_MESSAGE_ID,
 } = process.env;
 
 const STATE_KEY = "roblox-catalog-watcher:state";
@@ -782,6 +788,105 @@ async function notifyRoblox(payload) {
   return true;
 }
 
+// ---------- Avisos de lanzamientos (Experience Notifications, 15 nov 2026) ----------
+// El bot es el UNICO que manda estos avisos (el juego ya no): ve todos los lanzamientos, haya o no
+// gente jugando. Roblox entrega como mucho 1 aviso por dia por jugador de este juego, solo a mayores
+// de 13 que dieron permiso; por eso se manda una sola tanda por dia (UTC) con el item mas caro de la
+// primera corrida del dia que tenga lanzamientos.
+const DROP_NOTIFY_STORE = "DropNotifySubs_v1";
+const DROP_NOTIFY_MAX_PER_RUN = 5000;
+
+// Suscriptores: las claves del DataStore que llena el juego (una por UserId).
+async function listDropSubscribers() {
+  const ids = [];
+  let cursor = "";
+  for (let page = 0; page < 100; page++) {
+    const url = new URL(`https://apis.roblox.com/datastores/v1/universes/${UNIVERSE_ID}/standard-datastores/datastore/entries`);
+    url.searchParams.set("datastoreName", DROP_NOTIFY_STORE);
+    url.searchParams.set("limit", "100");
+    if (cursor) url.searchParams.set("cursor", cursor);
+    const res = await fetch(url, { headers: { "x-api-key": ROBLOX_API_KEY } });
+    if (!res.ok) {
+      throw new Error(`listar suscriptores fallo: ${res.status} ${await res.text()}`);
+    }
+    const data = await res.json();
+    for (const k of data.keys ?? []) {
+      const id = Number(k.key);
+      if (Number.isInteger(id) && id > 0) ids.push(id);
+    }
+    cursor = data.nextPageCursor ?? "";
+    if (!cursor) break;
+  }
+  return ids;
+}
+
+async function sendDropNotification(userId, item) {
+  const price = Number(item.price ?? 0).toLocaleString("en-US");
+  const kind = item.itemType === "Bundle" ? ":Bundle" : "";
+  const res = await fetch(`https://apis.roblox.com/cloud/v2/users/${userId}/notifications`, {
+    method: "POST",
+    headers: { "x-api-key": ROBLOX_API_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      source: { universe: `universes/${UNIVERSE_ID}` },
+      payload: {
+        messageId: DROP_NOTIFY_MESSAGE_ID,
+        type: "MOMENT",
+        parameters: {
+          itemName: { stringValue: String(item.name).slice(0, 60) },
+          price: { stringValue: price },
+        },
+        joinExperience: { launchData: `drop:${item.id}${kind}` }, // el juego abre la ficha de este item
+        analyticsData: { category: "NewDrop" },
+      },
+    }),
+  });
+  return res.status;
+}
+
+// candidates: [{ id, name, price, itemType }] lanzamientos de pago de esta corrida
+async function sendDropAlerts(state, candidates) {
+  if (!DROP_NOTIFY_MESSAGE_ID || candidates.length === 0) return;
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.dropAlertLastDay === today) {
+    console.log(`Avisos de lanzamiento: ya se mando la tanda de hoy (${today}), se salta`);
+    return;
+  }
+  const best = [...candidates].sort((a, b) => (b.price ?? 0) - (a.price ?? 0))[0];
+  let subscribers;
+  try {
+    subscribers = await listDropSubscribers();
+  } catch (err) {
+    console.error(`Avisos de lanzamiento: ${err.message} (revisa el permiso universe-datastores.objects:list de la API key)`);
+    return;
+  }
+  if (subscribers.length === 0) {
+    console.log("Avisos de lanzamiento: nadie suscrito todavia");
+    return;
+  }
+  let sent = 0;
+  let failed = 0;
+  for (const userId of subscribers.slice(0, DROP_NOTIFY_MAX_PER_RUN)) {
+    let status;
+    try {
+      status = await sendDropNotification(userId, best);
+    } catch {
+      status = 0;
+    }
+    if (status === 401 || status === 403) {
+      // sin permiso: no tiene sentido seguir ni marcar el dia como hecho
+      console.error(`Avisos de lanzamiento: ${status} (revisa el permiso user.user-notification:write de la API key)`);
+      return;
+    }
+    if (status >= 200 && status < 300) sent += 1;
+    else failed += 1;
+    await sleep(60);
+  }
+  state.dropAlertLastDay = today;
+  console.log(
+    `Avisos de lanzamiento: "${best.name}" (R$ ${best.price}) a ${subscribers.length} suscriptor(es): ${sent} aceptados, ${failed} rechazados`
+  );
+}
+
 // Version que, si notifyRoblox falla (ej. "publish limit exceeded" cuando se
 // detectan muchos items de golpe), guarda el payload en state.pendingGameSync
 // para reintentarlo en la proxima corrida en vez de perderlo silenciosamente.
@@ -822,6 +927,7 @@ async function tick(preloadedState) {
   currentState = state;
   state.pendingGameSync ??= []; // compatibilidad con state.json de corridas viejas
   state.pendingDigest ??= []; // avisos de Discord pendientes (ver pushEmbed)
+  const dropAlerts = []; // (15 nov 2026) lanzamientos de pago de esta corrida, para sendDropAlerts
 
   // Reintentar primero los mensajes que no pudieron publicarse en la corrida
   // anterior (ej. por "publish limit exceeded"), antes de generar mensajes
@@ -1110,6 +1216,9 @@ async function tick(preloadedState) {
       upcoming: isUpcoming || undefined,
       firstSeenAt: Date.now(), // el tablero de lanzamientos del juego lo necesita para mostrarlo al instante
     });
+    if (!isUpcoming && item.forSale !== false && (item.price ?? 0) >= 1 && !isNonAccessory(item)) {
+      dropAlerts.push({ id: item.id, name: item.name, price: item.price, itemType: item.itemType });
+    }
     state.known[item.id] = {
       name: item.name,
       price: item.price,
@@ -1428,6 +1537,9 @@ async function tick(preloadedState) {
         unitsAvailableForConsumption: item.unitsAvailableForConsumption,
         isHighValue,
       });
+      if ((item.price ?? 0) >= 1 && !isNonAccessory(item)) {
+        dropAlerts.push({ id: Number(id), name: item.name, price: item.price, itemType: item.itemType });
+      }
     }
   }
 
@@ -1530,6 +1642,12 @@ async function tick(preloadedState) {
     if (state.pendingDigest.length > 0) {
       console.error(`${state.pendingDigest.length} aviso(s) de Discord quedan pendientes para la proxima corrida`);
     }
+    await saveState(state);
+  }
+
+  // (15 nov 2026) Avisos de Roblox a los suscriptores, despues del juego y de Discord.
+  if (dropAlerts.length > 0) {
+    await sendDropAlerts(state, dropAlerts);
     await saveState(state);
   }
 }
