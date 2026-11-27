@@ -675,10 +675,94 @@ async function fetchItemFullDetails(ids) {
 async function fetchRolimonsNewItemRows(state, alreadyPresentIds) {
   if (!ROLIMONS_ENABLED || !ROLIMONS_CHANNEL_ID) return [];
   const seenIds = await pollDiscordChannel(state, ROLIMONS_CHANNEL_ID, "rolimonsNewCursor");
-  const toHydrate = seenIds.filter((id) => !state.known[id] && !alreadyPresentIds.has(id));
+
+  // (27 nov 2026) COLA DE REINTENTO. Antes, el cursor del canal avanzaba apenas se leia el
+  // mensaje de Rolimons: si en ESA corrida Roblox todavia no devolvia el item (pasa con items
+  // de evento recien subidos, ej. Wings of Ascension: Rolimons lo vio 12:23 y el bot recien lo
+  // detecto 13:22 por la busqueda normal), el aviso de Rolimons se perdia para siempre. Ahora
+  // cada id visto queda en state.rolimonsRetry hasta que se procese o pasen 6 horas.
+  state.rolimonsRetry ??= {};
+  const now = Date.now();
+  for (const id of seenIds) {
+    if (!state.rolimonsRetry[id] && !state.known[id]) state.rolimonsRetry[id] = now;
+  }
+  for (const [id, firstSeen] of Object.entries(state.rolimonsRetry)) {
+    if (state.known[id] || alreadyPresentIds.has(id) || now - firstSeen > ROLIMONS_RETRY_MS) {
+      delete state.rolimonsRetry[id];
+    }
+  }
+  const toHydrate = Object.keys(state.rolimonsRetry);
   if (toHydrate.length === 0) return [];
-  console.log(`[Rolimons] ${toHydrate.length} candidato(s) nuevo(s) de Rolimons a hidratar:`, toHydrate.join(", "));
-  return fetchItemFullDetails(toHydrate);
+  console.log(`[Rolimons] ${toHydrate.length} candidato(s) de Rolimons a hidratar:`, toHydrate.join(", "));
+
+  let rows = [];
+  try {
+    rows = await fetchItemFullDetails(toHydrate);
+  } catch (err) {
+    console.error("[Rolimons] fetchItemFullDetails lanzo error:", err.message);
+  }
+  // Los que el endpoint del catalogo no devolvio se piden a la API de economia (la misma que usa
+  // GetProductInfo en Roblox), que contesta por cualquier asset aunque todavia no este indexado.
+  const got = new Set(rows.map((r) => String(r.id)));
+  const missing = toHydrate.filter((id) => !got.has(id));
+  if (missing.length > 0) {
+    const extra = await fetchEconomyDetails(missing);
+    rows = rows.concat(extra);
+  }
+  const stillMissing = toHydrate.filter((id) => !rows.some((r) => String(r.id) === id));
+  console.log(
+    `[Rolimons] Hidratados ${rows.length}/${toHydrate.length}.` +
+      (stillMissing.length > 0 ? ` En espera para la proxima corrida: ${stillMissing.join(", ")}` : "")
+  );
+  return rows;
+}
+
+// Plan B de hidratacion: economy API (via roproxy), un id por pedido. Devuelve filas en el mismo
+// formato que fetchItemFullDetails. Si un item no responde, simplemente no aparece (queda en la
+// cola de reintento).
+const ROLIMONS_RETRY_MS = 6 * 60 * 60 * 1000;
+async function fetchEconomyDetails(ids) {
+  const rows = [];
+  for (const id of ids.slice(0, 10)) {
+    try {
+      const res = await fetch(`https://economy.roproxy.com/v2/assets/${id}/details`, {
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) {
+        console.log(`[Rolimons] economy details ${id}: ${res.status}`);
+        continue;
+      }
+      const it = await res.json();
+      if (!it || !it.Name) continue;
+      const assetTypeId = typeof it.AssetTypeId === "number" ? it.AssetTypeId : null;
+      const { name: assetTypeName, bodySlot } = getAssetTypeInfo(assetTypeId);
+      const price = typeof it.PriceInRobux === "number" ? it.PriceInRobux : null;
+      rows.push({
+        id: Number(id),
+        name: it.Name,
+        description: it.Description ?? "",
+        price,
+        itemType: "Asset",
+        assetTypeId,
+        assetTypeName,
+        bodySlot,
+        forSale: typeof it.IsForSale === "boolean" ? it.IsForSale : price != null ? "inferred" : false,
+        taxonomyTags: [],
+        createdUtc: it.Created ?? null,
+        isLimited: it.IsLimited === true || it.IsLimitedUnique === true,
+        isLimitedUnique: it.IsLimitedUnique === true,
+        // la etiqueta "New" evita que el filtro de antiguedad lo descarte: Rolimons solo postea items nuevos
+        itemStatus: ["New"],
+        favoriteCount: null,
+        offSaleDeadline: null,
+        unitsAvailableForConsumption: typeof it.Remaining === "number" ? it.Remaining : null,
+      });
+      await sleep(300);
+    } catch (err) {
+      console.error(`[Rolimons] economy details ${id} fallo:`, err.message);
+    }
+  }
+  return rows;
 }
 
 // ---------- Notificaciones ----------
@@ -957,6 +1041,9 @@ async function tick(preloadedState) {
   // de calcular currentIds, asi entran a exactamente el mismo pipeline que
   // el resto (filtro de frescura, embed "New Item", notifyRobloxWithRetry,
   // state.known) sin ningun camino especial.
+  if (!ROLIMONS_ENABLED) {
+    console.log("[Rolimons] desactivado: falta DISCORD_BOT_TOKEN o ROLIMONS_CHANNEL_ID en los secrets del workflow.");
+  }
   if (ROLIMONS_ENABLED) {
     try {
       const alreadyPresentIds = new Set(current.map((i) => String(i.id)));
