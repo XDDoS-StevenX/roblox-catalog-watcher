@@ -46,6 +46,7 @@ jobs:
           UNIVERSE_ID: ${{ secrets.UNIVERSE_ID }}
           MESSAGING_TOPIC: ${{ secrets.MESSAGING_TOPIC }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          DISCORD_NEWS_WEBHOOK_URL: ${{ secrets.DISCORD_NEWS_WEBHOOK_URL }}
           DISCORD_ROLE_ID: ${{ secrets.DISCORD_ROLE_ID }}
           CATALOG_QUERY: ${{ secrets.CATALOG_QUERY }}
           CATALOG_QUERY_V2_BROAD: ${{ secrets.CATALOG_QUERY_V2_BROAD }}

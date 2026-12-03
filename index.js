@@ -2,6 +2,7 @@ import "dotenv/config";
 import fs from "node:fs/promises";
 import path from "node:path";
 import http from "node:http";
+import { checkNews } from "./news-watcher.js";
 
 const {
   ROBLOX_API_KEY,
@@ -811,6 +812,39 @@ function sectionHeaderEmbed(label, count) {
   };
 }
 
+// Comparte la política de reintentos del webhook entre el digest y las noticias.
+async function sendDiscordWebhook(payload, {
+  webhookUrl = DISCORD_WEBHOOK_URL,
+  label = "digest",
+  logError = console.error,
+  timeoutMs,
+} = {}) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(webhookUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        ...(timeoutMs && { signal: AbortSignal.timeout(timeoutMs) }),
+      });
+      if (res.ok) return true;
+      if (res.status === 429) {
+        const body = await res.json().catch(() => ({}));
+        const waitMs = Math.min(15000, Math.ceil((body.retry_after ?? 2) * 1000) + 200);
+        logError(`Discord 429 (rate limit), esperando ${waitMs}ms (intento ${attempt}/3)`);
+        await sleep(waitMs);
+      } else {
+        logError(`Discord rechazo el ${label}: ${res.status} ${await res.text().catch(() => "")}`);
+        break; // 4xx/5xx que no es rate limit: no tiene sentido reintentar en el acto
+      }
+    } catch (err) {
+      logError("Error notificando a Discord:", err);
+      await sleep(1000);
+    }
+  }
+  return false;
+}
+
 // Devuelve los embeds que NO se pudieron entregar (para reintentarlos en la
 // proxima corrida en vez de perderlos). Antes solo se atrapaban errores de red
 // y un 400/429/5xx de Discord se perdia en silencio.
@@ -822,34 +856,11 @@ async function sendDigest(embeds) {
   const failed = [];
   for (let i = 0; i < chunks.length; i++) {
     const mention = i === 0 && Boolean(DISCORD_ROLE_ID);
-    let delivered = false;
-    for (let attempt = 1; attempt <= 3 && !delivered; attempt++) {
-      try {
-        const res = await fetch(DISCORD_WEBHOOK_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            content: i === 0 ? (mention ? `<@&${DISCORD_ROLE_ID}>` : undefined) : undefined,
-            allowed_mentions: mention ? { roles: [DISCORD_ROLE_ID] } : { parse: [] },
-            embeds: chunks[i],
-          }),
-        });
-        if (res.ok) {
-          delivered = true;
-        } else if (res.status === 429) {
-          const body = await res.json().catch(() => ({}));
-          const waitMs = Math.min(15000, Math.ceil((body.retry_after ?? 2) * 1000) + 200);
-          console.error(`Discord 429 (rate limit), esperando ${waitMs}ms (intento ${attempt}/3)`);
-          await sleep(waitMs);
-        } else {
-          console.error(`Discord rechazo el digest: ${res.status} ${await res.text().catch(() => "")}`);
-          break; // 4xx/5xx que no es rate limit: no tiene sentido reintentar en el acto
-        }
-      } catch (err) {
-        console.error("Error notificando a Discord:", err);
-        await sleep(1000);
-      }
-    }
+    const delivered = await sendDiscordWebhook({
+      content: mention ? `<@&${DISCORD_ROLE_ID}>` : undefined,
+      allowed_mentions: mention ? { roles: [DISCORD_ROLE_ID] } : { parse: [] },
+      embeds: chunks[i],
+    });
     if (!delivered) failed.push(...chunks[i]);
     if (i < chunks.length - 1) await sleep(1200); // margen para el rate limit de webhooks
   }
@@ -1859,6 +1870,13 @@ async function main() {
       await sleep(Math.max(0, nextAt - Date.now()));
     }
     console.log(`Ventana completada: ${runs} revision(es) en ${Math.round((Date.now() - startedAt) / 1000)} s, saliendo.`);
+
+    // Las noticias se consultan una vez por job, despues de guardar el catalogo.
+    try {
+      if (await checkNews(state, sendDiscordWebhook)) await saveState(state);
+    } catch (err) {
+      console.error("[News] Error procesando o guardando noticias:", err);
+    }
     return;
   }
 
