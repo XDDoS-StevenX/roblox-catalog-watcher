@@ -31,10 +31,7 @@ jobs:
           node-version: "20"
 
       - name: Install dependencies
-        # Se usa "npm install" en vez de "npm ci" porque el repo no tiene
-        # package-lock.json (npm ci lo exige y falla sin el). Con una sola
-        # dependencia (dotenv), npm install es igual de rapido y no hace
-        # falta generar/commitear un lockfile solo para esto.
+        # npm ci requiere un package-lock.json y este repo usa npm install.
         run: npm install --omit=dev
 
       - name: Run single tick
@@ -59,3 +56,14 @@ jobs:
           ROLIMONS_CHANNEL_ID: ${{ secrets.ROLIMONS_CHANNEL_ID }}
           ROLIMONS_LIMITED_CHANNEL_ID: ${{ secrets.ROLIMONS_LIMITED_CHANNEL_ID }}
           DROP_NOTIFY_MESSAGE_ID: ${{ secrets.DROP_NOTIFY_MESSAGE_ID }}
+          FEATURED_MIN_PRICE: ${{ vars.FEATURED_MIN_PRICE }}
+          DAILY_THUMBNAIL: ${{ vars.DAILY_THUMBNAIL }}
+          DAILY_THUMBNAIL_DRY_RUN: ${{ vars.DAILY_THUMBNAIL_DRY_RUN }}
+          DAILY_ICON: ${{ vars.DAILY_ICON }}
+
+      - name: Upload dry-run images
+        if: ${{ vars.DAILY_THUMBNAIL_DRY_RUN == 'true' && hashFiles('thumbnail-artifacts/*.png') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: roblox-daily-media
+          path: thumbnail-artifacts/*.png

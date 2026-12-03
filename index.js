@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import http from "node:http";
 import { checkNews } from "./news-watcher.js";
+import { dailyMediaEnabled, thumbnailItemFlags, updateDailyMedia } from "./thumbnail-updater.js";
 
 const {
   ROBLOX_API_KEY,
@@ -186,6 +187,8 @@ const ASSET_TYPE_INFO = {
 // guardan como conocidos SIN avisar a Discord ni al juego, y no entran a las revisiones de relist / lanzamiento.
 const NON_ACCESSORY_TYPES = new Set([88, 89, 90, 92]);
 const isNonAccessory = (it) => it != null && NON_ACCESSORY_TYPES.has(it.assetTypeId);
+const isAvatarAccessory = (it) => !isNonAccessory(it) &&
+  (Number(it.assetTypeId) === 8 || ASSET_TYPE_INFO[it.assetTypeId]?.name.endsWith(" Accessory"));
 
 function getAssetTypeInfo(assetTypeId) {
   if (assetTypeId == null) return { name: null, bodySlot: null };
@@ -1710,6 +1713,17 @@ async function tick(preloadedState) {
     state.known[item.id].lastLimitNotifyAt = Date.now();
   }
 
+  // Guarda las señales de los objetos recientes, incluidos los conocidos antes de activar las imágenes.
+  if (dailyMediaEnabled()) {
+    const cutoff = Date.now() - HOT_FRESH_MS;
+    for (const item of current) {
+      const known = state.known[item.id];
+      if (known?.firstSeenAt > cutoff && isAvatarAccessory(known)) {
+        Object.assign(known, thumbnailItemFlags(item));
+      }
+    }
+  }
+
   // Armar y mandar el digest agrupado: Bundles primero, luego el resto.
   // Incluye lo que quedo pendiente de corridas anteriores (state.pendingDigest).
   // Orden: 1) se guarda el estado CON los avisos pendientes, 2) se envian, 3) se
@@ -1876,6 +1890,16 @@ async function main() {
       if (await checkNews(state, sendDiscordWebhook)) await saveState(state);
     } catch (err) {
       console.error("[News] Error procesando o guardando noticias:", err);
+    }
+
+    // Los medios se revisan una vez por job, con el catálogo ya guardado.
+    if (dailyMediaEnabled()) {
+      await updateDailyMedia(state, {
+        apiKey: ROBLOX_API_KEY,
+        save: () => saveState(state),
+        isAccessory: isAvatarAccessory,
+        minPrice: Number(FEATURED_MIN_PRICE) || 1000,
+      });
     }
     return;
   }
