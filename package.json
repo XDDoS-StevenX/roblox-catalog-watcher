@@ -8,6 +8,7 @@
     "start": "node index.js"
   },
   "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
     "dotenv": "^16.4.5"
   },
   "engines": {
