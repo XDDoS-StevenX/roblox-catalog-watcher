@@ -1,0 +1,50 @@
+{
+  "size": [
+    1920,
+    1080
+  ],
+  "cards": [
+    {
+      "x": 50,
+      "y": 300,
+      "w": 320,
+      "h": 560
+    },
+    {
+      "x": 396,
+      "y": 300,
+      "w": 320,
+      "h": 560
+    },
+    {
+      "x": 742,
+      "y": 300,
+      "w": 320,
+      "h": 560
+    }
+  ],
+  "image_box_in_card": [
+    14,
+    68,
+    306,
+    360
+  ],
+  "name_box_in_card": [
+    16,
+    370,
+    304,
+    470
+  ],
+  "price_box_in_card": [
+    16,
+    474,
+    304,
+    546
+  ],
+  "font": "Source Sans 3 (OFL): name Bold 36->20 px, max 2 lines, color #232323, centered; price Black 46 px #239120 with Robux hexagon 40 px before it; no price -> 'Off sale' or 'Event prize' Bold 38 px #787878",
+  "robux_icon": "robux_hex_40.png (40x40, se pega antes del numero, separado 12 px, centrado vertical en la caja del precio)",
+  "image_fit": "la imagen oficial del objeto (420x420 PNG transparente) se escala para caber en image_box menos 24 px de margen, centrada",
+  "name": "en MAYUSCULAS, SourceSans3-Bold, de 36 a 20 px (bajar de 2 en 2 hasta que entre en 2 lineas como maximo), color #232323, centrado en name_box; interlineado = tamano + 6",
+  "price": "si esta a la venta: SourceSans3-Black 46 px, color #239120, con miles separados por coma (30,000); si no: 'Off sale' o 'Event prize' en SourceSans3-Bold 38 px color #787878, centrado en price_box",
+  "coordinates": "las cajas *_in_card son [x0, y0, x1, y1] relativas a la esquina superior izquierda de cada vitrina"
+}
