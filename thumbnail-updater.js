@@ -64,11 +64,11 @@ async function request(url, options) {
   return res;
 }
 
-async function officialImages(items, loadImage) {
+async function officialImages(items, loadImage, size = "420x420") {
   const url = new URL(ASSET_THUMBNAILS);
   url.search = new URLSearchParams({
     assetIds: items.map(({ id }) => id).join(","),
-    size: "420x420",
+    size,
     format: "Png",
     isCircular: "false",
   });
@@ -84,17 +84,20 @@ async function officialImages(items, loadImage) {
   return Promise.all(images.map(async (imageUrl) => loadImage(Buffer.from(await (await request(imageUrl)).arrayBuffer()))));
 }
 
-function drawContained(ctx, image, box) {
-  const scale = Math.min(box.width / image.width, box.height / image.height);
+function fitImage(image, box, maxWidth = box.width) {
+  const scale = Math.min(maxWidth / image.width, box.width / image.width, box.height / image.height);
   const width = image.width * scale;
   const height = image.height * scale;
-  ctx.drawImage(image, box.x + (box.width - width) / 2, box.y + (box.height - height) / 2, width, height);
+  return {
+    x: box.x + (box.width - width) / 2,
+    y: box.y + (box.height - height) / 2,
+    width,
+    height,
+  };
 }
 
-function checkBox(box) {
-  if (!box || ![box.x, box.y, box.width, box.height].every(Number.isFinite) || box.width <= 0 || box.height <= 0) {
-    throw new Error("La especificación debe definir una caja con x, y, width y height válidos.");
-  }
+function boxFromCorners([x0, y0, x1, y1], x = 0, y = 0, inset = 0) {
+  return { x: x + x0 + inset, y: y + y0 + inset, width: x1 - x0 - 2 * inset, height: y1 - y0 - 2 * inset };
 }
 
 function splitName(ctx, words, width) {
@@ -112,114 +115,214 @@ function splitName(ctx, words, width) {
   return [...lines, line];
 }
 
+function fillCenteredLines(ctx, lines, box, spacing) {
+  const first = ctx.measureText(lines[0]);
+  const last = ctx.measureText(lines.at(-1));
+  const height = first.actualBoundingBoxAscent + spacing * (lines.length - 1) + last.actualBoundingBoxDescent;
+  const baseline = box.y + (box.height - height) / 2 + first.actualBoundingBoxAscent;
+  lines.forEach((line, index) => ctx.fillText(line, box.x + box.width / 2, baseline + spacing * index));
+}
+
 function drawName(ctx, name, box) {
-  const { width, height, maxFontSize, minFontSize, color, lineHeight = 1 } = box;
   const words = name.trim().toUpperCase().split(/\s+/);
-  ctx.fillStyle = color;
+  ctx.fillStyle = "#232323";
   ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  for (let size = maxFontSize; size >= minFontSize; size -= 1) {
-    ctx.font = `${size}px "Daily Black"`;
-    const lines = splitName(ctx, words, width);
-    const spacing = size * lineHeight;
-    if (lines.length <= 2 && size + (lines.length - 1) * spacing <= height &&
-        lines.every((line) => ctx.measureText(line).width <= width)) {
-      lines.forEach((line, index) => ctx.fillText(line, box.x + width / 2,
-        box.y + height / 2 + (index - (lines.length - 1) / 2) * spacing));
+  ctx.textBaseline = "alphabetic";
+  for (let size = 36; size >= 20; size -= 2) {
+    ctx.font = `${size}px "Daily Bold"`;
+    const lines = splitName(ctx, words, box.width);
+    if (lines.length <= 2 && lines.every((line) => ctx.measureText(line).width <= box.width)) {
+      fillCenteredLines(ctx, lines, box, size + 6);
       return;
     }
   }
 
-  // Un nombre que no cabe al tamaño mínimo conserva el texto que entra y termina con puntos suspensivos.
+  // Cuando el nombre completo no cabe a 20 px, conserva el comienzo en dos líneas.
   const characters = Array.from(words.join(" "));
-  const lineCapacity = height >= minFontSize * (1 + lineHeight) ? 2 : 1;
   const lines = [];
-  for (let row = 0; row < lineCapacity; row++) {
+  for (let row = 0; row < 2 && characters.length; row++) {
     let line = "";
-    while (characters.length > 0) {
+    while (characters.length) {
       const next = line + characters[0];
-      const suffix = row === lineCapacity - 1 && characters.length > 1 ? "…" : "";
-      if (ctx.measureText(next + suffix).width > width) break;
+      const suffix = row === 1 && characters.length > 1 ? "…" : "";
+      if (ctx.measureText(next + suffix).width > box.width) break;
       line += characters.shift();
     }
     lines.push(line.trim());
-    if (characters.length === 0) break;
   }
-  if (characters.length > 0) lines[lines.length - 1] += "…";
-  lines.forEach((line, index) => ctx.fillText(line, box.x + width / 2,
-    box.y + height / 2 + (index - (lines.length - 1) / 2) * minFontSize * lineHeight));
+  if (characters.length) lines[lines.length - 1] += "…";
+  fillCenteredLines(ctx, lines, box, 26);
 }
 
 function drawPrice(ctx, item, icon, box) {
-  const hasPrice = onSale(item) && Number.isFinite(item.price);
-  const label = hasPrice ? item.price.toLocaleString("en-US")
-    : thumbnailItemFlags(item).eventPrize ? "Event prize" : "Off sale";
-  ctx.font = `${box.fontSize}px "Daily Bold"`;
-  ctx.fillStyle = box.color;
+  if (!onSale(item) || !Number.isFinite(item.price)) {
+    ctx.font = '38px "Daily Bold"';
+    ctx.fillStyle = "#787878";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    fillCenteredLines(ctx, [thumbnailItemFlags(item).eventPrize ? "Event prize" : "Off sale"], box, 0);
+    return;
+  }
+
+  const label = item.price.toLocaleString("en-US");
+  ctx.font = '46px "Daily Black"';
+  ctx.fillStyle = "#239120";
   ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  const iconWidth = hasPrice ? box.iconSize + box.gap : 0;
-  const textWidth = Math.min(ctx.measureText(label).width, box.width - iconWidth);
-  const left = box.x + (box.width - textWidth - iconWidth) / 2;
-  const middle = box.y + box.height / 2;
-  if (hasPrice) ctx.drawImage(icon, left, middle - box.iconSize / 2, box.iconSize, box.iconSize);
-  ctx.fillText(label, left + iconWidth, middle, textWidth);
+  ctx.textBaseline = "alphabetic";
+  const metrics = ctx.measureText(label);
+  const iconWidth = 40;
+  const gap = 12;
+  const centerY = box.y + box.height / 2;
+  const left = box.x + (box.width - iconWidth - gap - metrics.width) / 2;
+  const baseline = centerY + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+  ctx.drawImage(icon, left, centerY - iconWidth / 2, iconWidth, iconWidth);
+  ctx.fillText(label, left + iconWidth + gap, baseline);
 }
 
 async function renderThumbnail(items) {
   const spec = JSON.parse(await readFile(new URL("daily_spec.json", SOURCE), "utf8"));
-  if (!Array.isArray(spec.slots) || spec.slots.length !== 3) {
-    throw new Error("daily_spec.json debe definir las tres vitrinas en slots.");
-  }
-  for (const { image, name, price } of spec.slots) {
-    [image, name, price].forEach(checkBox);
-    if (!(name.maxFontSize >= name.minFontSize && name.minFontSize > 0 && name.color &&
-          price.fontSize > 0 && price.iconSize > 0 && price.gap >= 0 &&
-          price.iconSize + price.gap < price.width && price.color)) {
-      throw new Error("daily_spec.json no define todas las reglas de texto y precio.");
-    }
-  }
+  const { cards, size, image_box_in_card, name_box_in_card, price_box_in_card } = spec;
+  if (cards?.length !== items.length) throw new Error("daily_spec.json debe definir tres vitrinas.");
   const { createCanvas, loadImage, GlobalFonts } = await import("@napi-rs/canvas");
-  const [bold, black, template, robux] = await Promise.all([
+  const [bold, black, template, robux, images] = await Promise.all([
     readFile(new URL("SourceSans3-Bold.ttf", SOURCE)),
     readFile(new URL("SourceSans3-Black.ttf", SOURCE)),
     readFile(new URL("daily_template.png", SOURCE)).then(loadImage),
     readFile(new URL("robux_hex_40.png", SOURCE)).then(loadImage),
+    officialImages(items, loadImage),
   ]);
   if (!GlobalFonts.register(bold, "Daily Bold") || !GlobalFonts.register(black, "Daily Black")) {
     throw new Error("No se pudieron registrar las fuentes Source Sans 3.");
   }
-  if (template.width !== 1920 || template.height !== 1080) throw new Error("La plantilla debe medir 1920 × 1080.");
-  const images = await officialImages(items, loadImage);
-  const canvas = createCanvas(template.width, template.height);
+  const [width, height] = size;
+  if (template.width !== width || template.height !== height) throw new Error("La plantilla no coincide con daily_spec.json.");
+  const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(template, 0, 0);
-  for (const [index, slot] of spec.slots.entries()) {
-    drawContained(ctx, images[index], slot.image);
-    drawName(ctx, items[index].name, slot.name);
-    drawPrice(ctx, items[index], robux, slot.price);
+  for (const [index, { x, y, w, h }] of cards.entries()) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    const image = trimTransparent(images[index], createCanvas);
+    // El margen de 24 px se reparte entre ambos lados de la caja.
+    const placement = fitImage(image, boxFromCorners(image_box_in_card, x, y, 12));
+    ctx.drawImage(image, placement.x, placement.y, placement.width, placement.height);
+    drawName(ctx, items[index].name, boxFromCorners(name_box_in_card, x, y));
+    drawPrice(ctx, items[index], robux, boxFromCorners(price_box_in_card, x, y));
+    ctx.restore();
   }
   return canvas.encode("png");
 }
 
+function iconRarity(item, priceSpec) {
+  // Los rangos de la especificación indican el precio mínimo al comienzo de cada nivel.
+  const levels = Object.entries(priceSpec).filter(([name]) => name !== "limited");
+  const price = onSale(item) ? item.price ?? 0 : 0;
+  const tier = Math.max(0, levels.findLastIndex(([, range]) => {
+    const minimum = range.match(/^[\d,]+/)?.[0];
+    return minimum != null && price >= Number(minimum.replaceAll(",", ""));
+  }));
+  const isLimited = item.isLimited || item.isLimitedUnique;
+  return levels[Math.min(tier + (isLimited ? 1 : 0), levels.length - 1)][0];
+}
+
+function trimTransparent(image, createCanvas) {
+  const { width, height } = image;
+  const canvas = createCanvas(width, height);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(image, 0, 0);
+  const { data } = ctx.getImageData(0, 0, width, height);
+  let left = width;
+  let right = -1;
+  let top = height;
+  let bottom = -1;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!data[(y * width + x) * 4 + 3]) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = y;
+    }
+  }
+  if (right < 0) throw new Error("La imagen oficial del objeto es transparente.");
+  const crop = createCanvas(right - left + 1, bottom - top + 1);
+  crop.getContext("2d").drawImage(canvas, -left, -top);
+  return crop;
+}
+
+function rotateIconItem(image, createCanvas) {
+  const cropped = trimTransparent(image, createCanvas);
+  const { width, height } = cropped;
+  const angle = -(width / height > 1.5 ? 12 : 6) * Math.PI / 180;
+  const cos = Math.abs(Math.cos(angle));
+  const sin = Math.abs(Math.sin(angle));
+  const rotated = createCanvas(Math.ceil(width * cos + height * sin), Math.ceil(width * sin + height * cos));
+  const ctx = rotated.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.translate(rotated.width / 2, rotated.height / 2);
+  ctx.rotate(angle);
+  ctx.drawImage(cropped, -width / 2, -height / 2);
+  return trimTransparent(rotated, createCanvas);
+}
+
+async function getIconImage(item, loadImage) {
+  try {
+    const [image] = await officialImages([item], loadImage, "700x700");
+    return image;
+  } catch (err) {
+    console.log(`[Icon] Imagen 700x700 de ${item.id} no disponible. Se intenta 420x420.`, err.message);
+    const [image] = await officialImages([item], loadImage);
+    return image;
+  }
+}
+
 async function renderIcon(item) {
   const spec = JSON.parse(await readFile(new URL("icon_spec.json", SOURCE), "utf8"));
-  checkBox(spec.item);
-  const { createCanvas, loadImage } = await import("@napi-rs/canvas");
-  const [background, overlay] = await Promise.all([
-    readFile(new URL("icon_background.png", SOURCE)).then(loadImage),
-    readFile(new URL("icon_overlay.png", SOURCE)).then(loadImage),
+  const rarity = iconRarity(item, spec.rarity_by_price);
+  const { createCanvas, loadImage, ImageData } = await import("@napi-rs/canvas");
+  const { default: pica } = await import("pica");
+  const [background, overlay, image] = await Promise.all([
+    readFile(new URL(`icon_bg_${rarity}.png`, SOURCE)).then(loadImage),
+    readFile(new URL("icon_overlay_1024.png", SOURCE)).then(loadImage),
+    getIconImage(item, loadImage),
   ]);
-  if (background.width !== background.height || background.width !== overlay.width || background.height !== overlay.height) {
-    throw new Error("El fondo y la capa superior del icono deben ser cuadrados y del mismo tamaño.");
+  const [width, height] = spec.work_size;
+  if ([background, overlay].some((layer) => layer.width !== width || layer.height !== height)) {
+    throw new Error("Las capas del icono no coinciden con icon_spec.json.");
   }
-  const [image] = await officialImages([item], loadImage);
-  const canvas = createCanvas(background.width, background.height);
+
+  const object = rotateIconItem(image, createCanvas);
+  const box = boxFromCorners(spec.item_box);
+  const placement = fitImage(object, box, spec.item_max_width);
+  const { x, y, width: itemWidth, height: itemHeight } = placement;
+  const shadow = createCanvas(object.width, object.height);
+  const shadowCtx = shadow.getContext("2d");
+  shadowCtx.drawImage(object, 0, 0);
+  shadowCtx.globalCompositeOperation = "source-in";
+  shadowCtx.fillStyle = "rgba(0, 20, 60, 0.5)";
+  shadowCtx.fillRect(0, 0, shadow.width, shadow.height);
+
+  const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(background, 0, 0);
-  drawContained(ctx, image, spec.item);
+  ctx.filter = "blur(16px)";
+  ctx.drawImage(shadow, x + 18, y + 26, itemWidth, itemHeight);
+  ctx.filter = "none";
+  ctx.drawImage(object, x, y, itemWidth, itemHeight);
   ctx.drawImage(overlay, 0, 0);
-  return canvas.encode("png");
+
+  const [toWidth, toHeight] = spec.final_size;
+  const { data } = ctx.getImageData(0, 0, width, height);
+  const resized = await pica({ features: ["js", "wasm"] }).resizeBuffer({
+    src: data, width, height, toWidth, toHeight, filter: "lanczos3",
+  });
+  const result = createCanvas(toWidth, toHeight);
+  result.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(resized), toWidth, toHeight), 0, 0);
+  return result.encode("png");
 }
 
 // Open Cloud requiere application/json para la parte request y image/png para fileContent.

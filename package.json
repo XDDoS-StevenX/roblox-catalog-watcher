@@ -9,7 +9,8 @@
   },
   "dependencies": {
     "@napi-rs/canvas": "1.2.1",
-    "dotenv": "^16.4.5"
+    "dotenv": "^16.4.5",
+    "pica": "9.0.1"
   },
   "engines": {
     "node": ">=18"

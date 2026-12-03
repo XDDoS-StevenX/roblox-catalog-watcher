@@ -1,0 +1,35 @@
+{
+  "work_size": [
+    1024,
+    1024
+  ],
+  "final_size": [
+    512,
+    512
+  ],
+  "layers": [
+    "icon_bg_<rareza>.png",
+    "sombra del objeto",
+    "objeto",
+    "icon_overlay_1024.png"
+  ],
+  "rarity_by_price": {
+    "common": "sin precio, no a la venta o < 100",
+    "uncommon": "100-999",
+    "rare": "1,000-9,999",
+    "epic": "10,000-49,999",
+    "legendary": "50,000-99,999",
+    "mythic": "100,000 o mas",
+    "limited": "si el objeto es Limited sube un nivel (maximo mythic)"
+  },
+  "item": "imagen oficial 700x700 PNG (si no hay, 420x420). 1) recortar al borde de lo no transparente; 2) girar en sentido ANTIHORARIO 12 grados si ancho/alto > 1.5, si no 6 grados (expand); 3) recortar otra vez; 4) escalar para caber en item_box y centrar",
+  "item_box": [
+    60,
+    285,
+    990,
+    990
+  ],
+  "item_max_width": 800,
+  "shadow": "silueta del objeto en color #00143C con 50% de opacidad, desplazada (18, 26) px, desenfoque gaussiano 16 px, debajo del objeto. Sin halo blanco.",
+  "final": "componer en 1024 y reducir a 512x512 (lanczos)"
+}
