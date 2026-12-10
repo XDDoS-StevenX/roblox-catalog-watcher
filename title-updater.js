@@ -2,7 +2,7 @@
 // lista de juegos que hoy hay algo nuevo. Aquí el bot cuenta los accesorios nuevos de las últimas 24 h y cambia el
 // nombre del lugar raíz con Open Cloud: "Sale Place [3 NEW ITEMS]". Sin novedades vuelve a "Sale Place".
 //
-// Se activa con la variable LIVE_TITLE=on. LIVE_TITLE_DRY_RUN=true solo escribe en el log lo que haría.
+// Encendido por defecto; se apaga con la variable LIVE_TITLE=off. LIVE_TITLE_DRY_RUN=true solo escribe en el log lo que haría.
 // La API key (ROBLOX_API_KEY) necesita el permiso universe.place:write sobre este juego.
 // Roblox responde 409 mientras el lugar está abierto en Team Create: se reintenta en el job siguiente.
 
@@ -13,7 +13,7 @@ const MIN_GAP = 30 * 60 * 1000; // no cambiar el nombre más de una vez cada 30 
 const LANA = /\blana['’]?s\s+life\b/i;
 
 export function liveTitleEnabled() {
-  return process.env.LIVE_TITLE === "on";
+  return process.env.LIVE_TITLE !== "off";
 }
 
 export function liveTitleBase() {
@@ -64,6 +64,10 @@ export async function updateLiveTitle(state, { apiKey, universeId, save, isAcces
   if (res.status === 409) {
     console.log("[Title] El lugar está abierto en Team Create; se reintenta en el job siguiente");
     return { changed: false, title: media.current, conflict: true };
+  }
+  if (res.status === 401 || res.status === 403) {
+    console.warn(`[Title] HTTP ${res.status}: la API key no tiene el permiso universe.place:write sobre el juego`);
+    return { changed: false, title: media.current, error: res.status };
   }
   if (!res.ok) {
     const text = await res.text().catch(() => "");
