@@ -2249,7 +2249,7 @@ async function main() {
     if (liveTitleEnabled()) {
       try {
         await updateLiveTitle(state, {
-          apiKey: ROBLOX_API_KEY,
+          apiKey: process.env.ROBLOX_PLACE_API_KEY || ROBLOX_API_KEY,
           universeId: UNIVERSE_ID,
           save: () => saveState(state),
           isAccessory: isAvatarAccessory,
