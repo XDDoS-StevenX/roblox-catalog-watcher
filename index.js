@@ -5,6 +5,7 @@ import http from "node:http";
 import { checkNews } from "./news-watcher.js";
 import { dailyMediaEnabled, thumbnailItemFlags, updateDailyMedia } from "./thumbnail-updater.js";
 import { liveTitleEnabled, updateLiveTitle } from "./title-updater.js";
+import { oauthConfigured, getAccessToken, keepOAuthAlive } from "./roblox-oauth.js";
 
 const {
   ROBLOX_API_KEY,
@@ -2250,12 +2251,18 @@ async function main() {
       try {
         await updateLiveTitle(state, {
           apiKey: process.env.ROBLOX_PLACE_API_KEY || ROBLOX_API_KEY,
+          getAuthHeaders: oauthConfigured()
+            ? async () => ({ Authorization: `Bearer ${await getAccessToken()}` })
+            : undefined,
           universeId: UNIVERSE_ID,
           save: () => saveState(state),
           isAccessory: isAvatarAccessory,
         });
       } catch (err) {
         console.error("[Title]", err.message);
+      }
+      if (oauthConfigured()) {
+        await keepOAuthAlive().catch((err) => console.error("[OAuth]", err.message));
       }
     }
     return;
