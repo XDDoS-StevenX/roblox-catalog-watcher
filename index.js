@@ -135,6 +135,23 @@ const RELIST_RADAR_QUERY =
   process.env.RELIST_RADAR_QUERY ||
   "Category=11&CreatorName=Roblox&IncludeNotForSale=true&Limit=30&SortType=1&SortAggregation=1";
 const RELIST_RADAR_PAGES = Math.max(1, Number(process.env.RELIST_RADAR_PAGES) || 2);
+// (10 dic 2026, v2) Lo mismo para bundles (el v1 no acepta categoria de bundles con este orden; el v2 con la
+// taxonomy "Characters" si). Caso real que se escapo: Fragmented Robloxian, en la sorpresa del 9 dic.
+const RELIST_RADAR_BUNDLES_QUERY =
+  process.env.RELIST_RADAR_BUNDLES_QUERY ||
+  "taxonomy=kfHzJwaNYM8s2CWRqYUhRa&creatorName=Roblox&includeNotForSale=true&limit=30&sortType=1&sortAggregation=1";
+// LISTA DE FUERA DE VENTA (10 dic 2026, v2). El radar solo no distingue "volvio a la venta" de "siempre estuvo
+// a la venta y hoy se vende mucho" (Spring Fairy, Sparkling Angel Wings, Ice Dragon Slayer salieron como
+// "Back On Sale" sin serlo). El bot arma de a poco una lista de los items de Roblox que estan FUERA de venta
+// (los mas favoritos primero) y solo avisa un clasico desconocido si estaba en esa lista. Ademas revisa esa
+// lista por tandas en cada corrida, asi encuentra re-ventas aunque no lleguen a los mas vendidos.
+const SEARCH_IDS_URL = "https://catalog.roproxy.com/v1/search/items";
+const POOL_ASSETS_QUERY = "Category=11&CreatorName=Roblox&IncludeNotForSale=true&Limit=120&SortType=2";
+const POOL_ASSET_PAGES = 60; // 60 x 120 = 7200 accesorios de Roblox, ordenados por favoritos
+const POOL_BUNDLES_QUERY = "taxonomy=kfHzJwaNYM8s2CWRqYUhRa&creatorName=Roblox&includeNotForSale=true&limit=30&sortType=2";
+const POOL_BUNDLE_PAGES = 15; // 450 bundles
+const POOL_REFRESH_MS = 24 * 60 * 60 * 1000; // se vuelve a recorrer una vez por dia
+const POOL_ROTATE_BATCH = 120; // ids de la lista revisados por corrida (1 consulta)
 const RELIST_RADAR_EVERY_MS = 60 * 1000; // 1 vez por minuto (2 consultas), para no sumar 429
 const RELIST_RADAR_MAX_PER_RUN = 10; // tope de avisos por corrida; el resto sale en la siguiente
 // Un item que nunca vimos y se creo hace mas de esto se trata como "vuelve a la venta"; uno mas
@@ -452,7 +469,87 @@ async function fetchRelistRadar() {
     cursor = data.nextPageCursor;
     if (!cursor) break;
   }
+  if (!/^off$/i.test(RELIST_RADAR_BUNDLES_QUERY)) {
+    cursor = undefined;
+    for (let page = 0; page < RELIST_RADAR_PAGES; page++) {
+      const data = await fetchCatalogPage(RELIST_RADAR_BUNDLES_QUERY, cursor, SEARCH_URL_V2);
+      for (const it of data.data ?? []) {
+        if (String(it.creatorTargetId) !== "1") continue;
+        out.push(normalizeSearchItem(it));
+      }
+      cursor = data.nextPageCursor;
+      if (!cursor) break;
+    }
+  }
   return out;
+}
+
+// ---------- Lista de items de Roblox fuera de venta (ver POOL_ASSETS_QUERY) ----------
+// Se guarda compacta en state.relistPool: { a: "id,id,..." (accesorios), b: "id,..." (bundles), stage,
+// cursor, pages, builtAt, rot }. stage: "assets" -> "bundles" -> "done".
+function poolSets(state) {
+  const p = (state.relistPool ??= { a: "", b: "", stage: "assets", cursor: null, pages: 0, builtAt: 0, rot: 0 });
+  const toSet = (s) => new Set((s || "").split(",").filter(Boolean));
+  return { p, assets: toSet(p.a), bundles: toSet(p.b) };
+}
+function savePoolSets(p, assets, bundles) {
+  p.a = [...assets].join(",");
+  p.b = [...bundles].join(",");
+}
+// Avanza UNA pagina de la construccion de la lista (2 consultas como mucho). Devuelve true si cambio algo.
+async function advancePool(state) {
+  const { p, assets, bundles } = poolSets(state);
+  if (p.stage === "done") {
+    if (Date.now() - (p.builtAt || 0) < POOL_REFRESH_MS) return false;
+    Object.assign(p, { stage: "assets", cursor: null, pages: 0 }); // repaso diario (se conservan los ids)
+  }
+  if (p.stage === "assets") {
+    const url = new URL(SEARCH_IDS_URL);
+    for (const [k, v] of new URLSearchParams(POOL_ASSETS_QUERY)) url.searchParams.set(k, v);
+    if (p.cursor) url.searchParams.set("cursor", p.cursor);
+    const res = await fetch(url, { headers: { "User-Agent": detailsHeaders()["User-Agent"], Accept: "application/json" } });
+    if (!res.ok) throw new Error(`lista fuera de venta (busqueda) ${res.status}`);
+    const data = await res.json();
+    const items = (data.data ?? []).filter((x) => x.itemType === "Asset");
+    const status = await checkStillForSale(items.map((x) => ({ id: Number(x.id), itemType: "Asset" })));
+    for (const x of items) {
+      const s = status[x.id]?.purchasable;
+      // Solo se agrega: un id sale de la lista nunca (si vuelve a la venta lo cubre state.known).
+      if (s === false) assets.add(String(x.id));
+    }
+    p.pages += 1;
+    p.cursor = data.nextPageCursor || null;
+    if (!p.cursor || p.pages >= POOL_ASSET_PAGES) Object.assign(p, { stage: "bundles", cursor: null, pages: 0 });
+  } else if (p.stage === "bundles") {
+    const data = await fetchCatalogPage(POOL_BUNDLES_QUERY, p.cursor, SEARCH_URL_V2);
+    for (const raw of data.data ?? []) {
+      if (String(raw.creatorTargetId) !== "1") continue;
+      const it = normalizeSearchItem(raw);
+      if (it.forSale === false) bundles.add(String(it.id));
+    }
+    p.pages += 1;
+    p.cursor = data.nextPageCursor || null;
+    if (!p.cursor || p.pages >= POOL_BUNDLE_PAGES) {
+      Object.assign(p, { stage: "done", cursor: null, pages: 0, builtAt: Date.now() });
+      console.log(`[Lista fuera de venta] completa: ${assets.size} accesorio(s) y ${bundles.size} bundle(s)`);
+    }
+  }
+  savePoolSets(p, assets, bundles);
+  return true;
+}
+
+// Revisa la siguiente tanda de accesorios de la lista contra el endpoint de detalles. Devuelve los que
+// ahora estan a la venta (items normalizados, listos para el paso 2.7).
+async function rotatePool(state) {
+  const { p, assets } = poolSets(state);
+  if (p.stage !== "done" && !p.builtAt) return []; // primero se termina de armar
+  const ids = [...assets].filter((id) => state.known[id]?.forSale !== true);
+  if (ids.length === 0) return [];
+  const start = (p.rot || 0) % ids.length;
+  const batch = ids.slice(start, start + POOL_ROTATE_BATCH);
+  p.rot = start + batch.length >= ids.length ? 0 : start + batch.length;
+  const live = await fetchItemFullDetails(batch);
+  return live.filter((it) => it.forSale !== false && it.forSale !== undefined && typeof it.price === "number" && it.price > 0);
 }
 
 // ---------- Roblox: revisar si items ya conocidos siguen a la venta ----------
@@ -687,6 +784,7 @@ async function fetchItemFullDetails(ids) {
     else if (typeof it.isForSale === "boolean") forSale = it.isForSale;
     else if (typeof it.purchasable === "boolean") forSale = it.purchasable;
     else if (typeof it.isPurchasable === "boolean") forSale = it.isPurchasable;
+    else if (it.isOffSale === true) forSale = false;
     else if (typeof it.price === "number") forSale = "inferred";
     else forSale = undefined;
 
@@ -1127,10 +1225,25 @@ async function tick(preloadedState) {
       const radar = await fetchRelistRadar();
       state.lastRelistRadarAt = radarNow;
       const presentIds = new Set(current.map((i) => String(i.id)));
+      const pool = poolSets(state);
+      const poolReady = pool.p.stage === "done" || Boolean(pool.p.builtAt);
+      state.radarBundleHits ??= {};
       for (const it of radar) {
         const id = String(it.id);
-        const onSalePaid = it.forSale !== false && it.forSale !== undefined && typeof it.price === "number" && it.price > 0;
+        // Lo que el radar ve fuera de venta entra a la lista (asi un item que sale y vuelve se reconoce).
+        if (it.forSale === false) {
+          (it.itemType === "Bundle" ? pool.bundles : pool.assets).add(id);
+          delete state.radarBundleHits[id];
+          continue;
+        }
+        const onSalePaid = it.forSale !== undefined && typeof it.price === "number" && it.price > 0;
         if (!onSalePaid || isNonAccessory(it)) continue;
+        // Bundles: el endpoint de detalles no confirma bien su venta, asi que se pide verlo a la venta en
+        // 2 pasadas seguidas del radar (~1 min) antes de avisar.
+        if (it.itemType === "Bundle") {
+          state.radarBundleHits[id] = (state.radarBundleHits[id] ?? 0) + 1;
+          it.radarHits = state.radarBundleHits[id];
+        }
         const k = state.known[id];
         if (k) {
           if (k.forSale === false && !k.nonAccessory) radarReturning.push(it);
@@ -1138,17 +1251,46 @@ async function tick(preloadedState) {
         }
         const created = it.createdUtc ? Date.parse(it.createdUtc) : NaN;
         if (Number.isFinite(created) && radarNow - created > RETURNING_MIN_AGE_MS) {
-          radarReturning.push(it);
+          if (pool.assets.has(id) || pool.bundles.has(id)) {
+            radarReturning.push(it);
+          } else if (poolReady) {
+            // Nunca lo vimos fuera de venta: casi seguro siempre estuvo a la venta. Se guarda sin aviso.
+            console.log(`[Radar] ${it.name} (${id}) esta a la venta pero no estaba en la lista de fuera de venta: se guarda sin aviso`);
+            state.known[id] = {
+              name: it.name, price: it.price, forSale: true, itemType: it.itemType, assetTypeId: it.assetTypeId,
+              assetTypeName: it.assetTypeName, bodySlot: it.bodySlot, taxonomyTags: it.taxonomyTags ?? [],
+              isLimited: it.isLimited, isLimitedUnique: it.isLimitedUnique, offSaleDeadline: it.offSaleDeadline ?? null,
+              unitsAvailableForConsumption: it.unitsAvailableForConsumption ?? null, originalUnits: null,
+              isHighValue: false, firstSeenAt: Date.now(), skippedAsOld: true, onSaleAtFirstSight: true,
+            };
+          }
+          // Si la lista todavia se esta armando, se deja para una corrida siguiente (no se guarda nada).
         } else if (!presentIds.has(id)) {
           current.push(it);
           presentIds.add(id);
         }
       }
+      savePoolSets(pool.p, pool.assets, pool.bundles);
+      // Se olvidan los conteos de bundles que dejaron de verse a la venta.
+      const seenOnSale = new Set(radar.filter((x) => x.itemType === "Bundle" && x.forSale !== false).map((x) => String(x.id)));
+      for (const bid of Object.keys(state.radarBundleHits)) if (!seenOnSale.has(bid)) delete state.radarBundleHits[bid];
       if (radarReturning.length > 0) {
         console.log(`[Radar] ${radarReturning.length} posible(s) item(s) que vuelven a la venta: ${radarReturning.map((i) => i.name).join(", ")}`);
       }
     } catch (err) {
       console.error("[Radar] Error consultando mas vendidos:", err.message);
+    }
+  }
+  // Lista de fuera de venta: se arma de a una pagina por corrida y, ya armada, se revisa por tandas.
+  if (!/^off$/i.test(RELIST_RADAR_QUERY)) {
+    try {
+      await advancePool(state);
+      const inRadar = new Set(radarReturning.map((x) => String(x.id)));
+      for (const it of await rotatePool(state)) {
+        if (!inRadar.has(String(it.id)) && !isNonAccessory(it)) radarReturning.push(it);
+      }
+    } catch (err) {
+      console.error("[Lista fuera de venta] Error:", err.message);
     }
   }
 
@@ -1745,7 +1887,15 @@ async function tick(preloadedState) {
     const status = await checkStillForSale(returningPending.map((it) => ({ id: Number(it.id), itemType: it.itemType })));
     for (const it of returningPending) {
       const id = String(it.id);
-      const s = status[id];
+      let s = status[id];
+      if (it.itemType === "Bundle") {
+        // Bundles: confirmacion = 2 pasadas seguidas del radar viendolo a la venta (ver radarBundleHits).
+        if ((it.radarHits ?? 0) < 2) {
+          console.log(`[Radar] Bundle ${it.name} (${id}) a la venta (1/2), se confirma en la proxima pasada`);
+          continue;
+        }
+        s = { purchasable: true, price: it.price, offSaleDeadline: it.offSaleDeadline, unitsAvailableForConsumption: it.unitsAvailableForConsumption };
+      }
       if (s?.purchasable !== true) {
         console.log(`[Radar] ${it.name} (${id}) no se confirmo a la venta en detalles, se reintenta en la proxima corrida`);
         continue;
