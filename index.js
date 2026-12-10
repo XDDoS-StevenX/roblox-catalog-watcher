@@ -125,6 +125,21 @@ const SEARCH_URL = "https://catalog.roproxy.com/v1/search/items/details";
 // proxy de por medio.
 const SEARCH_URL_V2 = "https://catalog.roproxy.com/v2/search/items/details";
 const DETAILS_URL = "https://catalog.roproxy.com/v1/catalog/items/details";
+// (10 dic 2026) RADAR DE RE-VENTAS. Las busquedas de arriba ordenan por fecha de creacion, asi que un
+// clasico de Roblox que vuelve a la venta (Plus Days: BiggerHead, Viridian Antlers; hoy Teapot Hat,
+// Workclock Headphones...) nunca aparece en ellas: el bot no los vio jamas. Esta busqueda ordena por
+// "mas vendidos" de los ultimos dias (SortType=1 + SortAggregation=1, la misma que usa la web del
+// catalogo) solo de items de Roblox: un clasico re-lanzado sube al tope en minutos porque todos lo
+// compran. Probado contra catalog.roproxy.com el 10 dic 2026. RELIST_RADAR_QUERY=off lo apaga.
+const RELIST_RADAR_QUERY =
+  process.env.RELIST_RADAR_QUERY ||
+  "Category=11&CreatorName=Roblox&IncludeNotForSale=true&Limit=30&SortType=1&SortAggregation=1";
+const RELIST_RADAR_PAGES = Math.max(1, Number(process.env.RELIST_RADAR_PAGES) || 2);
+const RELIST_RADAR_EVERY_MS = 60 * 1000; // 1 vez por minuto (2 consultas), para no sumar 429
+const RELIST_RADAR_MAX_PER_RUN = 10; // tope de avisos por corrida; el resto sale en la siguiente
+// Un item que nunca vimos y se creo hace mas de esto se trata como "vuelve a la venta"; uno mas
+// nuevo entra al flujo normal de "item nuevo" (paso 1).
+const RETURNING_MIN_AGE_MS = 90 * 24 * 60 * 60 * 1000;
 // Roblox exige un token CSRF (header x-csrf-token) incluso para este
 // endpoint de solo lectura. El primer POST sin token (o con uno vencido)
 // responde 403 "XSRF token invalid" pero trae el token valido en el header
@@ -309,6 +324,86 @@ async function fetchCatalogPage(query, cursor, baseUrl = SEARCH_URL, attempt = 1
   return res.json();
 }
 
+// Convierte un item crudo de la busqueda del catalogo al formato interno del bot.
+// (10 dic 2026) Se separo de fetchCurrentItems para reusarlo en el radar de re-ventas.
+function normalizeSearchItem(it) {
+  // El campo real que devuelve este endpoint es "priceStatus" (ej.
+  // "Free", "Off Sale", o vacio/undefined cuando tiene precio normal).
+  // Se revisan tambien nombres alternativos por si la API cambia.
+  let forSale;
+  if (typeof it.priceStatus === "string") {
+    forSale = !/off\s*sale/i.test(it.priceStatus);
+  } else if (typeof it.isForSale === "boolean") {
+    forSale = it.isForSale;
+  } else if (typeof it.purchasable === "boolean") {
+    forSale = it.purchasable;
+  } else if (typeof it.isPurchasable === "boolean") {
+    forSale = it.isPurchasable;
+  } else if (it.isOffSale === true) {
+    // (10 dic 2026) campo nuevo de la API: viene true en los retirados de venta.
+    forSale = false;
+  } else if (typeof it.price === "number") {
+    // Los Bundles (via este query especifico) no traen NINGUNO de los
+    // campos de arriba. Como mejor senal disponible, se infiere que
+    // esta a la venta si trae un precio numerico. Es una inferencia,
+    // no una confirmacion directa de la API — se marca como
+    // "inferred" (no "true") para que el embed lo muestre distinto
+    // ("Likely Yes") en vez de afirmarlo con la misma certeza que un
+    // campo explicito.
+    forSale = "inferred";
+  } else {
+    forSale = undefined;
+  }
+
+  // assetType numerico (solo presente cuando itemType es "Asset", no
+  // en Bundles). Se resuelve a nombre legible ("Hat") y a la parte del
+  // avatar donde se coloca ("Head") via ASSET_TYPE_INFO.
+  const assetTypeId = typeof it.assetType === "number" ? it.assetType : null;
+  const { name: assetTypeName, bodySlot } = getAssetTypeInfo(assetTypeId);
+
+  // Taxonomia (ej. "Animation Bundle"): solo presente en Bundles via
+  // este query. Es informacion real y util para el campo "Item Tags"
+  // del embed, a diferencia de itemStatus que casi siempre viene
+  // vacio para Bundles.
+  const taxonomyTags = Array.isArray(it.taxonomy)
+    ? it.taxonomy.map((t) => t.taxonomyName).filter(Boolean)
+    : [];
+
+  return {
+    id: it.id,
+    name: it.name,
+    description: it.description ?? "",
+    price: it.price ?? null,
+    itemType: it.itemType ?? "Asset",
+    assetTypeId,
+    assetTypeName,
+    bodySlot,
+    forSale,
+    taxonomyTags,
+    createdUtc: it.itemCreatedUtc ?? null,
+    isLimited: Array.isArray(it.itemRestrictions)
+      ? it.itemRestrictions.some((r) => /limited/i.test(r))
+      : false,
+    // "Limited" = solo tiempo/cupo dinamico. "LimitedUnique" = cupo fijo
+    // desde el inicio (coleccionable numerado). Guardamos cual es porque
+    // cambia como se interpreta unitsAvailableForConsumption.
+    isLimitedUnique: Array.isArray(it.itemRestrictions)
+      ? it.itemRestrictions.some((r) => /limitedunique/i.test(r))
+      : false,
+    itemStatus: Array.isArray(it.itemStatus) ? it.itemStatus : [],
+    favoriteCount: typeof it.favoriteCount === "number" ? it.favoriteCount : null,
+    // Fecha limite de venta (null si no tiene). Campo real de la API:
+    // "offSaleDeadline".
+    offSaleDeadline: it.offSaleDeadline ?? null,
+    // Cupo restante para items Limited/LimitedUnique. null = sin cupo
+    // fijo o el campo no vino en esta respuesta.
+    unitsAvailableForConsumption:
+      typeof it.unitsAvailableForConsumption === "number"
+        ? it.unitsAvailableForConsumption
+        : null,
+  };
+}
+
 async function fetchCurrentItems() {
   // Map en vez de array para poder deduplicar por id: si el mismo item
   // apareciera en mas de un query (no deberia pasar entre accesorios y
@@ -333,78 +428,7 @@ async function fetchCurrentItems() {
         const isOfficialRoblox = String(it.creatorTargetId) === "1";
         if (!isOfficialRoblox) continue;
 
-        // El campo real que devuelve este endpoint es "priceStatus" (ej.
-        // "Free", "Off Sale", o vacio/undefined cuando tiene precio normal).
-        // Se revisan tambien nombres alternativos por si la API cambia.
-        let forSale;
-        if (typeof it.priceStatus === "string") {
-          forSale = !/off\s*sale/i.test(it.priceStatus);
-        } else if (typeof it.isForSale === "boolean") {
-          forSale = it.isForSale;
-        } else if (typeof it.purchasable === "boolean") {
-          forSale = it.purchasable;
-        } else if (typeof it.isPurchasable === "boolean") {
-          forSale = it.isPurchasable;
-        } else if (typeof it.price === "number") {
-          // Los Bundles (via este query especifico) no traen NINGUNO de los
-          // campos de arriba. Como mejor senal disponible, se infiere que
-          // esta a la venta si trae un precio numerico. Es una inferencia,
-          // no una confirmacion directa de la API — se marca como
-          // "inferred" (no "true") para que el embed lo muestre distinto
-          // ("Likely Yes") en vez de afirmarlo con la misma certeza que un
-          // campo explicito.
-          forSale = "inferred";
-        } else {
-          forSale = undefined;
-        }
-
-        // assetType numerico (solo presente cuando itemType es "Asset", no
-        // en Bundles). Se resuelve a nombre legible ("Hat") y a la parte del
-        // avatar donde se coloca ("Head") via ASSET_TYPE_INFO.
-        const assetTypeId = typeof it.assetType === "number" ? it.assetType : null;
-        const { name: assetTypeName, bodySlot } = getAssetTypeInfo(assetTypeId);
-
-        // Taxonomia (ej. "Animation Bundle"): solo presente en Bundles via
-        // este query. Es informacion real y util para el campo "Item Tags"
-        // del embed, a diferencia de itemStatus que casi siempre viene
-        // vacio para Bundles.
-        const taxonomyTags = Array.isArray(it.taxonomy)
-          ? it.taxonomy.map((t) => t.taxonomyName).filter(Boolean)
-          : [];
-
-        itemsById.set(it.id, {
-          id: it.id,
-          name: it.name,
-          description: it.description ?? "",
-          price: it.price ?? null,
-          itemType: it.itemType ?? "Asset",
-          assetTypeId,
-          assetTypeName,
-          bodySlot,
-          forSale,
-          taxonomyTags,
-          createdUtc: it.itemCreatedUtc ?? null,
-          isLimited: Array.isArray(it.itemRestrictions)
-            ? it.itemRestrictions.some((r) => /limited/i.test(r))
-            : false,
-          // "Limited" = solo tiempo/cupo dinamico. "LimitedUnique" = cupo fijo
-          // desde el inicio (coleccionable numerado). Guardamos cual es porque
-          // cambia como se interpreta unitsAvailableForConsumption.
-          isLimitedUnique: Array.isArray(it.itemRestrictions)
-            ? it.itemRestrictions.some((r) => /limitedunique/i.test(r))
-            : false,
-          itemStatus: Array.isArray(it.itemStatus) ? it.itemStatus : [],
-          favoriteCount: typeof it.favoriteCount === "number" ? it.favoriteCount : null,
-          // Fecha limite de venta (null si no tiene). Campo real de la API:
-          // "offSaleDeadline".
-          offSaleDeadline: it.offSaleDeadline ?? null,
-          // Cupo restante para items Limited/LimitedUnique. null = sin cupo
-          // fijo o el campo no vino en esta respuesta.
-          unitsAvailableForConsumption:
-            typeof it.unitsAvailableForConsumption === "number"
-              ? it.unitsAvailableForConsumption
-              : null,
-        });
+        itemsById.set(it.id, normalizeSearchItem(it));
         fetched++;
       }
       cursor = data.nextPageCursor;
@@ -413,6 +437,22 @@ async function fetchCurrentItems() {
     console.log(`Query "${label}": ${fetched} item(s) nuevo(s) en esta corrida`);
   }
   return [...itemsById.values()];
+}
+
+async function fetchRelistRadar() {
+  if (/^off$/i.test(RELIST_RADAR_QUERY)) return [];
+  const out = [];
+  let cursor;
+  for (let page = 0; page < RELIST_RADAR_PAGES; page++) {
+    const data = await fetchCatalogPage(RELIST_RADAR_QUERY, cursor, SEARCH_URL);
+    for (const it of data.data ?? []) {
+      if (String(it.creatorTargetId) !== "1") continue; // solo la cuenta oficial de Roblox
+      out.push(normalizeSearchItem(it));
+    }
+    cursor = data.nextPageCursor;
+    if (!cursor) break;
+  }
+  return out;
 }
 
 // ---------- Roblox: revisar si items ya conocidos siguen a la venta ----------
@@ -505,6 +545,15 @@ async function checkStillForSale(items) {
         forSale = it.purchasable;
       } else if (typeof it.isPurchasable === "boolean") {
         forSale = it.isPurchasable;
+      } else if (it.isOffSale === true) {
+        forSale = false;
+      } else if ((it.itemType ?? "Asset") === "Asset" && typeof it.price === "number" && it.price > 0) {
+        // (10 dic 2026) Un accesorio de pago A LA VENTA no trae priceStatus en este endpoint (solo los
+        // gratis traen "Free" y los retirados "Off Sale" + isOffSale:true). Antes quedaba undefined, asi
+        // que los pasos 2.5 (relist) y 2.6 (lanzamiento) nunca veian volver a la venta un item de pago.
+        // Confirmado con DEBUG_CHECK_IDS: Teapot Hat / Workclock Headphones a la venta sin priceStatus.
+        // Solo Assets: los Bundles fuera de venta a veces vienen sin ningun campo de estado.
+        forSale = true;
       } else {
         forSale = undefined;
       }
@@ -1068,6 +1117,41 @@ async function tick(preloadedState) {
     }
   }
 
+  // (10 dic 2026) Radar de re-ventas (ver RELIST_RADAR_QUERY). Solo junta candidatos aca; se confirman
+  // y avisan en el paso 2.7, despues de los pasos 2.5/2.6 para no repetir un aviso que ellos ya dieron.
+  // Un item de pago a la venta que nunca vimos y es reciente entra al flujo normal de "item nuevo".
+  const radarReturning = [];
+  const radarNow = Date.now();
+  if (!/^off$/i.test(RELIST_RADAR_QUERY) && (!state.lastRelistRadarAt || radarNow - state.lastRelistRadarAt >= RELIST_RADAR_EVERY_MS)) {
+    try {
+      const radar = await fetchRelistRadar();
+      state.lastRelistRadarAt = radarNow;
+      const presentIds = new Set(current.map((i) => String(i.id)));
+      for (const it of radar) {
+        const id = String(it.id);
+        const onSalePaid = it.forSale !== false && it.forSale !== undefined && typeof it.price === "number" && it.price > 0;
+        if (!onSalePaid || isNonAccessory(it)) continue;
+        const k = state.known[id];
+        if (k) {
+          if (k.forSale === false && !k.nonAccessory) radarReturning.push(it);
+          continue;
+        }
+        const created = it.createdUtc ? Date.parse(it.createdUtc) : NaN;
+        if (Number.isFinite(created) && radarNow - created > RETURNING_MIN_AGE_MS) {
+          radarReturning.push(it);
+        } else if (!presentIds.has(id)) {
+          current.push(it);
+          presentIds.add(id);
+        }
+      }
+      if (radarReturning.length > 0) {
+        console.log(`[Radar] ${radarReturning.length} posible(s) item(s) que vuelven a la venta: ${radarReturning.map((i) => i.name).join(", ")}`);
+      }
+    } catch (err) {
+      console.error("[Radar] Error consultando mas vendidos:", err.message);
+    }
+  }
+
   const currentIds = new Set(current.map((i) => String(i.id)));
   // Number("") es 0, no NaN — si el secret FEATURED_MIN_PRICE no existe,
   // GitHub Actions manda un string vacio (no "undefined"), lo que rompia el
@@ -1428,7 +1512,8 @@ async function tick(preloadedState) {
   let hotCount = 0;
   for (const [id, k] of Object.entries(state.known)) {
     if (!k.forSale || k.skippedAsOld) continue;
-    const fresh = k.firstSeenAt && now - k.firstSeenAt < HOT_FRESH_MS;
+    // (10 dic 2026) los que volvieron a la venta tambien suelen salir pronto (ventas de 24-48 h)
+    const fresh = (k.firstSeenAt && now - k.firstSeenAt < HOT_FRESH_MS) || (k.relistedAt && now - k.relistedAt < HOT_FRESH_MS);
     const deadline = k.offSaleDeadline ? Date.parse(k.offSaleDeadline) : NaN;
     const nearDeadline = Number.isFinite(deadline) && Math.abs(deadline - now) < HOT_DEADLINE_MS;
     if (fresh || nearDeadline) {
@@ -1641,6 +1726,113 @@ async function tick(preloadedState) {
       if ((item.price ?? 0) >= 1 && !isNonAccessory(item)) {
         dropAlerts.push({ id: Number(id), name: item.name, price: item.price, itemType: item.itemType });
       }
+    }
+  }
+
+  // 2.7) VUELVE A LA VENTA (10 dic 2026). Candidatos del radar de mas vendidos (ver RELIST_RADAR_QUERY):
+  // clasicos que el bot nunca vio (estaban fuera de venta antes de que existiera) o conocidos marcados
+  // fuera de venta. El radar ya los vio a la venta; se confirma con el endpoint de detalles (otra fuente)
+  // y se avisa en la misma corrida, sin esperar la revalidacion de 5 min x 2 del paso 2.5.
+  const returningPending = radarReturning
+    .filter((it) => {
+      const k = state.known[String(it.id)];
+      // Los "upcoming" los anuncia el paso 2.6 como lanzamiento, no como vuelta a la venta.
+      if (k && isUpcomingCandidate(String(it.id))) return false;
+      return (!k || k.forSale === false) && !notifiedRelistedThisProcess.has(String(it.id));
+    })
+    .slice(0, RELIST_RADAR_MAX_PER_RUN);
+  if (returningPending.length > 0) {
+    const status = await checkStillForSale(returningPending.map((it) => ({ id: Number(it.id), itemType: it.itemType })));
+    for (const it of returningPending) {
+      const id = String(it.id);
+      const s = status[id];
+      if (s?.purchasable !== true) {
+        console.log(`[Radar] ${it.name} (${id}) no se confirmo a la venta en detalles, se reintenta en la proxima corrida`);
+        continue;
+      }
+      const prev = state.known[id];
+      const price = typeof s.price === "number" && s.price > 0 ? s.price : it.price;
+      const offSaleDeadline = s.offSaleDeadline ?? it.offSaleDeadline ?? null;
+      const units = s.unitsAvailableForConsumption ?? it.unitsAvailableForConsumption ?? null;
+      const isHighValue = typeof price === "number" && price >= minValue;
+      const createdYear = it.createdUtc ? new Date(it.createdUtc).getUTCFullYear() : null;
+      notifiedRelistedThisProcess.add(id);
+      console.log(`VUELVE A LA VENTA: ${it.name} (${id}) R$ ${price}${prev ? " (ya conocido, estaba fuera de venta)" : ` (clasico de ${createdYear ?? "?"}, el bot no lo conocia)`}`);
+
+      const thumbnailUrl = (await fetchThumbnailUrl(id, it.itemType)) || robloxThumbnailUrl(id);
+      pushEmbed(it.itemType, {
+        title: `🔁 Back On Sale - ${it.name}`,
+        description: it.description || undefined,
+        url: robloxItemUrl(id),
+        color: isHighValue ? 0xe67e22 : 0x1abc9c,
+        thumbnail: { url: thumbnailUrl },
+        timestamp: new Date().toISOString(),
+        fields: [
+          { name: "🆔 ID", value: id, inline: true },
+          { name: "📦 Type", value: it.assetTypeName ?? it.itemType, inline: true },
+          { name: "🧍 Body Slot", value: it.bodySlot ?? "N/A", inline: true },
+          { name: "💵 Price", value: price != null ? `${price} R$` : "N/A", inline: true },
+          { name: "📅 Originally From", value: createdYear ? String(createdYear) : "Unknown", inline: true },
+          { name: "⏰ Sale Deadline", value: dateLabel(offSaleDeadline), inline: true },
+          { name: "🔒 Limited?", value: it.isLimitedUnique ? "Yes (fixed qty)" : it.isLimited ? "Yes" : "No", inline: true },
+          { name: "🌟 High Value?", value: isHighValue ? "Yes" : "No", inline: true },
+        ],
+      });
+
+      // Campos comunes para el juego. returning=true para que el juego pueda mostrarlo como "vuelve a
+      // la venta" en vez de "nuevo"; si el juego no conoce el campo, lo trata como siempre.
+      const gameFields = {
+        id: Number(id),
+        name: it.name,
+        itemType: it.itemType,
+        assetTypeId: it.assetTypeId,
+        assetTypeName: it.assetTypeName,
+        bodySlot: it.bodySlot,
+        price,
+        forSale: true,
+        forSaleConfirmed: true,
+        isLimited: it.isLimited === true,
+        isLimitedUnique: it.isLimitedUnique === true,
+        offSaleDeadline,
+        unitsAvailableForConsumption: units,
+        isHighValue,
+        favoriteCount: it.favoriteCount,
+        returning: true,
+      };
+      if (prev) {
+        // El juego ya tiene este item (fuera de venta): ITEM_RELISTED con todos los campos.
+        await notifyRobloxWithRetry(state, { type: "ITEM_RELISTED", ...gameFields });
+      } else {
+        // El juego nunca lo recibio: ITEM_ADDED para que lo cree (tablero, stands, etc.).
+        await notifyRobloxWithRetry(state, { type: "ITEM_ADDED", ...gameFields, unitsSold: 0, firstSeenAt: Date.now() });
+      }
+      if (!isNonAccessory(it)) {
+        dropAlerts.push({ id: Number(id), name: it.name, price, itemType: it.itemType });
+      }
+
+      state.known[id] = {
+        ...(prev ?? {}),
+        name: it.name,
+        price,
+        forSale: true,
+        itemType: it.itemType,
+        assetTypeId: it.assetTypeId,
+        assetTypeName: it.assetTypeName,
+        bodySlot: it.bodySlot,
+        taxonomyTags: it.taxonomyTags ?? [],
+        isLimited: it.isLimited === true,
+        isLimitedUnique: it.isLimitedUnique === true,
+        offSaleDeadline,
+        unitsAvailableForConsumption: units,
+        originalUnits: prev?.originalUnits ?? units,
+        isHighValue,
+        firstSeenAt: prev?.firstSeenAt ?? Date.now(),
+        returning: true,
+        relistedAt: Date.now(),
+      };
+      delete state.known[id].relistStrikes;
+      delete state.known[id].removeStrikes;
+      delete state.known[id].skippedAsOld;
     }
   }
 
