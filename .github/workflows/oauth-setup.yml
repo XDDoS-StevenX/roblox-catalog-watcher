@@ -1,0 +1,26 @@
+name: Roblox OAuth setup
+
+# Se corre a mano una sola vez para autorizar la app OAuth del título en vivo.
+# El código que da Roblox vale 1 minuto: abre el enlace, autoriza, copia la dirección y corre esto enseguida.
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "Pega aquí la dirección completa a la que te llevó Roblox (o solo el código)"
+        required: true
+
+jobs:
+  exchange:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Canjear código
+        run: node oauth-setup.js
+        env:
+          OAUTH_CODE: ${{ github.event.inputs.code }}
+          OAUTH_REDIRECT_URI: https://github.com/XDDoS-StevenX/roblox-catalog-watcher/actions/workflows/oauth-setup.yml
+          ROBLOX_OAUTH_CLIENT_ID: ${{ secrets.ROBLOX_OAUTH_CLIENT_ID }}
+          ROBLOX_OAUTH_CLIENT_SECRET: ${{ secrets.ROBLOX_OAUTH_CLIENT_SECRET }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}

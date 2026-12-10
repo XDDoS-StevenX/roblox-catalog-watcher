@@ -41,6 +41,8 @@ jobs:
           DEBUG_CHECK_IDS: ${{ github.event.inputs.debug_check_ids }}
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
           ROBLOX_PLACE_API_KEY: ${{ secrets.ROBLOX_PLACE_API_KEY }}
+          ROBLOX_OAUTH_CLIENT_ID: ${{ secrets.ROBLOX_OAUTH_CLIENT_ID }}
+          ROBLOX_OAUTH_CLIENT_SECRET: ${{ secrets.ROBLOX_OAUTH_CLIENT_SECRET }}
           UNIVERSE_ID: ${{ secrets.UNIVERSE_ID }}
           MESSAGING_TOPIC: ${{ secrets.MESSAGING_TOPIC }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
