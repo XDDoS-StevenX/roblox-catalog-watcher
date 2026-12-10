@@ -65,6 +65,8 @@ jobs:
           DAILY_ICON: ${{ vars.DAILY_ICON }}
           LIVE_TITLE: ${{ vars.LIVE_TITLE }}
           LIVE_TITLE_DRY_RUN: ${{ vars.LIVE_TITLE_DRY_RUN }}
+          LIVE_TITLE_EVENT: ${{ vars.LIVE_TITLE_EVENT }}
+          LIVE_TITLE_EVENT_UNTIL: ${{ vars.LIVE_TITLE_EVENT_UNTIL }}
 
       - name: Upload dry-run images
         if: ${{ vars.DAILY_THUMBNAIL_DRY_RUN == 'true' && hashFiles('thumbnail-artifacts/*.png') != '' }}
