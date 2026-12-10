@@ -8,6 +8,8 @@
 // (roblox-oauth.js) cuando están ROBLOX_OAUTH_CLIENT_ID/SECRET; si no, se intenta con la API key.
 // Roblox responde 409 mientras el lugar está abierto en Team Create: se reintenta en el job siguiente.
 
+import { thumbnailItemFlags } from "./thumbnail-updater.js";
+
 const PLACE_ID = "114156549404224";
 const HOUR = 60 * 60 * 1000;
 const WINDOW = 24 * HOUR;
@@ -29,6 +31,10 @@ export function countNewItems(state, isAccessory, now = Date.now()) {
     if (item.upcoming || item.nonAccessory || item.loosePiece || item.skippedAsOld || item.purged) return false;
     if (!Number.isFinite(item.firstSeenAt) || item.firstSeenAt <= now - WINDOW || item.firstSeenAt > now) return false;
     if (item.lanasLife || LANA.test(String(item.name ?? ""))) return false;
+    // Solo lo que vale la pena: a la venta y con precio. Fuera de venta, gratis y premios de evento no cuentan.
+    if (!(item.forSale === true || item.forSale === "inferred")) return false;
+    if (!(Number(item.price) > 0)) return false;
+    if (thumbnailItemFlags(item).eventPrize) return false;
     return isAccessory(item);
   }).length;
 }
