@@ -4,6 +4,7 @@ import path from "node:path";
 import http from "node:http";
 import { checkNews } from "./news-watcher.js";
 import { dailyMediaEnabled, thumbnailItemFlags, updateDailyMedia } from "./thumbnail-updater.js";
+import { liveTitleEnabled, updateLiveTitle } from "./title-updater.js";
 
 const {
   ROBLOX_API_KEY,
@@ -2242,6 +2243,20 @@ async function main() {
         isAccessory: isAvatarAccessory,
         minPrice: Number(FEATURED_MIN_PRICE) || 1000,
       });
+    }
+
+    // Título en vivo: "Sale Place [3 NEW ITEMS]" mientras haya novedades de las últimas 24 h.
+    if (liveTitleEnabled()) {
+      try {
+        await updateLiveTitle(state, {
+          apiKey: ROBLOX_API_KEY,
+          universeId: UNIVERSE_ID,
+          save: () => saveState(state),
+          isAccessory: isAvatarAccessory,
+        });
+      } catch (err) {
+        console.error("[Title]", err.message);
+      }
     }
     return;
   }
