@@ -66,7 +66,8 @@ export async function updateLiveTitle(state, { apiKey, universeId, save, isAcces
     return { changed: false, title: media.current, conflict: true };
   }
   if (res.status === 401 || res.status === 403) {
-    console.warn(`[Title] HTTP ${res.status}: la API key no tiene el permiso universe.place:write sobre el juego`);
+    const detail = await res.text().catch(() => "");
+    console.warn(`[Title] HTTP ${res.status}: la API key no tiene el permiso universe.place:write sobre el juego. Roblox dice: ${detail.slice(0, 300)}`);
     return { changed: false, title: media.current, error: res.status };
   }
   if (!res.ok) {
