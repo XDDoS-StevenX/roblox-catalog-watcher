@@ -72,6 +72,15 @@ alguien la pegaba en Studio. El juego recibe los avisos del bot por
 MessagingService (topic `ItemCatalogUpdate`) y lee el estado de Upstash con un
 token de solo lectura.
 
+## Título en vivo
+
+Con la variable de GitHub `LIVE_TITLE=on`, el bot cambia el nombre del juego a `Sale Place [3 NEW ITEMS]` mientras haya accesorios nuevos de las últimas 24 horas, y lo devuelve a `Sale Place` cuando no queda ninguno. Cambia como mucho una vez cada 30 minutos.
+
+- La API key `ROBLOX_API_KEY` necesita el permiso **universe.place:write** sobre el juego (Creator Dashboard > Open Cloud > API Keys).
+- `LIVE_TITLE_DRY_RUN=true` solo escribe en el log el nombre que pondría.
+- `LIVE_TITLE_BASE` cambia el nombre base (por defecto `Sale Place`).
+- Roblox responde 409 mientras el lugar está abierto en Team Create; el bot reintenta en el job siguiente.
+
 ## Notas
 
 - La API publica de `catalog.roblox.com` no requiere API key para
