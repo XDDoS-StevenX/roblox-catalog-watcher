@@ -3,6 +3,7 @@
 // nombre del lugar raíz con Open Cloud: "Sale Place [3 NEW ITEMS]". Sin novedades vuelve a "Sale Place".
 //
 // Encendido por defecto; se apaga con la variable LIVE_TITLE=off. LIVE_TITLE_DRY_RUN=true solo escribe en el log lo que haría.
+// Evento: variables LIVE_TITLE_EVENT ("PLUS DAYS") y LIVE_TITLE_EVENT_UNTIL ("2026-12-15") -> "Sale Place [PLUS DAYS] [3 NEW ITEMS]".
 // Necesita el permiso universe.place:write. Las API keys del Creator Hub no lo ofrecen, así que se usa la app OAuth
 // (roblox-oauth.js) cuando están ROBLOX_OAUTH_CLIENT_ID/SECRET; si no, se intenta con la API key.
 // Roblox responde 409 mientras el lugar está abierto en Team Create: se reintenta en el job siguiente.
@@ -32,19 +33,42 @@ export function countNewItems(state, isAccessory, now = Date.now()) {
   }).length;
 }
 
-export function titleFor(count, base = liveTitleBase()) {
-  if (count <= 0) return base;
-  const shown = count > 99 ? "99+" : String(count);
-  return `${base} [${shown} NEW ITEM${count === 1 ? "" : "S"}]`;
+// Evento de Roblox (Plus Days, Black Friday...): no hay API pública con sus fechas, así que se pone a mano con las
+// variables del repo LIVE_TITLE_EVENT ("PLUS DAYS") y, opcional, LIVE_TITLE_EVENT_UNTIL ("2026-12-15", último día, UTC).
+export function activeEvent(now = Date.now()) {
+  const name = String(process.env.LIVE_TITLE_EVENT || "").replace(/[\[\]]/g, "").trim().toUpperCase().slice(0, 24);
+  if (!name) return "";
+  const until = String(process.env.LIVE_TITLE_EVENT_UNTIL || "").trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(until) && now >= Date.parse(`${until}T00:00:00Z`) + 24 * HOUR) return "";
+  return name;
+}
+
+const MAX_NAME = 50;
+
+export function titleFor(count, base = liveTitleBase(), event = "") {
+  const tags = [];
+  if (event) tags.push(`[${event}]`);
+  if (count > 0) {
+    const shown = count > 99 ? "99+" : String(count);
+    tags.push(`[${shown} NEW ITEM${count === 1 ? "" : "S"}]`);
+  }
+  let title = [base, ...tags].join(" ");
+  if (title.length > MAX_NAME && event && count > 0) {
+    title = `${base} [${event}] [${count > 99 ? "99+" : count} NEW]`;
+  }
+  if (title.length > MAX_NAME) title = event ? `${base} [${event}]` : base;
+  return title;
 }
 
 export async function updateLiveTitle(state, { apiKey, getAuthHeaders, universeId, save, isAccessory, now = Date.now(), fetchImpl = fetch }) {
   const dryRun = process.env.LIVE_TITLE_DRY_RUN === "true";
   const media = (state.liveTitle ??= {});
-  const wanted = titleFor(countNewItems(state, isAccessory, now));
+  const event = activeEvent(now);
+  const wanted = titleFor(countNewItems(state, isAccessory, now), liveTitleBase(), event);
   if (media.current === wanted) return { changed: false, title: wanted };
-  // volver al nombre base no espera; subir o bajar el número sí respeta el mínimo entre cambios
-  if (wanted !== liveTitleBase() && media.changedAt && now - media.changedAt < MIN_GAP) {
+  // volver al nombre base o cambiar de evento no espera; subir o bajar el número sí respeta el mínimo entre cambios
+  const sameEvent = (media.event ?? "") === event;
+  if (sameEvent && wanted !== titleFor(0, liveTitleBase(), event) && media.changedAt && now - media.changedAt < MIN_GAP) {
     return { changed: false, title: media.current, waiting: true };
   }
   if (dryRun) {
@@ -77,6 +101,7 @@ export async function updateLiveTitle(state, { apiKey, getAuthHeaders, universeI
     return { changed: false, title: media.current, error: res.status };
   }
   media.current = wanted;
+  media.event = event;
   media.changedAt = now;
   console.log(`[Title] Nombre del juego: "${wanted}"`);
   await save();
