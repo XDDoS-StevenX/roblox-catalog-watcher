@@ -1174,6 +1174,21 @@ async function tick(preloadedState) {
   currentState = state;
   state.pendingGameSync ??= []; // compatibilidad con state.json de corridas viejas
   state.pendingDigest ??= []; // avisos de Discord pendientes (ver pushEmbed)
+  // (12 dic 2026) Limpieza unica: los clasicos que el radar guardo o aviso entre el 10 y el 12 dic recibieron
+  // firstSeenAt de "ahora", y el juego los mostro en stands y Featured como nuevos. Se les quita la fecha.
+  if (!state.migReturningNoFirstSeen) {
+    let fixed = 0;
+    for (const k of Object.values(state.known)) {
+      const radarSilent = k.onSaleAtFirstSight === true;
+      const radarNew = k.returning === true && k.relistedAt && k.firstSeenAt && Math.abs(k.firstSeenAt - k.relistedAt) < 5 * 60 * 1000;
+      if ((radarSilent || radarNew) && k.firstSeenAt != null) {
+        k.firstSeenAt = null;
+        fixed += 1;
+      }
+    }
+    state.migReturningNoFirstSeen = true;
+    console.log(`[Limpieza] ${fixed} clasico(s) del radar sin fecha de "nuevo"`);
+  }
   const dropAlerts = []; // (15 nov 2026) lanzamientos de pago de esta corrida, para sendDropAlerts
 
   // Reintentar primero los mensajes que no pudieron publicarse en la corrida
@@ -1263,7 +1278,7 @@ async function tick(preloadedState) {
               assetTypeName: it.assetTypeName, bodySlot: it.bodySlot, taxonomyTags: it.taxonomyTags ?? [],
               isLimited: it.isLimited, isLimitedUnique: it.isLimitedUnique, offSaleDeadline: it.offSaleDeadline ?? null,
               unitsAvailableForConsumption: it.unitsAvailableForConsumption ?? null, originalUnits: null,
-              isHighValue: false, firstSeenAt: Date.now(), skippedAsOld: true, onSaleAtFirstSight: true,
+              isHighValue: false, firstSeenAt: null, skippedAsOld: true, onSaleAtFirstSight: true, // sin fecha: el juego no lo muestra como nuevo
             };
           }
           // Si la lista todavia se esta armando, se deja para una corrida siguiente (no se guarda nada).
@@ -1956,7 +1971,10 @@ async function tick(preloadedState) {
         await notifyRobloxWithRetry(state, { type: "ITEM_RELISTED", ...gameFields });
       } else {
         // El juego nunca lo recibio: ITEM_ADDED para que lo cree (tablero, stands, etc.).
-        await notifyRobloxWithRetry(state, { type: "ITEM_ADDED", ...gameFields, unitsSold: 0, firstSeenAt: Date.now() });
+        // (12 dic 2026) Antes iba como ITEM_ADDED con firstSeenAt y el juego lo ponia en los stands y en
+        // Featured como si fuera nuevo (Steven: "items aleatorios y viejos"). Ahora va como ITEM_RELISTED
+        // sin firstSeenAt: los stands, Featured, el titulo y las portadas son solo para lanzamientos.
+        await notifyRobloxWithRetry(state, { type: "ITEM_RELISTED", ...gameFields });
       }
       if (!isNonAccessory(it)) {
         dropAlerts.push({ id: Number(id), name: it.name, price, itemType: it.itemType });
@@ -1978,7 +1996,9 @@ async function tick(preloadedState) {
         unitsAvailableForConsumption: units,
         originalUnits: prev?.originalUnits ?? units,
         isHighValue,
-        firstSeenAt: prev?.firstSeenAt ?? Date.now(),
+        // Sin firstSeenAt nuevo: todo lo que muestra "lo ultimo" (stands, Featured, titulo, portada) usa
+        // firstSeenAt, y un clasico que vuelve no es un lanzamiento. relistedAt lo mantiene "caliente".
+        firstSeenAt: prev?.firstSeenAt ?? null,
         returning: true,
         relistedAt: Date.now(),
       };
