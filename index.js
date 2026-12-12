@@ -1189,6 +1189,18 @@ async function tick(preloadedState) {
     state.migReturningNoFirstSeen = true;
     console.log(`[Limpieza] ${fixed} clasico(s) del radar sin fecha de "nuevo"`);
   }
+  // (12 dic 2026, 2) Igual para los silenciados por antiguos en el paso 1 (skippedAsOld): tambien tenian fecha.
+  if (!state.migSkippedOldNoFirstSeen) {
+    let fixed = 0;
+    for (const k of Object.values(state.known)) {
+      if (k.skippedAsOld === true && k.firstSeenAt != null) {
+        k.firstSeenAt = null;
+        fixed += 1;
+      }
+    }
+    state.migSkippedOldNoFirstSeen = true;
+    console.log(`[Limpieza] ${fixed} item(s) antiguos silenciados sin fecha de "nuevo"`);
+  }
   const dropAlerts = []; // (15 nov 2026) lanzamientos de pago de esta corrida, para sendDropAlerts
 
   // Reintentar primero los mensajes que no pudieron publicarse en la corrida
@@ -1461,7 +1473,9 @@ async function tick(preloadedState) {
         unitsAvailableForConsumption: item.unitsAvailableForConsumption ?? null,
         originalUnits: item.unitsAvailableForConsumption ?? null,
         isHighValue: false,
-        firstSeenAt: Date.now(),
+        // (12 dic 2026) sin fecha: firstSeenAt es lo que el juego, el titulo y la portada usan para "lo nuevo",
+        // y un item silenciado por antiguo no lo es (Spring Fairy y Teapot Hat aparecieron en los stands asi).
+        firstSeenAt: null,
         skippedAsOld: true, // visible en DEBUG_CHECK_IDS: lo vio pero lo silencio el filtro de frescura
       };
       continue;
