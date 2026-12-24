@@ -343,6 +343,13 @@ async function fetchCatalogPage(query, cursor, baseUrl = SEARCH_URL, attempt = 1
   return res.json();
 }
 
+// (24 dic 2026) Senal de "venta de evento": un clasico a la venta solo en la tienda y en experiencias
+// elegidas. Sirve aunque el item no este en la lista de fuera de venta (state.relistPool), que a veces
+// queda incompleta por los 403/429 del endpoint de detalles: asi se perdieron los de 12 Days of Joy.
+function isEventSale(it) {
+  return it?.saleLocationType === "ShopAndExperiencesById";
+}
+
 // Convierte un item crudo de la busqueda del catalogo al formato interno del bot.
 // (10 dic 2026) Se separo de fetchCurrentItems para reusarlo en el radar de re-ventas.
 function normalizeSearchItem(it) {
@@ -414,6 +421,11 @@ function normalizeSearchItem(it) {
     // Fecha limite de venta (null si no tiene). Campo real de la API:
     // "offSaleDeadline".
     offSaleDeadline: it.offSaleDeadline ?? null,
+    // (24 dic 2026) Donde se puede comprar. Los clasicos que Roblox vuelve a vender en un evento
+    // ("12 Days of Joy": Snowman Santa, Crown of Festive Lights, Candy Cane Antlers) vienen con
+    // "ShopAndExperiencesById"; los que siempre estuvieron a la venta (Spring Fairy...) con
+    // "ShopAndAllExperiences" o "ShopOnly". Ver isEventSale.
+    saleLocationType: typeof it.saleLocationType === "string" ? it.saleLocationType : null,
     // Cupo restante para items Limited/LimitedUnique. null = sin cupo
     // fijo o el campo no vino en esta respuesta.
     unitsAvailableForConsumption:
@@ -1276,11 +1288,14 @@ async function tick(preloadedState) {
         const k = state.known[id];
         if (k) {
           if (k.forSale === false && !k.nonAccessory) radarReturning.push(it);
+          // (24 dic 2026) guardado antes sin aviso (no estaba en la lista de fuera de venta) pero es una
+          // venta de evento: se avisa ahora como "vuelve a la venta".
+          else if (k.onSaleAtFirstSight === true && !k.returning && !k.nonAccessory && isEventSale(it)) radarReturning.push(it);
           continue;
         }
         const created = it.createdUtc ? Date.parse(it.createdUtc) : NaN;
         if (Number.isFinite(created) && radarNow - created > RETURNING_MIN_AGE_MS) {
-          if (pool.assets.has(id) || pool.bundles.has(id)) {
+          if (pool.assets.has(id) || pool.bundles.has(id) || isEventSale(it)) {
             radarReturning.push(it);
           } else if (poolReady) {
             // Nunca lo vimos fuera de venta: casi seguro siempre estuvo a la venta. Se guarda sin aviso.
@@ -1911,7 +1926,8 @@ async function tick(preloadedState) {
       const k = state.known[String(it.id)];
       // Los "upcoming" los anuncia el paso 2.6 como lanzamiento, no como vuelta a la venta.
       if (k && isUpcomingCandidate(String(it.id))) return false;
-      return (!k || k.forSale === false) && !notifiedRelistedThisProcess.has(String(it.id));
+      const silentEvent = k?.onSaleAtFirstSight === true && !k.returning && isEventSale(it);
+      return (!k || k.forSale === false || silentEvent) && !notifiedRelistedThisProcess.has(String(it.id));
     })
     .slice(0, RELIST_RADAR_MAX_PER_RUN);
   if (returningPending.length > 0) {
@@ -2019,6 +2035,7 @@ async function tick(preloadedState) {
       delete state.known[id].relistStrikes;
       delete state.known[id].removeStrikes;
       delete state.known[id].skippedAsOld;
+      delete state.known[id].onSaleAtFirstSight;
     }
   }
 
