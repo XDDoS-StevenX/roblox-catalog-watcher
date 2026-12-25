@@ -81,6 +81,25 @@ Apagado por defecto: el nombre se queda en `Sale Place`. Con la variable de GitH
 - `LIVE_TITLE_BASE` cambia el nombre base (por defecto `Sale Place`).
 - Roblox responde 409 mientras el lugar está abierto en Team Create; el bot reintenta en el job siguiente.
 
+## Videos automáticos de sombreros
+
+`videos/` graba un video vertical narrado de cada accesorio importante de Roblox (1.000 Robux o más, o Limited, nuevo o que vuelve a la venta) y lo publica en TikTok y YouTube Shorts con [Buffer](https://buffer.com). Corre en su propio workflow, `Videos de sombreros`: del bot solo lee el estado, así que un fallo aquí no toca la detección ni los avisos.
+
+**No publica nada** hasta que exista el secreto `BUFFER_API_KEY`, la clave de Buffer, que dura un año como máximo. Desde ese momento publica solo.
+
+Variables opcionales:
+
+- `VIDEOS`: con el valor `off` apaga los videos.
+- `VIDEOS_IDIOMAS`: `en,es` (por defecto, dos videos), `en`, `es` o `both` (uno en inglés con los dos subtítulos).
+- `VIDEOS_CUENTA_ES`: usuario de la cuenta en español (por defecto `salearchiveespanol`). Los videos en español van solo a esa cuenta y los demás a las otras.
+
+Cada hora mira si hay algo nuevo, con un máximo de un video cada 20 horas. Antes de publicar vuelve a consultar el catálogo: si cambió el precio, el nombre o la venta, no publica. Un objeto se anota como hecho antes de enviarlo, para no repetirlo nunca, y se deja después de tres intentos fallidos. Lo suyo se guarda en la clave de Upstash `roblox-catalog-watcher:videos`.
+
+- **Probar sin publicar:** Actions > Videos de sombreros > Run workflow, con el número del objeto. El video queda como archivo descargable de esa corrida.
+- **Datos:** el catálogo oficial y, solo si el número y el precio coinciden, las fechas de roblox.fandom.com. Si falta un dato, la historia sigue sin esa frase. Si el modelo 3D es privado, se usa la imagen oficial.
+- **Reglas:** `cd videos && npm install && npm test`.
+- GitHub apaga los horarios de un repositorio público tras 60 días sin cambios; se reactivan en la pestaña Actions.
+
 ## Aviso diario a jugadores
 
 Roblox entrega como mucho un aviso por día por jugador, así que el bot manda uno solo por día (UTC), con el lanzamiento más caro:

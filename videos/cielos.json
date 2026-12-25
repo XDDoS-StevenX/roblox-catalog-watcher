@@ -1,0 +1,21 @@
+{
+  "reglas": [
+    "1. Si el objeto trae efectos que brillan, solo compiten los cielos oscuros, para que se vean.",
+    "2. Suma 30 puntos el cielo cuyo tema aparece en el nombre o la descripción del objeto.",
+    "3. Suma el contraste entre el color principal del objeto (o el de sus efectos) y el del cielo.",
+    "4. Resta 40 puntos el cielo del video anterior, para no repetir. 'winter' es el cielo del mapa de Sale Place: resta 25."
+  ],
+  "cielos": {
+    "broken": { "words": ["cloud", "wing", "angel", "white", "sakura", "flower", "spring"] },
+    "east": { "words": ["sakura", "pink", "heart", "love", "sun", "summer"] },
+    "autumn": { "words": ["leaf", "leaves", "autumn", "gold", "golden", "honey", "crown", "king", "queen"] },
+    "west": { "words": ["cowboy", "west", "sheriff", "wood", "steam", "clockwork", "pirate"] },
+    "winter": { "words": [], "penalty": 25 },
+    "alien": { "dark": true, "words": ["fire", "flame", "burning", "scorched", "ember", "blood", "bloodshot", "dragon", "lava", "demon", "red"] },
+    "oblivion": { "dark": true, "words": ["doom", "skull", "bone", "reaper", "pumpkin", "witch", "zombie", "grave", "poison"] },
+    "nebula": { "dark": true, "words": ["star", "null", "void", "galaxy", "cosmic", "space", "nebula", "moon", "dominus", "federation"] },
+    "night2009": { "dark": true, "words": ["candy", "christmas", "santa", "snow", "snowman", "reindeer", "festive", "gift", "winter", "ice", "frost", "holiday"] },
+    "shiver": { "dark": true, "words": ["ghost", "ghostly", "spirit", "shadow", "sinister", "night", "storm", "thunder"] },
+    "starry": { "dark": true, "words": ["dream", "sleep", "opal", "crystal", "diamond", "sparkle", "sparkling", "magic", "wizard"] }
+  }
+}

@@ -1,0 +1,111 @@
+name: Videos de sombreros
+
+# Aparte del bot a propósito: si algo falla aquí, la detección y los avisos siguen igual.
+# No publica nada hasta que exista el secreto BUFFER_API_KEY. Se apaga con la variable VIDEOS=off (ver README).
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "Número del objeto. Hace un video de prueba y NO lo publica."
+        required: true
+      idiomas:
+        description: "en, es, both, o varios separados por coma"
+        default: "en,es"
+  # Cada cambio en los videos graba uno de prueba, sin claves y sin publicar.
+  pull_request:
+    paths:
+      - "videos/**"
+      - ".github/workflows/videos.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: videos-${{ github.event_name == 'schedule' && 'automatico' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  video:
+    if: github.event_name != 'schedule' || vars.VIDEOS != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: videos
+    env:
+      VIDEO_ID: ${{ inputs.video_id || (github.event_name == 'pull_request' && '74457178768653') || '' }}
+      VIDEOS_IDIOMAS: ${{ inputs.idiomas || vars.VIDEOS_IDIOMAS || 'en,es' }}
+      VIDEOS: ${{ github.event_name == 'schedule' && (vars.VIDEOS || 'on') || 'off' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Probar las reglas
+        if: github.event_name == 'pull_request'
+        run: npm test
+
+      - name: Elegir objeto
+        id: elegir
+        run: node correr.mjs elegir
+        env:
+          UPSTASH_REDIS_REST_URL: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_URL || '' }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_TOKEN || '' }}
+          BUFFER_API_KEY: ${{ github.event_name == 'schedule' && secrets.BUFFER_API_KEY || '' }}
+          VIDEOS_CUENTA_ES: ${{ vars.VIDEOS_CUENTA_ES || 'salearchiveespanol' }}
+
+      # Lo pesado solo se instala cuando hay algo que contar.
+      - uses: actions/setup-python@v5
+        if: steps.elegir.outputs.hay == 'true'
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: videos/requirements.txt
+
+      - name: Guardar la voz entre corridas
+        if: steps.elegir.outputs.hay == 'true'
+        uses: actions/cache@v4
+        with:
+          path: videos/modelo
+          key: kokoro-v1.0-timings-1
+
+      - name: Instalar
+        if: steps.elegir.outputs.hay == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          pip install -q -r requirements.txt
+          mkdir -p modelo && cd modelo
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            [ -f "$f" ] || curl -fsSL --retry 3 -o "$f" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/$f"
+          done
+          sha256sum -c <<'SUMAS'
+          beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a  kokoro-v1.0.onnx
+          bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin
+          SUMAS
+
+      - name: Hacer el video
+        if: steps.elegir.outputs.hay == 'true'
+        run: node correr.mjs hacer
+
+      - name: Guardar copia del video
+        if: steps.elegir.outputs.hay == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: videos/trabajo/*.mp4
+          retention-days: 14
+
+      - name: Publicar con Buffer
+        if: steps.elegir.outputs.hay == 'true'
+        run: node correr.mjs publicar
+        env:
+          UPSTASH_REDIS_REST_URL: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_URL || '' }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_TOKEN || '' }}
+          BUFFER_API_KEY: ${{ github.event_name == 'schedule' && secrets.BUFFER_API_KEY || '' }}
+          VIDEOS_CUENTA_ES: ${{ vars.VIDEOS_CUENTA_ES || 'salearchiveespanol' }}
