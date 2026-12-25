@@ -1,0 +1,13 @@
+{
+  "name": "videos-de-sombreros",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test pruebas.mjs"
+  },
+  "dependencies": {
+    "draco3d": "1.5.9",
+    "playwright": "1.63.0",
+    "three": "0.188.0"
+  }
+}

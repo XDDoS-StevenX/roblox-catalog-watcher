@@ -1,0 +1,372 @@
+"""Script, narration, sound effects and music for one hat, only from the bot's data.
+python3 voz.py datos.json carpeta_modelo carpeta   (after bajar.mjs, same folder)
+
+Every sound here is computed in this file: no recordings, no samples, nobody else's rights."""
+import json
+import sys
+from datetime import date
+from itertools import groupby
+from pathlib import Path
+
+import numpy as np
+import soundfile as sf
+from kokoro_onnx import Kokoro
+from scipy.signal import butter, resample_poly, sosfilt
+
+SR = 24000  # Kokoro
+OUT = 48000
+LONGEST = 25.5  # seconds of voice; beyond that the story loses its less important parts
+SPEEDS = {"af_heart": 1.12, "am_michael": 1.2, "ef_dora": 1.15, "em_alex": 1.15}
+# Narrators by language: one for Limiteds, one for the rest.
+VOICES = {"en": ("am_michael", "af_heart"), "es": ("em_alex", "ef_dora")}
+EN = "\x01"
+ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+def spoken(n):
+    if n < 20:
+        return ONES[n]
+    if n < 100:
+        return TENS[n // 10] + (" " + ONES[n % 10] if n % 10 else "")
+    for size, word in ((1_000_000, "million"), (1000, "thousand"), (100, "hundred")):
+        if n >= size:
+            return f"{spoken(n // size)} {word}" + (" " + spoken(n % size) if n % size else "")
+
+
+def spoken_year(y):
+    return f"twenty {spoken(y - 2000)}" if y >= 2010 else f"two thousand {spoken(y - 2000)}".removesuffix(" zero")
+
+
+def write_script(data, without=()):
+    """Lines of words (shown, said, events that start with the word): a hook, the story, the price, a question, the game.
+    Every claim comes from `item` or `facts` (historia.mjs). A fact that is missing leaves its line out: nothing is made up.
+    `without` leaves out parts of the story when the video would be too long.
+    Each line is written in English and in Spanish; `lang` is the one that is spoken."""
+    item, facts, lang = data["item"], data["facts"], data.get("lang", "en")
+    today, created = date.fromisoformat(data["today"]), date.fromisoformat(item["created"])
+    limited, family, gift = data["kind"] == "limited", facts.get("family"), facts.get("gift")
+    pick = lambda options: options[item["id"] % len(options)]
+    # Roblox type numbers: 8 is a hat, 41 is hair.
+    noun, nombre = {8: ("hat", "sombrero"), 41: ("hair", "peinado")}.get(item.get("type", 8), ("item", "objeto"))
+    lines = []
+
+    def flat(parts):
+        words = []
+        for p in parts:
+            words += [(w, w, []) for w in p.split()] if isinstance(p, str) else p if isinstance(p, list) else [p]
+        return words
+
+    def say(shot, en, es, **extra):
+        """One sentence in both languages. `es` is None for words that only exist in English."""
+        texts = {"en": flat(en), "es": es and flat(es)}
+        if texts[lang]:
+            other = texts["es" if lang == "en" else "en"]
+            lines.append({"shot": shot, "words": texts[lang], "hold": 0, "translation": " ".join(w for w, _, _ in other) if other else "", **extra})
+
+    shown = lambda n: f"{n:,}" if lang == "en" else f"{n:,}".replace(",", ".")
+
+    def price(n, tail="."):
+        return [(f"{n:,}", spoken(n), [{"type": "price", "text": shown(n)}]), (f"Robux{tail}", f"Roebucks{tail}", [{"type": "coin"}])]
+
+    def precio(n, tail="."):
+        exact = [("de", "de", [])] if n % 1_000_000 == 0 else []
+        return [(f"{n:,}".replace(",", "."), str(n), [{"type": "price", "text": shown(n)}]), *exact, (f"Robux{tail}", f"Róbux{tail}", [{"type": "coin"}])]
+
+    year = lambda y, tail="", events=(): (f"{y}{tail}", spoken_year(y) + tail, list(events))
+    stamp = lambda text: [{"type": "stamp", "text": text}]
+    on = lambda word, kind: (word, word, [{"type": kind}])
+    # Names stay in English; EN marks them so the Spanish voice says them in English too.
+    called = lambda text, mark="": [(w, mark + w, [{"type": "name", "text": text.rstrip(".,")}] if i == 0 else []) for i, w in enumerate(text.split())]
+
+    # 1. The hook: the strongest true fact.
+    age = (today - created).days // 365
+    if limited:
+        n = item["quantity"]
+        say("hook", ["There are only" if n <= 1000 else "There are", (f"{n:,}", spoken(n), stamp(shown(n))), "of these on all of Roblox."],
+            ["En todo Roblox solo hay" if n <= 1000 else "En todo Roblox hay", (f"{n:,}".replace(",", "."), str(n), stamp(shown(n))), "como este."])
+    elif facts.get("firstSale") and gift:
+        n = (date.fromisoformat(facts["firstSale"]) - date.fromisoformat(gift["date"])).days // 365
+        say("hook", ["For", (f"{n}", spoken(n), stamp(f"{n} YEARS")), f"years, you could not buy this {noun}."],
+            ["Durante", (f"{n}", str(n), stamp(f"{n} AÑOS")), f"años, nadie pudo comprar este {nombre}."])
+    elif facts.get("lastSale"):
+        y = int(facts["lastSale"][:4])
+        say("hook", [f"The last time you could buy this {noun} was", year(y, ".", stamp(str(y)))],
+            [f"La última vez que vendieron este {nombre} fue en", (f"{y}.", f"{y}.", stamp(str(y)))])
+    elif data["kind"] == "returning" and age >= 2:
+        say("hook", [f"This {noun} is", (f"{age}", spoken(age), stamp(str(created.year))), "years old, and it's on sale right now."],
+            [f"Este {nombre} tiene", (f"{age}", str(age), stamp(str(created.year))), "años, y está a la venta ahora mismo."])
+    elif noun == "hair":
+        say("hook", ["Roblox just dropped new hair."], ["Roblox acaba de sacar un peinado nuevo."])
+    else:
+        say("hook", [pick([f"Roblox just dropped a new {noun}.", f"Stop. There is a new {noun} on Roblox."])],
+            [pick([f"Roblox acaba de sacar un {nombre} nuevo.", f"Espera. Hay un {nombre} nuevo en Roblox."])])
+
+    # 2. What it is and where it comes from.
+    say("item", ["It's called", called(item["name"] + ".")], ["Se llama", called(item["name"] + ".", EN)])
+    if gift:
+        y = int(gift["date"][:4])
+        say("origin" if gift.get("id") else "item", ["Back in", year(y, ","), "it was hidden inside a gift."], ["En", (f"{y},", f"{y},", []), "venía escondido dentro de un regalo."])
+        if facts.get("firstSale"):
+            say("reveal", [on("This", "open"), "week, Roblox put it on sale for the first time."], [on("Esta", "open"), "semana, Roblox lo puso a la venta por primera vez."])
+        else:
+            say("reveal", [on("And", "open"), "now, it's on sale."], [on("Y", "open"), "ahora está a la venta."])
+    elif facts.get("quote") and "quote" not in without:
+        # Roblox's own words, labeled as such on screen. Roblox only wrote them in English.
+        quote = facts["quote"]
+        if "quote end" in without and (end := max(quote.rfind(m, 0, -1) for m in ".?!")) > 0:
+            quote = quote[: end + 1]
+        first, *rest = quote.split()
+        say("quote", [(first, first, [{"type": "dark"}, {"type": "name", "text": "Roblox's description"}]), " ".join(rest)], None, pause=0.3)
+    if family and not gift and "family" not in without:
+        y, gap = family["year"], created.year - family["year"]
+        say("origin", ["Its family started in", year(y, ","), "with", called(family["name"] + ".")], ["Su familia empezó en", (f"{y},", f"{y},", []), "con", called(family["name"] + ".", EN)])
+        say("effect", [(f"{gap}", spoken(gap), [{"type": "shine"}]), "years later, this one showed up."], [(f"{gap}", str(gap), [{"type": "shine"}]), "años después, apareció este."])
+
+    # 3. The price.
+    if limited:
+        now, before = item["lowestPrice"], item["price"]
+        # A long original price is only shown, crossed out; a short one is also said.
+        if before and before != now and len(spoken(before).split()) <= 3:
+            say("price", ["It came out for", price(before)], ["Salió a", precio(before)], hold=1)
+            say("change", ["Now, the cheapest one is", price(now)], ["Ahora, el más barato cuesta", precio(now)])
+        else:
+            tag, etiqueta = price(now), precio(now)
+            if before and before != now:
+                for words in (tag, etiqueta):
+                    words[0][2].insert(0, {"type": "price", "text": shown(before), "early": 0.05})
+            say("change", ["Right now, the cheapest one costs", tag], ["Ahora mismo, el más barato cuesta", etiqueta])
+    else:
+        say("price", ["The price?", price(item["price"])], ["¿El precio?", precio(item["price"])])
+
+    # 4. The question, with the item on a character, and the game only at the end.
+    if limited:
+        say("ask", ["Would you pay that,", on("or", "spin"), "is it too much?"], ["¿Pagarías eso,", on("o", "spin"), "es demasiado?"], tail=1.0)
+    else:
+        say("ask", ["Would you buy it,", on("or", "spin"), "just try it on?"], ["¿Lo comprarías,", on("o", "spin"), "solo te lo probarías?"], tail=1.0)
+    say("game", [on("Search", "search"), on("Sale", "typing"), "Place to see new hats as they drop, and try them on free."],
+        [on("Busca", "search"), ("Sale", EN + "Sale", [{"type": "typing"}]), ("Place", EN + "Place", []), "para enterarte de los sombreros nuevos y probártelos gratis."])
+    return lines
+
+
+def phonemes(kokoro, said, lang):
+    """What the voice says. In Spanish, names marked with EN keep their English sounds."""
+    if lang == "en":
+        return kokoro.tokenizer.phonemize(" ".join(said), "en-us")
+    parts = [(mark, " ".join(w.removeprefix(EN) for w in words)) for mark, words in groupby(said, lambda w: w.startswith(EN))]
+    return " ".join(kokoro.tokenizer.phonemize(text, "en-us" if mark else "es-419") for mark, text in parts)
+
+
+def narrate(kokoro, voice, lines, speed, lang):
+    """Speak each line and time every shown word from the phoneme timings."""
+    audio, clock = [], 0.0
+    for line in lines:
+        said = [s for _, s, _ in line["words"]]
+        sound, sr, timings = kokoro.create_timed(phonemes(kokoro, said, lang), voice=voice, speed=speed, is_phonemes=True, clause_pause=0.04, sentence_pause=line.pop("pause", 0.12))
+        assert sr == SR and timings
+        groups, now = [], []
+        for t in timings:
+            if t.phoneme == " ":
+                if now:
+                    groups.append(now)
+                now = []
+            else:
+                now.append(t)
+        if now:
+            groups.append(now)
+        # Groups spoken up to each word. espeak joins some short words ("in the"): those share one group.
+        upto = [0] + [len(phonemes(kokoro, said[: k + 1], lang).split()) for k in range(len(said))]
+        scale = len(groups) / upto[-1]
+        edges = [groups[min(len(groups) - 1, round(n * scale))][0].start if n < upto[-1] else groups[-1][-1].end for n in upto]
+        k = 0
+        while k < len(said):
+            last = k
+            while last + 1 < len(said) and edges[last + 1] <= edges[k]:
+                last += 1
+            total = sum(map(len, said[k : last + 1]))
+            start, end = edges[k], edges[last + 1]
+            for j in range(k, last + 1):
+                edges[j] = start + (end - start) * sum(map(len, said[k:j])) / total
+            k = last + 1
+        spans = [(a, max(a + 0.05, b)) for a, b in zip(edges, edges[1:])]
+        line["start"] = clock
+        line["words"] = [{"text": w, "start": clock + a, "end": clock + b, "events": e} for (w, _, e), (a, b) in zip(line["words"], spans)]
+        sound = np.concatenate([sound, np.zeros(int(line.pop("tail", 0) * SR))])
+        audio.append(sound)
+        clock += len(sound) / SR
+        line["end"] = clock
+    return np.concatenate(audio), lines
+
+
+def place_events(lines):
+    """Absolute times for everything that happens on screen and is heard."""
+    events = [{"type": "land", "time": 0.35}]
+    for i, line in enumerate(lines):
+        until = lines[min(i + line.pop("hold"), len(lines) - 1)]["end"]
+        for word in line["words"]:
+            for e in word.pop("events"):
+                if e["type"] == "typing":
+                    typed = [word["start"] + 0.07 * k for k in range(len("Sale Place"))]
+                    events += [{"type": "type", "time": t} for t in typed] + [{"type": "found", "time": typed[-1] + 0.25}]
+                else:
+                    events.append({**e, "time": word["start"] - e.pop("early", 0), "until": until})
+    return sorted(events, key=lambda e: e["time"])
+
+
+# ---------- Sounds, all computed ----------
+noise = np.random.default_rng(7)
+clock = lambda length: np.arange(int(length * OUT)) / OUT
+
+
+def band(x, low, high):
+    return sosfilt(butter(2, [low, high], "bandpass", fs=OUT, output="sos"), x)
+
+
+def bell(freq, length, partials=((1, 1), (2.76, 0.5), (5.4, 0.25), (8.9, 0.12))):
+    x = clock(length)
+    return sum(g * np.sin(2 * np.pi * freq * p * x) * np.exp(-x * (3 + 2 * p) / length) for p, g in partials) * np.minimum(1, x / 0.001)
+
+
+def layer(*parts):
+    out = np.zeros(max(int(at * OUT) + len(x) for at, x in parts))
+    for at, x in parts:
+        out[int(at * OUT) : int(at * OUT) + len(x)] += x
+    return out
+
+
+def whoosh(length=0.45):
+    x = clock(length)
+    air = noise.normal(size=len(x))
+    k = x / length
+    return (band(air, 300, 1200) * (1 - k) + band(air, 900, 4500) * k) * np.sin(np.pi * k ** 1.6) ** 2
+
+
+def thump():
+    x = clock(0.3)
+    return np.sin(2 * np.pi * (55 * x + 5 * (1 - np.exp(-x * 30)))) * np.exp(-x * 14) + 0.25 * band(noise.normal(size=len(x)), 200, 2500) * np.exp(-x * 60)
+
+
+def cash():
+    """Old cash register: the lever, the drawer, the bell and coins falling."""
+    x = clock(0.05)
+    click = band(noise.normal(size=len(x)), 1500, 7000) * np.exp(-x * 120)
+    coins = [(0.2 + 0.055 * k + 0.03 * noise.random(), bell(3200 + 2600 * noise.random(), 0.22) * (0.34 - 0.03 * k)) for k in range(9)]
+    return layer((0, click), (0.07, click * 0.8), (0.09, bell(2093, 0.9) * 0.8), (0.12, bell(2637, 1.0) * 0.8), *coins)
+
+
+def shine():
+    return layer(*[(0.055 * k, bell(f, 0.8, ((1, 1), (2, 0.25))) * 0.5) for k, f in enumerate((1047, 1319, 1568, 2093, 2637, 3136))])
+
+
+def rise():
+    return layer(*[(0.08 * k, bell(f, 0.35, ((1, 1), (2, 0.4), (3, 0.2))) * 0.6) for k, f in enumerate((523, 659, 784, 1047))])
+
+
+def key():
+    x = clock(0.04)
+    return band(noise.normal(size=len(x)), 1800, 6000) * np.exp(-x * 160) + 0.3 * np.sin(2 * np.pi * 300 * x) * np.exp(-x * 120)
+
+
+def deep():
+    """Low swell under the item's own words."""
+    x = clock(3.5)
+    return sum(np.sin(2 * np.pi * f * x) for f in (55, 55.4, 82.5, 110.6)) * np.sin(np.pi * np.minimum(1, x / 3.5)) ** 0.7
+
+
+def unwrap():
+    x = clock(0.35)
+    paper = band(noise.normal(size=len(x)), 1200, 8000) * np.exp(-x * 9) * (0.4 + 0.6 * (np.sin(2 * np.pi * 23 * x) > 0))
+    return layer((0, paper * 0.7), (0.05, thump() * 0.8), (0.12, shine() * 0.9))
+
+
+# Event: (sound, loudness next to a voice that peaks at 0.9, seconds it starts before the event)
+SOUNDS = {
+    "land": (lambda: layer((0, whoosh() * 0.6), (0.35, thump())), 0.55, 0.35),
+    "stamp": (lambda: layer((0, thump()), (0.02, bell(880, 0.7) * 0.35)), 0.5, 0),
+    "dark": (deep, 0.3, 0.2),
+    "open": (unwrap, 0.5, 0.05),
+    "coin": (cash, 0.42, 0.05),
+    "up": (rise, 0.32, 0),
+    "shine": (shine, 0.3, 0),
+    "spin": (whoosh, 0.28, 0.05),
+    "search": (whoosh, 0.18, 0),
+    "type": (key, 0.22, 0),
+    "found": (lambda: layer((0, bell(1319, 0.5) * 0.7), (0.1, bell(1976, 0.8))), 0.32, 0),
+}
+
+
+def effects(events, seconds):
+    out = np.zeros(int((seconds + 3) * OUT))
+    for e in events:
+        if e["type"] in SOUNDS:
+            make, gain, early = SOUNDS[e["type"]]
+            x = make()
+            i = max(0, int((e["time"] - early) * OUT))
+            out[i : i + len(x)] += x / np.abs(x).max() * gain
+    return out[: int(seconds * OUT)]
+
+
+def music(seconds, seed):
+    """Dreamy chords, a music box and a soft beat. Key and tempo change from one hat to the next."""
+    out = np.zeros(int((seconds + 6) * OUT))
+    beat = 60 / (84 + 4 * (seed % 5))
+    key_shift = 2 ** ((seed % 7 - 3) / 12)
+
+    def add(at, x, gain):
+        i = int(at * OUT)
+        out[i : i + len(x)] += x[: len(out) - i] * gain
+
+    chords = [(220.0, 261.63, 329.63, 392.0), (174.61, 220.0, 261.63, 329.63), (130.81, 196.0, 246.94, 329.63), (196.0, 246.94, 293.66, 440.0)]
+    kick, tick = thump(), key()
+    pattern = [(0, 2, 1, 3, 2, 1, 3, 2), (3, 1, 2, 0, 3, 2, 1, 2), (0, 1, 2, 3, 2, 3, 1, 2)][seed % 3]
+    for b in range(int(seconds / (4 * beat)) + 1):
+        at, chord = b * 4 * beat, [f * key_shift for f in chords[b % 4]]
+        x = clock(4 * beat + 0.8)
+        swell = np.minimum(1, x / 0.6) * np.minimum(1, (x[-1] - x) / 0.8)
+        for f in chord:
+            add(at, sum(np.sin(2 * np.pi * f * d * x) for d in (0.5, 0.5015, 1, 1.003)) * swell, 0.045)
+        for step, note in enumerate(pattern):
+            add(at + step * beat / 2, bell(chord[note] * 2, 0.9, ((1, 1), (2, 0.3), (4, 0.1))), 0.13)
+        for q in range(4):
+            if q % 2 == 0:
+                add(at + q * beat, kick, 0.5)
+            add(at + (q + 0.5) * beat, tick, 0.12)
+    return out[: int(seconds * OUT)]
+
+
+def main():
+    data_file, model, folder = sys.argv[1:4]
+    folder = Path(folder)
+    data = json.loads(Path(data_file).read_text())
+    lang = data.get("lang", "en")
+    voice = VOICES[lang][data["kind"] != "limited"]
+    kokoro = Kokoro(f"{model}/kokoro-v1.0.onnx", f"{model}/voices-v1.0.bin")
+    for without in ((), ("quote end",), ("quote",), ("quote", "family")):
+        speech, lines = narrate(kokoro, voice, write_script(data, without), SPEEDS[voice], lang)
+        if len(speech) / SR <= LONGEST:
+            break
+    speech = np.concatenate([speech, np.zeros(int(0.7 * SR))])
+    # Start on the first word: no silence before the hook.
+    lead = max(0.0, lines[0]["words"][0]["start"] - 0.05)
+    speech = speech[int(lead * SR) :]
+    for line in lines:
+        for part in [line, *line["words"]]:
+            part["start"], part["end"] = max(0.0, part["start"] - lead), part["end"] - lead
+    seconds = len(speech) / SR
+    lines[-1]["end"] = seconds
+    events = place_events(lines)
+    spoken_track = resample_poly(speech / np.abs(speech).max() * 0.9, OUT // SR, 1)
+    back = music(seconds, data["item"]["id"])
+    fade = int(0.8 * OUT)
+    back[-fade:] *= np.linspace(1, 0, fade)
+    n = min(len(spoken_track), len(back))
+    mix = spoken_track[:n] + effects(events, seconds)[:n] + back[:n] / np.abs(back).max() * 0.15
+    sf.write(folder / "audio.wav", mix / np.abs(mix).max() * 0.95, OUT)
+    sf.write(folder / "voz.wav", speech, SR)
+    script = {"seconds": seconds, "voice": voice, "lang": lang, "subtitles": data.get("subtitles", "one"), "item": data["item"], "facts": data["facts"], "lastSky": data.get("lastSky"), "character": data.get("character"), "lines": lines, "events": events}
+    (folder / "guion.json").write_text(json.dumps(script, indent=1))
+    print(f"{seconds:.1f} s, {voice}:", " ".join(w["text"] for l in lines for w in l["words"]))
+
+
+if __name__ == "__main__":
+    main()

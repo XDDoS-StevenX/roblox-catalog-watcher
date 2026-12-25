@@ -81,6 +81,27 @@ El bot (encendido por defecto; se apaga con la variable de GitHub `LIVE_TITLE=of
 - `LIVE_TITLE_BASE` cambia el nombre base (por defecto `Sale Place`).
 - Roblox responde 409 mientras el lugar está abierto en Team Create; el bot reintenta en el job siguiente.
 
+## Videos automáticos de sombreros
+
+`videos/` graba un video vertical narrado de cada accesorio importante de Roblox (1.000 Robux o más, o Limited, nuevo o que vuelve a la venta) y lo publica en TikTok y YouTube Shorts con [Buffer](https://buffer.com). Corre en su propio workflow, `Videos de sombreros`: del bot solo lee el estado, así que un fallo aquí no toca la detección ni los avisos.
+
+**Está apagado** hasta que existan las dos cosas:
+
+- Secreto `BUFFER_API_KEY`: la clave de Buffer. Dura un año como máximo.
+- Variable `VIDEOS` con el valor `on`.
+
+Variables opcionales:
+
+- `VIDEOS_IDIOMAS`: `en` (por defecto), `es`, `en,es` (dos videos) o `both` (uno en inglés con los dos subtítulos).
+- `VIDEOS_CUENTA_ES`: usuario de la cuenta en español. Los videos en español van solo a esa cuenta y los demás a las otras.
+
+Cada hora mira si hay algo nuevo, con un máximo de un video cada 20 horas. Antes de publicar vuelve a consultar el catálogo: si cambió el precio, el nombre o la venta, no publica. Un objeto se anota como hecho antes de enviarlo, para no repetirlo nunca, y se deja después de tres intentos fallidos. Lo suyo se guarda en la clave de Upstash `roblox-catalog-watcher:videos`.
+
+- **Probar sin publicar:** Actions > Videos de sombreros > Run workflow, con el número del objeto. El video queda como archivo descargable de esa corrida.
+- **Datos:** el catálogo oficial y, solo si el número y el precio coinciden, las fechas de roblox.fandom.com. Si falta un dato, la historia sigue sin esa frase. Si el modelo 3D es privado, se usa la imagen oficial.
+- **Reglas:** `cd videos && npm install && npm test`.
+- GitHub apaga los horarios de un repositorio público tras 60 días sin cambios; se reactivan en la pestaña Actions.
+
 ## Notas
 
 - La API publica de `catalog.roblox.com` no requiere API key para
