@@ -33,7 +33,7 @@ async function elegir() {
   await mkdir(trabajo, { recursive: true });
   const manual = (process.env.VIDEO_ID ?? "").trim();
   if (!manual && !(process.env.VIDEOS === "on" && process.env.BUFFER_API_KEY && REDIS)) {
-    return console.log("Apagado: falta la variable VIDEOS=on, el secreto BUFFER_API_KEY o Upstash.");
+    return console.log("Apagado: falta el secreto BUFFER_API_KEY o Upstash, o la variable VIDEOS es off.");
   }
   if (manual && !/^\d+$/.test(manual)) throw new Error("VIDEO_ID debe ser el número del objeto.");
   const videos = !manual ? await cargar(ESTADO_VIDEOS) : {};
@@ -114,8 +114,10 @@ async function mandar() {
   if (motivos.length) throw new Error(`No se publica: ${motivos.join(", ")}.`);
   const todos = await canales(process.env.VIDEOS_CUENTA_ES), envios = [];
   for (const version of hechas) {
+    // Si no aparece la cuenta de un idioma, su nombre pudo cambiar y su video acabaría en la otra: mejor no publicar nada.
+    if (!todos.some((c) => c.lang === version.lang)) throw new Error(`En Buffer no aparece la cuenta para la versión "${version.nombre}". Cuentas: ${todos.map((c) => c.name).join(", ") || "ninguna"}.`);
     const suyos = todos.filter((c) => c.lang === version.lang && !c.isDisconnected && !c.isLocked);
-    if (!suyos.length) console.log(`::warning::No hay ninguna cuenta conectada en Buffer para la versión "${version.nombre}".`);
+    if (!suyos.length) console.log(`::warning::Hay que reconectar en Buffer la cuenta para la versión "${version.nombre}".`);
     envios.push(...suyos.map((canal) => ({ canal, version })));
   }
   for (const c of todos.filter((x) => x.isDisconnected || x.isLocked)) console.log(`::warning::La cuenta ${c.service} hay que reconectarla en Buffer.`);

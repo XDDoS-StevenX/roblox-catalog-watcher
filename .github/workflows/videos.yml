@@ -1,7 +1,7 @@
 name: Videos de sombreros
 
 # Aparte del bot a propósito: si algo falla aquí, la detección y los avisos siguen igual.
-# Apagado hasta que existan la variable VIDEOS=on y el secreto BUFFER_API_KEY (ver README).
+# No publica nada hasta que exista el secreto BUFFER_API_KEY. Se apaga con la variable VIDEOS=off (ver README).
 on:
   schedule:
     - cron: "17 * * * *"
@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   video:
-    if: github.event_name != 'schedule' || vars.VIDEOS == 'on'
+    if: github.event_name != 'schedule' || vars.VIDEOS != 'off'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -37,7 +37,7 @@ jobs:
     env:
       VIDEO_ID: ${{ inputs.video_id || (github.event_name == 'pull_request' && '74457178768653') || '' }}
       VIDEOS_IDIOMAS: ${{ inputs.idiomas || vars.VIDEOS_IDIOMAS || 'en,es' }}
-      VIDEOS: ${{ github.event_name == 'schedule' && vars.VIDEOS || 'off' }}
+      VIDEOS: ${{ github.event_name == 'schedule' && (vars.VIDEOS || 'on') || 'off' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -56,7 +56,7 @@ jobs:
           UPSTASH_REDIS_REST_URL: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_URL || '' }}
           UPSTASH_REDIS_REST_TOKEN: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_TOKEN || '' }}
           BUFFER_API_KEY: ${{ github.event_name == 'schedule' && secrets.BUFFER_API_KEY || '' }}
-          VIDEOS_CUENTA_ES: ${{ vars.VIDEOS_CUENTA_ES }}
+          VIDEOS_CUENTA_ES: ${{ vars.VIDEOS_CUENTA_ES || 'salearchiveespanol' }}
 
       # Lo pesado solo se instala cuando hay algo que contar.
       - uses: actions/setup-python@v5
@@ -108,4 +108,4 @@ jobs:
           UPSTASH_REDIS_REST_URL: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_URL || '' }}
           UPSTASH_REDIS_REST_TOKEN: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_TOKEN || '' }}
           BUFFER_API_KEY: ${{ github.event_name == 'schedule' && secrets.BUFFER_API_KEY || '' }}
-          VIDEOS_CUENTA_ES: ${{ vars.VIDEOS_CUENTA_ES }}
+          VIDEOS_CUENTA_ES: ${{ vars.VIDEOS_CUENTA_ES || 'salearchiveespanol' }}

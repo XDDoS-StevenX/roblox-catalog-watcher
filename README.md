@@ -85,15 +85,13 @@ El bot (encendido por defecto; se apaga con la variable de GitHub `LIVE_TITLE=of
 
 `videos/` graba un video vertical narrado de cada accesorio importante de Roblox (1.000 Robux o más, o Limited, nuevo o que vuelve a la venta) y lo publica en TikTok y YouTube Shorts con [Buffer](https://buffer.com). Corre en su propio workflow, `Videos de sombreros`: del bot solo lee el estado, así que un fallo aquí no toca la detección ni los avisos.
 
-**Está apagado** hasta que existan las dos cosas:
-
-- Secreto `BUFFER_API_KEY`: la clave de Buffer. Dura un año como máximo.
-- Variable `VIDEOS` con el valor `on`.
+**No publica nada** hasta que exista el secreto `BUFFER_API_KEY`, la clave de Buffer, que dura un año como máximo. Desde ese momento publica solo.
 
 Variables opcionales:
 
+- `VIDEOS`: con el valor `off` apaga los videos.
 - `VIDEOS_IDIOMAS`: `en,es` (por defecto, dos videos), `en`, `es` o `both` (uno en inglés con los dos subtítulos).
-- `VIDEOS_CUENTA_ES`: usuario de la cuenta en español, obligatoria si se publica en los dos idiomas. Los videos en español van solo a esa cuenta y los demás a las otras.
+- `VIDEOS_CUENTA_ES`: usuario de la cuenta en español (por defecto `salearchiveespanol`). Los videos en español van solo a esa cuenta y los demás a las otras.
 
 Cada hora mira si hay algo nuevo, con un máximo de un video cada 20 horas. Antes de publicar vuelve a consultar el catálogo: si cambió el precio, el nombre o la venta, no publica. Un objeto se anota como hecho antes de enviarlo, para no repetirlo nunca, y se deja después de tres intentos fallidos. Lo suyo se guarda en la clave de Upstash `roblox-catalog-watcher:videos`.
 
