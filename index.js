@@ -4,7 +4,7 @@ import path from "node:path";
 import http from "node:http";
 import { checkNews } from "./news-watcher.js";
 import { dailyMediaEnabled, thumbnailItemFlags, updateDailyMedia } from "./thumbnail-updater.js";
-import { liveTitleEnabled, updateLiveTitle } from "./title-updater.js";
+import { updateLiveTitle } from "./title-updater.js";
 import { pickDropAlert } from "./drop-alerts.js";
 import { oauthConfigured, getAccessToken, keepOAuthAlive } from "./roblox-oauth.js";
 
@@ -2298,24 +2298,22 @@ async function main() {
       });
     }
 
-    // Título en vivo: "Sale Place [3 NEW ITEMS]" mientras haya novedades de las últimas 24 h.
-    if (liveTitleEnabled()) {
-      try {
-        await updateLiveTitle(state, {
-          apiKey: process.env.ROBLOX_PLACE_API_KEY || ROBLOX_API_KEY,
-          getAuthHeaders: oauthConfigured()
-            ? async () => ({ Authorization: `Bearer ${await getAccessToken()}` })
-            : undefined,
-          universeId: UNIVERSE_ID,
-          save: () => saveState(state),
-          isAccessory: isAvatarAccessory,
-        });
-      } catch (err) {
-        console.error("[Title]", err.message);
-      }
-      if (oauthConfigured()) {
-        await keepOAuthAlive().catch((err) => console.error("[OAuth]", err.message));
-      }
+    // Título en vivo, apagado por defecto: apagado solo devuelve el nombre a "Sale Place" (ver title-updater.js).
+    try {
+      await updateLiveTitle(state, {
+        apiKey: process.env.ROBLOX_PLACE_API_KEY || ROBLOX_API_KEY,
+        getAuthHeaders: oauthConfigured()
+          ? async () => ({ Authorization: `Bearer ${await getAccessToken()}` })
+          : undefined,
+        universeId: UNIVERSE_ID,
+        save: () => saveState(state),
+        isAccessory: isAvatarAccessory,
+      });
+    } catch (err) {
+      console.error("[Title]", err.message);
+    }
+    if (oauthConfigured()) {
+      await keepOAuthAlive().catch((err) => console.error("[OAuth]", err.message));
     }
     return;
   }
