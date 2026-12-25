@@ -81,6 +81,16 @@ El bot (encendido por defecto; se apaga con la variable de GitHub `LIVE_TITLE=of
 - `LIVE_TITLE_BASE` cambia el nombre base (por defecto `Sale Place`).
 - Roblox responde 409 mientras el lugar está abierto en Team Create; el bot reintenta en el job siguiente.
 
+## Aviso diario a jugadores
+
+Roblox entrega como mucho un aviso por día por jugador, así que el bot manda uno solo por día (UTC), con el lanzamiento más caro:
+
+- R$ 10.000 o más: sale en el acto.
+- De R$ 1.000 a R$ 9.999: espera 15 minutos por si llega algo mejor.
+- Menos de R$ 1.000: espera 60 minutos.
+
+Los tiempos y precios están al principio de `drop-alerts.js`.
+
 ## Notas
 
 - La API publica de `catalog.roblox.com` no requiere API key para

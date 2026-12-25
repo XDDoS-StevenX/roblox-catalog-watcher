@@ -5,6 +5,7 @@ import http from "node:http";
 import { checkNews } from "./news-watcher.js";
 import { dailyMediaEnabled, thumbnailItemFlags, updateDailyMedia } from "./thumbnail-updater.js";
 import { liveTitleEnabled, updateLiveTitle } from "./title-updater.js";
+import { pickDropAlert } from "./drop-alerts.js";
 import { oauthConfigured, getAccessToken, keepOAuthAlive } from "./roblox-oauth.js";
 
 const {
@@ -1050,8 +1051,8 @@ async function notifyRoblox(payload) {
 // ---------- Avisos de lanzamientos (Experience Notifications, 15 nov 2026) ----------
 // El bot es el UNICO que manda estos avisos (el juego ya no): ve todos los lanzamientos, haya o no
 // gente jugando. Roblox entrega como mucho 1 aviso por dia por jugador de este juego, solo a mayores
-// de 13 que dieron permiso; por eso se manda una sola tanda por dia (UTC) con el item mas caro de la
-// primera corrida del dia que tenga lanzamientos.
+// de 13 que dieron permiso; por eso se manda una sola tanda por dia (UTC). Que item la recibe y cuanto
+// espera uno menor se decide en drop-alerts.js.
 const DROP_NOTIFY_STORE = "DropNotifySubs_v1";
 const DROP_NOTIFY_MAX_PER_RUN = 5000;
 
@@ -1102,15 +1103,12 @@ async function sendDropNotification(userId, item) {
   return res.status;
 }
 
-// candidates: [{ id, name, price, itemType }] lanzamientos de pago de esta corrida
+// candidates: [{ id, name, price, itemType }] lanzamientos de pago de esta corrida (puede venir vacio: tambien
+// hay que revisar los que estaban esperando)
 async function sendDropAlerts(state, candidates) {
-  if (!DROP_NOTIFY_MESSAGE_ID || candidates.length === 0) return;
-  const today = new Date().toISOString().slice(0, 10);
-  if (state.dropAlertLastDay === today) {
-    console.log(`Avisos de lanzamiento: ya se mando la tanda de hoy (${today}), se salta`);
-    return;
-  }
-  const best = [...candidates].sort((a, b) => (b.price ?? 0) - (a.price ?? 0))[0];
+  if (!DROP_NOTIFY_MESSAGE_ID) return;
+  const best = pickDropAlert(state, candidates);
+  if (!best) return;
   let subscribers;
   try {
     subscribers = await listDropSubscribers();
@@ -1120,8 +1118,10 @@ async function sendDropAlerts(state, candidates) {
   }
   if (subscribers.length === 0) {
     console.log("Avisos de lanzamiento: nadie suscrito todavia");
+    state.dropAlertPending = [];
     return;
   }
+  const today = new Date().toISOString().slice(0, 10);
   let sent = 0;
   let failed = 0;
   for (const userId of subscribers.slice(0, DROP_NOTIFY_MAX_PER_RUN)) {
@@ -1141,6 +1141,7 @@ async function sendDropAlerts(state, candidates) {
     await sleep(60);
   }
   state.dropAlertLastDay = today;
+  state.dropAlertPending = [];
   console.log(
     `Avisos de lanzamiento: "${best.name}" (R$ ${best.price}) a ${subscribers.length} suscriptor(es): ${sent} aceptados, ${failed} rechazados`
   );
@@ -2153,10 +2154,10 @@ async function tick(preloadedState) {
   }
 
   // (15 nov 2026) Avisos de Roblox a los suscriptores, despues del juego y de Discord.
-  if (dropAlerts.length > 0) {
-    await sendDropAlerts(state, dropAlerts);
-    await saveState(state);
-  }
+  // Se llama siempre: un lanzamiento menor puede llevar minutos esperando su turno.
+  const alertsBefore = JSON.stringify([state.dropAlertLastDay, state.dropAlertPending]);
+  await sendDropAlerts(state, dropAlerts);
+  if (JSON.stringify([state.dropAlertLastDay, state.dropAlertPending]) !== alertsBefore) await saveState(state);
 }
 
 // ---------- Estado del loop (para el endpoint de status/health-check) ----------
