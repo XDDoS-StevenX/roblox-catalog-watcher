@@ -74,12 +74,22 @@ token de solo lectura.
 
 ## Título en vivo
 
-El bot (encendido por defecto; se apaga con la variable de GitHub `LIVE_TITLE=off`) cambia el nombre del juego a `Sale Place [3 NEW ITEMS]` mientras haya accesorios nuevos de las últimas 24 horas, y lo devuelve a `Sale Place` cuando no queda ninguno. Cambia como mucho una vez cada 30 minutos.
+Apagado por defecto: el nombre se queda en `Sale Place`. Con la variable de GitHub `LIVE_TITLE=on`, el bot cambia el nombre del juego a `Sale Place [3 NEW ITEMS]` mientras haya accesorios nuevos de las últimas 24 horas, y lo devuelve a `Sale Place` cuando no queda ninguno. Cambia como mucho una vez cada 30 minutos.
 
 - La API key `ROBLOX_API_KEY` necesita el permiso **universe.place:write** sobre el juego (Creator Dashboard > Open Cloud > API Keys).
 - `LIVE_TITLE_DRY_RUN=true` solo escribe en el log el nombre que pondría.
 - `LIVE_TITLE_BASE` cambia el nombre base (por defecto `Sale Place`).
 - Roblox responde 409 mientras el lugar está abierto en Team Create; el bot reintenta en el job siguiente.
+
+## Aviso diario a jugadores
+
+Roblox entrega como mucho un aviso por día por jugador, así que el bot manda uno solo por día (UTC), con el lanzamiento más caro:
+
+- R$ 10.000 o más: sale en el acto.
+- De R$ 1.000 a R$ 9.999: espera 15 minutos por si llega algo mejor.
+- Menos de R$ 1.000: espera 60 minutos.
+
+Los tiempos y precios están al principio de `drop-alerts.js`.
 
 ## Notas
 
