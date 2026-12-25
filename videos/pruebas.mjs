@@ -38,6 +38,8 @@ test("como mucho un video al día", () => {
   assert.equal(tocaVideo({}, ahora), true);
   assert.equal(tocaVideo({ ultimo: hace(5) }, ahora), false);
   assert.equal(tocaVideo({ ultimo: hace(21) }, ahora), true);
+  assert.equal(tocaVideo({ intento: hace(0.5) }, ahora), false);
+  assert.equal(tocaVideo({ intento: hace(1) }, ahora), true);
 });
 
 test("clasifica con el catálogo en vivo", () => {

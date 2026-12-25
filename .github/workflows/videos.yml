@@ -3,6 +3,11 @@ name: Videos de sombreros
 # Aparte del bot a propósito: si algo falla aquí, la detección y los avisos siguen igual.
 # No publica nada hasta que exista el secreto BUFFER_API_KEY. Se apaga con la variable VIDEOS=off (ver README).
 on:
+  # GitHub lanza los horarios con horas de atraso o se los salta. El bot sí corre cada 2 minutos, así que cada
+  # 10 corridas suyas se mira si toca un video. El horario queda de respaldo.
+  workflow_run:
+    workflows: ["Catalog Watcher Tick"]
+    types: [completed]
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
@@ -23,12 +28,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: videos-${{ github.event_name == 'schedule' && 'automatico' || github.run_id }}
+  group: videos-${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && 'automatico' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   video:
-    if: github.event_name != 'schedule' || vars.VIDEOS != 'off'
+    if: >-
+      (github.event_name != 'workflow_run' || endsWith(github.event.workflow_run.run_number, '0')) &&
+      (!(github.event_name == 'schedule' || github.event_name == 'workflow_run') || vars.VIDEOS != 'off')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -37,7 +44,7 @@ jobs:
     env:
       VIDEO_ID: ${{ inputs.video_id || (github.event_name == 'pull_request' && '74457178768653') || '' }}
       VIDEOS_IDIOMAS: ${{ inputs.idiomas || vars.VIDEOS_IDIOMAS || 'en,es' }}
-      VIDEOS: ${{ github.event_name == 'schedule' && (vars.VIDEOS || 'on') || 'off' }}
+      VIDEOS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && (vars.VIDEOS || 'on') || 'off' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -53,9 +60,9 @@ jobs:
         id: elegir
         run: node correr.mjs elegir
         env:
-          UPSTASH_REDIS_REST_URL: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_URL || '' }}
-          UPSTASH_REDIS_REST_TOKEN: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_TOKEN || '' }}
-          BUFFER_API_KEY: ${{ github.event_name == 'schedule' && secrets.BUFFER_API_KEY || '' }}
+          UPSTASH_REDIS_REST_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && secrets.UPSTASH_REDIS_REST_URL || '' }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && secrets.UPSTASH_REDIS_REST_TOKEN || '' }}
+          BUFFER_API_KEY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && secrets.BUFFER_API_KEY || '' }}
           VIDEOS_CUENTA_ES: ${{ vars.VIDEOS_CUENTA_ES || 'salearchiveespanol' }}
 
       # Lo pesado solo se instala cuando hay algo que contar.
@@ -105,7 +112,7 @@ jobs:
         if: steps.elegir.outputs.hay == 'true'
         run: node correr.mjs publicar
         env:
-          UPSTASH_REDIS_REST_URL: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_URL || '' }}
-          UPSTASH_REDIS_REST_TOKEN: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_TOKEN || '' }}
-          BUFFER_API_KEY: ${{ github.event_name == 'schedule' && secrets.BUFFER_API_KEY || '' }}
+          UPSTASH_REDIS_REST_URL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && secrets.UPSTASH_REDIS_REST_URL || '' }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && secrets.UPSTASH_REDIS_REST_TOKEN || '' }}
+          BUFFER_API_KEY: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_run') && secrets.BUFFER_API_KEY || '' }}
           VIDEOS_CUENTA_ES: ${{ vars.VIDEOS_CUENTA_ES || 'salearchiveespanol' }}

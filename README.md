@@ -93,7 +93,7 @@ Variables opcionales:
 - `VIDEOS_IDIOMAS`: `en,es` (por defecto, dos videos), `en`, `es` o `both` (uno en inglés con los dos subtítulos).
 - `VIDEOS_CUENTA_ES`: usuario de la cuenta en español (por defecto `salearchiveespanol`). Los videos en español van solo a esa cuenta y los demás a las otras.
 
-Cada hora mira si hay algo nuevo, con un máximo de un video cada 20 horas. Antes de publicar vuelve a consultar el catálogo: si cambió el precio, el nombre o la venta, no publica. Un objeto se anota como hecho antes de enviarlo, para no repetirlo nunca, y se deja después de tres intentos fallidos. Lo suyo se guarda en la clave de Upstash `roblox-catalog-watcher:videos`.
+Cada 10 corridas del bot (unos 20 minutos) mira si hay algo nuevo, con un máximo de un video cada 20 horas. Antes de publicar vuelve a consultar el catálogo: si cambió el precio, el nombre o la venta, no publica. Un objeto se anota como hecho antes de enviarlo, para no repetirlo nunca, y se deja después de tres intentos fallidos. Lo suyo se guarda en la clave de Upstash `roblox-catalog-watcher:videos`.
 
 - **Probar sin publicar:** Actions > Videos de sombreros > Run workflow, con el número del objeto. El video queda como archivo descargable de esa corrida.
 - **Datos:** el catálogo oficial y, solo si el número y el precio coinciden, las fechas de roblox.fandom.com. Si falta un dato, la historia sigue sin esa frase. Si el modelo 3D es privado, se usa la imagen oficial.
