@@ -46,7 +46,7 @@ async function elegir() {
     if (no) throw new Error(`${vivo.name}: ${no}.`);
     elegido = { id: manual, tipo };
   } else if (!tocaVideo(videos)) {
-    console.log("Ya hubo un video en las últimas 20 horas.");
+    console.log("Todavía no toca: hubo un video en las últimas 20 horas o un intento hace menos de una.");
   } else {
     const lista = candidatos(await cargar(ESTADO_BOT), videos);
     console.log(`${lista.length} objeto(s) importante(s) en las últimas 48 horas.`);
@@ -61,6 +61,7 @@ async function elegir() {
     if (!manual) {
       // Se cuenta el intento antes de empezar: si algo se rompe tres veces, ese objeto se deja y sigue el próximo.
       videos.intentos = { ...videos.intentos, [elegido.id]: (videos.intentos?.[elegido.id] ?? 0) + 1 };
+      videos.intento = Date.now();
       await guardarVideos(videos);
     }
   }

@@ -3,6 +3,7 @@ import { thumbnailItemFlags } from "../thumbnail-updater.js";
 
 const HORA = 60 * 60 * 1000;
 export const ESPERA_ENTRE_VIDEOS = 20 * HORA; // como mucho uno al día
+const ENTRE_INTENTOS = 50 * 60 * 1000; // si uno falla, se le da tiempo a lo que esté caído
 const NOVEDAD = 48 * HORA;
 const REPOSO = 20 * 60 * 1000; // el catálogo cambia mucho en los primeros minutos
 const INTENTOS = 3;
@@ -32,7 +33,7 @@ export function candidatos(state, videos, ahora = Date.now()) {
 }
 
 export function tocaVideo(videos, ahora = Date.now()) {
-  return ahora - (videos.ultimo ?? 0) >= ESPERA_ENTRE_VIDEOS;
+  return ahora - (videos.ultimo ?? 0) >= ESPERA_ENTRE_VIDEOS && ahora - (videos.intento ?? 0) >= ENTRE_INTENTOS;
 }
 
 // Con los datos en vivo del catálogo: qué tipo de historia es, o por qué no se puede contar.
