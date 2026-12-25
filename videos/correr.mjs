@@ -37,6 +37,9 @@ async function elegir() {
   }
   if (manual && !/^\d+$/.test(manual)) throw new Error("VIDEO_ID debe ser el número del objeto.");
   const videos = !manual ? await cargar(ESTADO_VIDEOS) : {};
+  if (!manual && versiones(process.env.VIDEOS_IDIOMAS || "en,es").some((v) => v.lang === "es") && !process.env.VIDEOS_CUENTA_ES) {
+    throw new Error("Falta la variable VIDEOS_CUENTA_ES: sin ella, el video en inglés saldría también en la cuenta en español.");
+  }
   let elegido = null;
   if (manual) {
     const vivo = await catalogo(manual), { tipo, no } = clasificar(vivo, Date.now() - Date.parse(vivo.itemCreatedUtc) > 90 * 864e5);
@@ -92,7 +95,7 @@ async function hacer() {
   await mkdir(join(trabajo, "objeto"), { recursive: true });
   await correr("node", "bajar.mjs", "trabajo/datos.json", "trabajo/objeto");
   const hechas = [];
-  for (const { nombre, lang, subtitles } of versiones(process.env.VIDEOS_IDIOMAS || "en")) {
+  for (const { nombre, lang, subtitles } of versiones(process.env.VIDEOS_IDIOMAS || "en,es")) {
     await cp(join(trabajo, "objeto"), join(trabajo, nombre), { recursive: true });
     await escribir(`${nombre}.json`, { ...datos, lang, subtitles });
     await correr(python, "voz.py", `trabajo/${nombre}.json`, modelo, `trabajo/${nombre}`);

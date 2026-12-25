@@ -12,7 +12,7 @@ on:
         required: true
       idiomas:
         description: "en, es, both, o varios separados por coma"
-        default: "en"
+        default: "en,es"
   # Cada cambio en los videos graba uno de prueba, sin claves y sin publicar.
   pull_request:
     paths:
@@ -36,7 +36,7 @@ jobs:
         working-directory: videos
     env:
       VIDEO_ID: ${{ inputs.video_id || (github.event_name == 'pull_request' && '74457178768653') || '' }}
-      VIDEOS_IDIOMAS: ${{ inputs.idiomas || vars.VIDEOS_IDIOMAS || 'en' }}
+      VIDEOS_IDIOMAS: ${{ inputs.idiomas || vars.VIDEOS_IDIOMAS || 'en,es' }}
       VIDEOS: ${{ github.event_name == 'schedule' && vars.VIDEOS || 'off' }}
     steps:
       - uses: actions/checkout@v4
@@ -56,6 +56,7 @@ jobs:
           UPSTASH_REDIS_REST_URL: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_URL || '' }}
           UPSTASH_REDIS_REST_TOKEN: ${{ github.event_name == 'schedule' && secrets.UPSTASH_REDIS_REST_TOKEN || '' }}
           BUFFER_API_KEY: ${{ github.event_name == 'schedule' && secrets.BUFFER_API_KEY || '' }}
+          VIDEOS_CUENTA_ES: ${{ vars.VIDEOS_CUENTA_ES }}
 
       # Lo pesado solo se instala cuando hay algo que contar.
       - uses: actions/setup-python@v5
