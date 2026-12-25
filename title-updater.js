@@ -2,7 +2,8 @@
 // lista de juegos que hoy hay algo nuevo. Aquí el bot cuenta los accesorios nuevos de las últimas 24 h y cambia el
 // nombre del lugar raíz con Open Cloud: "Sale Place [3 NEW ITEMS]". Sin novedades vuelve a "Sale Place".
 //
-// Encendido por defecto; se apaga con la variable LIVE_TITLE=off. LIVE_TITLE_DRY_RUN=true solo escribe en el log lo que haría.
+// (25 dic 2026) Apagado por defecto: Steven eligio dejar solo "Sale Place". Apagado, el bot quita la etiqueta que
+// hubiera puesto y no vuelve a tocar el nombre. Se enciende con la variable LIVE_TITLE=on. LIVE_TITLE_DRY_RUN=true solo escribe en el log lo que haría.
 // Evento: variables LIVE_TITLE_EVENT ("PLUS DAYS") y LIVE_TITLE_EVENT_UNTIL ("2026-12-15") -> "Sale Place [PLUS DAYS] [3 NEW ITEMS]".
 // Necesita el permiso universe.place:write. Las API keys del Creator Hub no lo ofrecen, así que se usa la app OAuth
 // (roblox-oauth.js) cuando están ROBLOX_OAUTH_CLIENT_ID/SECRET; si no, se intenta con la API key.
@@ -17,7 +18,7 @@ const MIN_GAP = 30 * 60 * 1000; // no cambiar el nombre más de una vez cada 30 
 const LANA = /\blana['’]?s\s+life\b/i;
 
 export function liveTitleEnabled() {
-  return process.env.LIVE_TITLE !== "off";
+  return process.env.LIVE_TITLE === "on";
 }
 
 export function liveTitleBase() {
@@ -69,8 +70,10 @@ export function titleFor(count, base = liveTitleBase(), event = "") {
 export async function updateLiveTitle(state, { apiKey, getAuthHeaders, universeId, save, isAccessory, now = Date.now(), fetchImpl = fetch }) {
   const dryRun = process.env.LIVE_TITLE_DRY_RUN === "true";
   const media = (state.liveTitle ??= {});
-  const event = activeEvent(now);
-  const wanted = titleFor(countNewItems(state, isAccessory, now), liveTitleBase(), event);
+  const enabled = liveTitleEnabled();
+  if (!enabled && !media.current) return { changed: false }; // el bot nunca cambio el nombre: no hay nada que quitar
+  const event = enabled ? activeEvent(now) : "";
+  const wanted = titleFor(enabled ? countNewItems(state, isAccessory, now) : 0, liveTitleBase(), event);
   if (media.current === wanted) return { changed: false, title: wanted };
   // volver al nombre base o cambiar de evento no espera; subir o bajar el número sí respeta el mínimo entre cambios
   const sameEvent = (media.event ?? "") === event;
