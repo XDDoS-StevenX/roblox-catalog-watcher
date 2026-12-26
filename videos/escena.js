@@ -1128,9 +1128,12 @@ const clipPicture = (clip, n) => `/${clip.folder}/${String(clamp(Math.round(n), 
 function filmed(t) {
   if (!film) return [];
   const at = lineAt(t), line = lines[at], start = (same) => { let i = at; while (i > 0 && same(lines[i - 1])) i--; return lines[i].start; };
-  // Two objects side by side: the item goes above, and the other one, drawn here, below.
+  // Two objects side by side: the item goes above, and the other one below.
   const pair = film.item && pairLine(at);
-  if (pair) return [[film.item, (t - pair.start) * 30, { ...film.item.view, ...film.item.pair, size: 0.55 * Math.max(0.01, pop((t - pair.start) / 0.25)) }, 1]];
+  if (pair) {
+    const two = [film.item, film.extras?.[line.extra]].filter(Boolean), size = 0.55 * Math.max(0.01, pop((t - pair.start) / 0.25));
+    return two.map((clip) => [clip, (t - pair.start) * 30, { ...clip.view, ...clip.pair, size }, 1]);
+  }
   const other = film.pictures?.[line.picture] ?? (extraOf(line) && film.extras?.[line.extra]);
   if (other) {
     const since = t - start((l) => (line.picture ? l.picture === line.picture : extraOf(l) === extraOf(line)));
@@ -1208,7 +1211,7 @@ function draw(t) {
   // What was filmed is drawn later: its catalog picture must not stay behind it.
   for (const x of extras.values()) x.stage.visible = x === extra && !film?.extras?.[line.extra];
   // Something made for the item is shown on it: the item faces the camera and the add-on's picture goes in front.
-  const fitted = showExtra && extra.flat ? script.variant?.fitted?.[line.extra] : undefined;
+  const fitted = showExtra && extra.flat && !film?.extras?.[line.extra] ? script.variant?.fitted?.[line.extra] : undefined;
   if (fitted) {
     const since = t - line.start, pulse = Math.max(0.01, pop(since / 0.2)), sway = 0.12 * Math.sin(t * 1.6);
     show.visible = true;
