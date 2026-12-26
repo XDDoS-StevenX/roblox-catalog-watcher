@@ -1,6 +1,7 @@
 """Narration with ElevenLabs, timed by its own character timings. Used only when the key exists and a voice was chosen in
 voces.json; on any failure voz.py goes on with Kokoro, which is free and runs here.
-python3 eleven.py muestras carpeta   records the same sentence with every candidate of voces.json, to choose by ear."""
+python3 eleven.py muestras carpeta   records the same sentence with every candidate of voces.json, to choose by ear.
+python3 eleven.py populares          lists the most used voices of the public library, with how much each is used."""
 import base64
 import hashlib
 import json
@@ -51,7 +52,7 @@ def available(lang, limited):
 
 def estimate(lines, lang):
     """Seconds it will take, without spending credits. English numbers are spelled out, so it has more letters per second."""
-    return sum(len(spelled(s)) + 1 for l in lines for _, s, _ in l["words"]) / (19 if lang == "en" else 17) + sum(l.get("tail", 0) for l in lines)
+    return sum(len(spelled(s)) + 1 for l in lines for _, s, _ in l["words"]) / (21 if lang == "en" else 18) + sum(l.get("tail", 0) for l in lines)
 
 
 def narrate(voice, lines, lang, folder):
@@ -71,20 +72,25 @@ def narrate(voice, lines, lang, folder):
         sound, starts, ends = request(voice, text, lang)
         np.savez_compressed(saved, sound=sound, starts=starts, ends=ends)
     times = [(float(starts[a]), float(ends[b - 1])) for a, b in spans]
-    audio, clock, cut, k = [], 0.0, 0.0, 0
-    for i, line in enumerate(lines):
+    audio, clock, k = [], 0.0, 0
+    for line in lines:
         mine = times[k : k + len(line["words"])]
+        # These voices rest up to a second between sentences. A short video needs less: what is longer is cut from the silence.
+        before = min(0.12, (mine[0][0] - times[k - 1][1]) / 2) if k else mine[0][0]
         k += len(mine)
-        # Sentences are split in the middle of the silence between them.
-        end = (mine[-1][1] + times[k][0]) / 2 if k < len(times) else len(sound) / SR
-        move = clock - cut
+        after = min(0.2, (times[k][0] - mine[-1][1]) / 2) if k < len(times) else 0.3
+        a, b = int(max(0.0, mine[0][0] - before) * SR), int((mine[-1][1] + after) * SR)
+        move = clock - a / SR
         line.pop("pause", None)
         line["start"] = clock
-        line["words"] = [{"text": w, "start": a + move, "end": max(a + 0.05, b) + move, "events": e} for (w, _, e), (a, b) in zip(line["words"], mine)]
-        piece = np.concatenate([sound[int(cut * SR) : int(end * SR)], np.zeros(int(line.pop("tail", 0) * SR))])
+        line["words"] = [{"text": w, "start": x + move, "end": max(x + 0.05, y) + move, "events": e} for (w, _, e), (x, y) in zip(line["words"], mine)]
+        piece = sound[a:b].copy()
+        fade = np.linspace(0, 1, int(0.01 * SR))
+        piece[: len(fade)] *= fade
+        piece[-len(fade) :] *= fade[::-1]
+        piece = np.concatenate([piece, np.zeros(int(line.pop("tail", 0) * SR))])
         audio.append(piece)
         clock += len(piece) / SR
-        cut = int(end * SR) / SR
         line["end"] = clock
     return np.concatenate(audio), lines
 
@@ -107,5 +113,21 @@ def samples(folder):
         sys.exit("No voice could be recorded.")
 
 
+def popular():
+    """The library's own numbers: characters spoken with each voice in the last 7 days and in the last year."""
+    for lang, extra in (("en", ""), ("en", "&use_cases=social_media"), ("es", ""), ("es", "&use_cases=social_media")):
+        for sort in ("usage_character_count_7d", "usage_character_count_1y"):
+            url = f"{URL}/v1/shared-voices?page_size=25&language={lang}&sort={sort}{extra}"
+            try:
+                with urllib.request.urlopen(url, timeout=60) as r:
+                    found = json.load(r)["voices"]
+            except urllib.error.HTTPError as e:
+                print(f"::warning::{lang} {sort}: {e.code} {e.read()[:300].decode(errors='replace')}")
+                continue
+            print(f"== {lang}{extra} {sort}")
+            for v in found:
+                print("|".join(str(v.get(k)) for k in ("name", "voice_id", "gender", "age", "accent", "use_case", "usage_character_count_7d", "usage_character_count_1y", "cloned_by_count", "notice_period", "rate", "free_users_allowed")))
+
+
 if __name__ == "__main__":
-    samples(sys.argv[2])
+    popular() if sys.argv[1] == "populares" else samples(sys.argv[2])

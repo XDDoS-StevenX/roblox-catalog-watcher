@@ -811,7 +811,7 @@ function draw(t) {
   const punch = when("coin").reduce((m, s) => m + (t >= s ? 0.035 * Math.exp(-(t - s) * 7) : 0), 0);
   // With the game's search on top, the character steps back and down.
   const aside = worn && line.shot === "game" ? k : 0;
-  const y = worn ? WEAR.y + (0.7 + 0.45 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
+  const y = worn ? WEAR.y + (0.35 + 0.8 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
   // The camera follows the subject, softly, so close shots keep it in frame; what sits on a shoulder pulls it to that side.
   const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x;
   camera.position.set(x, y, d * (1 - 0.012 * u - punch));

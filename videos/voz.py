@@ -208,8 +208,8 @@ def write_script(data, without=()):
         first, *others = cheap.split()
         primero, *otros = barato.split()
         group, grupo = ([plain("Valkyries")], [plain("Valkyries", EN)]) if she else ([plain(family["title"]), many], [muchos, plain(family["title"], EN)])
-        say("rank", [("Of", "Of", [{"type": "rank"}]), "the", (f"{n}", spoken(n), []), *group, "you can buy today, it's", (first, first, [{"type": "place"}]), " ".join(others)],
-            [("De", "De", [{"type": "rank"}]), "las" if she else "los", (f"{n}", str(n), []), *grupo, "que puedes comprar hoy, es", (primero, primero, [{"type": "place"}]), " ".join(otros)], hold=1)
+        say("rank", [("Of", "Of", [{"type": "rank"}]), "the", (f"{n}", spoken(n), []), *group, "you can buy today,", plain(item["name"]), "is", (first, first, [{"type": "place"}]), " ".join(others)],
+            [("De", "De", [{"type": "rank"}]), "las" if she else "los", (f"{n}", str(n), []), *grupo, "que puedes comprar hoy,", "la" if she else "", plain(item["name"], EN), "es", (primero, primero, [{"type": "place"}]), " ".join(otros)], hold=1)
         above = next((x for x in order if x["now"] > order[k]["now"]), None)
         if above:
             quiet = lambda words: [(w, said, [e for e in events if e["type"] == "coin"]) for w, said, events in words]  # the list already shows the price
@@ -286,8 +286,8 @@ def place_events(lines):
         for word in line["words"]:
             for e in word.pop("events"):
                 if e["type"] == "typing":
-                    typed = [word["start"] + 0.07 * k for k in range(len("Sale Place"))]
-                    events += [{"type": "type", "time": t} for t in typed] + [{"type": "found", "time": typed[-1] + 0.25}]
+                    typed = [word["start"] + 0.045 * k for k in range(len("Sale Place"))]
+                    events += [{"type": "type", "time": t} for t in typed] + [{"type": "found", "time": typed[-1] + 0.12}]
                 else:
                     events.append({**e, "time": word["start"] - e.pop("early", 0), "until": until})
     return sorted(events, key=lambda e: e["time"])
