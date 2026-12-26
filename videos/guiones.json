@@ -500,5 +500,125 @@
       ]
     ],
     "source": "Salida, precio y 3 días: wiki. Limitados en mayo de 2022, sin anuncio, vendidos entre 250 y 350 mil: artículo de Rolimons del 12 de mayo de 2022 y wiki. Lo del fuego morado: solo la wiki, por eso se dice."
+  },
+  "16598513": {
+    "sky": "plain2006",
+    "es": [
+      [
+        "hook",
+        "El primer limitado de Roblox no fue un ^Dominus. @name:Green_Bow_Tie Fue este corbatín."
+      ],
+      [
+        "price",
+        "Salió en octubre de 2009, y costaba @price:100 100 @coin Robux."
+      ],
+      [
+        "item",
+        "Solo vendieron @stamp:100 100, y cada uno llevaba su propio número."
+      ],
+      [
+        "origin",
+        "¿No lo alcanzaste? @name:Red_Bow_Tie Roblox sacó este rojo. Su descripción dice que es para los que se quedaron sin el verde.",
+        16598440
+      ],
+      [
+        "origin",
+        "Y también uno morado. @name:Purple_Bow_Tie Del rojo vendieron 500, y del morado, mil.",
+        16598444
+      ],
+      [
+        "item",
+        "Los tres costaban lo mismo. Ahora mira cuánto piden hoy."
+      ],
+      [
+        "origin",
+        "Por el morado, unos @price:28.000 28 mil @coin Robux.",
+        16598444
+      ],
+      [
+        "origin",
+        "Por el rojo, unos @price:62.000 62 mil @coin Robux.",
+        16598440
+      ],
+      [
+        "price",
+        "¿Y por el verde? El más barato pasa de @price:3.000.000 3 millones de @coin Robux."
+      ],
+      [
+        "item",
+        "Y ya no quedan los 100: según ^Rolimons, más de 30 están en cuentas borradas."
+      ],
+      [
+        "wear",
+        "Su descripción oficial dice: @shine sé dueño de un pedazo de historia."
+      ],
+      [
+        "ask",
+        "Si te regalaran el número 1, ¿te lo pondrías, @spin o lo venderías?"
+      ],
+      [
+        "game",
+        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "The first limited on Roblox wasn't a Dominus. @name:Green_Bow_Tie It was this bow tie."
+      ],
+      [
+        "price",
+        "It came out in October 2009, and it cost @price:100 100 @coin Robux."
+      ],
+      [
+        "item",
+        "They only sold @stamp:100 100, and each one had its own number."
+      ],
+      [
+        "origin",
+        "Missed it? @name:Red_Bow_Tie Roblox made this red one. Its description says it's for those who didn't get the green one.",
+        16598440
+      ],
+      [
+        "origin",
+        "And there was a purple one too. @name:Purple_Bow_Tie They sold 500 of the red, and a thousand of the purple.",
+        16598444
+      ],
+      [
+        "item",
+        "All three cost the same. Now look at what people ask for them today."
+      ],
+      [
+        "origin",
+        "For the purple one, about @price:28,000 28 thousand @coin Robux.",
+        16598444
+      ],
+      [
+        "origin",
+        "For the red one, about @price:62,000 62 thousand @coin Robux.",
+        16598440
+      ],
+      [
+        "price",
+        "And the green one? The cheapest is over @price:3,000,000 3 million @coin Robux."
+      ],
+      [
+        "item",
+        "And there aren't 100 anymore: according to Rolimons, more than 30 are on deleted accounts."
+      ],
+      [
+        "wear",
+        "Its official description says: @shine own a piece of history."
+      ],
+      [
+        "ask",
+        "If someone gave you number 1, would you wear it, @spin or would you sell it?"
+      ],
+      [
+        "game",
+        "@search Search for @typing Sale Place to discover new hats and try them on for free."
+      ]
+    ],
+    "source": "Primer limitado: descripción oficial, wiki de Roblox y guía de Rolimons. Fecha: wiki, Rolimons y catálogo. 100, 500 y 1.000 vendidos: wiki y un resumen de noticias de octubre de 2009. El rojo para quien no alcanzó el verde: descripción oficial. 32 copias borradas: Rolimons. Precios pedidos: catálogo, 25 de diciembre de 2026 (27.999, 62.399 y 3.333.333)."
   }
 }
