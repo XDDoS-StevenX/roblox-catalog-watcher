@@ -271,7 +271,8 @@ async function dress(who) {
   head.position.y = 1.5;
   head.add(new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ color })));
   head.add(new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ map: await loadTexture(look.face), transparent: true, polygonOffset: true, polygonOffsetFactor: -1 })));
-  body.add(head);
+  // A hollow pumpkin glows from inside in its official picture: a head in there would show through its mouth.
+  if (!script.variant?.headless) body.add(head);
   if (look.hair && !hidesInHair) body.add((await build(await json(`recursos/personajes/${look.hair}/objeto.json`), `recursos/personajes/${look.hair}`)).group);
 }
 // A picture can't be worn. Something that covers the whole head, or is hair itself, goes on the bald noob.
@@ -342,6 +343,7 @@ for (const e of effects) {
     ...(add && { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }),
   }));
   e.points.frustumCulled = false;
+  if (e.extraEdge) e.points.renderOrder = -1; // the wider flame that colors the edges stays behind the main one
   scene.add(e.points);
 }
 function particles(e, t, startAt) {
@@ -423,6 +425,8 @@ const SHOTS = {
   wear: { d: 5.2, y: -0.2 }, price: { d: 6, y: -0.12 }, change: { d: 5.6, y: -0.1 }, effect: { d: 5.2, y: -0.2 }, ask: { d: 5.4, y: -0.28 }, rank: { d: 5.6, y: -0.28 }, game: { d: main.flat ? 9.5 : 8, y: 0.65 },
 };
 const NO_SHOT = { d: 5, y: -0.3 };
+// A picture fills its square, so its tip would reach the name: smaller and a little lower.
+if (main.flat) for (const name of ["hook", "item", "quote", "price", "change", "effect", "wear", "ask"]) Object.assign(SHOTS[name], { d: 6.4, y: -0.12 });
 // The character's own camera, in studs: close when there are effects to see, and far enough for tall items.
 const high = main.flat ? 0 : Math.max(0, main.middle.y + main.radius - 2.8);
 // Something small, like a crown, gets the camera closer, with the head at the same height on screen.
