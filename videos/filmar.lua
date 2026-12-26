@@ -1,14 +1,19 @@
--- Films an item (alone or on an animated character) in Roblox Studio, when Roblox keeps its parts private and bajar.mjs can't
--- have them. How to use it, in an empty Baseplate:
+-- Films an item (alone or on an animated character) in Roblox Studio: every item with effects (Steven wants Roblox's own, not
+-- ours) and those whose parts Roblox keeps private, which bajar.mjs can't have. How to use it, in an empty Baseplate:
 --   1. In ReplicatedStorage: the accessory as "I<item id>" (InsertService:LoadAsset), its attachment named HatAttachment; the
 --      characters by name (Players:CreateHumanoidModelFromUserId for a player); and Clips/R6 and Clips/R15 with the official
 --      animations (KeyframeSequence, ids in personajes.mjs), named as there. This file goes in StarterPlayerScripts.
 --   2. Set the attributes of ReplicatedStorage before Play: id (0: only the character), worn, who, half (studs from the middle
 --      to the side), up (height of the camera), dist, from and n (first and last frame), acts ("wave:0.4:2.1;dance2:2.6:7"), base
 --      and spin (seconds), take, go = false.
+--      (optional: headless, when the item is the head; lift, studs to raise a small hat over the bacon hair, 0.42 for a crown;
+--      off, added to the number that is written, so that several takes share one folder of frames).
 --   3. Start recording, set go = true, wait (n - from + 3) * 8 frames, stop. For another take: go = false, new values, take + 1.
+--      A recording stops by itself at 30 seconds, 208 frames of video: for more, set hold = true (everything freezes, the
+--      effects too), stop, start another recording, hold = false, and go on. The cuts join without a jump.
 -- Each frame of video lasts 8 frames of screen: 4 over black and 4 over white, so the cut knows what is see-through; the squares
 -- on the side write the number of the frame. The camera lies on its side to use the whole screen.
+-- A see-through item needs a dark sky in the video, or it can hardly be seen.
 local RS = game:GetService("ReplicatedStorage")
 local Run = game:GetService("RunService")
 local Players = game:GetService("Players")
@@ -61,7 +66,7 @@ local function character(item, spot)
 	if rig:FindFirstChild("Animate") then rig.Animate:Destroy() end
 	if get("id") ~= 0 then item.Parent = rig end
 	local weld = Instance.new("Weld")
-	weld.Part0, weld.Part1, weld.C0, weld.C1 = rig.Head, item.Handle, rig.Head.HatAttachment.CFrame, spot.CFrame
+	weld.Part0, weld.Part1, weld.C0, weld.C1 = rig.Head, item.Handle, rig.Head.HatAttachment.CFrame + Vector3.new(0, 1, -0.28) * (get("lift") or 0), spot.CFrame
 	weld.Parent = item.Handle
 	item.Handle.Anchored, item.Handle.CanCollide = false, false
 	if get("headless") then -- the item is the head
@@ -117,10 +122,8 @@ local function film()
 	local gui = Players.LocalPlayer.PlayerGui
 	local wall = Instance.new("Part")
 	wall.Anchored, wall.Size, wall.CFrame, wall.Parent = true, Vector3.new(400, 400, 1), W * CFrame.new(0, 0, -60), workspace
-	local back = Instance.new("SurfaceGui")
-	back.Face, back.LightInfluence, back.SizingMode, back.PixelsPerStud, back.Adornee, back.Parent = Enum.NormalId.Back, 0, Enum.SurfaceGuiSizingMode.PixelsPerStud, 2, wall, gui
-	local color = Instance.new("Frame")
-	color.Size, color.BorderSizePixel, color.Parent = UDim2.fromScale(1, 1), 0, back
+	-- A bright part, not a SurfaceGui: a SurfaceGui is drawn over see-through items (Frostfall Valkyrie) and hides them.
+	wall.Material, wall.CastShadow = Enum.Material.Neon, false
 	local marks = Instance.new("ScreenGui")
 	marks.IgnoreGuiInset, marks.Parent = true, gui
 	local bits = {}
@@ -140,8 +143,8 @@ local function film()
 		if not get("go") then n = 0 end
 		local i = math.min(get("from") + math.floor(n / K), get("n"))
 		local t = i / 30
-		color.BackgroundColor3 = if n % K >= K / 2 then Color3.new(1, 1, 1) else Color3.new(0, 0, 0)
-		for b = 0, 11 do bits[b].BackgroundColor3 = if bit32.band(i, 2 ^ b) ~= 0 then Color3.new(1, 1, 1) else Color3.new(0, 0, 0) end
+		wall.Color = if n % K >= K / 2 then Color3.new(0.5, 0.5, 0.5) else Color3.new(0, 0, 0)
+		for b = 0, 11 do bits[b].BackgroundColor3 = if bit32.band(i + (get("off") or 0), 2 ^ b) ~= 0 then Color3.new(1, 1, 1) else Color3.new(0, 0, 0) end
 		if rig then
 			local T, spin = t + get("base"), get("spin")
 			local turn = if t < spin then 0 else -(1 - ease((t - spin) / 1.1)) * math.pi * 2
@@ -154,14 +157,17 @@ local function film()
 		cam.FieldOfView = 2 * math.deg(math.atan(get("half") / get("dist")))
 		cam.CFrame = W * CFrame.new(0, get("up"), get("dist")) * CFrame.Angles(0, 0, math.pi / 2)
 		cam.Focus = W
-		n += 1
+		if not get("hold") then n += 1 end
 	end)
 	clean = function()
 		Run:UnbindFromRenderStep("film")
-		for _, x in { item, wall, back, marks } do x:Destroy() end
+		for _, x in { item, wall, marks } do x:Destroy() end
 		if rig then rig:Destroy() end
 	end
 end
 
 film()
+RS:GetAttributeChangedSignal("hold"):Connect(function()
+	for _, d in workspace:GetDescendants() do if d:IsA("ParticleEmitter") or d:IsA("Fire") then d.TimeScale = if get("hold") then 0 else 2 / K end end
+end)
 RS:GetAttributeChangedSignal("take"):Connect(function() clean() film() end)

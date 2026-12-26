@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { canales, pedidoDePost, publicar, resultado, subir } from "./buffer.mjs";
-import { candidatos, clasificar, comprobar, elegirPersonaje, textoDelPost, tocaVideo, versiones } from "./elegir.mjs";
+import { candidatos, clasificar, comprobar, textoDelPost, tocaVideo, versiones } from "./elegir.mjs";
 import { catalogo } from "./red.mjs";
 
 const aqui = dirname(fileURLToPath(import.meta.url)), trabajo = join(aqui, "trabajo");
@@ -57,7 +57,7 @@ async function elegir() {
     }
   }
   if (elegido) {
-    await escribir("elegido.json", { ...elegido, manual: Boolean(manual), personaje: elegirPersonaje(elegido.id, videos), cielo: videos.cielo ?? null });
+    await escribir("elegido.json", { ...elegido, manual: Boolean(manual), cielo: videos.cielo ?? null });
     if (!manual) {
       // Se cuenta el intento antes de empezar: si algo se rompe tres veces, ese objeto se deja y sigue el próximo.
       videos.intentos = { ...videos.intentos, [elegido.id]: (videos.intentos?.[elegido.id] ?? 0) + 1 };
@@ -86,10 +86,10 @@ async function revisarVideo(archivo) {
 }
 
 async function hacer() {
-  const { id, tipo, personaje, cielo } = await leer("elegido.json");
+  const { id, tipo, cielo } = await leer("elegido.json");
   const python = process.env.PYTHON || "python3", modelo = process.env.KOKORO || join(aqui, "modelo");
   await correr("node", "historia.mjs", id, tipo, "trabajo/datos.json");
-  const datos = { ...(await leer("datos.json")), character: personaje, lastSky: cielo };
+  const datos = { ...(await leer("datos.json")), lastSky: cielo };
   const motivos = comprobar(datos, await catalogo(id));
   if (motivos.length) throw new Error(`Los datos cambiaron mientras se juntaban: ${motivos.join(", ")}.`);
   await escribir("datos.json", datos);
@@ -101,8 +101,8 @@ async function hacer() {
     await escribir(`${nombre}.json`, { ...datos, lang, subtitles });
     await correr(python, "voz.py", `trabajo/${nombre}.json`, modelo, `trabajo/${nombre}`);
     await correr("node", "hacer_video.mjs", `trabajo/${nombre}.mp4`, `trabajo/${nombre}`);
-    const dura = await revisarVideo(join(trabajo, `${nombre}.mp4`)), guion = await leer(`${nombre}/guion.json`), { sky, character } = await leer(`${nombre}/info.json`);
-    hechas.push({ nombre, lang, dura, cielo: sky, personaje: character, texto: textoDelPost(datos, guion) });
+    const dura = await revisarVideo(join(trabajo, `${nombre}.mp4`)), guion = await leer(`${nombre}/guion.json`), { sky } = await leer(`${nombre}/info.json`);
+    hechas.push({ nombre, lang, dura, cielo: sky, texto: textoDelPost(datos, guion) });
     console.log(`${nombre}: ${dura.toFixed(1)} s, cielo ${sky}\n${hechas.at(-1).texto}\n`);
   }
   await escribir("listo.json", hechas);
@@ -136,7 +136,6 @@ async function mandar() {
   videos.ultimo = Date.now();
   videos.cielo = hechas[0].cielo;
   // El que salió de verdad: con algunos sombreros se cambia, y con una imagen no sale ninguno.
-  if (hechas[0].personaje) videos.personajes = [...(videos.personajes ?? []), hechas[0].personaje].slice(-4);
   delete videos.intentos?.[id];
   await guardarVideos(videos);
   const fallos = [];

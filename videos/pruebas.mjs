@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { candidatos, clasificar, comprobar, elegirPersonaje, PERSONAJES, textoDelPost, tocaVideo, versiones } from "./elegir.mjs";
+import { candidatos, clasificar, comprobar, textoDelPost, tocaVideo, versiones } from "./elegir.mjs";
 
 const ahora = Date.parse("2026-12-25T18:00:00Z"), hace = (h) => ahora - h * 36e5;
 const base = { name: "Antlers", price: 5000, forSale: true, itemType: "Asset", assetTypeId: 8, firstSeenAt: hace(2) };
@@ -62,13 +62,6 @@ test("no publica si algo cambió desde que se grabó", () => {
   assert.ok(comprobar(datos, vivoLimited).length);
   assert.deepEqual(comprobar(limited, { ...vivoLimited, lowestResalePrice: 9100 }), []);
   assert.equal(comprobar(limited, { ...vivoLimited, lowestResalePrice: 12000 }).length, 1);
-});
-
-test("no repite los dos últimos personajes", () => {
-  for (let id = 1; id < 40; id++) {
-    const p = elegirPersonaje(String(id), { personajes: ["gray", "noob", "bacon"] });
-    assert.ok(PERSONAJES.includes(p) && !["noob", "bacon"].includes(p));
-  }
 });
 
 test("idiomas y texto del post", () => {
