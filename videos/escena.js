@@ -87,7 +87,7 @@ const sides = await Promise.all(["ft", "lf", "bk", "rt"].map(async (f, i) => {
   const light = Array.from({ length: 1024 }, (_, k) => data[k * 4] + data[k * 4 + 1] + data[k * 4 + 2]), mean = light.reduce((a, b) => a + b) / 1024;
   return { yaw: (-i * Math.PI) / 2, detail: light.reduce((a, v) => a + (v - mean) ** 2, 0) };
 }));
-const startYaw = sides.sort((a, b) => b.detail - a.detail)[0].yaw + 0.5;
+const startYaw = sides.sort((a, b) => b.detail - a.detail)[0].yaw + 0.5 + (script.variant?.yaw ?? 0);
 
 const loader = new THREE.TextureLoader();
 async function loadTexture(url) {
@@ -292,7 +292,9 @@ for (const [id, o] of Object.entries(extraObjects)) {
   // What goes on the neck, the face or the back is thin seen from the side: it sways, and always showing
   // its whole width it needs some room at the edges.
   const sways = built.flat || /Neck|Face|Front|Back/.test(o.worn ?? "");
-  extras.set(Number(id), { ...built, stage, size: ((sways && !built.flat ? 0.86 : 1) * unit) / built.radius, sways });
+  // A tall one would reach its own name.
+  const tall = built.top - built.low > 1.8 * built.radius;
+  extras.set(Number(id), { ...built, stage, size: ((sways && !built.flat ? 0.86 : built.flat ? 0.8 : tall ? 0.82 : 1) * unit) / built.radius, sways });
 }
 const extraOf = (line) => (line.shot === "origin" ? extras.get(line.extra) : undefined);
 // The item is off the stage while a relative, the character or the price ranking is on.
@@ -393,7 +395,8 @@ const lineAt = (t) => Math.max(0, lines.findLastIndex((l) => l.start <= t));
 const [landing] = when("land"), spins = when("spin");
 function pose(t) {
   // The item swings like on a display, from three quarters to three quarters: its back and its side say little about it.
-  const angle = main.flat ? 0.5 * Math.sin(t * 0.9) : 0.8 * Math.sin(0.75 * t - 0.6 + lines.reduce((a, l) => a + 0.5 * ease((t - l.start) / 0.7), 0)); // a quick turn with every new line
+  const { mirror, open } = script.variant ?? {}, entrance = open === "turn" ? 2 * Math.PI * (1 - ease(t / 1.3)) : 0;
+  const angle = entrance + (mirror ? -1 : 1) * (main.flat ? 0.5 * Math.sin(t * 0.9) : 0.8 * Math.sin(0.75 * t - 0.6 + lines.reduce((a, l) => a + 0.5 * ease((t - l.start) / 0.7), 0))); // a quick turn with every new line
   const lean = new THREE.Euler(0.42 + 0.12 * Math.sin(t * 0.8), Math.PI + angle, 0.12 * Math.sin(t * 0.7), "XYZ");
   const spot = new THREE.Vector3(0.05 * Math.sin(t * 0.7), 0.08 * Math.sin(t * 1.05), 0).multiplyScalar(unit);
   return new THREE.Matrix4().compose(spot, new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
@@ -905,7 +908,9 @@ function draw(t) {
   const y = worn ? WEAR.y + (tiny ? 0.85 : 0.1 + 0.8 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
   // The camera follows the subject, softly, so close shots keep it in frame; what sits on a shoulder pulls it to that side.
   const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x;
-  camera.position.set(x, y, d * (1 - 0.012 * u - punch));
+  // variant.open: the item can come in close and the camera pulls back, or start far and rush in.
+  const opening = { close: 1 - 0.12 * (1 - ease(t / 1.6)), far: 1 + 0.35 * (1 - ease(t / 0.7)) }[script.variant?.open] ?? 1;
+  camera.position.set(x, y, d * opening * (1 - 0.012 * u - punch));
   camera.lookAt(x, y, 0);
   camera.updateMatrixWorld();
   skyCamera.rotation.set(0.24 + 0.03 * Math.sin(t * 0.5), startYaw - t * 0.05, 0.02 * Math.sin(t * 0.4), "YXZ");
