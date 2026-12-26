@@ -1,9 +1,20 @@
 {
   "model": "eleven_multilingual_v2",
-  "settings": { "stability": 0.4, "similarity_boost": 0.8, "style": 0.3, "speed": 1.1 },
+  "settings": {
+    "stability": 0.4,
+    "similarity_boost": 0.8,
+    "style": 0.3,
+    "speed": 1.1
+  },
   "chosen": {
-    "en": { "limited": "", "rest": "" },
-    "es": { "limited": "", "rest": "" }
+    "en": {
+      "limited": "",
+      "rest": ""
+    },
+    "es": {
+      "limited": "",
+      "rest": ""
+    }
   },
   "sample": {
     "en": "Would you pay 50,000 Robux for this see-through Valkyrie? It's called Frostfall Valkyrie, and it has snow and mist around it.",
@@ -11,18 +22,20 @@
   },
   "candidates": {
     "en": {
-      "lawrence": "ktkP7Nsj67dw2zcplQYt",
-      "sawyer": "8dEUmyPMdDdK91vboYih",
-      "warren": "7QN34D2r3hCNwbOYIeK0",
-      "jade": "g7LVvkPWALzPxOQbF6OE",
-      "maisie": "QtY3JBOUKEB5xzrRfOKc"
+      "jamal": "6OzrBCQf8cjERkYgzSg8",
+      "mark": "UgBBYS2sOqTuMpoF3BR0",
+      "brian": "n8kTUi6dVrplENT9Un56",
+      "lucan": "15CVCzDByBinCIoCblXo",
+      "brittney": "kPzsL2i3teMYv0FxEYQ6",
+      "hope": "tnSpp4vdxKPjI9w0GnoV"
     },
     "es": {
-      "mario": "tomkxGQGz4b1kE0EM722",
+      "fernando": "dlGxemPxFMTY7iXagmOj",
+      "enrique": "iDEmt5MnqUotdwCIVplo",
       "alejandro": "YKUjKbMlejgvkOZlnnvt",
-      "valentina": "J4vZAFDEcpenkMp3f3R9",
-      "melisa": "IqGIz3dgA7lYSRe3s8tS",
-      "gabriela": "gxSxrhNNXvdHpOH0EHjV"
+      "cristina": "CaJslL1xziwefCeTNzHv",
+      "regina": "9Godp7dNohUvXk6qp0gS",
+      "nathalia": "tTQzD8U9VSnJgfwC6HbY"
     }
   }
 }
