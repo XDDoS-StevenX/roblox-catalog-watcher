@@ -114,7 +114,7 @@ def popular():
         for sort in ("usage_character_count_7d", "usage_character_count_1y"):
             url = f"{URL}/v1/shared-voices?page_size=25&language={lang}&sort={sort}{extra}"
             try:
-                with urllib.request.urlopen(urllib.request.Request(url, headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"].strip()}), timeout=60) as r:
+                with urllib.request.urlopen(url, timeout=60) as r:
                     found = json.load(r)["voices"]
             except urllib.error.HTTPError as e:
                 print(f"::warning::{lang} {sort}: {e.code} {e.read()[:300].decode(errors='replace')}")
