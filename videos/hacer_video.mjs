@@ -1,4 +1,4 @@
-// node hacer_video.mjs salida.mp4 carpeta [--stills t1,t2,...] [--sky name]
+// node hacer_video.mjs salida.mp4 carpeta [--stills t1,t2,...] [--sky name] [--until seconds]
 // The folder, inside this one, comes from bajar.mjs and voz.py. Needs recursos/cielos (cielos.mjs), ffmpeg, and the packages three and playwright.
 import { spawn } from "node:child_process";
 import { createReadStream, existsSync } from "node:fs";
@@ -15,7 +15,7 @@ const { chromium } = require("playwright");
 const three = dirname(require.resolve("three"));
 const [out, folder, ...rest] = process.argv.slice(2);
 const option = (name) => rest[rest.indexOf(name) + 1] && rest.includes(name) ? rest[rest.indexOf(name) + 1] : "";
-const list = option("--stills"), chosenSky = option("--sky");
+const list = option("--stills"), chosenSky = option("--sky"), until = Number(option("--until")) || Infinity;
 const FPS = 30, WORKERS = 3;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg" };
 
@@ -66,7 +66,7 @@ try {
     let next = 0;
     await Promise.all(Array.from({ length: WORKERS }, async () => {
       const { browser, page } = await open(pictures);
-      const info = await page.evaluate(() => window.info), total = Math.round(info.seconds * FPS);
+      const info = await page.evaluate(() => window.info), total = Math.round(Math.min(info.seconds, until) * FPS);
       await writeFile(join(here, folder, "info.json"), JSON.stringify(info));
       while (next < total) { const i = next++; await shoot(page, i / FPS, i); }
       await browser.close();

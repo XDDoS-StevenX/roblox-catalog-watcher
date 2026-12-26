@@ -99,6 +99,9 @@ jobs:
       - name: Hacer el video
         if: steps.elegir.outputs.hay == 'true'
         run: node correr.mjs hacer
+        env:
+          # Sin esta clave, o si falla, narra Kokoro. Las pruebas de cada cambio no gastan créditos.
+          ELEVENLABS_API_KEY: ${{ github.event_name != 'pull_request' && secrets.ELEVENLABS_API_KEY || '' }}
 
       - name: Guardar copia del video
         if: steps.elegir.outputs.hay == 'true'

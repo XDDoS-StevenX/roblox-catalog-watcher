@@ -57,7 +57,7 @@ const glowColor = glowing ? [0.2, 0.5, 0.8].map((n) => colorAt(glowing.Color, n)
 async function chooseSky() {
   if (query.get("sky")) return { name: query.get("sky") };
   const words = `${item.name} ${item.description ?? ""}`.toLowerCase().match(/[a-z]+/g);
-  const list = await Promise.all(Object.entries(skies.cielos).filter(([, s]) => !glowing || s.dark).map(async ([name, s]) => {
+  const list = await Promise.all(Object.entries(skies.cielos).filter(([, s]) => !s.dark).map(async ([name, s]) => {
     const side = await image(`recursos/cielos/${name}/ft.jpg`);
     const sky = mainColor(pixels(side, 32, 16, 0, side.height / 2));
     const contrast = Math.hypot(...lab(glowColor ?? itemColor).map((v, i) => v - lab(sky)[i]));
@@ -293,7 +293,8 @@ for (const [id, o] of Object.entries(extraObjects)) {
 }
 const extraOf = (line) => (line.shot === "origin" ? extras.get(line.extra) : undefined);
 // The item is off the stage while a relative, the character or the price ranking is on.
-const away = (line) => Boolean(extraOf(line)) || line.shot === "rank" || (Boolean(character) && line.shot === "ask");
+const WORN = ["wear", "ask", "game"]; // the character has the item on
+const away = (line) => Boolean(extraOf(line)) || line.shot === "rank" || (Boolean(character) && WORN.includes(line.shot));
 
 // ---------- Roblox particles, computed for any moment ----------
 function classicEffect(e) {
@@ -379,11 +380,18 @@ function pose(t) {
   const spot = new THREE.Vector3(0.05 * Math.sin(t * 0.7), 0.08 * Math.sin(t * 1.05), 0).multiplyScalar(unit);
   return new THREE.Matrix4().compose(spot, new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
 }
-const wearLine = lines.find((l) => l.shot === "ask"), wearing = (t) => Boolean(character) && t >= wearLine.start && t < wearLine.end;
+// The character shows up in the question and stays until the end; in longer stories, right after the hook too.
+const worns = [];
+if (character) for (const l of lines) {
+  if (!WORN.includes(l.shot)) continue;
+  if (worns.at(-1)?.end === l.start) worns.at(-1).end = l.end;
+  else worns.push({ start: l.start, end: l.end });
+}
+const wearLine = (t) => worns.find((l) => t >= l.start && (t < l.end || l.end === seconds)), wearing = (t) => Boolean(wearLine(t));
 // The character floats, rises into place and turns around once to show the item. The guest never shows its back,
 // which asks people to sign up.
 function standing(t) {
-  const u = t - wearLine.start, [s = Infinity] = spins, turn = t < s || character === "guest" ? 0 : -(1 - ease((t - s) / 1.1)) * Math.PI * 2;
+  const { start, end } = wearLine(t), u = t - start, s = spins.find((x) => x >= start && x < end) ?? Infinity, turn = t < s || character === "guest" ? 0 : -(1 - ease((t - s) / 1.1)) * Math.PI * 2;
   const spot = new THREE.Vector3(0.14 * Math.sin(t * 0.7), 0.2 * Math.sin(t * 1.05) - 7 * (1 - pop(u / 0.4)), 0);
   const lean = new THREE.Euler(0.12 + 0.1 * Math.sin(t * 0.8 + 1), (wornBehind ? 0.5 : Math.PI) + 0.45 * Math.sin(t * 0.95 - 0.7) + turn, 0.12 * Math.sin(t * 0.75), "YXZ");
   return new THREE.Matrix4().compose(spot, new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(1, 1, 1));
@@ -391,7 +399,7 @@ function standing(t) {
 // Camera per shot. Distances count in item sizes and the item sits a little above the middle.
 const SHOTS = {
   hook: { d: 6, y: -0.35 }, item: { d: 5.3, y: -0.28 }, quote: { d: 4.8, y: -0.25 }, origin: { d: 5.8, y: -0.3 }, reveal: { d: 5.6, y: -0.28 },
-  price: { d: 6, y: -0.12 }, change: { d: 5.6, y: -0.1 }, effect: { d: 5.2, y: -0.2 }, ask: { d: 5.4, y: -0.28 }, rank: { d: 5.6, y: -0.28 }, game: { d: main.flat ? 9.5 : 8, y: 0.65 },
+  wear: { d: 5.2, y: -0.2 }, price: { d: 6, y: -0.12 }, change: { d: 5.6, y: -0.1 }, effect: { d: 5.2, y: -0.2 }, ask: { d: 5.4, y: -0.28 }, rank: { d: 5.6, y: -0.28 }, game: { d: main.flat ? 9.5 : 8, y: 0.65 },
 };
 const NO_SHOT = { d: 5, y: -0.3 };
 // The character's own camera, in studs: close when there are effects to see, and far enough for tall items.
@@ -435,8 +443,17 @@ const drawSign = (x, y, h) => { const w = (h * sign.width) / sign.height; c.draw
 function backdrop(t) {
   const shine = [...when("shine"), ...when("open")].reduce((m, s) => Math.max(m, t >= s ? Math.exp(-(t - s) * 1.2) : 0), 0);
   const second = Boolean(extraOf(lines[lineAt(t)]));
-  // Glass and ice take the color of what is behind them: a darker sky keeps them readable without adding light to them.
-  if (ownLight) { c.fillStyle = `rgba(0,0,0,${object.look?.clear ? 0.55 : 0.3})`; c.fillRect(0, 0, W, H); }
+  // Glass and ice take the color of what is behind them. On a dark sky, a darker one keeps them readable; on a bright one,
+  // a white cloud right behind the item does it, like the light background of its official picture.
+  if (ownLight && dark) { c.fillStyle = `rgba(0,0,0,${object.look?.clear ? 0.55 : 0.3})`; c.fillRect(0, 0, W, H); }
+  if (!dark && object.look?.clear && !second) {
+    const cloud = c.createRadialGradient(W / 2, 760, 60, W / 2, 760, 640);
+    cloud.addColorStop(0, "rgba(255,255,255,0.52)");
+    cloud.addColorStop(0.45, "rgba(255,255,255,0.4)");
+    cloud.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = cloud;
+    c.fillRect(0, 0, W, H);
+  }
   const [r, g, b] = (second ? [0.8, 0.85, 1] : glowColor ?? [1, 1, 1]).map((v) => Math.round(255 * mix(v, 1, 0.15)));
   const size = 760 + 40 * Math.sin(t * 1.3) + 260 * shine, glow = c.createRadialGradient(W / 2, 830, 0, W / 2, 830, size);
   glow.addColorStop(0, `rgba(${r},${g},${b},${(second ? 0.5 : object.look?.clear ? 0.1 : ownLight ? 0.22 : glowColor ? 0.5 : dark ? 0.28 : 0.45) + 0.3 * shine})`);
@@ -520,39 +537,39 @@ function ladder(t) {
   const e = events.find((x) => x.type === "rank" && t >= x.time && t < x.until);
   if (!e) return;
   const [said] = when("place"), [near = Infinity] = when("near"), number = new Intl.NumberFormat(script.lang === "es" ? "de-DE" : "en-US");
-  const count = Math.min(5, order.length), from = Math.max(0, Math.min(place - 2, order.length - count)), top = 300, tall = both ? 168 : 196;
+  const count = Math.min(3, order.length), from = Math.max(0, Math.min(place - 1, order.length - count)), top = 300, tall = both ? 280 : 320;
   c.textBaseline = "middle";
-  // It travels up the list, from the cheapest to the item's own rows.
+  // It travels up the list, from the cheaper ones to the item's own rows.
   const travel = from * ease((t - e.time) / Math.max(0.6, said - e.time));
   c.save();
   c.beginPath();
-  c.rect(0, top - 10, W, count * tall + 20);
+  c.rect(0, top, W, count * tall);
   c.clip();
   order.forEach((x, i) => {
     const y = top + (i - travel + 0.5) * tall;
     if (y < top - tall || y > top + (count + 1) * tall) return;
     const own = i === place && t >= said, beside = Math.abs(i - place) === 1 && t >= near;
-    const s = own ? 1 + 0.05 * pop((t - said) / 0.25) : 1;
+    const s = own ? 1 + 0.04 * pop((t - said) / 0.25) : 1;
     c.save();
     c.globalAlpha = clamp((t - e.time) / 0.25) * (t >= near && !own && !beside ? 0.35 : 1);
     c.translate(W / 2, y);
     c.scale(s, s);
-    c.fillStyle = own ? "rgba(255,225,0,0.32)" : "rgba(0,0,0,0.42)";
+    c.fillStyle = own ? "rgba(245,170,0,0.88)" : "rgba(24,52,140,0.68)";
     c.beginPath();
-    c.roundRect(-470, -tall / 2 + 7, 940, tall - 14, 22);
+    c.roundRect(-490, -tall / 2 + 10, 980, tall - 20, 30);
     c.fill();
     c.textAlign = "center";
-    c.font = "800 64px Inter";
-    outlined(String(1 + order.filter((o) => o.now < x.now).length), -412, 0, own ? "#ffe100" : "#fff", 12);
-    const size = tall - 26;
-    c.drawImage(rowPictures.get(x.id), -355, -size / 2, size, size);
+    c.font = "800 92px Inter";
+    outlined(String(1 + order.filter((o) => o.now < x.now).length), -420, 0, "#fff", 16);
+    const size = tall - 50;
+    c.drawImage(rowPictures.get(x.id), -365, -size / 2, size, size);
     c.textAlign = "left";
-    c.font = "800 50px Inter";
-    c.font = `800 ${Math.min(50, (50 * 620) / c.measureText(x.name).width)}px Inter`;
-    outlined(x.name, -165, -34, "#fff", 10);
-    drawSign(-128, 36, 52);
-    c.font = "800 52px Inter";
-    outlined(number.format(x.now), -76, 38, own ? "#ffe100" : "#fff", 10);
+    c.font = "800 66px Inter";
+    c.font = `800 ${Math.min(66, (66 * 560) / c.measureText(x.name).width)}px Inter`;
+    outlined(x.name, -90, -52, "#fff", 13);
+    drawSign(-40, 52, 80);
+    c.font = "800 84px Inter";
+    outlined(number.format(x.now), 34, 56, "#fff", 15);
     c.restore();
   });
   c.restore();
@@ -792,7 +809,9 @@ function draw(t) {
   const at = lineAt(t), line = lines[at], u = t - line.start;
   const worn = wearing(t), shot = fits[at], before = at && !away(line) && !away(lines[at - 1]) ? fits[at - 1] : at ? shot : { d: unit * NO_SHOT.d, y: unit * NO_SHOT.y }, k = ease(u / 0.45);
   const punch = when("coin").reduce((m, s) => m + (t >= s ? 0.035 * Math.exp(-(t - s) * 7) : 0), 0);
-  const y = worn ? WEAR.y : mix(before.y, shot.y, k), d = worn ? WEAR.d : mix(before.d, shot.d, k);
+  // With the game's search on top, the character steps back and down.
+  const aside = worn && line.shot === "game" ? k : 0;
+  const y = worn ? WEAR.y + (0.7 + 0.45 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
   // The camera follows the subject, softly, so close shots keep it in frame; what sits on a shoulder pulls it to that side.
   const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x;
   camera.position.set(x, y, d * (1 - 0.012 * u - punch));
@@ -835,7 +854,10 @@ function draw(t) {
   backdrop(t);
   stamp(t, false);
   renderer.render(scene, camera);
+  // A soft shadow separates pale items and snow from a bright sky.
+  if (!dark) c.filter = "drop-shadow(0 4px 10px rgba(20,60,150,0.6))";
   c.drawImage(renderer.domElement, 0, 0);
+  c.filter = "none";
   if (!showExtra && !ranking) bloom();
   ladder(t);
   stamp(t, true);

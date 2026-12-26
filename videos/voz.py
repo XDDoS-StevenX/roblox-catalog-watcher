@@ -1,7 +1,8 @@
 """Script, narration, sound effects and music for one hat, only from the bot's data.
 python3 voz.py datos.json carpeta_modelo carpeta   (after bajar.mjs, same folder)
 
-Every sound here is computed in this file: no recordings, no samples, nobody else's rights."""
+Every sound effect here is computed in this file: no recordings, no samples, nobody else's rights.
+The voice is Kokoro, or ElevenLabs when there is a key and a chosen voice (eleven.py)."""
 import json
 import sys
 from datetime import date
@@ -13,15 +14,20 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 from scipy.signal import butter, resample_poly, sosfilt
 
+import eleven
+
 SR = 24000  # Kokoro
 OUT = 48000
-LONGEST, LONGEST_FAMILY = 28, 40  # seconds of voice; beyond that the story loses its less important parts
+LONGEST, LONGEST_FAMILY = 28, 29  # seconds of voice; beyond that the story loses its less important parts
 SPEEDS = {"af_heart": 1.12, "am_michael": 1.2, "ef_dora": 1.15, "em_alex": 1.15}
 # Narrators by language: one for Limiteds, one for the rest.
 VOICES = {"en": ("am_michael", "af_heart"), "es": ("em_alex", "ef_dora")}
 EN = "\x01"
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+
+
+ORDINALS = [("first", "primer"), ("second", "segund"), ("third", "tercer"), ("fourth", "cuart"), ("fifth", "quint"), ("sixth", "sext"), ("seventh", "séptim"), ("eighth", "octav"), ("ninth", "noven"), ("tenth", "décim")]
 
 
 def spoken(n):
@@ -80,7 +86,13 @@ def write_script(data, without=()):
     called = lambda text, mark="": [(w, mark + w, [{"type": "name", "text": text.rstrip(".,")}] if i == 0 else []) for i, w in enumerate(text.split())]
 
     # 1. The hook: the strongest true fact.
+    ranked = bool(family and "ranking" in family and not gift)
+    traits = data.get("traits", [])
+    # A family name used as the noun, when it works as one. In Spanish, "la Valkyrie".
+    she = ranked and family["title"] == "Valkyrie"
+    o = "a" if she else "o"
     age = (today - created).days // 365
+    dear = not limited and data["kind"] != "returning" and not gift and item["price"] >= 10_000
     if limited:
         n = item["quantity"]
         say("hook", ["There are only" if n <= 1000 else "There are", (f"{n:,}", spoken(n), stamp(shown(n))), "of these on all of Roblox."],
@@ -96,6 +108,10 @@ def write_script(data, without=()):
     elif data["kind"] == "returning" and age >= 2:
         say("hook", [f"This {noun} is", (f"{age}", spoken(age), stamp(str(created.year))), "years old, and it's on sale right now."],
             [f"Este {nombre} tiene", (f"{age}", str(age), stamp(str(created.year))), "años, y está a la venta ahora mismo."])
+    elif dear:
+        clear, transparente = ("see-through ", " transparente") if "clear" in traits else ("", "")
+        thing, cosa = ("Valkyrie", [("esta", "esta", []), ("Valkyrie" + ("" if transparente else "?"), EN + "Valkyrie" + ("" if transparente else "?"), [])]) if she else (noun, [("este", "este", []), (nombre + ("" if transparente else "?"),) * 2 + ([],)])
+        say("hook", ["Would you pay", price(item["price"], ""), f"for this {clear}{thing}?"], ["¿Pagarías", precio(item["price"], ""), "por", cosa, "transparente?" if transparente else ""])
     elif family and "ranking" in family:
         say("hook", [f"There is a new {noun} in the {family['title']} family."], [f"Hay un {nombre} nuevo en la familia", called(family["title"] + ".", EN)])
         lines[-1]["words"] = [(w, s, []) for w, s, _ in lines[-1]["words"]]
@@ -106,7 +122,16 @@ def write_script(data, without=()):
             [pick([f"Roblox acaba de sacar un {nombre} nuevo.", f"Espera. Hay un {nombre} nuevo en Roblox."])])
 
     # 2. What it is and where it comes from.
-    say("item", ["It's called", called(item["name"] + ".")], ["Se llama", called(item["name"] + ".", EN)])
+    # What it does, while it is seen up close. Only what its 3D model really has (bajar.mjs).
+    looks = {"snow": ("snow", "nieve"), "fire": ("fire", "fuego"), "smoke": ("smoke", "humo"), "mist": ("mist", "niebla"), "sparkles": ("sparkles", "destellos"), "bubbles": ("bubbles", "burbujas"),
+             "lightning": ("lightning", "relámpagos"), "stars": ("stars", "estrellas"), "petals": ("petals", "pétalos"), "leaves": ("leaves", "hojas"), "hearts": ("hearts", "corazones")}
+    seen = [looks[x] for x in traits if x in looks][:2]
+    around, alrededor = " and ".join(x for x, _ in seen), " y ".join(x for _, x in seen)
+    if dear and seen:
+        # After a question about the price, a character already wears it: people see what they would get.
+        say("wear", ["It's called", called(item["name"] + ","), on("and", "shine"), f"it has {around} around it."], ["Se llama", called(item["name"] + ",", EN), on("y", "shine"), f"tiene {alrededor} alrededor."])
+    else:
+        say("wear" if dear else "item", ["It's called", called(item["name"] + ".")], ["Se llama", called(item["name"] + ".", EN)])
     if gift:
         y = int(gift["date"][:4])
         say("origin" if gift.get("id") else "item", ["Back in", year(y, ","), "it was hidden inside a gift."], ["En", (f"{y},", f"{y},", []), "venía escondido dentro de un regalo."], extra=gift.get("id"))
@@ -114,20 +139,16 @@ def write_script(data, without=()):
             say("reveal", [on("This", "open"), "week, Roblox put it on sale for the first time."], [on("Esta", "open"), "semana, Roblox lo puso a la venta por primera vez."])
         else:
             say("reveal", [on("And", "open"), "now, it's on sale."], [on("Y", "open"), "ahora está a la venta."])
-    elif facts.get("quote") and "quote" not in without:
+    elif facts.get("quote") and "quote" not in without and not (dear and ranked):
         # Roblox's own words, labeled as such on screen. Roblox only wrote them in English.
         quote = facts["quote"]
         if "quote end" in without and (end := max(quote.rfind(m, 0, -1) for m in ".?!")) > 0:
             quote = quote[: end + 1]
         first, *rest = quote.split()
         say("quote", [(first, first, [{"type": "dark"}, {"type": "name", "text": "Roblox's description"}]), " ".join(rest)], None, pause=0.3)
-    # What it does, while it is seen up close. Only what its 3D model really has (bajar.mjs).
-    looks = {"snow": ("snow", "nieve"), "fire": ("fire", "fuego"), "smoke": ("smoke", "humo"), "mist": ("mist", "niebla"), "sparkles": ("sparkles", "destellos"), "bubbles": ("bubbles", "burbujas"),
-             "lightning": ("lightning", "relámpagos"), "stars": ("stars", "estrellas"), "petals": ("petals", "pétalos"), "leaves": ("leaves", "hojas"), "hearts": ("hearts", "corazones")}
-    traits = data.get("traits", [])
-    seen = [looks[x] for x in traits if x in looks][:2]
-    around, alrededor = " and ".join(x for x, _ in seen), " y ".join(x for _, x in seen)
-    if seen and "clear" in traits:
+    if dear and seen:
+        pass  # said with its name
+    elif seen and "clear" in traits:
         say("effect", [on("It's", "shine"), f"see-through, with {around} around it."], [on("Es", "shine"), f"transparente, con {alrededor} alrededor."])
     elif seen:
         say("effect", [on("It", "shine"), f"has its own effects: {around}."], [on("Trae", "shine"), f"sus propios efectos: {alrededor}."])
@@ -135,15 +156,12 @@ def write_script(data, without=()):
         say("effect", [on("And", "shine"), "it's see-through."], [on("Y", "shine"), "es transparente."])
     elif "glow" in traits:
         say("effect", [on("And", "shine"), "parts of it glow."], [on("Y", "shine"), "tiene partes que brillan."])
-    ranked = bool(family and "ranking" in family and not gift)
     if ranked:
         # The family: the first one, the most expensive and one of the rarest, each on screen.
         y = family["year"]
-        say("origin", ["The first one was", called(family["name"] + ","), "in", year(y, ".")], ["El primero fue", called(family["name"] + ",", EN), "en", (f"{y}.", f"{y}.", [])], extra=family["id"])
-        if family["lowestPrice"]:
-            say("origin", ["Today, it costs at least", price(family["lowestPrice"])], ["Hoy cuesta, como mínimo,", precio(family["lowestPrice"])], extra=family["id"])
+        say("origin", ["The first one was", called(family["name"] + ","), "in", year(y, ".")], ["La primera fue" if she else "El primero fue", called(family["name"] + ",", EN), "en", (f"{y}.", f"{y}.", [])], extra=family["id"])
         if (top := family.get("top")) and "top" not in without:
-            say("origin", ["The most expensive is", called(top["name"] + ".")], ["El más caro es", called(top["name"] + ".", EN)], extra=top["id"])
+            say("origin", ["The most expensive is", called(top["name"] + ".")], ["La más cara es" if she else "El más caro es", called(top["name"] + ".", EN)], extra=top["id"])
             say("origin", ["It costs at least", price(top["now"])], ["Cuesta, como mínimo,", precio(top["now"])], extra=top["id"])
         if (rare := family.get("rare")) and "rare" not in without:
             n = rare["copies"]
@@ -167,6 +185,8 @@ def write_script(data, without=()):
                 for words in (tag, etiqueta):
                     words[0][2].insert(0, {"type": "price", "text": shown(before), "early": 0.05})
             say("change", ["Right now, the cheapest one costs", tag], ["Ahora mismo, el más barato cuesta", etiqueta])
+    elif ranked and dear:
+        pass  # the hook already said it
     elif ranked:
         say("price", ["This one costs", price(item["price"])], ["Este cuesta", precio(item["price"])])
     else:
@@ -178,22 +198,28 @@ def write_script(data, without=()):
         number = 1 + sum(x["now"] < order[k]["now"] for x in order)  # equal prices share a number
         many, muchos = {"hat": ("hats", "sombreros"), "hair": ("hairs", "peinados")}.get(noun, ("items", "objetos"))
         plain = lambda text, mark="": [(w, mark + w, []) for w in text.split()]
-        say("rank", [("Of", "Of", [{"type": "rank"}]), "the", (f"{n}", spoken(n), []), plain(family["title"]), f"{many} you can buy today, it's number", (f"{number},", spoken(number) + ",", [{"type": "place"}]), "from cheapest to most expensive."],
-            [("De", "De", [{"type": "rank"}]), "los", (f"{n}", str(n), []), muchos, plain(family["title"], EN), "que puedes comprar hoy, es el número", (f"{number},", f"{number},", [{"type": "place"}]), "del más barato al más caro."], hold=1)
-        same = [x for x in order if x["now"] == order[k]["now"] and x["id"] != item["id"]]
+        below = number - 1
+        cheap, barato = "the cheapest.", f"{'la' if she else 'el'} más barat{o}."
+        if 0 < below < len(ORDINALS):
+            nth = {"en": ORDINALS[below][0], "es": ORDINALS[below][1] + o}
+            cheap, barato = f"the {nth['en']} cheapest.", f"{'la' if she else 'el'} {nth['es']} más barat{o}."
+        elif below:
+            cheap, barato = f"number {spoken(number)} by price.", f"{'la' if she else 'el'} número {number} por precio."
+        first, *others = cheap.split()
+        primero, *otros = barato.split()
+        group, grupo = ([plain("Valkyries")], [plain("Valkyries", EN)]) if she else ([plain(family["title"]), many], [muchos, plain(family["title"], EN)])
+        say("rank", [("Of", "Of", [{"type": "rank"}]), "the", (f"{n}", spoken(n), []), *group, "you can buy today, it's", (first, first, [{"type": "place"}]), " ".join(others)],
+            [("De", "De", [{"type": "rank"}]), "las" if she else "los", (f"{n}", str(n), []), *grupo, "que puedes comprar hoy, es", (primero, primero, [{"type": "place"}]), " ".join(otros)], hold=1)
         above = next((x for x in order if x["now"] > order[k]["now"]), None)
-        if same and above:
-            say("rank", [on("Tied", "near"), "with", plain(same[0]["name"] + "."), "The next one up is", plain(above["name"] + ".")],
-                [on("Empatado", "near"), "con", plain(same[0]["name"] + ".", EN), "El que sigue es", plain(above["name"] + ".", EN)])
-        elif not same and 0 < k < n - 1:
-            say("rank", [on("Right", "near"), "between", plain(order[k - 1]["name"]), "and", plain(order[k + 1]["name"] + ".")],
-                [on("Justo", "near"), "entre", plain(order[k - 1]["name"], EN), "y", plain(order[k + 1]["name"] + ".", EN)])
+        if above:
+            quiet = lambda words: [(w, said, [e for e in events if e["type"] == "coin"]) for w, said, events in words]  # the list already shows the price
+            say("rank", [on("The", "near"), "next one up costs", quiet(price(above["now"]))], [on("La" if she else "El", "near"), "siguiente ya cuesta", quiet(precio(above["now"]))])
         else:
             lines[-1]["hold"] = 0
 
     # 4. The question, with the item on a character, and the game only at the end.
     if (item["lowestPrice"] if limited else item["price"]) >= 10_000:
-        say("ask", ["Would you buy it,", on("or", "spin"), "are you too broke?"], ["¿Lo comprarías,", on("o", "spin"), "no te alcanza?"], tail=1.0)
+        say("ask", ["Would you buy it,", on("or", "spin"), "are you too broke?"], [f"¿L{o} comprarías,", on("o", "spin"), "no te alcanza?"], tail=1.0)
     elif limited:
         say("ask", ["Would you pay that,", on("or", "spin"), "is it too much?"], ["¿Pagarías eso,", on("o", "spin"), "es demasiado?"], tail=1.0)
     else:
@@ -301,11 +327,12 @@ def thump():
 
 
 def cash():
-    """Old cash register: the lever, the drawer, the bell and coins falling."""
-    x = clock(0.05)
-    click = band(noise.normal(size=len(x)), 1500, 7000) * np.exp(-x * 120)
-    coins = [(0.2 + 0.055 * k + 0.03 * noise.random(), bell(3200 + 2600 * noise.random(), 0.22) * (0.34 - 0.03 * k)) for k in range(9)]
-    return layer((0, click), (0.07, click * 0.8), (0.09, bell(2093, 0.9) * 0.8), (0.12, bell(2637, 1.0) * 0.8), *coins)
+    """The cash register of the classic tycoons, played by us: clunk, ding, and the drawer that opens and stops."""
+    x = clock(0.12)
+    clunk = lambda low: band(noise.normal(size=len(x)), low, 7500) * np.exp(-x * 45) + 0.6 * np.sin(2 * np.pi * 360 * x) * np.exp(-x * 60) + 0.5 * np.sin(2 * np.pi * 150 * x) * np.exp(-x * 40)
+    x2 = clock(0.95)
+    ding = sum(g * np.sin(2 * np.pi * f * x2) * np.exp(-x2 * k) for f, g, k in ((2100, 1, 4.5), (2040, 0.25, 6), (4804, 0.6, 7), (7458, 0.4, 10))) * np.minimum(1, x2 / 0.001)
+    return layer((0, clunk(700)), (0.055, clunk(1500) * 0.8), (0.06, ding * 0.55), (0.26, clunk(500) * 0.8), (0.35, clunk(1800) * 0.7))
 
 
 def shine():
@@ -396,14 +423,24 @@ def main():
     data = json.loads(Path(data_file).read_text())
     data["traits"] = json.loads((folder / "objeto.json").read_text()).get("traits", [])
     lang = data.get("lang", "en")
-    voice = VOICES[lang][data["kind"] != "limited"]
-    kokoro = Kokoro(f"{model}/kokoro-v1.0.onnx", f"{model}/voices-v1.0.bin")
     ranked = "ranking" in (data["facts"].get("family") or {})
     longest = LONGEST_FAMILY if ranked else LONGEST
-    for without in ((), ("quote end",), ("quote",), ("quote", "rare"), ("quote", "rare", "top")) if ranked else ((), ("quote end",), ("quote",), ("quote", "family")):
-        speech, lines = narrate(kokoro, voice, write_script(data, without), SPEEDS[voice], lang)
-        if len(speech) / SR <= longest:
-            break
+    shorter = ((), ("quote end",), ("quote",), ("quote", "rare"), ("quote", "rare", "top")) if ranked else ((), ("quote end",), ("quote",), ("quote", "family"))
+    speech = None
+    if voice := eleven.available(lang, data["kind"] == "limited"):
+        # The length is estimated first: every recording costs credits.
+        without = next((w for w in shorter if eleven.estimate(write_script(data, w), lang) <= longest), shorter[-1])
+        try:
+            speech, lines = eleven.narrate(voice, write_script(data, without), lang, folder)
+        except Exception as e:
+            print(f"::warning::ElevenLabs did not work, Kokoro narrates this one. {e}")
+    if speech is None:
+        voice = VOICES[lang][data["kind"] != "limited"]
+        kokoro = Kokoro(f"{model}/kokoro-v1.0.onnx", f"{model}/voices-v1.0.bin")
+        for without in shorter:
+            speech, lines = narrate(kokoro, voice, write_script(data, without), SPEEDS[voice], lang)
+            if len(speech) / SR <= longest:
+                break
     speech = np.concatenate([speech, np.zeros(int(0.7 * SR))])
     # Start on the first word: no silence before the hook.
     lead = max(0.0, lines[0]["words"][0]["start"] - 0.05)

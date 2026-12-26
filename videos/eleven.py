@@ -1,0 +1,111 @@
+"""Narration with ElevenLabs, timed by its own character timings. Used only when the key exists and a voice was chosen in
+voces.json; on any failure voz.py goes on with Kokoro, which is free and runs here.
+python3 eleven.py muestras carpeta   records the same sentence with every candidate of voces.json, to choose by ear."""
+import base64
+import hashlib
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+
+SR = 24000
+URL = os.environ.get("ELEVENLABS_URL", "https://api.elevenlabs.io")
+CHOICES = json.loads((Path(__file__).parent / "voces.json").read_text())
+
+
+def spelled(said):
+    """What is sent: the words themselves, without the spellings that only help Kokoro."""
+    said = said.replace("\x01", "").replace("Roebucks", "Robux").replace("Róbux", "Robux")
+    return re.sub(r"^(\d+)000000(?!\d)", lambda m: "1 millón" if m[1] == "1" else f"{m[1]} millones", said)
+
+
+def request(voice, text, lang):
+    """Audio at 24 kHz and when each character of `text` starts and ends."""
+    body = {"text": text, "model_id": CHOICES["model"], "voice_settings": CHOICES["settings"]}
+    if CHOICES["model"] != "eleven_multilingual_v2":
+        body["language_code"] = lang
+    ask = urllib.request.Request(f"{URL}/v1/text-to-speech/{voice}/with-timestamps?output_format=pcm_24000", json.dumps(body).encode(),
+                                 {"xi-api-key": os.environ["ELEVENLABS_API_KEY"].strip(), "content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(ask, timeout=120) as r:
+            answer = json.load(r)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"ElevenLabs {e.code}: {e.read()[:300].decode(errors='replace')}") from None
+    sound = np.frombuffer(base64.b64decode(answer["audio_base64"]), "<i2") / 32768
+    times = answer["alignment"]
+    if "".join(times["characters"]) != text:
+        raise RuntimeError("ElevenLabs timed a different text")
+    return sound, times["character_start_times_seconds"], times["character_end_times_seconds"]
+
+
+def available(lang, limited):
+    """The chosen voice, or None to stay with Kokoro."""
+    chosen = CHOICES["chosen"][lang]
+    return (chosen.get("limited" if limited else "rest") or None) if os.environ.get("ELEVENLABS_API_KEY") else None
+
+
+def estimate(lines, lang):
+    """Seconds it will take, without spending credits. English numbers are spelled out, so it has more letters per second."""
+    return sum(len(spelled(s)) + 1 for l in lines for _, s, _ in l["words"]) / (19 if lang == "en" else 17) + sum(l.get("tail", 0) for l in lines)
+
+
+def narrate(voice, lines, lang, folder):
+    """Like narrate() in voz.py: one recording for the whole script, so it sounds like one person telling it."""
+    text, spans = "", []
+    for line in lines:
+        for _, said, _ in line["words"]:
+            word = spelled(said)
+            text += " " if text else ""
+            spans.append((len(text), len(text) + len(word)))
+            text += word
+    # The same words with the same voice are paid for once.
+    saved = Path(folder) / f"eleven-{hashlib.sha256(json.dumps([voice, text, CHOICES['model'], CHOICES['settings']]).encode()).hexdigest()[:16]}.npz"
+    if saved.exists():
+        sound, starts, ends = (np.load(saved)[k] for k in ("sound", "starts", "ends"))
+    else:
+        sound, starts, ends = request(voice, text, lang)
+        np.savez_compressed(saved, sound=sound, starts=starts, ends=ends)
+    times = [(float(starts[a]), float(ends[b - 1])) for a, b in spans]
+    audio, clock, cut, k = [], 0.0, 0.0, 0
+    for i, line in enumerate(lines):
+        mine = times[k : k + len(line["words"])]
+        k += len(mine)
+        # Sentences are split in the middle of the silence between them.
+        end = (mine[-1][1] + times[k][0]) / 2 if k < len(times) else len(sound) / SR
+        move = clock - cut
+        line.pop("pause", None)
+        line["start"] = clock
+        line["words"] = [{"text": w, "start": a + move, "end": max(a + 0.05, b) + move, "events": e} for (w, _, e), (a, b) in zip(line["words"], mine)]
+        piece = np.concatenate([sound[int(cut * SR) : int(end * SR)], np.zeros(int(line.pop("tail", 0) * SR))])
+        audio.append(piece)
+        clock += len(piece) / SR
+        cut = int(end * SR) / SR
+        line["end"] = clock
+    return np.concatenate(audio), lines
+
+
+def samples(folder):
+    import soundfile as sf
+
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    worked = 0
+    for lang, people in CHOICES["candidates"].items():
+        for name, voice in people.items():
+            try:
+                sf.write(folder / f"{lang}-{name}.mp3", request(voice, CHOICES["sample"][lang], lang)[0], SR)
+                worked += 1
+                print(f"{lang} {name}: ok")
+            except Exception as e:  # one voice that is gone must not stop the others
+                print(f"::warning::{lang} {name}: {e}")
+    if not worked:
+        sys.exit("No voice could be recorded.")
+
+
+if __name__ == "__main__":
+    samples(sys.argv[2])
