@@ -4,7 +4,7 @@
 //   Roblox catalog (official): name, description, price, cheapest resale, copies, date, favorites, the gift named in the description.
 //   Roblox wiki (written by fans): only dated tables and the family of the item, and only when the page's
 //   id and price match the catalog. If they don't match, or there is no page, the story does without them.
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { catalogo as catalog, catalogoVarios, json as get } from "./red.mjs";
 
 const [id, kind, file] = process.argv.slice(2);
@@ -86,6 +86,12 @@ if (same) {
     if (!from) break;
     sales.push({ place, from, until: day(field(table, `until${k}`)) });
   }
+  // When it went on sale. The catalog only gives the day Roblox made the item, sometimes years before (Frozen Horns of
+  // the Frigid Planes: made in 2012, sold in 2017), so a year is told only when both sources agree on it.
+  const [out] = sales, intro = day(page.match(/published in the \[\[(?:marketplace|catalog|avatar shop)[^\]]*\]\][^.]*? on \[*([A-Z][a-z]+ \d+, \d{4})/i)?.[1]);
+  if (out && out.from.slice(0, 4) === item.created.slice(0, 4) && (!intro || intro.slice(0, 4) === out.from.slice(0, 4))) item.released = out.from;
+  // The same for the original price: the catalog's and the wiki's must be equal.
+  if (amount(field(page, "original price")) === item.price) item.priceChecked = true;
   const shop = sales.filter((s) => s.place === "marketplace"), last = shop.at(-1);
   if (kind === "returning" && last && days(last.from, today) < 10) {
     // "First time on sale" needs both: the official description says gift, and the table has a single sale.
@@ -101,5 +107,10 @@ if (same) {
   const series = page.match(/\[\[([^|\]]+ \(series\))/)?.[1], family = series && (await wiki(series));
   if (family) facts.family = await relatives(series, family);
 }
+// How to call it and a line of its story, checked by hand, for hats picked by hand.
+const note = JSON.parse(await readFile(new URL("notas.json", import.meta.url)))[id];
+if (note) facts.note = note;
+if (note?.released) item.released = note.released;
+if (!item.released) console.log("Without a confirmed release date: no year is said.");
 await writeFile(file, JSON.stringify({ today, kind, item, facts, wiki: Boolean(same) }, null, 1));
 console.log(item.name, "| wiki:", Boolean(same), "|", JSON.stringify(facts));
