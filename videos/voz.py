@@ -429,7 +429,7 @@ def main():
     speech = None
     if voice := eleven.available(lang, data["kind"] == "limited"):
         # The length is estimated first: every recording costs credits.
-        without = next((w for w in shorter if eleven.estimate(write_script(data, w)) <= longest), shorter[-1])
+        without = next((w for w in shorter if eleven.estimate(write_script(data, w), lang) <= longest), shorter[-1])
         try:
             speech, lines = eleven.narrate(voice, write_script(data, without), lang, folder)
         except Exception as e:

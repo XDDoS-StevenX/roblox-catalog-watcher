@@ -49,9 +49,9 @@ def available(lang, limited):
     return (chosen.get("limited" if limited else "rest") or None) if os.environ.get("ELEVENLABS_API_KEY") else None
 
 
-def estimate(lines):
-    """Seconds it will take, without spending credits."""
-    return sum(len(spelled(s)) + 1 for l in lines for _, s, _ in l["words"]) / 17 + sum(l.get("tail", 0) for l in lines)
+def estimate(lines, lang):
+    """Seconds it will take, without spending credits. English numbers are spelled out, so it has more letters per second."""
+    return sum(len(spelled(s)) + 1 for l in lines for _, s, _ in l["words"]) / (19 if lang == "en" else 17) + sum(l.get("tail", 0) for l in lines)
 
 
 def narrate(voice, lines, lang, folder):
