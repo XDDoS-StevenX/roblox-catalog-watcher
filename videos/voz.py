@@ -194,6 +194,7 @@ def write_script(data, without=()):
     if ranked:
         # Its place by price, and the ones right below and right above it.
         order = family["ranking"]
+        ties = [x for x in order if x["now"] == item_now(order, item) and x["id"] != item["id"]]
         n, k = len(order), next(i for i, x in enumerate(order) if x["id"] == item["id"])
         number = 1 + sum(x["now"] < order[k]["now"] for x in order)  # equal prices share a number
         many, muchos = {"hat": ("hats", "sombreros"), "hair": ("hairs", "peinados")}.get(noun, ("items", "objetos"))
@@ -211,8 +212,18 @@ def write_script(data, without=()):
         say("rank", [("Of", "Of", [{"type": "rank"}]), "the", (f"{n}", spoken(n), []), *group, "you can buy today,", plain(item["name"]), "is", (first, first, [{"type": "place"}]), " ".join(others)],
             [("De", "De", [{"type": "rank"}]), "las" if she else "los", (f"{n}", str(n), []), *grupo, "que puedes comprar hoy,", "la" if she else "", plain(item["name"], EN), "es", (primero, primero, [{"type": "place"}]), " ".join(otros)], hold=1)
         above = next((x for x in order if x["now"] > order[k]["now"]), None)
-        if above:
-            quiet = lambda words: [(w, said, [e for e in events if e["type"] == "coin"]) for w, said, events in words]  # the list already shows the price
+        quiet = lambda words: [(w, said, [e for e in events if e["type"] == "coin"]) for w, said, events in words]  # the list already shows the price
+        if ties:
+            # Others at the same price: said out loud, or the list seems to have it wrong.
+            if len(ties) == 1:
+                first, *others = ties[0]["name"].split()
+                same = [on(first, "tie"), plain(" ".join(others)), "costs the same"], ["La" if she else "", (first, EN + first, [{"type": "tie"}]), plain(" ".join(others), EN), "cuesta lo mismo"]
+            else:
+                same = [(f"{len(ties)}", spoken(len(ties)), [{"type": "tie"}]), "others cost the same"], [f"Otr{o}s", (f"{len(ties)}", str(len(ties)), [{"type": "tie"}]), "cuestan lo mismo"]
+            if above:
+                same = [*same[0], "and then it jumps to", [(w, said, [*e, *([{"type": "near"}] if i == 0 else [])]) for i, (w, said, e) in enumerate(quiet(price(above["now"])))]], [*same[1], "y de ahí salta a", [(w, said, [*e, *([{"type": "near"}] if i == 0 else [])]) for i, (w, said, e) in enumerate(quiet(precio(above["now"])))]]
+            say("rank", *same)
+        elif above:
             say("rank", [on("The", "near"), "next one up costs", quiet(price(above["now"]))], [on("La" if she else "El", "near"), "siguiente ya cuesta", quiet(precio(above["now"]))])
         else:
             lines[-1]["hold"] = 0
@@ -276,6 +287,10 @@ def narrate(kokoro, voice, lines, speed, lang):
         clock += len(sound) / SR
         line["end"] = clock
     return np.concatenate(audio), lines
+
+
+def item_now(order, item):
+    return next(x["now"] for x in order if x["id"] == item["id"])
 
 
 def place_events(lines):
