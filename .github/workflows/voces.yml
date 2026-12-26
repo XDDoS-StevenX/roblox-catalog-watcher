@@ -72,8 +72,9 @@ jobs:
           TIPO: ${{ inputs.tipo }}
           IDIOMAS: ${{ inputs.idiomas }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      # También si el revisor la rechaza: esa grabación ya se pagó y se puede escuchar.
       - uses: actions/upload-artifact@v4
-        if: inputs.que == 'narrar'
+        if: always() && inputs.que == 'narrar'
         with:
           name: narracion
           path: videos/trabajo

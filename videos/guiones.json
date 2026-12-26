@@ -1,0 +1,329 @@
+{
+  "21070012": {
+    "sky": "plain2009",
+    "es": [
+      [
+        "hook",
+        "¿Quién es el jugador más famoso @name:Dominus_Empyreus por este ^Dominus?"
+      ],
+      [
+        "item",
+        "Si alguna vez jugaste ^Natural ^Disaster ^Survival, ya jugaste algo suyo.",
+        "place:189707"
+      ],
+      [
+        "item",
+        "@name:Stickmasterluke Es ^Stickmasterluke.",
+        "user:80254"
+      ],
+      [
+        "item",
+        "El sombrero es el @name:Dominus_Empyreus ^Dominus ^Empyreus, el primer ^Dominus de todos."
+      ],
+      [
+        "price",
+        "Salió en 2010, y costaba @price:13.337 13337 @coin Robux."
+      ],
+      [
+        "effect",
+        "Hoy, en todo Roblox, solo hay @stamp:23 23."
+      ],
+      [
+        "item",
+        "Y el más barato es justo el de ^Luke: @price:618.033.988 618 millones de @coin Robux.",
+        "user:80254"
+      ],
+      [
+        "effect",
+        "¿Por qué ese número tan raro? @shine Son los decimales del @stamp:1,618033988 número áureo. Le puso matemáticas al precio."
+      ],
+      [
+        "change",
+        "Solo hay otro a la venta, y piden casi @price:999.999.999.999 un billón de @coin Robux. O sea, no lo quiere vender."
+      ],
+      [
+        "item",
+        "Pero en junio de 2026 pasó algo increíble: uno se vendió por @price:99 99 @coin Robux. Sí, noventa y nueve."
+      ],
+      [
+        "item",
+        "Era de @name:Shedletsky ^Shedletsky, una leyenda de Roblox.",
+        "user:261"
+      ],
+      [
+        "item",
+        "Le hackearon una cuenta que llevaba más de 5 años sin usar, y remataron sus sombreros.",
+        "user:15189"
+      ],
+      [
+        "item",
+        "Según la wiki de Roblox, al día siguiente le devolvieron todo."
+      ],
+      [
+        "wear",
+        "O sea que alguien tuvo este ^Dominus por 99 Robux, y le duró un día."
+      ],
+      [
+        "ask",
+        "Dime la verdad: si ves un ^Dominus a @price:99 99 Robux, @spin ¿lo compras, o sospechas?"
+      ],
+      [
+        "game",
+        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "Which player is the most famous @name:Dominus_Empyreus for this Dominus?"
+      ],
+      [
+        "item",
+        "If you ever played Natural Disaster Survival, you already played his game.",
+        "place:189707"
+      ],
+      [
+        "item",
+        "@name:Stickmasterluke It's Stickmasterluke.",
+        "user:80254"
+      ],
+      [
+        "item",
+        "The hat is the @name:Dominus_Empyreus Dominus Empyreus, the very first Dominus."
+      ],
+      [
+        "price",
+        "It came out in 2010, for @price:13,337 13337 @coin Robux."
+      ],
+      [
+        "effect",
+        "Today, there are only @stamp:23 23 on all of Roblox."
+      ],
+      [
+        "item",
+        "And the cheapest one for sale is Luke's: @price:618,033,988 618 million @coin Robux.",
+        "user:80254"
+      ],
+      [
+        "effect",
+        "Why such a weird number? @shine Those are the decimals of the @stamp:1.618033988 golden ratio. He put math in the price."
+      ],
+      [
+        "change",
+        "Only one other is for sale, for almost @price:999,999,999,999 a trillion @coin Robux. So, not really for sale."
+      ],
+      [
+        "item",
+        "But in June 2026, something crazy happened: one sold for @price:99 99 @coin Robux. Yes, ninety-nine."
+      ],
+      [
+        "item",
+        "It belonged to @name:Shedletsky Shedletsky, a Roblox legend.",
+        "user:261"
+      ],
+      [
+        "item",
+        "An account he hadn't used in over 5 years got hacked, and his hats were sold off for almost nothing.",
+        "user:15189"
+      ],
+      [
+        "item",
+        "According to the Roblox wiki, he got everything back the next day."
+      ],
+      [
+        "wear",
+        "So somebody owned this Dominus for 99 Robux, for about a day."
+      ],
+      [
+        "ask",
+        "Be honest: if you see a Dominus for @price:99 99 Robux, @spin do you buy it, or do you get suspicious?"
+      ],
+      [
+        "game",
+        "@search Search for @typing Sale Place to discover new hats and try them on for free."
+      ]
+    ],
+    "source": "Ventas y copias: Rolimons (venta 8199697, 99 Robux, 7 de junio de 2026) y catálogo. Vendedores: lista de reventa de Roblox. Cuenta hackeada: wiki de Roblox, HelloItsVG y vxdb en X. Devolución: solo la wiki, por eso se dice. Primer Dominus: descripción oficial."
+  },
+  "439945661": {
+    "sky": "night2009",
+    "es": [
+      [
+        "hook",
+        "Esta corona @name:Silver_King_of_the_Night costaba @price:45 45 @coin Robux."
+      ],
+      [
+        "origin",
+        "Esta otra también costaba @price:45 45 @coin Robux, y es de la misma familia.",
+        553970961
+      ],
+      [
+        "origin",
+        "De cada una se vendieron más o menos las mismas: unas @stamp:10.000 10 mil.",
+        553970961
+      ],
+      [
+        "origin",
+        "Pero hoy, la verde cuesta @price:109.500 109 mil @coin Robux.",
+        553970961
+      ],
+      [
+        "price",
+        "¿Y la plateada? @price:490.000 490 mil @coin Robux. Más de 4 veces más."
+      ],
+      [
+        "item",
+        "¿Por qué, si son casi iguales?"
+      ],
+      [
+        "effect",
+        "Porque esta fue de las primeras. Se llama @name:Silver_King_of_the_Night ^Silver ^King ^of ^the ^Night, y salió en junio de 2016."
+      ],
+      [
+        "origin",
+        "Con ella salió su hermana negra, la @name:Black_Iron_King ^Black ^Iron ^King. Solo hicieron @stamp:200 200, y hoy la más barata cuesta @price:10.000.000 10 millones.",
+        439946249
+      ],
+      [
+        "item",
+        "Y ojo con esto: de esta corona ya no pueden salir más. Solo pueden quedar menos."
+      ],
+      [
+        "effect",
+        "Cada vez que Roblox borra una cuenta, @shine su corona se va con ella. Para siempre."
+      ],
+      [
+        "wear",
+        "Así que cada año que pasa, este sombrero de 45 Robux es más difícil de encontrar."
+      ],
+      [
+        "ask",
+        "Ahora piénsalo: estás en 2016 y tienes 45 Robux. @spin ¿Los guardas, o te llevas la corona?"
+      ],
+      [
+        "game",
+        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
+      ]
+    ]
+  },
+  "74891470": {
+    "sky": "alien",
+    "es": [
+      [
+        "hook",
+        "¿Roblox @name:Frozen_Horns se equivocó de cuernos?"
+      ],
+      [
+        "item",
+        "Estos son los @name:Frozen_Horns_of_the_Frigid_Planes ^Frozen ^Horns ^of ^the ^Frigid ^Planes."
+      ],
+      [
+        "price",
+        "En 2017 los vendieron 5 días, por @price:5.000 5000 @coin Robux, y se fueron."
+      ],
+      [
+        "item",
+        "Según la wiki de Roblox, los jugadores pidieron que fueran limitados, para poder revenderlos."
+      ],
+      [
+        "origin",
+        "Llegó el ^Black ^Friday, y Roblox volvió limitados unos ^Frozen ^Horns. @shine Pero eran estos.",
+        241542617
+      ],
+      [
+        "origin",
+        "Se llaman casi igual: @name:Frozen_Horns_of_the_Dangerous_One ^Frozen ^Horns ^of ^the ^Dangerous ^One.",
+        241542617
+      ],
+      [
+        "origin",
+        "Muchos creyeron que Roblox confundió los nombres, y hubo bastante enojo.",
+        241542617
+      ],
+      [
+        "item",
+        "Los de fuego azul tuvieron que esperar un año entero, hasta el ^Black ^Friday de 2018."
+      ],
+      [
+        "origin",
+        "¿Y cómo terminó? Los que salieron primero hoy cuestan menos de @price:10.000 10 mil @coin Robux.",
+        241542617
+      ],
+      [
+        "price",
+        "Y estos cuestan @price:2.500.000 dos millones y medio de @coin Robux."
+      ],
+      [
+        "wear",
+        "Su descripción dice que lo desterraron para apagar su fuego, y solo lograron que ardiera más frío."
+      ],
+      [
+        "ask",
+        "¿Tú qué crees: @spin Roblox se confundió, o lo hizo a propósito?"
+      ],
+      [
+        "game",
+        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
+      ]
+    ]
+  },
+  "1744060292": {
+    "sky": "winter",
+    "es": [
+      [
+        "hook",
+        "Durante casi 4 años, nadie pudo comprar @name:Poisoned_Horns estos cuernos."
+      ],
+      [
+        "item",
+        "Son los @name:Poisoned_Horns_of_the_Toxic_Wasteland ^Poisoned ^Horns ^of ^the ^Toxic ^Wasteland."
+      ],
+      [
+        "price",
+        "Salieron en mayo de 2018. Costaban @price:10.000 10000 @coin Robux, y solo tuviste 3 días."
+      ],
+      [
+        "effect",
+        "Mira las puntas: son moradas. Según la wiki de Roblox, muchos esperaban un fuego morado. @shine Y salió verde."
+      ],
+      [
+        "item",
+        "Porque así eran sus hermanos: los de puntas rojas, con fuego naranja.",
+        "asset:215718515"
+      ],
+      [
+        "item",
+        "Y los de puntas azules, con fuego azul.",
+        "asset:74891470"
+      ],
+      [
+        "item",
+        "Después de esos 3 días, se acabó. Si no los compraste, ya no había manera."
+      ],
+      [
+        "item",
+        "Hasta que un día de mayo de 2022, sin avisar a nadie, @shine Roblox los volvió limitados."
+      ],
+      [
+        "item",
+        "De un momento a otro, sus dueños podían venderlos. Y se vendieron por más de @price:250.000 250 mil @coin Robux."
+      ],
+      [
+        "price",
+        "¿Y hoy? El par más barato cuesta @price:1.515.000 un millón y medio de @coin Robux."
+      ],
+      [
+        "wear",
+        "Dicen que envenenan el corazón de quien se atreve a usarlos. Es su descripción oficial."
+      ],
+      [
+        "ask",
+        "Entonces, ¿con cuál fuego te quedas: @spin naranja, azul, o verde?"
+      ],
+      [
+        "game",
+        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
+      ]
+    ]
+  }
+}

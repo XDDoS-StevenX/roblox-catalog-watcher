@@ -23,8 +23,10 @@ def plain(text):
 
 def numbers(text):
     """The numbers written with digits: "70 millones" is 70000000, "3nine 44799" is not 314799."""
+    # Whisper sometimes glues the word before: "a 99 Robux" came back as "A99 Robux".
+    text = re.sub(r"\b([a-z])(?=\d)", r"\1 ", plain_marks(text))
     # "2,5 millones" is 2500000, not 2 and 5000000.
-    text = re.sub(r"(?<![\d.,])(\d+)[.,](\d{1,2}) (?=(?:millon|millones|million)\b)", lambda m: f"{int(m[1] + m[2].ljust(6, '0'))} de ", plain_marks(text))
+    text = re.sub(r"(?<![\d.,])(\d+)[.,](\d{1,2}) (?=(?:millon|millones|million)\b)", lambda m: f"{int(m[1] + m[2].ljust(6, '0'))} de ", text)
     return {int(n) * SIZES.get(size, 1) for n, size in re.findall(r"(?<![a-z0-9])(\d+)(?:st|nd|rd|th)?(?![a-z0-9])(?: (mil|thousand|millon|millones|million)\b)?", plain(text))}
 
 
