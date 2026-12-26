@@ -5,8 +5,13 @@ on:
   workflow_dispatch:
     inputs:
       que:
-        description: "muestras (graba las candidatas) o populares (solo lista las más usadas, sin gastar créditos)"
+        description: "muestras (graba las candidatas), populares (solo lista las más usadas) o narrar (la narración completa de un objeto)"
         default: "muestras"
+      video_id:
+        description: "Solo para narrar: número del objeto"
+      tipo:
+        description: "Solo para narrar: tipo de objeto (8 sombrero, 41 cabello)"
+        default: "8"
 
 permissions:
   contents: read
@@ -24,7 +29,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -q numpy==2.5.5 soundfile==0.14.0
-      - run: python3 eleven.py "$QUE" muestras
+      - if: inputs.que != 'narrar'
+        run: python3 eleven.py "$QUE" muestras
         env:
           QUE: ${{ inputs.que }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -33,4 +39,27 @@ jobs:
         with:
           name: voces
           path: videos/muestras
+          retention-days: 14
+
+      # La narración completa, para armar el video en otra máquina. Sin el modelo de Kokoro: aquí solo narra ElevenLabs.
+      - if: inputs.que == 'narrar'
+        run: |
+          npm install --no-audit --no-fund --ignore-scripts
+          pip install -q -r requirements.txt
+          mkdir -p trabajo/en trabajo/es
+          node historia.mjs "$ID" "$TIPO" trabajo/datos.json
+          for l in en es; do
+            L=$l node -e 'const f = require("fs"), d = JSON.parse(f.readFileSync("trabajo/datos.json")); f.writeFileSync(`trabajo/${process.env.L}.json`, JSON.stringify({ ...d, lang: process.env.L, subtitles: "one", character: "bacon" }))'
+            node bajar.mjs "trabajo/$l.json" "trabajo/$l"
+            python3 voz.py "trabajo/$l.json" modelo "trabajo/$l"
+          done
+        env:
+          ID: ${{ inputs.video_id }}
+          TIPO: ${{ inputs.tipo }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: inputs.que == 'narrar'
+        with:
+          name: narracion
+          path: videos/trabajo
           retention-days: 14
