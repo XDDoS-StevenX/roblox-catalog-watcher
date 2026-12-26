@@ -519,7 +519,7 @@ function stamp(t, front) {
       const rows = e.text.split("|");
       if (rows.length === 2) return matching(rows);
       c.font = "800 100px Inter";
-      c.font = `800 ${Math.min(280, 84000 / c.measureText(e.text).width)}px Inter`;
+      c.font = `800 ${Math.min(main.flat ? 190 : 280, 84000 / c.measureText(e.text).width)}px Inter`;
       outlined(e.text, 0, 0, "#fff", 26);
     });
     c.globalAlpha = 1;
