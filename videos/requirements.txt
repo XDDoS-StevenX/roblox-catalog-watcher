@@ -5,3 +5,4 @@ soundfile==0.14.0
 onnxruntime==1.32.0
 phonemizer==3.6.0
 espeakng-loader==0.2.4
+sherpa-onnx==2.0.4

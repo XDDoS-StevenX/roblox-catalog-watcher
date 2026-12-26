@@ -6,7 +6,6 @@ import base64
 import hashlib
 import json
 import os
-import re
 import sys
 import urllib.error
 import urllib.request
@@ -21,8 +20,7 @@ CHOICES = json.loads((Path(__file__).parent / "voces.json").read_text())
 
 def spelled(said):
     """What is sent: the words themselves, without the spellings that only help Kokoro."""
-    said = said.replace("\x01", "").replace("Roebucks", "Robux").replace("Róbux", "Robux")
-    return re.sub(r"^(\d+)000000(?!\d)", lambda m: "1 millón" if m[1] == "1" else f"{m[1]} millones", said)
+    return said.replace("\x01", "").replace("Roebucks", "Robux").replace("Róbux", "Robux")
 
 
 def request(voice, text, lang):
@@ -51,11 +49,11 @@ def available(lang, limited):
 
 
 def estimate(lines, lang):
-    """Seconds it will take, without spending credits. English numbers are spelled out, so it has more letters per second."""
-    return sum(len(spelled(s)) + 1 for l in lines for _, s, _ in l["words"]) / (21 if lang == "en" else 18) + sum(l.get("tail", 0) for l in lines)
+    """Seconds it will take, without spending credits. Numbers are spelled out."""
+    return sum(len(spelled(s)) + 1 for l in lines for _, s, _ in l["words"]) / 21 + sum(l.get("tail", 0) for l in lines)
 
 
-def narrate(voice, lines, lang, folder):
+def narrate(voice, lines, lang, folder, again=False):
     """Like narrate() in voz.py: one recording for the whole script, so it sounds like one person telling it."""
     text, spans = "", []
     for line in lines:
@@ -64,9 +62,9 @@ def narrate(voice, lines, lang, folder):
             text += " " if text else ""
             spans.append((len(text), len(text) + len(word)))
             text += word
-    # The same words with the same voice are paid for once.
+    # The same words with the same voice are paid for once, unless they came out wrong.
     saved = Path(folder) / f"eleven-{hashlib.sha256(json.dumps([voice, text, CHOICES['model'], CHOICES['settings']]).encode()).hexdigest()[:16]}.npz"
-    if saved.exists():
+    if saved.exists() and not again:
         sound, starts, ends = (np.load(saved)[k] for k in ("sound", "starts", "ends"))
     else:
         sound, starts, ends = request(voice, text, lang)

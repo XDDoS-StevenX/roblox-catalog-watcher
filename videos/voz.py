@@ -14,11 +14,12 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 from scipy.signal import butter, resample_poly, sosfilt
 
+import comprobar_voz
 import eleven
 
 SR = 24000  # Kokoro
 OUT = 48000
-LONGEST, LONGEST_FAMILY = 28, 28  # seconds of voice; beyond that the story loses its less important parts
+LONGEST, LONGEST_FAMILY = 28, 27  # seconds of voice; beyond that the story loses its less important parts
 SPEEDS = {"af_heart": 1.12, "am_michael": 1.2, "ef_dora": 1.15, "em_alex": 1.15}
 # Narrators by language: one for Limiteds, one for the rest.
 VOICES = {"en": ("am_michael", "af_heart"), "es": ("em_alex", "ef_dora")}
@@ -38,6 +39,32 @@ def spoken(n):
     for size, word in ((1_000_000, "million"), (1000, "thousand"), (100, "hundred")):
         if n >= size:
             return f"{spoken(n // size)} {word}" + (" " + spoken(n % size) if n % size else "")
+
+
+UNOS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte",
+        "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"]
+DIECES = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"]
+CIENTOS = ["", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"]
+
+
+def hablado(n, one="un"):
+    """A number in Spanish words. With digits, a voice once said "cinco mil" for 50000. `one` is how it ends before
+    its noun: 21 is "veintiún sombreros", "veintiuna copias" or, alone, "veintiuno"."""
+    if n < 30:
+        text = UNOS[n]
+    elif n < 100:
+        text = DIECES[n // 10] + (f" y {UNOS[n % 10]}" if n % 10 else "")
+    elif n < 1000:
+        text = "cien" if n == 100 else CIENTOS[n // 100] + (f" {hablado(n % 100, 'uno')}" if n % 100 else "")
+    elif n < 1_000_000:
+        text = ("mil" if n < 2000 else f"{hablado(n // 1000)} mil") + (f" {hablado(n % 1000, 'uno')}" if n % 1000 else "")
+    else:
+        text = ("un millón" if n < 2_000_000 else f"{hablado(n // 1_000_000)} millones") + (f" {hablado(n % 1_000_000, 'uno')}" if n % 1_000_000 else "")
+    if one == "una":
+        text = text.replace("cientos", "cientas").replace("quinientos", "quinientas")
+    if text.endswith("veintiuno") and one == "un":
+        return text.removesuffix("uno") + "ún"
+    return text.removesuffix("uno") + one if text.endswith("uno") else text
 
 
 def spoken_year(y):
@@ -77,7 +104,7 @@ def write_script(data, without=()):
 
     def precio(n, tail="."):
         exact = [("de", "de", [])] if n % 1_000_000 == 0 else []
-        return [(f"{n:,}".replace(",", "."), str(n), [{"type": "price", "text": shown(n)}]), *exact, (f"Robux{tail}", f"Róbux{tail}", [{"type": "coin"}])]
+        return [(f"{n:,}".replace(",", "."), hablado(n), [{"type": "price", "text": shown(n)}]), *exact, (f"Robux{tail}", f"Róbux{tail}", [{"type": "coin"}])]
 
     year = lambda y, tail="", events=(): (f"{y}{tail}", spoken_year(y) + tail, list(events))
     stamp = lambda text: [{"type": "stamp", "text": text}]
@@ -96,18 +123,18 @@ def write_script(data, without=()):
     if limited:
         n = item["quantity"]
         say("hook", ["There are only" if n <= 1000 else "There are", (f"{n:,}", spoken(n), stamp(shown(n))), "of these on all of Roblox."],
-            ["En todo Roblox solo hay" if n <= 1000 else "En todo Roblox hay", (f"{n:,}".replace(",", "."), str(n), stamp(shown(n))), "como este."])
+            ["En todo Roblox solo hay" if n <= 1000 else "En todo Roblox hay", (f"{n:,}".replace(",", "."), hablado(n), stamp(shown(n))), "como este."])
     elif facts.get("firstSale") and gift:
         n = (date.fromisoformat(facts["firstSale"]) - date.fromisoformat(gift["date"])).days // 365
         say("hook", ["For", (f"{n}", spoken(n), stamp(f"{n} YEARS")), f"years, you could not buy this {noun}."],
-            ["Durante", (f"{n}", str(n), stamp(f"{n} AÑOS")), f"años, nadie pudo comprar este {nombre}."])
+            ["Durante", (f"{n}", hablado(n), stamp(f"{n} AÑOS")), f"años, nadie pudo comprar este {nombre}."])
     elif facts.get("lastSale"):
         y = int(facts["lastSale"][:4])
         say("hook", [f"The last time you could buy this {noun} was", year(y, ".", stamp(str(y)))],
-            [f"La última vez que vendieron este {nombre} fue en", (f"{y}.", f"{y}.", stamp(str(y)))])
+            [f"La última vez que vendieron este {nombre} fue en", (f"{y}.", hablado(y, "uno") + ".", stamp(str(y)))])
     elif data["kind"] == "returning" and age >= 2:
         say("hook", [f"This {noun} is", (f"{age}", spoken(age), stamp(str(created.year))), "years old, and it's on sale right now."],
-            [f"Este {nombre} tiene", (f"{age}", str(age), stamp(str(created.year))), "años, y está a la venta ahora mismo."])
+            [f"Este {nombre} tiene", (f"{age}", hablado(age), stamp(str(created.year))), "años, y está a la venta ahora mismo."])
     elif dear:
         clear, transparente = ("see-through ", " transparente") if "clear" in traits else ("", "")
         thing, cosa = ("Valkyrie", [("esta", "esta", []), ("Valkyrie" + ("" if transparente else "?"), EN + "Valkyrie" + ("" if transparente else "?"), [])]) if she else (noun, [("este", "este", []), (nombre + ("" if transparente else "?"),) * 2 + ([],)])
@@ -134,7 +161,7 @@ def write_script(data, without=()):
         say("wear" if dear else "item", ["It's called", called(item["name"] + ".")], ["Se llama", called(item["name"] + ".", EN)])
     if gift:
         y = int(gift["date"][:4])
-        say("origin" if gift.get("id") else "item", ["Back in", year(y, ","), "it was hidden inside a gift."], ["En", (f"{y},", f"{y},", []), "venía escondido dentro de un regalo."], extra=gift.get("id"))
+        say("origin" if gift.get("id") else "item", ["Back in", year(y, ","), "it was hidden inside a gift."], ["En", (f"{y},", hablado(y, "uno") + ",", []), "venía escondido dentro de un regalo."], extra=gift.get("id"))
         if facts.get("firstSale"):
             say("reveal", [on("This", "open"), "week, Roblox put it on sale for the first time."], [on("Esta", "open"), "semana, Roblox lo puso a la venta por primera vez."])
         else:
@@ -159,18 +186,18 @@ def write_script(data, without=()):
     if ranked:
         # The family: the first one, the most expensive and one of the rarest, each on screen.
         y = family["year"]
-        say("origin", ["It all started with", called(family["name"] + ","), "in", year(y, ".")], ["Todo empezó con", called(family["name"] + ",", EN), "en", (f"{y}.", f"{y}.", [])], extra=family["id"])
+        say("origin", ["It all started with", called(family["name"] + ","), "in", year(y, ".")], ["Todo empezó con", called(family["name"] + ",", EN), "en", (f"{y}.", hablado(y, "uno") + ".", [])], extra=family["id"])
         if (top := family.get("top")) and "top" not in without:
             say("origin", ["Today the most expensive one,", called(top["name"] + ","), "costs at least", price(top["now"])],
                 ["Hoy la más cara," if she else "Hoy el más caro,", called(top["name"] + ",", EN), "cuesta al menos", precio(top["now"])], extra=top["id"])
         if (rare := family.get("rare")) and "rare" not in without:
             n = rare["copies"]
             say("origin", ["And there are only", (f"{n}", spoken(n), stamp(shown(n))), "copies of", called(rare["name"] + ".")],
-                ["Y solo hay", (f"{n}", str(n), stamp(shown(n))), "copias de", called(rare["name"] + ".", EN)], extra=rare["id"])
+                ["Y solo hay", (f"{n}", hablado(n, "una"), stamp(shown(n))), "copias de", called(rare["name"] + ".", EN)], extra=rare["id"])
     elif family and not gift and "family" not in without:
         y, gap = family["year"], created.year - family["year"]
-        say("origin", ["Its family started in", year(y, ","), "with", called(family["name"] + ".")], ["Su familia empezó en", (f"{y},", f"{y},", []), "con", called(family["name"] + ".", EN)], extra=family["id"])
-        say("effect", [(f"{gap}", spoken(gap), [{"type": "shine"}]), "years later, this one showed up."], [(f"{gap}", str(gap), [{"type": "shine"}]), "años después, apareció este."])
+        say("origin", ["Its family started in", year(y, ","), "with", called(family["name"] + ".")], ["Su familia empezó en", (f"{y},", hablado(y, "uno") + ",", []), "con", called(family["name"] + ".", EN)], extra=family["id"])
+        say("effect", [(f"{gap}", spoken(gap), [{"type": "shine"}]), "years later, this one showed up."], [(f"{gap}", hablado(gap), [{"type": "shine"}]), "años después, apareció este."])
 
     # 3. The price.
     if limited:
@@ -205,28 +232,36 @@ def write_script(data, without=()):
             nth = {"en": ORDINALS[below][0], "es": ORDINALS[below][1] + o}
             cheap, barato = f"the {nth['en']} cheapest.", f"{'la' if she else 'el'} {nth['es']} más barat{o}."
         elif below:
-            cheap, barato = f"number {spoken(number)} by price.", f"{'la' if she else 'el'} número {number} por precio."
+            cheap, barato = f"number {spoken(number)} by price.", f"{'la' if she else 'el'} número {hablado(number, 'uno')} por precio."
         first, *others = cheap.split()
         primero, *otros = barato.split()
         group, grupo = ([], []) if she else ([plain(family["title"]), many], [muchos, plain(family["title"], EN)])
+        # "Frostfall" is enough here: the family is on screen and its whole name was just said.
+        short = lambda name: name.removesuffix(f" {family['title']}") if she else name
         turn, giro = (("But of", "Pero de") if family.get("top") and "top" not in without and below < n / 2 else ("Of", "De"))
         open_rank = lambda text: [(w, w, [{"type": "rank"}] if i == 0 else []) for i, w in enumerate(text.split())]
-        say("rank", [open_rank(turn), "the", (f"{n}", spoken(n), []), *group, "you can buy today,", plain(item["name"]), "is", (first, first, [{"type": "place"}]), " ".join(others)],
-            [open_rank(giro), "las" if she else "los", (f"{n}", str(n), []), *grupo, "que puedes comprar hoy,", "la" if she else "", plain(item["name"], EN), "es", (primero, primero, [{"type": "place"}]), " ".join(otros)], hold=1)
+        say("rank", [open_rank(turn), "the", (f"{n}", spoken(n), []), *group, "you can buy today,", plain(short(item["name"])), "is", (first, first, [{"type": "place"}]), " ".join(others)],
+            [open_rank(giro), "las" if she else "los", (f"{n}", hablado(n, "una" if she else "un"), []), *grupo, "que puedes comprar hoy,", "la" if she else "", plain(short(item["name"]), EN), "es", (primero, primero, [{"type": "place"}]), " ".join(otros)], hold=1)
         above = next((x for x in order if x["now"] > order[k]["now"]), None)
         quiet = lambda words: [(w, said, [e for e in events if e["type"] == "coin"]) for w, said, events in words]  # the list already shows the price
+        # A long price is rounded down when it is said; the list shows it whole.
+        round_ = lambda n: n // 1000 * 1000 if n >= 100_000 else n
         if ties:
             # Others at the same price: said out loud, or the list seems to have it wrong.
             if len(ties) == 1:
-                first, *others = ties[0]["name"].split()
+                first, *others = short(ties[0]["name"]).split()
                 same = [on(first, "tie"), plain(" ".join(others)), "costs the same" + ("," if above else ".")], ["La" if she else "", (first, EN + first, [{"type": "tie"}]), plain(" ".join(others), EN), "cuesta lo mismo" + ("," if above else ".")]
             else:
-                same = [(f"{len(ties)}", spoken(len(ties)), [{"type": "tie"}]), "others cost the same" + ("," if above else ".")], [f"Otr{o}s", (f"{len(ties)}", str(len(ties)), [{"type": "tie"}]), "cuestan lo mismo" + ("," if above else ".")]
+                same = [(f"{len(ties)}", spoken(len(ties)), [{"type": "tie"}]), "others cost the same" + ("," if above else ".")], [f"Otr{o}s", (f"{len(ties)}", hablado(len(ties), "una" if she else "uno"), [{"type": "tie"}]), "cuestan lo mismo" + ("," if above else ".")]
             if above:
-                same = [*same[0], "and then it jumps to", [(w, said, [*e, *([{"type": "near"}] if i == 0 else [])]) for i, (w, said, e) in enumerate(quiet(price(above["now"])))]], [*same[1], "y luego salta a", [(w, said, [*e, *([{"type": "near"}] if i == 0 else [])]) for i, (w, said, e) in enumerate(quiet(precio(above["now"])))]]
+                n = round_(above["now"])
+                over, mas = ("over", ["más", "de"]) if n < above["now"] else ("", [])
+                same = [*same[0], "and the", on("next", "near"), "one,", over, quiet(price(n))], [*same[1], "y", "la" if she else "el", on("siguiente,", "near"), *mas, quiet(precio(n))]
             say("rank", *same)
         elif above:
-            say("rank", [on("The", "near"), "next one up costs", quiet(price(above["now"]))], [on("La" if she else "El", "near"), "siguiente ya cuesta", quiet(precio(above["now"]))])
+            n = round_(above["now"])
+            over, mas = ("over", ["más", "de"]) if n < above["now"] else ("", [])
+            say("rank", [on("The", "near"), "next one up costs", over, quiet(price(n))], [on("La" if she else "El", "near"), "siguiente ya cuesta", *mas, quiet(precio(n))])
         else:
             lines[-1]["hold"] = 0
 
@@ -434,6 +469,15 @@ def music(seconds, seed):
     return out[: int(seconds * OUT)]
 
 
+def misread(speech, lines, lang, model):
+    """What the voice says differently from the script (comprobar_voz.py)."""
+    if not Path(model, "small-encoder.int8.onnx").exists():
+        print("::warning::Nobody listened to this voice: Whisper is not installed.")
+        return []
+    ways = (lambda n: [spoken(n), spoken_year(n)] if 2000 <= n < 2100 else [spoken(n)]) if lang == "en" else lambda n: [hablado(n), hablado(n, "una"), hablado(n, "uno")]
+    return comprobar_voz.problems([" ".join(w["text"] for w in l["words"]) for l in lines], comprobar_voz.listen(speech, SR, lines, lang, model), ways)
+
+
 def main():
     data_file, model, folder = sys.argv[1:4]
     folder = Path(folder)
@@ -448,8 +492,14 @@ def main():
         # The length is estimated first: every recording costs credits.
         without = next((w for w in shorter if eleven.estimate(write_script(data, w), lang) <= longest), shorter[-1])
         try:
-            speech, lines = eleven.narrate(voice, write_script(data, without), lang, folder)
+            for again in (False, True):
+                speech, lines = eleven.narrate(voice, write_script(data, without), lang, folder, again)
+                if not (wrong := misread(speech, lines, lang, model)):
+                    break
+                print("::warning::ElevenLabs said something else:", "; ".join(wrong))
+                speech = None
         except Exception as e:
+            speech = None
             print(f"::warning::ElevenLabs did not work, Kokoro narrates this one. {e}")
     if speech is None:
         voice = VOICES[lang][data["kind"] != "limited"]
@@ -458,6 +508,9 @@ def main():
             speech, lines = narrate(kokoro, voice, write_script(data, without), SPEEDS[voice], lang)
             if len(speech) / SR <= longest:
                 break
+        # No video is better than one that says a wrong price.
+        if wrong := misread(speech, lines, lang, model):
+            sys.exit("The voice says something else: " + "; ".join(wrong))
     speech = np.concatenate([speech, np.zeros(int(0.7 * SR))])
     # Start on the first word: no silence before the hook.
     lead = max(0.0, lines[0]["words"][0]["start"] - 0.05)

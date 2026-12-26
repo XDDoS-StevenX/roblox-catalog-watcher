@@ -481,6 +481,7 @@ function stamp(t, front) {
 function priceTag(t) {
   // Signs burst out of the tag every time Robux are named.
   for (const start of when("coin")) {
+    if (lines[lineAt(start)].shot === "rank") continue; // they would cover the names in the list
     const u = t - start;
     if (u < 0 || u > 1.5) continue;
     for (let i = 0; i < 18; i++) {
@@ -606,7 +607,7 @@ function search(t) {
 }
 
 // Captions: up to three words at a time, never across a sentence.
-const chunks = [], both = script.subtitles === "both", CAPTION = { y: both ? 1240 : 1400, wide: 800 };
+const chunks = [], both = script.subtitles === "both", CAPTION = { y: both ? 1240 : 1400, worn: both ? 1240 : 1490, wide: 800 };
 for (const line of lines) {
   let now = [];
   for (const w of line.words) {
@@ -641,7 +642,7 @@ function captions(t) {
   c.font = `800 ${size}px Inter`;
   const gap = size * 0.28, widths = words.map((w) => c.measureText(w.text).width + (w.money ? icon + 22 : 0));
   const total = widths.reduce((a, b) => a + b, 0) + gap * (words.length - 1), fit = Math.min(1, CAPTION.wide / total);
-  scaled(W / 2, CAPTION.y, (0.8 + 0.2 * pop((t - chunks[i][0].start + 0.08) / 0.16)) * fit, () => {
+  scaled(W / 2, wearing(t) ? CAPTION.worn : CAPTION.y, (0.8 + 0.2 * pop((t - chunks[i][0].start + 0.08) / 0.16)) * fit, () => {
     c.textAlign = "left";
     c.textBaseline = "middle";
     let x = -total / 2;
@@ -741,7 +742,9 @@ if (rowPictures.size && !main.flat) {
   renderer.render(scene, camera);
   const half = Math.min(W / 2, Math.max(...itemPoints.map((p) => { const q = p.clone().applyMatrix4(turned); return (LENS * Math.max(Math.abs(q.x), Math.abs(q.y))) / (far - q.z); })) * 1.05);
   const own = Object.assign(document.createElement("canvas"), { width: 420, height: 420 });
-  own.getContext("2d").drawImage(renderer.domElement, W / 2 - half, H / 2 - half, half * 2, half * 2, 0, 0, 420, 420);
+  const small = own.getContext("2d");
+  if (object.look?.clear) small.filter = "brightness(1.7)"; // a see-through item takes the color of the dark tile
+  small.drawImage(renderer.domElement, W / 2 - half, H / 2 - half, half * 2, half * 2, 0, 0, 420, 420);
   rowPictures.set(item.id, own);
 }
 
