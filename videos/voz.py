@@ -25,6 +25,7 @@ SPEEDS = {"af_heart": 1.12, "am_michael": 1.2, "ef_dora": 1.15, "em_alex": 1.15}
 # Narrators by language: one for Limiteds, one for the rest.
 VOICES = {"en": ("am_michael", "af_heart"), "es": ("em_alex", "ef_dora")}
 EN = "\x01"
+BY_HAND = json.loads((Path(__file__).parent / "guiones.json").read_text())  # stories written for one item
 ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 
@@ -77,8 +78,8 @@ def write_script(data, without=()):
     Every claim comes from `item` or `facts` (historia.mjs). A fact that is missing leaves its line out: nothing is made up.
     `without` leaves out parts of the story when the video would be too long.
     Each line is written in English and in Spanish; `lang` is the one that is spoken."""
-    if by_hand := json.loads((Path(__file__).parent / "guiones.json").read_text()).get(str(data["item"]["id"])):
-        return handwritten(by_hand[data.get("lang", "en")], data.get("lang", "en"))
+    if by_hand := BY_HAND.get(str(data["item"]["id"]), {}).get(data.get("lang", "en")):
+        return handwritten(by_hand, data.get("lang", "en"))
     item, facts, lang = data["item"], data["facts"], data.get("lang", "en")
     # Only a confirmed release date (historia.mjs). `created` is when Roblox made the item, not when it came out.
     today, out = date.fromisoformat(data["today"]), item.get("released") and date.fromisoformat(item["released"])
@@ -563,7 +564,7 @@ def main():
     lang = data.get("lang", "en")
     ranked = "ranking" in (data["facts"].get("family") or {})
     longest = LONGEST_FAMILY if ranked else LONGEST
-    if str(data["item"]["id"]) in json.loads(Path(__file__).with_name("guiones.json").read_text()):
+    if str(data["item"]["id"]) in BY_HAND:
         longest = 90  # written by hand: nothing is left out
     shorter = ((), ("quote end",), ("quote",), ("quote", "rare"), ("quote", "rare", "top")) if ranked else ((), ("quote end",), ("quote",), ("quote", "family"))
     speech = None
