@@ -398,13 +398,13 @@ function standing(t) {
 }
 // Camera per shot. Distances count in item sizes and the item sits a little above the middle.
 const SHOTS = {
-  hook: { d: 6, y: -0.35 }, item: { d: 5.3, y: -0.28 }, quote: { d: 4.8, y: -0.25 }, origin: { d: 5.8, y: -0.3 }, reveal: { d: 5.6, y: -0.28 },
+  hook: { d: 5.2, y: -0.32 }, item: { d: 5.3, y: -0.28 }, quote: { d: 4.8, y: -0.25 }, origin: { d: 5, y: -0.28 }, reveal: { d: 5.6, y: -0.28 },
   wear: { d: 5.2, y: -0.2 }, price: { d: 6, y: -0.12 }, change: { d: 5.6, y: -0.1 }, effect: { d: 5.2, y: -0.2 }, ask: { d: 5.4, y: -0.28 }, rank: { d: 5.6, y: -0.28 }, game: { d: main.flat ? 9.5 : 8, y: 0.65 },
 };
 const NO_SHOT = { d: 5, y: -0.3 };
 // The character's own camera, in studs: close when there are effects to see, and far enough for tall items.
 const high = main.flat ? 0 : Math.max(0, main.middle.y + main.radius - 2.8);
-const WEAR = ownLight ? { d: 7.6 + 2.4 * high, y: 1.7 + 0.4 * high } : { d: 10.5 + 2 * high, y: 1.1 + 0.4 * high };
+const WEAR = ownLight ? { d: 6.8 + 2.4 * high, y: 1.85 + 0.4 * high } : { d: 10.5 + 2 * high, y: 1.1 + 0.4 * high };
 
 // ---------- Drawing over the scene ----------
 const page = Object.assign(document.createElement("canvas"), { width: W, height: H });

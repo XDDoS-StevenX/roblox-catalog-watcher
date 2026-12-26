@@ -18,7 +18,7 @@ import eleven
 
 SR = 24000  # Kokoro
 OUT = 48000
-LONGEST, LONGEST_FAMILY = 28, 29  # seconds of voice; beyond that the story loses its less important parts
+LONGEST, LONGEST_FAMILY = 28, 28  # seconds of voice; beyond that the story loses its less important parts
 SPEEDS = {"af_heart": 1.12, "am_michael": 1.2, "ef_dora": 1.15, "em_alex": 1.15}
 # Narrators by language: one for Limiteds, one for the rest.
 VOICES = {"en": ("am_michael", "af_heart"), "es": ("em_alex", "ef_dora")}
@@ -129,7 +129,7 @@ def write_script(data, without=()):
     around, alrededor = " and ".join(x for x, _ in seen), " y ".join(x for _, x in seen)
     if dear and seen:
         # After a question about the price, a character already wears it: people see what they would get.
-        say("wear", ["It's called", called(item["name"] + ","), on("and", "shine"), f"it has {around} around it."], ["Se llama", called(item["name"] + ",", EN), on("y", "shine"), f"tiene {alrededor} alrededor."])
+        say("wear", ["It's the" if she else "It's called", called(item["name"] + ","), on("with", "shine"), f"{around} around it."], ["Es la" if she else "Se llama", called(item["name"] + ",", EN), on("con", "shine"), f"{alrededor} alrededor."])
     else:
         say("wear" if dear else "item", ["It's called", called(item["name"] + ".")], ["Se llama", called(item["name"] + ".", EN)])
     if gift:
@@ -159,10 +159,10 @@ def write_script(data, without=()):
     if ranked:
         # The family: the first one, the most expensive and one of the rarest, each on screen.
         y = family["year"]
-        say("origin", ["The first one was", called(family["name"] + ","), "in", year(y, ".")], ["La primera fue" if she else "El primero fue", called(family["name"] + ",", EN), "en", (f"{y}.", f"{y}.", [])], extra=family["id"])
+        say("origin", ["It all started with", called(family["name"] + ","), "in", year(y, ".")], ["Todo empezó con", called(family["name"] + ",", EN), "en", (f"{y}.", f"{y}.", [])], extra=family["id"])
         if (top := family.get("top")) and "top" not in without:
-            say("origin", ["The most expensive is", called(top["name"] + ".")], ["La más cara es" if she else "El más caro es", called(top["name"] + ".", EN)], extra=top["id"])
-            say("origin", ["It costs at least", price(top["now"])], ["Cuesta, como mínimo,", precio(top["now"])], extra=top["id"])
+            say("origin", ["Today the most expensive one,", called(top["name"] + ","), "costs at least", price(top["now"])],
+                ["Hoy la más cara," if she else "Hoy el más caro,", called(top["name"] + ",", EN), "cuesta al menos", precio(top["now"])], extra=top["id"])
         if (rare := family.get("rare")) and "rare" not in without:
             n = rare["copies"]
             say("origin", ["And there are only", (f"{n}", spoken(n), stamp(shown(n))), "copies of", called(rare["name"] + ".")],
@@ -208,20 +208,22 @@ def write_script(data, without=()):
             cheap, barato = f"number {spoken(number)} by price.", f"{'la' if she else 'el'} número {number} por precio."
         first, *others = cheap.split()
         primero, *otros = barato.split()
-        group, grupo = ([plain("Valkyries")], [plain("Valkyries", EN)]) if she else ([plain(family["title"]), many], [muchos, plain(family["title"], EN)])
-        say("rank", [("Of", "Of", [{"type": "rank"}]), "the", (f"{n}", spoken(n), []), *group, "you can buy today,", plain(item["name"]), "is", (first, first, [{"type": "place"}]), " ".join(others)],
-            [("De", "De", [{"type": "rank"}]), "las" if she else "los", (f"{n}", str(n), []), *grupo, "que puedes comprar hoy,", "la" if she else "", plain(item["name"], EN), "es", (primero, primero, [{"type": "place"}]), " ".join(otros)], hold=1)
+        group, grupo = ([], []) if she else ([plain(family["title"]), many], [muchos, plain(family["title"], EN)])
+        turn, giro = (("But of", "Pero de") if family.get("top") and "top" not in without and below < n / 2 else ("Of", "De"))
+        open_rank = lambda text: [(w, w, [{"type": "rank"}] if i == 0 else []) for i, w in enumerate(text.split())]
+        say("rank", [open_rank(turn), "the", (f"{n}", spoken(n), []), *group, "you can buy today,", plain(item["name"]), "is", (first, first, [{"type": "place"}]), " ".join(others)],
+            [open_rank(giro), "las" if she else "los", (f"{n}", str(n), []), *grupo, "que puedes comprar hoy,", "la" if she else "", plain(item["name"], EN), "es", (primero, primero, [{"type": "place"}]), " ".join(otros)], hold=1)
         above = next((x for x in order if x["now"] > order[k]["now"]), None)
         quiet = lambda words: [(w, said, [e for e in events if e["type"] == "coin"]) for w, said, events in words]  # the list already shows the price
         if ties:
             # Others at the same price: said out loud, or the list seems to have it wrong.
             if len(ties) == 1:
                 first, *others = ties[0]["name"].split()
-                same = [on(first, "tie"), plain(" ".join(others)), "costs the same"], ["La" if she else "", (first, EN + first, [{"type": "tie"}]), plain(" ".join(others), EN), "cuesta lo mismo"]
+                same = [on(first, "tie"), plain(" ".join(others)), "costs the same" + ("," if above else ".")], ["La" if she else "", (first, EN + first, [{"type": "tie"}]), plain(" ".join(others), EN), "cuesta lo mismo" + ("," if above else ".")]
             else:
-                same = [(f"{len(ties)}", spoken(len(ties)), [{"type": "tie"}]), "others cost the same"], [f"Otr{o}s", (f"{len(ties)}", str(len(ties)), [{"type": "tie"}]), "cuestan lo mismo"]
+                same = [(f"{len(ties)}", spoken(len(ties)), [{"type": "tie"}]), "others cost the same" + ("," if above else ".")], [f"Otr{o}s", (f"{len(ties)}", str(len(ties)), [{"type": "tie"}]), "cuestan lo mismo" + ("," if above else ".")]
             if above:
-                same = [*same[0], "and then it jumps to", [(w, said, [*e, *([{"type": "near"}] if i == 0 else [])]) for i, (w, said, e) in enumerate(quiet(price(above["now"])))]], [*same[1], "y de ahí salta a", [(w, said, [*e, *([{"type": "near"}] if i == 0 else [])]) for i, (w, said, e) in enumerate(quiet(precio(above["now"])))]]
+                same = [*same[0], "and then it jumps to", [(w, said, [*e, *([{"type": "near"}] if i == 0 else [])]) for i, (w, said, e) in enumerate(quiet(price(above["now"])))]], [*same[1], "y luego salta a", [(w, said, [*e, *([{"type": "near"}] if i == 0 else [])]) for i, (w, said, e) in enumerate(quiet(precio(above["now"])))]]
             say("rank", *same)
         elif above:
             say("rank", [on("The", "near"), "next one up costs", quiet(price(above["now"]))], [on("La" if she else "El", "near"), "siguiente ya cuesta", quiet(precio(above["now"]))])
@@ -235,7 +237,7 @@ def write_script(data, without=()):
         say("ask", ["Would you pay that,", on("or", "spin"), "is it too much?"], ["¿Pagarías eso,", on("o", "spin"), "es demasiado?"], tail=1.0)
     else:
         say("ask", ["Would you buy it,", on("or", "spin"), "not?"], ["¿Lo comprarías,", on("o", "spin"), "no?"], tail=1.0)
-    say("game", [on("Search", "search"), on("Sale", "typing"), "Place to see new hats as they drop, and try them on free."],
+    say("game", [on("Search", "search"), on("Sale", "typing"), "Place to see new hats and try them on free."],
         [on("Busca", "search"), ("Sale", EN + "Sale", [{"type": "typing"}]), ("Place", EN + "Place", []), "para enterarte de los sombreros nuevos y probártelos gratis."])
     return lines
 
@@ -466,6 +468,11 @@ def main():
     seconds = len(speech) / SR
     lines[-1]["end"] = seconds
     events = place_events(lines)
+    # A question about the price: after the price, the character already wears it (before second 2).
+    hook = lines[0]
+    if len(lines) > 1 and lines[1]["shot"] == "wear" and (at := 1 + next((i for i, w in enumerate(hook["words"]) if w["text"].startswith("Robux")), -1)) and at < len(hook["words"]):
+        cut = hook["words"][at]["start"]
+        lines[:1] = [{**hook, "words": hook["words"][:at], "end": cut}, {**hook, "shot": "wear", "words": hook["words"][at:], "start": cut, "translation": ""}]
     spoken_track = resample_poly(speech / np.abs(speech).max() * 0.9, OUT // SR, 1)
     back = music(seconds, data["item"]["id"])
     fade = int(0.8 * OUT)
