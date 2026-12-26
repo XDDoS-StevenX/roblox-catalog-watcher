@@ -264,6 +264,15 @@
         "Los de fuego azul tuvieron que esperar un año entero, hasta el ^Black ^Friday de 2018."
       ],
       [
+        "origin",
+        "Y ahora mira la diferencia. Por los blancos, hoy piden más de @price:+9.000 9000 @coin Robux.",
+        241542617
+      ],
+      [
+        "effect",
+        "¿Y por los de fuego azul? Unos @price:2.500.000 2 millones y medio."
+      ],
+      [
         "wear",
         "Todo ese enredo, por dos sombreros que se llaman casi igual."
       ],
@@ -313,6 +322,15 @@
         "The ones with blue fire had to wait a whole year, until Black Friday 2018."
       ],
       [
+        "origin",
+        "Now look at the difference. Today, the white ones go for over @price:+9,000 9000 @coin Robux.",
+        241542617
+      ],
+      [
+        "effect",
+        "And the ones with blue fire? Around @price:2,500,000 two and a half million."
+      ],
+      [
         "wear",
         "All that mess, over two hats with almost the same name."
       ],
@@ -336,7 +354,7 @@
       ],
       [
         "item",
-        "Son los @name:Poisoned_Horns_of_the_Toxic_Wasteland ^Poisoned ^Horns ^of ^the ^Toxic ^Wasteland, de mayo de 2018."
+        "Son los @name:Poisoned_Horns_of_the_Toxic_Wasteland ^Poisoned ^Horns ^of ^the ^Toxic ^Wasteland, de mayo de 2018. Costaban @price:10.000 10000 @coin Robux."
       ],
       [
         "effect",
@@ -365,8 +383,12 @@
         "Hasta que un día de mayo de 2022, sin avisar a nadie, @shine Roblox los volvió limitados."
       ],
       [
-        "wear",
+        "item",
         "De un momento a otro, sus dueños por fin podían venderlos."
+      ],
+      [
+        "effect",
+        "Y hoy, por los más baratos piden cerca de @price:1.500.000 un millón y medio."
       ],
       [
         "ask",
@@ -384,7 +406,7 @@
       ],
       [
         "item",
-        "They're the @name:Poisoned_Horns_of_the_Toxic_Wasteland Poisoned Horns of the Toxic Wasteland, from May 2018."
+        "They're the @name:Poisoned_Horns_of_the_Toxic_Wasteland Poisoned Horns of the Toxic Wasteland, from May 2018. They cost @price:10,000 10000 @coin Robux."
       ],
       [
         "effect",
@@ -413,8 +435,12 @@
         "Until one day in May 2022, without telling anyone, @shine Roblox made them limited."
       ],
       [
-        "wear",
+        "item",
         "Suddenly, their owners could finally sell them."
+      ],
+      [
+        "effect",
+        "And today, the cheapest ones go for around @price:1,500,000 a million and a half."
       ],
       [
         "ask",
@@ -522,5 +548,105 @@
       ]
     ],
     "source": "Primer limitado: descripción oficial, wiki de Roblox y guía de Rolimons. Fecha: wiki, Rolimons y catálogo. 100, 500 y 1.000 vendidos: wiki y un resumen de noticias de octubre de 2009. El rojo para quien no alcanzó el verde: descripción oficial. Menos de 70 disponibles: Rolimons (64 a 66 en diciembre de 2026; junta cuentas borradas e inventarios privados)."
+  },
+  "113717396025516": {
+    "sky": "plain2006",
+    "es": [
+      [
+        "hook",
+        "Esta valquiria cuesta @price:50.000 50000 @coin Robux, y hay gente que asegura que la pintó una IA."
+      ],
+      [
+        "item",
+        "Es la @name:Frostfall_Valkyrie ^Frostfall ^Valkyrie. Roblox la sacó en plena Navidad."
+      ],
+      [
+        "origin",
+        "Pero debajo de la escarcha está @shine el mismo casco de la primera valquiria, la de @stamp:2008 2008.",
+        1365767
+      ],
+      [
+        "effect",
+        "Y un jugador del foro de Roblox asegura que encontró en la textura una marca invisible que Google añade a las imágenes creadas o editadas con su IA."
+      ],
+      [
+        "item",
+        "Otro hizo su propia versión para demostrar que se podía mejorar. Dice que tardó @stamp:10_minutos diez minutos."
+      ],
+      [
+        "item",
+        "Roblox todavía no ha respondido en ese hilo."
+      ],
+      [
+        "effect",
+        "La nieve también dio de qué hablar: cuando caminas, los copos no dejan rastro. Se quedan pegados a ti."
+      ],
+      [
+        "origin",
+        "Y ojo, que ya hubo una de hielo: la @name:Ice_Valkyrie ^Ice ^Valkyrie, de 2019. Costaba menos que esta, y hoy por la más barata piden más de @price:+500.000 medio millón de @coin Robux.",
+        4390891467
+      ],
+      [
+        "wear",
+        "¿Pasará lo mismo con la nueva? Nadie lo sabe. Se va el @stamp:29_de_diciembre 29 de diciembre."
+      ],
+      [
+        "ask",
+        "Si de verdad usaron IA para la textura, @spin ¿te la comprarías igual?"
+      ],
+      [
+        "game",
+        "Y si quieres verla puesta antes de decidir, @search busca @typing ^Sale ^Place: te pruebas gratis los sombreros nuevos."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "This Valkyrie costs @price:50,000 50000 @coin Robux, and some people swear an AI painted it."
+      ],
+      [
+        "item",
+        "It's the @name:Frostfall_Valkyrie Frostfall Valkyrie. Roblox dropped it on Christmas Day."
+      ],
+      [
+        "origin",
+        "But under the frost, @shine it's the same helmet as the very first Valkyrie, from @stamp:2008 2008.",
+        1365767
+      ],
+      [
+        "effect",
+        "And a player on the Roblox forum claims they found Google's invisible AI watermark in the texture."
+      ],
+      [
+        "item",
+        "Another player made their own version, to show it could be done better. They say it took @stamp:10_minutes ten minutes."
+      ],
+      [
+        "item",
+        "Roblox still hasn't replied in that thread."
+      ],
+      [
+        "effect",
+        "The snow got people talking too: when you walk, the snowflakes leave no trail. They just stick to you."
+      ],
+      [
+        "origin",
+        "And this isn't the first icy one: there's the @name:Ice_Valkyrie Ice Valkyrie, from 2019. It cost less than this, and today the cheapest one goes for over @price:+500,000 half a million @coin Robux.",
+        4390891467
+      ],
+      [
+        "wear",
+        "Will the same thing happen to the new one? Nobody knows. It leaves on @stamp:December_29 December 29."
+      ],
+      [
+        "ask",
+        "If they really used AI for the texture, @spin would you still buy it?"
+      ],
+      [
+        "game",
+        "And if you want to see it on before you decide, @search search for @typing Sale Place: you can try on the new hats for free."
+      ]
+    ],
+    "source": "Precio, fechas y descripción: catálogo y wiki. Mismo casco: modelo 3D comparado con el de la Ice Valkyrie, que usa el de 2008. La IA: un jugador en el foro (tema 5048350), por eso se dice así; releerlo antes de publicar."
   }
 }
