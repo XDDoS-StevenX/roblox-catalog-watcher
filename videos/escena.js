@@ -1183,7 +1183,7 @@ function draw(t) {
     }
     extra.stage.matrix.copy(extraPose(extra, at, t));
   }
-  for (const e of effects) { e.points.visible = e.owner ? e.owner === extra && !fitted && t > extraStart(extra, t) + 0.1 : t >= landing && (!showExtra || pairLine(at)) && !ranking && !line.picture; if (e.points.visible) particles(e, t, e.owner ? extraStart(extra, t) : landing); }
+  for (const e of effects) { e.points.visible = e.owner ? e.owner === extra && !fitted && t > extraStart(extra, t) + 0.1 : t >= landing && (!showExtra || Boolean(pairLine(at))) && !ranking && !line.picture; if (e.points.visible) particles(e, t, e.owner ? extraStart(extra, t) : landing); }
 
   renderer.render(skyScene, skyCamera);
   // A night sky is lifted: Steven found dark videos hard to see.
