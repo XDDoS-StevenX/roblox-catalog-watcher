@@ -466,6 +466,8 @@ const drawSign = (x, y, h) => { const w = (h * sign.width) / sign.height; c.draw
 function backdrop(t) {
   const shine = [...when("shine"), ...when("open")].reduce((m, s) => Math.max(m, t >= s ? Math.exp(-(t - s) * 1.2) : 0), 0);
   const second = Boolean(extraOf(lines[lineAt(t)]));
+  const dimmed = script.variant?.fitted?.[lines[lineAt(t)].extra]?.dark;
+  if (dimmed) { c.fillStyle = "rgba(12,22,96,0.6)"; c.fillRect(0, 0, W, H); }
   // Glass and ice take the color of what is behind them. On a dark sky, a darker one keeps them readable; on a bright one,
   // a white cloud right behind the item does it, like the light background of its official picture.
   if (ownLight && dark) { c.fillStyle = `rgba(0,0,0,${object.look?.clear ? 0.55 : 0.3})`; c.fillRect(0, 0, W, H); }
@@ -479,7 +481,7 @@ function backdrop(t) {
   }
   const [r, g, b] = (second ? [0.8, 0.85, 1] : glowColor ?? [1, 1, 1]).map((v) => Math.round(255 * mix(v, 1, 0.15)));
   const size = 760 + 40 * Math.sin(t * 1.3) + 260 * shine, glow = c.createRadialGradient(W / 2, 830, 0, W / 2, 830, size);
-  glow.addColorStop(0, `rgba(${r},${g},${b},${(second ? 0.5 : object.look?.clear ? 0.1 : ownLight ? 0.22 : glowColor ? 0.5 : dark ? 0.28 : 0.45) + 0.3 * shine})`);
+  glow.addColorStop(0, `rgba(${r},${g},${b},${(dimmed ? 0.12 : second ? 0.5 : object.look?.clear ? 0.1 : ownLight ? 0.22 : glowColor ? 0.5 : dark ? 0.28 : 0.45) + 0.3 * shine})`);
   glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
   c.globalCompositeOperation = "lighter";
   c.fillStyle = glow;
@@ -700,15 +702,17 @@ function translation(t) {
   rows.forEach((row, i) => outlined(row, W / 2, CAPTION.y + 95 + i * 62, "#8fe3ff", 12));
   c.globalAlpha = 1;
 }
+// The words change together with the picture: a name never stays on screen over the next thing.
+const shownFrom = chunks.map((k) => lines.find((l) => l.start <= k[0].start && k[0].start - l.start < 0.25)?.start ?? k[0].start - 0.04);
 function captions(t) {
-  const i = Math.max(0, chunks.findLastIndex((k) => k[0].start - 0.04 <= t));
+  const i = Math.max(0, shownFrom.findLastIndex((from) => from <= t));
   if (t > chunks[i].at(-1).end + 0.45) return;
   const words = chunks[i].map((w) => ({ ...w, money: /^robux/i.test(w.text), text: w.text.replace(/[.,]+$/, "").toUpperCase() }));
   const size = 104, icon = 150;
   c.font = `800 ${size}px Inter`;
   const gap = size * 0.28, widths = words.map((w) => c.measureText(w.text).width + (w.money ? icon + 22 : 0));
   const total = widths.reduce((a, b) => a + b, 0) + gap * (words.length - 1), fit = Math.min(1, CAPTION.wide / total);
-  scaled(W / 2, wearing(t) ? CAPTION.worn : CAPTION.y, (0.8 + 0.2 * pop((t - chunks[i][0].start + 0.08) / 0.16)) * fit, () => {
+  scaled(W / 2, wearing(t) ? CAPTION.worn : CAPTION.y, (0.8 + 0.2 * pop((t - shownFrom[i] + 0.04) / 0.16)) * fit, () => {
     c.textAlign = "left";
     c.textBaseline = "middle";
     let x = -total / 2;
@@ -922,7 +926,7 @@ function draw(t) {
   const extra = extraOf(line), showExtra = Boolean(extra), ranking = line.shot === "rank", back = lines.findLast((l) => away(l) && l.end <= t + 0.001)?.end;
   show.visible = !away(line);
   body.visible = worn;
-  if (show.visible && back !== undefined && t - back < 0.3) show.matrix.multiply(new THREE.Matrix4().makeTranslation(...main.middle)).multiply(new THREE.Matrix4().makeScale(...Array(3).fill(Math.max(0.05, pop((t - back) / 0.3))))).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
+  if (show.visible && back !== undefined && t - back < 0.3) show.matrix.multiply(new THREE.Matrix4().makeTranslation(...main.middle)).multiply(new THREE.Matrix4().makeScale(...Array(3).fill(Math.max(0.5, pop((t - back) / 0.3))))).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
   if (worn) {
     body.matrix.copy(standing(t));
     limbs.right.rotation.set(0.25 * Math.sin(t * 0.9 + 0.5), 0, 0.45 + 0.25 * Math.sin(t * 0.8));
@@ -931,12 +935,27 @@ function draw(t) {
     limbs.legLeft.rotation.x = 0.1 + 0.38 * Math.sin(t * 0.9 + 3.6);
   }
   for (const x of extras.values()) x.stage.visible = x === extra;
-  if (showExtra) {
+  // Something made for the item is shown on it: the item faces the camera and the add-on's picture goes in front.
+  const fitted = showExtra && extra.flat ? script.variant?.fitted?.[line.extra] : undefined;
+  if (fitted) {
+    const since = t - line.start, pulse = Math.max(0.01, pop(since / 0.2)), sway = 0.12 * Math.sin(t * 1.6);
+    show.visible = true;
+    show.matrix.copy(new THREE.Matrix4().compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.2, Math.PI + sway, 0)), new THREE.Vector3(1, 1, 1))).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
+    const size = (fitted.size * unit * pulse) / 2.5;
+    extra.stage.matrix.compose(new THREE.Vector3((fitted.x ?? 0) * unit, (fitted.y ?? 0) * unit, 1.3 * unit), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI + sway, 0)), new THREE.Vector3(size, size, size));
+  } else if (showExtra) {
     // Two sentences about the same object: it stays, it does not pop in again.
     const since = t - lines.find((l) => l.extra === line.extra && l.shot === "origin").start;
     const shake = script.facts.gift ? 0.12 * Math.sin(t * 34) * clamp((t - line.end + 0.9) / 0.6) : 0, size = extra.size * Math.max(0.01, pop(since / 0.25));
-    const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.sways ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
-    extra.stage.matrix.compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size, size, size)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
+    // Two objects that people mix up: from the line where that is told, both on screen, facing the viewer.
+    const pair = at >= (script.variant?.fitted?.[line.extra]?.pair ?? Infinity), near = pair ? 0.56 : 1;
+    const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.sways || pair ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
+    if (pair) {
+      const small = 0.62 * Math.max(0.01, pop((t - lines[script.variant.fitted[line.extra].pair].start) / 0.25));
+      show.visible = true;
+      show.matrix.compose(new THREE.Vector3(0, 0.74 * unit, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, Math.PI + 0.35 * Math.sin(t), 0)), new THREE.Vector3(small, small, small)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
+    }
+    extra.stage.matrix.compose(new THREE.Vector3(0, pair ? -0.27 * unit : 0, 0), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size * near, size * near, size * near)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
   }
   for (const e of effects) { e.points.visible = t >= landing && !showExtra && !ranking && !line.picture; if (e.points.visible) particles(e, t, landing); }
 
