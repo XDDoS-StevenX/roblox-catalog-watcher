@@ -131,8 +131,12 @@
       ],
       [
         "origin",
-        "De la negra hay unas @stamp:200 200.=doscientas. De la plateada, unas 10 mil.",
+        "De la negra hay unas @stamp:200 200.=doscientas.",
         439946249
+      ],
+      [
+        "item",
+        "De la plateada, unas @stamp:10.000 10 mil."
       ],
       [
         "item",
@@ -194,8 +198,12 @@
       ],
       [
         "origin",
-        "There are about @stamp:200 200 of the black one, and about 10 thousand of the silver one.",
+        "There are about @stamp:200 200 of the black one,",
         439946249
+      ],
+      [
+        "item",
+        "and about @stamp:10,000 10 thousand of the silver one."
       ],
       [
         "item",
@@ -459,7 +467,17 @@
       ],
       [
         "origin",
-        "Y también uno morado. @name:Purple_Bow_Tie Del rojo vendieron 500, y del morado, mil.",
+        "Y también @name:Purple_Bow_Tie uno morado.",
+        16598444
+      ],
+      [
+        "origin",
+        "Del rojo vendieron @stamp:500 500,",
+        16598440
+      ],
+      [
+        "origin",
+        "y del morado, @stamp:1.000 mil.",
         16598444
       ],
       [
@@ -495,7 +513,17 @@
       ],
       [
         "origin",
-        "And there was a purple one too. @name:Purple_Bow_Tie They sold 500 of the red, and a thousand of the purple.",
+        "And there was a @name:Purple_Bow_Tie purple one too.",
+        16598444
+      ],
+      [
+        "origin",
+        "They sold @stamp:500 500 of the red,",
+        16598440
+      ],
+      [
+        "origin",
+        "and a @stamp:1,000 thousand of the purple.",
         16598444
       ],
       [
