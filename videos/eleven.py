@@ -52,7 +52,7 @@ def available(lang, limited):
 
 def estimate(lines, lang):
     """Seconds it will take, without spending credits. English numbers are spelled out, so it has more letters per second."""
-    return sum(len(spelled(s)) + 1 for l in lines for _, s, _ in l["words"]) / (19 if lang == "en" else 17) + sum(l.get("tail", 0) for l in lines)
+    return sum(len(spelled(s)) + 1 for l in lines for _, s, _ in l["words"]) / (21 if lang == "en" else 18) + sum(l.get("tail", 0) for l in lines)
 
 
 def narrate(voice, lines, lang, folder):
