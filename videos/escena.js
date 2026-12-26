@@ -881,9 +881,9 @@ function draw(t) {
 
   renderer.render(skyScene, skyCamera);
   c.drawImage(renderer.domElement, 0, 0);
-  // Behind Roblox's own words the sky goes dark.
+  // Behind Roblox's own words the sky dims a little: the videos have to stay bright.
   for (const e of events.filter((x) => x.type === "dark" && t >= x.time - 0.3 && t < x.until + 0.3)) {
-    c.fillStyle = `rgba(0,0,0,${0.62 * Math.min(clamp((t - e.time + 0.3) / 0.4), clamp((e.until + 0.3 - t) / 0.4))})`;
+    c.fillStyle = `rgba(0,0,0,${0.15 * Math.min(clamp((t - e.time + 0.3) / 0.4), clamp((e.until + 0.3 - t) / 0.4))})`;
     c.fillRect(0, 0, W, H);
   }
   backdrop(t);
