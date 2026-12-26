@@ -10,14 +10,21 @@ SIZES = {"mil": 1000, "thousand": 1000, "millon": 1_000_000, "millones": 1_000_0
 ALIKE = 0.7  # letters in common; names like Blackvalk are written in many ways
 
 
+def plain_marks(text):
+    """Lower case, without accents."""
+    return "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
+
+
 def plain(text):
-    text = "".join(c for c in unicodedata.normalize("NFD", text.lower()) if not unicodedata.combining(c))
+    text = plain_marks(text)
     text = re.sub(r"(?<=\d)[.,](?=\d{3}(?!\d))", "", text)
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
 def numbers(text):
     """The numbers written with digits: "70 millones" is 70000000, "3nine 44799" is not 314799."""
+    # "2,5 millones" is 2500000, not 2 and 5000000.
+    text = re.sub(r"(?<![\d.,])(\d+)[.,](\d{1,2}) (?=(?:millon|millones|million)\b)", lambda m: f"{int(m[1] + m[2].ljust(6, '0'))} de ", plain_marks(text))
     return {int(n) * SIZES.get(size, 1) for n, size in re.findall(r"(?<![a-z0-9])(\d+)(?:st|nd|rd|th)?(?![a-z0-9])(?: (mil|thousand|millon|millones|million)\b)?", plain(text))}
 
 

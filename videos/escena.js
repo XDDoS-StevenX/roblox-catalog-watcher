@@ -302,8 +302,10 @@ function classicEffect(e) {
   const common = { Acceleration: [0, 0, 0], Drag: 0, SpreadAngle: [20, 20], EmissionDirection: 1, LockedToPart: false, Rotation: [0, 360], RotSpeed: [-60, 60], TimeScale: 1, ZOffset: 0, LightEmission: 1, Brightness: 1 };
   if (e.type === "Fire") {
     const size = e.size_xml ?? e.Size ?? 5, heat = e.heat_xml ?? e.Heat ?? 9;
-    return { ...common, frame: e.frame, area: [size * 0.16, 0, size * 0.16], picture: "/recursos/fire_main.png", Rate: 45, Lifetime: [0.7, 1.4], Speed: [heat * 0.07, heat * 0.13], SpreadAngle: [8, 8], Brightness: 2.6,
-      Size: [{ time: 0, value: size * 0.32, spread: 0 }, { time: 1, value: size * 0.1, spread: 0 }], Color: [{ time: 0, value: e.Color }, { time: 1, value: e.SecondaryColor }], Transparency: [{ time: 0, value: 1, spread: 0 }, { time: 0.15, value: 0.1, spread: 0 }, { time: 1, value: 1, spread: 0 }] };
+    // Measured on the official picture of Frozen Horns of the Frigid Planes (size 3, heat 8). It covers what is behind
+    // it: added light would vanish on a bright sky.
+    return { ...common, frame: e.frame, area: [size * 0.12, 0, size * 0.12], picture: "/recursos/fire_main.png", Rate: 60, Lifetime: [0.8, 1.5], Speed: [heat * 0.15, heat * 0.24], SpreadAngle: [6, 6], LightEmission: 0, Brightness: 1.8,
+      Size: [{ time: 0, value: size * 0.5, spread: 0 }, { time: 1, value: size * 0.16, spread: 0 }], Color: [{ time: 0, value: e.Color }, { time: 0.7, value: e.Color }, { time: 1, value: e.SecondaryColor }], Transparency: [{ time: 0, value: 1, spread: 0 }, { time: 0.12, value: 0.25, spread: 0 }, { time: 0.7, value: 0.4, spread: 0 }, { time: 1, value: 1, spread: 0 }] };
   }
   if (e.type === "Sparkles")
     return { ...common, frame: e.frame, area: [1.5, 1.5, 1.5], picture: "/recursos/sparkles_main.png", Rate: 22, Lifetime: [0.8, 1.6], Speed: [1.5, 3], SpreadAngle: [180, 180], Acceleration: [0, -2, 0],
@@ -313,13 +315,24 @@ function classicEffect(e) {
 const random = (k, j) => { const s = Math.sin(k * 127.1 + j * 311.7 + 74.7) * 43758.5453; return s - Math.floor(s); };
 const DIRECTIONS = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]];
 const ROOM = 400;
+// The classic flame is painted orange. Pale, it takes the color of each Fire as it is.
+async function paleFlame(url) {
+  const picture = await image(url), n = picture.width, sheet = Object.assign(document.createElement("canvas"), { width: n, height: picture.height }), paint = sheet.getContext("2d");
+  paint.drawImage(picture, 0, 0);
+  const all = paint.getImageData(0, 0, n, picture.height), d = all.data;
+  let most = 1;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 60) most = Math.max(most, d[i], d[i + 1], d[i + 2]);
+  for (let i = 0; i < d.length; i += 4) d.fill(150 + (105 * Math.max(d[i], d[i + 1], d[i + 2])) / most, i, i + 3);
+  paint.putImageData(all, 0, 0);
+  return Object.assign(new THREE.CanvasTexture(sheet), { colorSpace: THREE.SRGBColorSpace });
+}
 for (const e of effects) {
   const g = new THREE.BufferGeometry();
   for (const [name, n] of [["position", 3], ["uv", 2], ["color", 4]]) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(ROOM * 6 * n), n));
   const url = e.picture?.startsWith("/") ? e.picture : e.picture ? `${folder}/${e.picture}` : "/recursos/sparkles_main.png";
   const add = e.LightEmission >= 0.5;
   e.points = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
-    map: await loadTexture(url), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    map: url.endsWith("fire_main.png") ? await paleFlame(url) : await loadTexture(url), vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     // Light only adds color: it leaves the layer's own opacity alone.
     ...(add && { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }),
   }));
@@ -331,6 +344,8 @@ function particles(e, t, startAt) {
   const clock = (t + 6) * e.TimeScale, longest = Math.max(...e.Lifetime);
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), toward = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 2);
   const local = frameOf(e.frame), axis = new THREE.Vector3(...DIRECTIONS[e.EmissionDirection]), inward = e.ShapeInOut === 1 ? -1 : 1;
+  // Particles born before the character came in follow it from where it stops.
+  const since = wearing(t) ? Math.min(t, wearLine(t).start + 0.4) : -Infinity;
   let used = 0;
   for (let k = Math.ceil((clock - longest) * e.Rate); k <= clock * e.Rate && used < ROOM; k++) {
     const age = clock - k / e.Rate, life = mix(...e.Lifetime, random(k, 1)), n = age / life, born = t - age / e.TimeScale;
@@ -345,7 +360,7 @@ function particles(e, t, startAt) {
     const go = axis.clone().multiplyScalar(inward), side = Math.abs(axis.y) ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
     const spread = (j, limit) => ((random(k, j) * 2 - 1) * Math.abs(limit) * Math.PI) / 180;
     go.applyAxisAngle(side, spread(6, e.SpreadAngle[0])).applyAxisAngle(side.clone().cross(axis), spread(7, e.SpreadAngle[1]));
-    const m = (wearing(t) ? standing : pose)(e.LockedToPart ? t : born).multiply(itemFrame).multiply(local);
+    const m = (wearing(t) ? standing : pose)(e.LockedToPart ? t : Math.max(born, since)).multiply(itemFrame).multiply(local);
     at.applyMatrix4(m);
     go.transformDirection(m);
     const lambda = e.Drag * Math.LN2, reach = lambda ? (1 - Math.exp(-lambda * age)) / lambda : age;
@@ -464,15 +479,16 @@ function backdrop(t) {
   c.globalCompositeOperation = "source-over";
 }
 // The key fact (a year, how many exist) lands huge behind the item. A long number goes in front and higher, or the item would hide digits.
+const flames = effects.some((e) => e.picture?.endsWith("fire_main.png")); // tall ones would cover a number behind them
 function stamp(t, front) {
-  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === x.text.length > 4 && !events.some((n) => n.type === "name" && n.time > x.time && t >= n.time))) {
+  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === (x.text.length > 4 || x.text.startsWith("x") || flames) && !events.some((n) => n.type === "name" && n.time > x.time && t >= n.time))) {
     const u = t - e.time, s = mix(1.7, 1, ease(u / 0.18)) * (1 + 0.03 * u);
     c.globalAlpha = Math.min(1, u / 0.08) * clamp((e.until - t) / 0.2);
     scaled(W / 2, front ? 330 : 470, s, () => {
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.font = "800 100px Inter";
-      c.font = `800 ${Math.min(430, 96000 / c.measureText(e.text).width)}px Inter`;
+      c.font = `800 ${Math.min(400, 84000 / c.measureText(e.text).width)}px Inter`;
       outlined(e.text, 0, 0, "#fff", 26);
     });
     c.globalAlpha = 1;
@@ -752,6 +768,14 @@ if (rowPictures.size && !main.flat) {
 // see-through it is. The picture also has particles and no camera data on old items, so the pose is searched for.
 async function likeness(built, o) {
   const N = 72, real = pixels(await image(`${folder}/${o.official}`), N, N), eye = new THREE.PerspectiveCamera(o.seen ? 70 : 30, 1, 0.1, 200);
+  // The picture shows the flames of a Fire and ours is compared without them: they would pass for part of the item.
+  for (const fire of o.effects.filter((e) => e.type === "Fire")) {
+    const [, fa, fb] = lab(fire.Color), hue = Math.atan2(fb, fa);
+    for (let i = 0; i < real.length; i += 4) {
+      const [l, a, b] = lab([real[i] / 255, real[i + 1] / 255, real[i + 2] / 255]), apart = Math.abs(Math.atan2(Math.sin(Math.atan2(b, a) - hue), Math.cos(Math.atan2(b, a) - hue)));
+      if (l > 55 && Math.hypot(a, b) > 20 && apart < 0.9) real[i + 3] = 0;
+    }
+  }
   const alone = new THREE.Scene(), middle = built.middle.clone(), turns = [];
   alone.add(ambient.clone(), sun.clone());
   const holder = built.group.parent;
@@ -857,9 +881,9 @@ function draw(t) {
 
   renderer.render(skyScene, skyCamera);
   c.drawImage(renderer.domElement, 0, 0);
-  // Behind Roblox's own words the sky goes dark.
+  // Behind Roblox's own words the sky dims a little: the videos have to stay bright.
   for (const e of events.filter((x) => x.type === "dark" && t >= x.time - 0.3 && t < x.until + 0.3)) {
-    c.fillStyle = `rgba(0,0,0,${0.62 * Math.min(clamp((t - e.time + 0.3) / 0.4), clamp((e.until + 0.3 - t) / 0.4))})`;
+    c.fillStyle = `rgba(0,0,0,${0.15 * Math.min(clamp((t - e.time + 0.3) / 0.4), clamp((e.until + 0.3 - t) / 0.4))})`;
     c.fillRect(0, 0, W, H);
   }
   backdrop(t);
