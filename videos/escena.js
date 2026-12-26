@@ -310,7 +310,7 @@ function classicEffect(e) {
     const size = e.size_xml ?? e.Size ?? 5, heat = e.heat_xml ?? e.Heat ?? 9;
     // Measured on the official picture of Frozen Horns of the Frigid Planes (size 3, heat 8). It covers what is behind
     // it: added light would vanish on a bright sky.
-    return { ...common, frame: e.frame, area: [size * 0.12, 0, size * 0.12], picture: "/recursos/fire_main.png", Rate: 60, Lifetime: [0.8, 1.5], Speed: [heat * 0.15, heat * 0.24], SpreadAngle: [6, 6], LightEmission: 0, Brightness: 1.8,
+    return { ...common, extraEdge: e.extraEdge, frame: e.frame, area: [size * 0.12, 0, size * 0.12], picture: "/recursos/fire_main.png", Rate: 60, Lifetime: [0.8, 1.5], Speed: [heat * 0.15, heat * 0.24], SpreadAngle: [6, 6], LightEmission: 0, Brightness: 1.8,
       Size: [{ time: 0, value: size * 0.5, spread: 0 }, { time: 1, value: size * 0.16, spread: 0 }], Color: [{ time: 0, value: e.Color }, { time: 0.7, value: e.Color }, { time: 1, value: e.SecondaryColor }], Transparency: [{ time: 0, value: 1, spread: 0 }, { time: 0.12, value: 0.25, spread: 0 }, { time: 0.7, value: 0.4, spread: 0 }, { time: 1, value: 1, spread: 0 }] };
   }
   if (e.type === "Sparkles")
@@ -519,7 +519,7 @@ function stamp(t, front) {
       const rows = e.text.split("|");
       if (rows.length === 2) return matching(rows);
       c.font = "800 100px Inter";
-      c.font = `800 ${Math.min(280, 84000 / c.measureText(e.text).width)}px Inter`;
+      c.font = `800 ${Math.min(main.flat ? 190 : 280, 84000 / c.measureText(e.text).width)}px Inter`;
       outlined(e.text, 0, 0, "#fff", 26);
     });
     c.globalAlpha = 1;
@@ -609,15 +609,22 @@ function portrait(t) {
   });
   c.restore();
 }
+// In Spanish, what an English name means goes under it.
+const meanings = script.lang === "es" ? await json("recursos/traducciones.json") : {};
 function label(t) {
   const e = events.find((x) => x.type === "name" && t >= x.time && t < x.until);
   if (!e || events.some((x) => ["stamp", "price"].includes(x.type) && x.time > e.time && t >= x.time)) return;
-  scaled(W / 2, 330, pop((t - e.time) / 0.22), () => {
+  const meaning = meanings[e.text];
+  scaled(W / 2, meaning ? 282 : 330, pop((t - e.time) / 0.22), () => {
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.font = "800 92px Inter";
     c.font = `800 ${Math.min(92, (92 * 900) / c.measureText(e.text).width)}px Inter`;
     outlined(e.text, 0, 0, "#fff", 18);
+    if (!meaning) return;
+    c.font = "700 54px Inter";
+    c.font = `700 ${Math.min(54, (54 * 940) / c.measureText(meaning).width)}px Inter`;
+    outlined(meaning, 0, 80, "#ffe14d", 13);
   });
 }
 // The family by price: three rows around the item, from the cheapest up, and its place lights up when the voice says it.
