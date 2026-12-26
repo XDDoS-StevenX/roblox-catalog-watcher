@@ -4,13 +4,18 @@ const W = 1080, H = 1920;
 const query = new URLSearchParams(location.search), folder = query.get("folder");
 const json = (u) => fetch(u).then((r) => r.json());
 const image = async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; };
-const [script, realObject, skies] = await Promise.all([json(`${folder}/guion.json`), json(`${folder}/objeto.json`), json("cielos.json")]);
+const [script, object, skies] = await Promise.all([json(`${folder}/guion.json`), json(`${folder}/objeto.json`), json("cielos.json")]);
 const extraObjects = await json(`${folder}/extras.json`);
-// Items whose 3D version does not look like the catalog picture (see `likeness`) are shown with that picture.
-const pictured = (id, o) => (query.get("pictures")?.split(",").includes(String(id)) ? { flat: true, texture: o.official, effects: [] } : o);
-const object = pictured(script.item.id, realObject);
-for (const id in extraObjects) extraObjects[id] = pictured(id, extraObjects[id]);
+// Roblox keeps the parts of some items private. Those are filmed in Studio, in 3D and with their live effects, one frame of
+// video at a time and cut out (filmado.json says which clips and how many studs they show).
+const film = await fetch(`${folder}/filmado.json`).then((r) => (r.ok ? r.json() : null));
 const { lines, events, seconds, item } = script;
+// Another item is never a flat picture: it takes the stage in 3D, in its own line. The item itself is just shown.
+for (const l of lines) {
+  const id = Number(l.picture?.match(/^asset:(\d+)$/)?.[1]);
+  if (id) Object.assign(l, { picture: undefined }, id === item.id ? { shot: "item" } : { shot: "origin", extra: id });
+  else if (l.picture && l.shot !== "hook") l.shot = "item";
+}
 const [gamePicture, robux] = await Promise.all([image("recursos/juego.jpg"), image("recursos/robux-viejo.png")]);
 await Promise.all([document.fonts.load("800 90px Inter"), document.fonts.load("600 50px Inter")]);
 
@@ -219,7 +224,7 @@ scene.add(show);
 // Classic characters. The skin is Roblox's own color; clothes are the official templates.
 const CHARACTERS = {
   noob: { head: [245, 205, 48], arms: [245, 205, 48], torso: [13, 105, 172], legs: [75, 151, 75], face: "recursos/face.png" },
-  bacon: { skin: [163, 162, 165], clothes: "bacon", hair: "bacon-pelo", face: "recursos/personajes/bacon-face.png" },
+  bacon: { skin: [242, 243, 243], clothes: "bacon", hair: "bacon-pelo", face: "recursos/personajes/bacon-face.png" },
   // The first Roblox players got plain colors at random.
   red: { head: [204, 142, 105], arms: [204, 142, 105], torso: [196, 40, 28], legs: [13, 105, 172], face: "recursos/face.png" },
   gray: { head: [163, 162, 165], arms: [163, 162, 165], torso: [75, 151, 75], legs: [105, 64, 40], face: "recursos/face.png" },
@@ -231,57 +236,114 @@ const TEMPLATE = {
   rightLimb: { right: [151, 355], left: [19, 355], top: [217, 289], bottom: [217, 485], back: [85, 355], front: [217, 355] },
   leftLimb: { right: [506, 355], left: [374, 355], top: [308, 289], bottom: [308, 485], back: [440, 355], front: [308, 355] },
 };
-// The body group keeps Roblox axes (it faces -Z); limbs hang from their joints so they can drift.
-const body = new THREE.Group(), limbs = {};
+// The body group keeps Roblox axes (it faces -Z). Each piece hangs from its joint, as in Roblox, so Roblox's own animations fit.
+const body = new THREE.Group(), pieces = {};
 body.matrixAutoUpdate = false;
 scene.add(body);
+const [{ joints: JOINTS, pieces: MESHES }, GESTURES] = await Promise.all(["cuerpos", "gestos"].map((x) => json(`recursos/personajes/${x}.json`)));
 // Hair would swallow a small hat or its glow, so then the character goes without.
 const hidesInHair = object.worn === "HatAttachment" && (ownLight || main.top < 3);
 async function dress(who) {
   const css = (rgb) => `rgb(${rgb.join(",")})`, look = CHARACTERS[who];
   const [shirt, pants] = look.clothes ? await Promise.all(["shirt", "pants"].map((x) => image(`recursos/personajes/${look.clothes}-${x}.png`))) : [];
-  const block = (kind, layers, color, x, y, w) => {
-    // Box sides in three.js order: +x, -x, +y, -y, +z, -z. The character's right hand is on +x and it looks at -z.
-    const sides = ["right", "left", "top", "bottom", "back", "front"].map((side) => {
-      const wide = side === "right" || side === "left" ? 64 : w * 64, tall = side === "top" || side === "bottom" ? 64 : 128;
-      const o = Object.assign(document.createElement("canvas"), { width: wide * 2, height: tall * 2 }), p = o.getContext("2d");
-      p.fillStyle = css(color);
-      p.fillRect(0, 0, o.width, o.height);
-      if (tall === 64) { p.translate(o.width, o.height); p.rotate(Math.PI); }
-      for (const l of layers.filter(Boolean)) p.drawImage(l, ...TEMPLATE[kind][side], wide, tall, 0, 0, o.width, o.height);
-      const map = new THREE.CanvasTexture(o);
-      map.colorSpace = THREE.SRGBColorSpace;
-      map.anisotropy = 4;
-      return new THREE.MeshLambertMaterial({ map });
-    });
-    const joint = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(w - 0.02, 1.98, 0.98), sides);
-    joint.position.set(x, y + 0.5, 0);
-    m.position.y = -0.5;
-    joint.add(m);
-    body.add(joint);
-    return joint;
-  };
-  block("torso", [pants, shirt], look.torso ?? look.skin, 0, 0, 2);
+  const piece = (name, ...things) => { const g = (pieces[name] = new THREE.Group()); g.matrixAutoUpdate = false; g.add(...things); body.add(g); };
+  const cloth = (o) => { const map = new THREE.CanvasTexture(o); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; return map; };
   const arms = look.arms ?? look.skin, legs = look.legs ?? look.skin;
-  limbs.right = block("rightLimb", [shirt], arms, 1.5, 0, 1);
-  limbs.left = block("leftLimb", [shirt], arms, -1.5, 0, 1);
-  limbs.legRight = block("rightLimb", [pants], legs, 0.5, -2, 1);
-  limbs.legLeft = block("leftLimb", [pants], legs, -0.5, -2, 1);
-  const headShape = await headGeometry(), head = new THREE.Group(), color = new THREE.Color().setRGB(...(look.head ?? look.skin).map((v) => v / 255), THREE.SRGBColorSpace);
-  head.position.y = 1.5;
-  head.add(new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ color })));
-  head.add(new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ map: await loadTexture(look.face), transparent: true, polygonOffset: true, polygonOffsetFactor: -1 })));
+  if (rig === "R6") {
+    const block = (name, kind, layers, color, w, deep) => {
+      // Box sides in three.js order: +x, -x, +y, -y, +z, -z. The character's right hand is on +x and it looks at -z.
+      const sides = ["right", "left", "top", "bottom", "back", "front"].map((side) => {
+        const wide = side === "right" || side === "left" ? 64 : w * 64, tall = side === "top" || side === "bottom" ? 64 : 128;
+        const o = Object.assign(document.createElement("canvas"), { width: wide * 2, height: tall * 2 }), p = o.getContext("2d");
+        p.fillStyle = css(color);
+        p.fillRect(0, 0, o.width, o.height);
+        if (tall === 64) { p.translate(o.width, o.height); p.rotate(Math.PI); }
+        for (const l of layers.filter(Boolean)) p.drawImage(l, ...TEMPLATE[kind][side], wide, tall, 0, 0, o.width, o.height);
+        return new THREE.MeshLambertMaterial({ map: cloth(o) });
+      });
+      piece(name, new THREE.Mesh(new THREE.BoxGeometry(w - (w > 1 ? 0.02 : deep === 0.98 ? 0.02 : 0.05), 1.98, deep), sides));
+    };
+    // No two sides may share a plane, or they flicker where they cross: the torso is the thickest, then the arms, then the legs.
+    block("Torso", "torso", [pants, shirt], look.torso ?? look.skin, 2, 1);
+    block("Right Arm", "rightLimb", [shirt], arms, 1, 0.965);
+    block("Left Arm", "leftLimb", [shirt], arms, 1, 0.965);
+    block("Right Leg", "rightLimb", [pants], legs, 1, 0.93);
+    block("Left Leg", "leftLimb", [pants], legs, 1, 0.93);
+  } else {
+    // The R15 body wears the same templates, laid out the way its meshes read them.
+    const sheet = (w, h, color, paint) => {
+      const o = Object.assign(document.createElement("canvas"), { width: w * 4, height: h * 4 }), p = o.getContext("2d");
+      p.scale(4, 4);
+      p.fillStyle = css(color);
+      p.fillRect(0, 0, w, h);
+      paint((layer, from, [w1, h1], x, y, w2 = w1, h2 = h1) => { if (layer) p.drawImage(layer, ...from, w1, h1, x, y, w2, h2); });
+      return new THREE.MeshLambertMaterial({ map: cloth(o) });
+    };
+    const torso = sheet(388, 272, look.torso ?? look.skin, (put) => {
+      const T = TEMPLATE.torso;
+      for (const l of [pants, shirt]) {
+        put(l, T.top, [128, 64], 2, 10);
+        for (const [side, x, w] of [["front", 2, 128], ["left", 130, 64], ["back", 194, 128], ["right", 322, 64]]) put(l, T[side], [w, 128], x, 74);
+        put(l, T.bottom, [128, 64], 2, 202);
+        for (const y of [36, 204]) put(l, T.back, [64, 40], 132, y, 68, 36); // inside the waist
+      }
+    });
+    const limb = (kind, layer, color, leg) => sheet(264, 284, color, (put) => {
+      const T = TEMPLATE[kind];
+      if (leg) put(layer, T.front, [64, 60], 0, 0, 264, 284); // inside the joints
+      else put(layer, T.front, [64, 40], 64, 20, 44, 46);
+      put(layer, T.top, [64, 64], 2, 2);
+      ["right", "front", "left", "back"].forEach((side, i) => put(layer, T[side], [64, leg ? 111 : 128], 2.5 + 64 * i, 66.5));
+      if (!leg) return;
+      ["left", "front", "right"].forEach((side, i) => put(layer, [T[side][0], T[side][1] + 111], [64, 17], 2.5 + 64 * i, 217.5));
+      put(layer, [T.back[0], T.back[1] + 111], [64, 17], 2.5, 237);
+      put(layer, T.bottom, [64, 64], 198, 218);
+    });
+    const skins = { Right: { Arm: limb("rightLimb", shirt, arms), Leg: limb("rightLimb", pants, legs, true) }, Left: { Arm: limb("leftLimb", shirt, arms), Leg: limb("leftLimb", pants, legs, true) } };
+    for (const [name, m] of Object.entries(MESHES)) {
+      const g = new THREE.BufferGeometry(), side = name.startsWith("Left") ? "Left" : "Right";
+      for (const [key, n] of [["position", 3], ["normal", 3], ["uv", 2]]) g.setAttribute(key, new THREE.Float32BufferAttribute(m[key], n));
+      g.setIndex(m.index);
+      piece(name, new THREE.Mesh(g, /Torso/.test(name) ? torso : skins[side][/Leg|Foot/.test(name) ? "Leg" : "Arm"]));
+    }
+  }
+  const headShape = await headGeometry(), color = new THREE.Color().setRGB(...(look.head ?? look.skin).map((v) => v / 255), THREE.SRGBColorSpace), things = [new THREE.Group()];
   // A hollow pumpkin glows from inside in its official picture: a head in there would show through its mouth.
-  if (!script.variant?.headless) body.add(head);
-  if (look.hair && !hidesInHair) body.add((await build(await json(`recursos/personajes/${look.hair}/objeto.json`), `recursos/personajes/${look.hair}`)).group);
+  if (!script.variant?.headless) things.push(new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ color })), new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ map: await loadTexture(look.face), transparent: true, polygonOffset: true, polygonOffsetFactor: -1 })));
+  if (look.hair && !hidesInHair) things.push(onPiece("Head", (await build(await json(`recursos/personajes/${look.hair}/objeto.json`), `recursos/personajes/${look.hair}`)).group));
+  piece("Head", ...things);
+}
+// Where a piece is, in the body, for a pose: { piece: turn and place } on top of how its joint is made.
+const STILL = {}, jointOf = (name) => {
+  const [parent, a, b, turn] = JOINTS[rig][name], spin = new THREE.Matrix4();
+  if (turn) spin.set(turn[0], turn[1], turn[2], 0, turn[3], turn[4], turn[5], 0, turn[6], turn[7], turn[8], 0, 0, 0, 0, 1);
+  return { parent, before: spin.clone().setPosition(...a), after: spin.clone().setPosition(...b).invert() };
+};
+let joints;
+function pieceAt(name, act) {
+  if (name === "HumanoidRootPart") return new THREE.Matrix4();
+  joints ??= Object.fromEntries(Object.keys(JOINTS[rig]).map((x) => [x, jointOf(x)]));
+  const { parent, before, after } = joints[name], m = pieceAt(parent, act).multiply(before), a = act[name];
+  if (a) m.multiply(new THREE.Matrix4().compose(a.at, a.turn, new THREE.Vector3(1, 1, 1)));
+  return m.multiply(after);
+}
+// Items are built around the middle of the body: hung from a piece, they keep their place on it.
+function onPiece(name, thing) {
+  const g = new THREE.Group();
+  g.matrixAutoUpdate = false;
+  g.matrix.copy(pieceAt(name, STILL).invert());
+  g.add(thing);
+  return g;
 }
 // A picture can't be worn. Something that covers the whole head, or is hair itself, goes on the bald noob.
 const coversHead = !main.flat && /^(Hat|Hair|Face)/.test(object.worn) && (object.worn === "HairAttachment" || main.low < 1.35);
 const wornBehind = /Back/.test(object.worn ?? "");
-const character = main.flat ? null : coversHead || (wornBehind && script.character === "guest") ? "noob" : (script.character ?? "noob");
-if (character) {
+const character = main.flat ? (film?.worn ? "filmed" : null) : (coversHead && !script.variant?.headless) || (wornBehind && script.character === "guest") ? "noob" : (script.character ?? "noob");
+const rig = character === "bacon" ? "R15" : "R6"; // the bacon hair came with the R15 body; the noob and the guest are older
+const carrier = /^(Hat|Hair|Face)/.test(object.worn ?? "Hat") ? "Head" : rig === "R15" ? "UpperTorso" : "Torso";
+if (character && !main.flat) {
   await dress(character);
-  body.add(main.group.clone());
+  pieces[carrier].add(onPiece(carrier, main.group.clone()));
 }
 // The other objects of the story (a gift, relatives) take the stage in their own lines.
 const extras = new Map();
@@ -295,7 +357,8 @@ for (const [id, o] of Object.entries(extraObjects)) {
   const sways = built.flat || /Neck|Face|Front|Back/.test(o.worn ?? "");
   // A tall one would reach its own name.
   const tall = built.top - built.low > 1.8 * built.radius;
-  extras.set(Number(id), { ...built, stage, size: ((sways && !built.flat ? 0.86 : built.flat ? 0.8 : tall ? 0.82 : 1) * unit) / built.radius, sways });
+  const burns = Boolean(o.effects?.some((e) => e.type === "Fire")); // it moves and its flames go up: smaller too
+  extras.set(Number(id), { ...built, stage, size: ((sways && !built.flat ? 0.86 : built.flat ? 0.8 : burns ? 0.76 : tall ? 0.82 : 1) * unit) / built.radius, sways, burns });
 }
 const extraOf = (line) => (line.shot === "origin" ? extras.get(line.extra) : undefined);
 // The item is off the stage while a relative, the character or the price ranking is on.
@@ -332,6 +395,14 @@ async function paleFlame(url) {
   paint.putImageData(all, 0, 0);
   return Object.assign(new THREE.CanvasTexture(sheet), { colorSpace: THREE.SRGBColorSpace });
 }
+// The fire of a relative is part of it too: its particles move in its own stage. In its official picture the classic orange
+// one is pale yellow inside: a second, narrower flame over the first gives that.
+const isOrange = (e) => e.Color[0] > 0.9 && Math.abs(e.Color[1] - 0.545) < 0.02 && Math.abs(e.Color[2] - 0.275) < 0.02;
+for (const [id, o] of Object.entries(extraObjects)) for (const x of (o.effects ?? []).filter((x) => x.type === "Fire")) {
+  const e = { ...classicEffect(x), owner: extras.get(Number(id)) }, all = (value) => [{ time: 0, value }, { time: 1, value }];
+  effects.push(isOrange(x) ? { ...e, Color: all([1, 0.42, 0.06]) } : e);
+  if (isOrange(x)) effects.push({ ...e, inside: true, Color: all([1, 0.9, 0.42]), Lifetime: e.Lifetime.map((v) => v * 0.85), Size: e.Size.map((k) => ({ ...k, value: k.value * 0.72 })) });
+}
 for (const e of effects) {
   const g = new THREE.BufferGeometry();
   for (const [name, n] of [["position", 3], ["uv", 2], ["color", 4]]) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(ROOM * 6 * n), n));
@@ -343,6 +414,7 @@ for (const e of effects) {
     ...(add && { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }),
   }));
   e.points.frustumCulled = false;
+  if (e.inside) e.points.renderOrder = 1;
   if (e.extraEdge) e.points.renderOrder = -1; // the wider flame that colors the edges stays behind the main one
   scene.add(e.points);
 }
@@ -367,13 +439,14 @@ function particles(e, t, startAt) {
     const go = axis.clone().multiplyScalar(inward), side = Math.abs(axis.y) ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
     const spread = (j, limit) => ((random(k, j) * 2 - 1) * Math.abs(limit) * Math.PI) / 180;
     go.applyAxisAngle(side, spread(6, e.SpreadAngle[0])).applyAxisAngle(side.clone().cross(axis), spread(7, e.SpreadAngle[1]));
-    const m = (wearing(t) ? standing : pose)(e.LockedToPart ? t : Math.max(born, since)).multiply(itemFrame).multiply(local);
+    const when = e.LockedToPart ? t : Math.max(born, e.owner ? extraStart(e.owner, t) + 0.25 : since), scale = e.owner?.size ?? 1;
+    const m = (e.owner ? extraPose(e.owner, lineAt(t), when) : (wearing(t) ? carried : pose)(when)).multiply(e.owner?.frame ?? itemFrame).multiply(local);
     at.applyMatrix4(m);
     go.transformDirection(m);
     const lambda = e.Drag * Math.LN2, reach = lambda ? (1 - Math.exp(-lambda * age)) / lambda : age;
-    at.addScaledVector(go, mix(...e.Speed, random(k, 8)) * reach);
+    at.addScaledVector(go, mix(...e.Speed, random(k, 8)) * reach * scale);
     at.addScaledVector(new THREE.Vector3(...e.Acceleration), lambda ? (age - reach) / lambda : (age * age) / 2);
-    const swing = random(k, 9) * 2 - 1, size = (colorAt(e.Size, n) + swing * colorAt(e.Size, n, "spread")) * (e.type === "ParticleEmitter" ? 1.8 : 1); // 1.8: measured on the official catalog picture
+    const swing = random(k, 9) * 2 - 1, size = (colorAt(e.Size, n) + swing * colorAt(e.Size, n, "spread")) * (e.type === "ParticleEmitter" ? 1.8 : 1) * scale; // 1.8: measured on the official catalog picture
     const alpha = 1 - clamp(colorAt(e.Transparency, n) + swing * colorAt(e.Transparency, n, "spread"));
     const spin = ((mix(...e.Rotation, random(k, 10)) + mix(...e.RotSpeed, random(k, 11)) * age) * Math.PI) / 180;
     at.addScaledVector(toward, e.ZOffset);
@@ -414,10 +487,78 @@ const wearLine = (t) => worns.find((l) => t >= l.start && (t < l.end || l.end ==
 // The character floats, rises into place and turns around once to show the item. The guest never shows its back,
 // which asks people to sign up.
 function standing(t) {
-  const { start, end } = wearLine(t), u = t - start, s = spins.find((x) => x >= start && x < end) ?? Infinity, turn = t < s || character === "guest" ? 0 : -(1 - ease((t - s) / 1.1)) * Math.PI * 2;
+  const { start, end } = wearLine(t), u = t - start, s = spins.find((x) => x >= start && x < end) ?? Infinity, turn = t < s || character === "guest" || script.variant?.headless ? 0 : -(1 - ease((t - s) / 1.1)) * Math.PI * 2;
   const spot = new THREE.Vector3(0.14 * Math.sin(t * 0.7), 0.2 * Math.sin(t * 1.05) - 7 * (1 - pop(u / 0.4)), 0);
-  const lean = new THREE.Euler(0.12 + 0.1 * Math.sin(t * 0.8 + 1), (wornBehind ? 0.5 : Math.PI) + 0.45 * Math.sin(t * 0.95 - 0.7) + turn, 0.12 * Math.sin(t * 0.75), "YXZ");
+  const lean = new THREE.Euler(0.12 + 0.1 * Math.sin(t * 0.8 + 1), (wornBehind ? 0.5 : Math.PI) + 0.3 * Math.sin(t * 0.95 - 0.7) + turn, 0.12 * Math.sin(t * 0.75), "YXZ");
   return new THREE.Matrix4().compose(spot, new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(1, 1, 1));
+}
+// What the character does while the voice speaks: Roblox's own gestures over its calm animation. A video may name them
+// for a line (`acts` in its variant); if not, it celebrates the item when it puts it on, asks with its hands and says goodbye dancing.
+const gestures = {
+  ...GESTURES[rig],
+  // The classic body never had this one.
+  ...(rig === "R6" && { shrug: { seconds: 1.7, make: (u) => {
+    const k = ease(u / 0.3) * (1 - ease((u - 1.35) / 0.35)), up = k * (1 + 0.08 * Math.sin(u * 9)), turn = (x, y, z) => ({ turn: new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)), at: new THREE.Vector3() });
+    return { "Right Arm": turn(-1.2 * up, 0, 0), "Left Arm": turn(-1.2 * up, 0, 0), Head: turn(0, 0.22 * k, 0) };
+  } } }),
+};
+const DANCES = ["dance", "dance2", "dance3"], dancing = rig === "R6" || script.variant?.headless ? "dance2" : DANCES[(item.id + (script.lang === "es" ? 1 : 0)) % 3]; // the other two put an arm in front of the face
+// With the blocky body, some gestures put an arm in front of the face: not when the item is the head.
+const hides = script.variant?.headless && rig === "R6";
+const acts = [];
+if (character && !main.flat) for (const l of lines.filter((x) => WORN.includes(x.shot))) {
+  const list = [script.variant?.acts?.[lines.indexOf(l)] ?? { wear: ["cheer"], ask: hides ? ["shrug"] : ["shrug", "point"], game: ["wave", dancing] }[l.shot]].flat();
+  let start = l.start + (worns.some((w) => w.start === l.start) ? 0.3 : 0.05);
+  for (const name of list) {
+    const g = gestures[name], loop = name.startsWith("dance"), left = l.end - start;
+    if (!g) throw new Error(`no gesture ${name}`);
+    if (left < (loop ? 0.8 : 0.7 * g.seconds)) continue;
+    acts.push({ g, start, end: loop ? l.end + (l.end === seconds ? 1 : 0) : Math.min(l.end + 0.2, start + g.seconds), loop });
+    start = acts.at(-1).end - 0.1;
+  }
+}
+function gestureAt(g, u, loop) {
+  if (g.make) return g.make(u);
+  const n = Math.round(g.seconds * GESTURES.fps), f = loop ? (((u * GESTURES.fps) % n) + n) % n : clamp(u / g.seconds) * n, a = Math.floor(f), b = Math.min(n, a + 1), out = {};
+  for (const [name, track] of Object.entries(g.tracks)) {
+    const w = track.length / (n + 1), at = (i) => new THREE.Quaternion(...track.slice(i * w, i * w + 4)), place = (i) => new THREE.Vector3(...(w === 7 ? track.slice(i * w + 4, i * w + 7) : [0, 0, 0]));
+    out[name] = { turn: at(a).slerp(at(b), f - a), at: place(a).lerp(place(b), f - a) };
+  }
+  return out;
+}
+const acted = new Map();
+function acting(t) {
+  const key = Math.round(t * 1000);
+  if (acted.has(key)) return acted.get(key);
+  let now = gestureAt(gestures.idle, t, true);
+  for (const { g, start, end, loop } of acts) {
+    const k = Math.min(ease((t - start) / 0.22), 1 - ease((t - end + 0.2) / 0.25));
+    if (t < start || t > end + 0.1 || k <= 0) continue;
+    const next = gestureAt(g, t - start, loop), mixed = {}, none = { turn: new THREE.Quaternion(), at: new THREE.Vector3() };
+    for (const name of new Set([...Object.keys(now), ...Object.keys(next)])) { const a = now[name] ?? none, b = next[name] ?? none; mixed[name] = { turn: a.turn.clone().slerp(b.turn, k), at: a.at.clone().lerp(b.at, k) }; }
+    now = mixed;
+  }
+  if (acted.size > 3000) acted.clear();
+  acted.set(key, now);
+  return now;
+}
+// Where the item is while it is worn: it goes with the piece that carries it.
+const carried = (t) => standing(t).multiply(pieceAt(carrier, acting(t))).multiply(pieceAt(carrier, STILL).invert());
+// Two sentences about the same object: it stays, it does not pop in again.
+const extraStart = (extra, t) => {
+  let i = lines.findLastIndex((l) => extraOf(l) === extra && l.start <= t + 0.001);
+  while (extraOf(lines[i - 1] ?? {}) === extra) i--;
+  return lines[i].start;
+};
+function extraPose(extra, at, t) {
+  const line = lines[at], since = Math.max(0, t - extraStart(extra, t));
+  const shake = script.facts.gift ? 0.12 * Math.sin(t * 34) * clamp((t - line.end + 0.9) / 0.6) : 0, size = extra.size * Math.max(0.01, pop(since / 0.25));
+  // Two objects that people mix up: from the line where that is told, both on screen, facing the viewer.
+  const pair = at >= (script.variant?.fitted?.[line.extra]?.pair ?? Infinity), near = pair ? 0.56 : 1;
+  const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.sways || extra.burns || pair ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
+  // One on fire moves from side to side, so that the flames trail behind it.
+  const walk = extra.burns ? 0.22 * unit * Math.sin(since * 2.6) : 0;
+  return new THREE.Matrix4().compose(new THREE.Vector3(walk, pair ? -0.27 * unit : 0, 0), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size * near, size * near, size * near)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
 }
 // Camera per shot. Distances count in item sizes and the item sits a little above the middle.
 const SHOTS = {
@@ -431,7 +572,7 @@ if (main.flat) for (const name of ["hook", "item", "quote", "price", "change", "
 const high = main.flat ? 0 : Math.max(0, main.middle.y + main.radius - 2.8);
 // Something small, like a crown, gets the camera closer, with the head at the same height on screen.
 const tiny = character && !main.flat && !ownLight && main.radius < 1.5;
-const WEAR = tiny ? { d: 8, y: 1.31 } : ownLight ? { d: 6.8 + 2.4 * high, y: 1.68 + 0.4 * high } : { d: 10.5 + 2 * high, y: 1.1 + 0.4 * high };
+const WEAR = tiny ? { d: 8, y: 1.31 } : ownLight ? { d: 7.6 + 2.4 * high, y: 1.68 + 0.4 * high } : { d: 10.5 + 2 * high, y: 1.1 + 0.4 * high };
 
 // ---------- Drawing over the scene ----------
 const page = Object.assign(document.createElement("canvas"), { width: W, height: H });
@@ -493,7 +634,7 @@ function backdrop(t) {
   c.globalCompositeOperation = "source-over";
 }
 // The key fact (a year, how many exist) lands huge behind the item. A long number goes in front and higher, or the item would hide digits.
-const flames = effects.some((e) => e.picture?.endsWith("fire_main.png")); // tall ones would cover a number behind them
+const flames = effects.some((e) => !e.owner && e.picture?.endsWith("fire_main.png")); // tall ones would cover a number behind them
 // Two numbers, one above the other, with the digits they share in yellow: "618.033.988|1,618033988".
 function matching(rows) {
   const digits = rows[0].replace(/\D/g, "");
@@ -584,7 +725,7 @@ const portraits = new Map(await Promise.all([...new Set(lines.map((l) => l.pictu
 })));
 function portrait(t) {
   const at = lineAt(t), line = lines[at];
-  if (!line.picture) return;
+  if (!line.picture || film?.pictures?.[line.picture]) return;
   let first = at;
   while (lines[first - 1]?.picture === line.picture) first--;
   const u = t - lines[first].start, icon = /^(place|texture)/.test(line.picture), size = line.picture.startsWith("texture") ? 760 : icon ? 560 : line.picture.startsWith("user") ? 1180 : 940;
@@ -611,6 +752,10 @@ function portrait(t) {
 }
 // In Spanish, what an English name means goes under it.
 const meanings = script.lang === "es" ? await json("recursos/traducciones.json") : {};
+function halves(text) {
+  const words = text.split(" "), cuts = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]);
+  return cuts.sort((a, b) => Math.max(...a.map((x) => x.length)) - Math.max(...b.map((x) => x.length)))[0] ?? [text];
+}
 function label(t) {
   const e = events.find((x) => x.type === "name" && t >= x.time && t < x.until);
   if (!e || events.some((x) => ["stamp", "price"].includes(x.type) && x.time > e.time && t >= x.time)) return;
@@ -618,13 +763,19 @@ function label(t) {
   scaled(W / 2, meaning ? 282 : 330, pop((t - e.time) / 0.22), () => {
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.font = "800 92px Inter";
-    c.font = `800 ${Math.min(92, (92 * 900) / c.measureText(e.text).width)}px Inter`;
-    outlined(e.text, 0, 0, "#fff", 18);
-    if (!meaning) return;
-    c.font = "700 54px Inter";
-    c.font = `700 ${Math.min(54, (54 * 940) / c.measureText(meaning).width)}px Inter`;
-    outlined(meaning, 0, 80, "#ffe14d", 13);
+    const rows = [[e.text, 800, 92, 900, "#fff", 18], ...(meaning ? [[meaning, 700, 54, 940, "#ffe14d", 13]] : [])].flatMap(([text, weight, size, width, fill, stroke]) => {
+      c.font = `${weight} ${size}px Inter`;
+      // A very long one goes in two rows: in one it would be too small to read.
+      const parts = c.measureText(text).width > 1.5 * width ? halves(text) : [text];
+      const fitted = Math.min(size, ...parts.map((x) => (size * width) / c.measureText(x).width));
+      return parts.map((x) => ({ x, font: `${weight} ${fitted}px Inter`, fill, stroke, step: fitted * 1.08 }));
+    });
+    let y = rows.length > 2 ? -112 : 0;
+    rows.forEach((row, i) => {
+      if (i) y += row.fill !== rows[i - 1].fill ? 80 : row.step;
+      c.font = row.font;
+      outlined(row.x, 0, y, row.fill, row.stroke);
+    });
   });
 }
 // The family by price: three rows around the item, from the cheapest up, and its place lights up when the voice says it.
@@ -931,13 +1082,58 @@ if (!main.flat) alike[item.id] = await likeness(main, object);
 for (const id in extraObjects) if (!extraObjects[id].flat) alike[id] = await likeness(extras.get(Number(id)), extraObjects[id]);
 }
 
+// ---------- What was filmed in Studio ----------
+// A clip: { folder, frames, half, up }: half is half of its width in studs, and up is how high its camera was.
+const reel = new Map(), layer = Object.assign(document.createElement("canvas"), { width: W, height: H }), brush = layer.getContext("2d");
+const clipPicture = (clip, n) => `/${clip.folder}/${String(clamp(Math.round(n), clip.first ?? 0, clip.frames - 1)).padStart(4, "0")}.webp`;
+// Which clips are on at this moment: [clip, frame, view, strength]. A view says what fits in the picture: { half, up }.
+function filmed(t) {
+  if (!film) return [];
+  const at = lineAt(t), line = lines[at], start = (same) => { let i = at; while (i > 0 && same(lines[i - 1])) i--; return lines[i].start; };
+  const other = film.pictures?.[line.picture] ?? (extraOf(line) && film.extras?.[line.extra]);
+  if (other) {
+    const since = t - start((l) => (line.picture ? l.picture === line.picture : extraOf(l) === extraOf(line)));
+    return [[other, (other.from ?? 0) + since * 30, { ...other.view, size: Math.max(0.01, pop(since / 0.25)) }, 1]];
+  }
+  if (wearing(t) && film.worn) {
+    const i = film.worn.findLastIndex((x) => x.start <= t + 0.001), now = film.worn[i], before = film.worn[i - 1], k = before ? ease((t - now.start) / 0.45) : 1;
+    const from = before?.base === now.base ? before.view : now.view, view = { half: mix(from.half, now.view.half, k), up: mix(from.up, now.view.up, k) + 7 * (1 - pop((t - wearLine(t).start) / 0.4)) };
+    const n = (t - now.base) * 30, list = [[now, n, view, 1]], blend = 0.12;
+    if (before?.base === now.base && t < now.start + blend) return [[before, n, view, 1 - (t - now.start) / blend], [now, n, view, (t - now.start) / blend]];
+    return list;
+  }
+  if (away(line) || !film.item) return [];
+  const run = start((l) => !away(l)), first = run === 0, shot = SHOTS[line.shot].d, last = at && !away(lines[at - 1]) ? SHOTS[lines[at - 1].shot].d : shot;
+  const zoom = (6.4 / mix(last, shot, ease((t - line.start) / 0.45))) * (1 + 0.012 * (t - line.start)) * (first ? 1 + 0.12 * (1 - ease(t / 1.6)) : Math.max(0.5, pop((t - run) / 0.3)));
+  return [[film.item, (film.item.offsets?.[lines.filter((l, i) => l.start <= run && !away(l) && (i === 0 || away(lines[i - 1]))).length - 1] ?? 0) + (t - run) * 30, { ...film.item.view, size: zoom }, 1]];
+}
+async function ready(t) {
+  const names = new Set(filmed(t).map(([clip, n]) => clipPicture(clip, n)));
+  for (const x of reel.keys()) if (!names.has(x)) reel.delete(x);
+  await Promise.all([...names].map(async (x) => reel.has(x) || reel.set(x, await image(x))));
+}
+function drawFilm(t) {
+  const list = filmed(t);
+  if (!list.length) return;
+  brush.clearRect(0, 0, W, H);
+  brush.globalCompositeOperation = "lighter"; // two halves of a crossfade add up to one whole
+  for (const [clip, n, view, strength] of list) {
+    const p = reel.get(clipPicture(clip, n)), size = view.size ?? 1, stud = (W / (2 * view.half)) * size, w = 2 * clip.half * stud, k = w / p.width, middle = p.height - (clip.tall ?? 1872) / 2;
+    brush.globalAlpha = strength;
+    // `y` is where the middle of the view goes on the screen.
+    brush.drawImage(p, W / 2 - w / 2, (view.y ?? H / 2) - (clip.up - view.up) * stud - middle * k, w, p.height * k);
+  }
+  brush.globalAlpha = 1;
+  c.drawImage(layer, 0, 0);
+}
+
 function draw(t) {
   const at = lineAt(t), line = lines[at], u = t - line.start;
   const worn = wearing(t), shot = fits[at], before = at && !away(line) && !away(lines[at - 1]) ? fits[at - 1] : at ? shot : { d: unit * NO_SHOT.d, y: unit * NO_SHOT.y }, k = ease(u / 0.45);
   const punch = when("coin").reduce((m, s) => m + (t >= s ? 0.035 * Math.exp(-(t - s) * 7) : 0), 0);
   // With the game's search on top, the character steps back and down.
   const aside = worn && line.shot === "game" ? k : 0;
-  const y = worn ? WEAR.y + (tiny ? 0.85 : 0.1 + 0.8 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
+  const y = worn ? WEAR.y + (tiny ? 0.85 : 0.1 + 0.4 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
   // The camera follows the subject, softly, so close shots keep it in frame; what sits on a shoulder pulls it to that side.
   const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x;
   // variant.open: the item can come in close and the camera pulls back, or start far and rush in.
@@ -952,15 +1148,13 @@ function draw(t) {
   show.matrix.copy(pose(t));
   // While the second object or the character is on, the item waits; then it comes back with a pop.
   const extra = extraOf(line), showExtra = Boolean(extra), ranking = line.shot === "rank", back = lines.findLast((l) => away(l) && l.end <= t + 0.001)?.end;
-  show.visible = !away(line);
-  body.visible = worn;
+  show.visible = !away(line) && !film?.item;
+  body.visible = worn && !main.flat;
   if (show.visible && back !== undefined && t - back < 0.3) show.matrix.multiply(new THREE.Matrix4().makeTranslation(...main.middle)).multiply(new THREE.Matrix4().makeScale(...Array(3).fill(Math.max(0.5, pop((t - back) / 0.3))))).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
-  if (worn) {
+  if (worn && !main.flat) {
     body.matrix.copy(standing(t));
-    limbs.right.rotation.set(0.25 * Math.sin(t * 0.9 + 0.5), 0, 0.45 + 0.25 * Math.sin(t * 0.8));
-    limbs.left.rotation.set(0.25 * Math.sin(t * 0.85 + 2.4), 0, -0.45 - 0.25 * Math.sin(t * 0.8 + 0.8));
-    limbs.legRight.rotation.x = 0.2 + 0.38 * Math.sin(t * 0.9 + 1.2);
-    limbs.legLeft.rotation.x = 0.1 + 0.38 * Math.sin(t * 0.9 + 3.6);
+    const act = acting(t);
+    for (const [name, g] of Object.entries(pieces)) g.matrix.copy(pieceAt(name, act));
   }
   for (const x of extras.values()) x.stage.visible = x === extra;
   // Something made for the item is shown on it: the item faces the camera and the add-on's picture goes in front.
@@ -972,20 +1166,15 @@ function draw(t) {
     const size = (fitted.size * unit * pulse) / 2.5;
     extra.stage.matrix.compose(new THREE.Vector3((fitted.x ?? 0) * unit, (fitted.y ?? 0) * unit, 1.3 * unit), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI + sway, 0)), new THREE.Vector3(size, size, size));
   } else if (showExtra) {
-    // Two sentences about the same object: it stays, it does not pop in again.
-    const since = t - lines.find((l) => l.extra === line.extra && l.shot === "origin").start;
-    const shake = script.facts.gift ? 0.12 * Math.sin(t * 34) * clamp((t - line.end + 0.9) / 0.6) : 0, size = extra.size * Math.max(0.01, pop(since / 0.25));
-    // Two objects that people mix up: from the line where that is told, both on screen, facing the viewer.
-    const pair = at >= (script.variant?.fitted?.[line.extra]?.pair ?? Infinity), near = pair ? 0.56 : 1;
-    const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.sways || pair ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
+    const pair = at >= (script.variant?.fitted?.[line.extra]?.pair ?? Infinity);
     if (pair) {
       const small = 0.62 * Math.max(0.01, pop((t - lines[script.variant.fitted[line.extra].pair].start) / 0.25));
       show.visible = true;
       show.matrix.compose(new THREE.Vector3(0, 0.74 * unit, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, Math.PI + 0.35 * Math.sin(t), 0)), new THREE.Vector3(small, small, small)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
     }
-    extra.stage.matrix.compose(new THREE.Vector3(0, pair ? -0.27 * unit : 0, 0), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size * near, size * near, size * near)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
+    extra.stage.matrix.copy(extraPose(extra, at, t));
   }
-  for (const e of effects) { e.points.visible = t >= landing && !showExtra && !ranking && !line.picture; if (e.points.visible) particles(e, t, landing); }
+  for (const e of effects) { e.points.visible = e.owner ? e.owner === extra && !fitted && t > extraStart(extra, t) + 0.1 : t >= landing && !showExtra && !ranking && !line.picture; if (e.points.visible) particles(e, t, e.owner ? extraStart(extra, t) : landing); }
 
   renderer.render(skyScene, skyCamera);
   // A night sky is lifted: Steven found dark videos hard to see.
@@ -1003,6 +1192,7 @@ function draw(t) {
   // A soft shadow separates pale items and snow from a bright sky.
   if (!dark) c.filter = "drop-shadow(0 4px 10px rgba(20,60,150,0.6))";
   c.drawImage(renderer.domElement, 0, 0);
+  drawFilm(t);
   c.filter = "none";
   if (!showExtra && !ranking && !line.picture) bloom();
   ladder(t);
@@ -1015,7 +1205,9 @@ function draw(t) {
   captions(t);
 }
 
-window.info = { seconds, character, sky: sky.name, scores: sky.all?.map((s) => `${s.name} ${s.score}`).join(", ") };
-window.frame = (t, quality = 0.93) => { draw(t); return page.toDataURL("image/jpeg", quality).slice(23); };
+// What would come out flat: hacer_video.mjs refuses to make that video.
+const flat = [...(main.flat && !film?.item ? [item.id] : []), ...lines.filter((l) => extraOf(l)?.flat && !film?.extras?.[l.extra]).map((l) => l.extra), ...lines.filter((l) => l.picture?.startsWith("user") && !film?.pictures?.[l.picture]).map((l) => l.picture)];
+window.info = { seconds, flat: [...new Set(flat)], character: main.flat ? film?.worn?.[0]?.who : character, sky: sky.name, scores: sky.all?.map((s) => `${s.name} ${s.score}`).join(", ") };
+window.frame = async (t, quality = 0.93) => { await ready(t); draw(t); return page.toDataURL("image/jpeg", quality).slice(23); };
 window.likeness = alike;
 window.ready = true;

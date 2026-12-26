@@ -90,7 +90,8 @@ async function prepare(id, prefix) {
   for (const modern of [true, false]) {
     try { return { ...(await build(id, prefix, modern)), official: picture }; } catch (e) { console.log(`${id}, ${modern ? "current" : "classic"} version: ${e.message}`); }
   }
-  // Some creators' models are private: use the official catalog picture, which is always public.
+  // Some creators' models are private. They need clips filmed in Studio (filmado.json): hacer_video.mjs stops without them,
+  // because a video never shows a hat as a flat picture. The official picture is still used for its colors.
   return { flat: true, texture: picture, effects: [] };
 }
 const object = await prepare(data.item.id, "");
@@ -99,13 +100,16 @@ await writeFile(`${folder}/objeto.json`, JSON.stringify(object));
 const story = Object.entries(JSON.parse(await readFile(new URL("guiones.json", import.meta.url)))[data.item.id] ?? {}).flatMap(([lang, lines]) => (lang === data.lang ? lines : []));
 for (const ref of new Set(story.map((l) => l[2]).filter((x) => typeof x === "string"))) {
   const [kind, id] = ref.split(":");
+  if (kind === "asset") continue;
   if (kind === "texture") { await copyFile(`${folder}/${object.texture}`, `${folder}/${kind}-${id}.png`); continue; }
   const { data: found } = await json(`https://thumbnails.roblox.com/v1/${{ user: "users/avatar?userIds=", place: "places/gameicons?placeIds=", asset: "assets?assetIds=" }[kind]}${id}&size=${{ user: "720x720", place: "512x512", asset: "700x700" }[kind]}&format=Png`);
   if (found?.[0]?.state !== "Completed") throw new Error(`no picture for ${ref}`);
   await writeFile(`${folder}/${kind}-${id}.png`, Buffer.from(await fetch(found[0].imageUrl).then((r) => r.arrayBuffer())));
 }
 const { gift, family } = data.facts ?? {}, extras = {};
-for (const id of new Set(story.map((l) => l[2]).filter((x) => typeof x === "number"))) extras[id] = await prepare(id, `extra-${id}-`);
+// "asset:<id>" is shown in 3D too, never as a picture (the item itself needs no second copy).
+const relatives = story.map((l) => (typeof l[2] === "string" && l[2].startsWith("asset:") ? Number(l[2].slice(6)) : l[2])).filter((x) => typeof x === "number" && x !== data.item.id);
+for (const id of new Set(relatives)) extras[id] = await prepare(id, `extra-${id}-`);
 for (const x of gift?.id ? [gift] : family ? [family, family.top, family.rare].filter(Boolean) : []) extras[x.id] = await prepare(x.id, `extra-${x.id}-`);
 await writeFile(`${folder}/extras.json`, JSON.stringify(extras));
 if (family?.ranking) {

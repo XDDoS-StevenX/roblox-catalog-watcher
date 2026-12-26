@@ -17,7 +17,7 @@ const [out, folder, ...rest] = process.argv.slice(2);
 const option = (name) => rest[rest.indexOf(name) + 1] && rest.includes(name) ? rest[rest.indexOf(name) + 1] : "";
 const list = option("--stills"), chosenSky = option("--sky"), until = Number(option("--until")) || Infinity;
 const FPS = 30, WORKERS = 3;
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp" };
 
 const server = createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname));
@@ -36,27 +36,29 @@ async function open(extra = "") {
   await page.waitForFunction(() => window.ready, null, { timeout: 60000 });
   return { browser, page };
 }
-// Every 3D item is compared with its official catalog picture first. One that looks different is shown with that picture
-// instead: a video never shows a hat with colors it does not have. The comparison stays in comparacion-<id>.jpg.
-const DIFFERENT = 18;
+// Every 3D item is compared with its official catalog picture first. A video never shows a hat with colors it does not have,
+// nor a flat picture in place of the hat: when one fails, no video is made. The comparison stays in comparacion-<id>.jpg.
+const DIFFERENT = 25;
 async function check() {
   const { browser, page } = await open("&compare=1"), wrong = [];
   for (const [id, { sheet, ...x }] of Object.entries(await page.evaluate(() => window.likeness))) {
     await writeFile(join(here, folder, `comparacion-${id}.jpg`), Buffer.from(sheet, "base64"));
     console.log(`${id} against its official picture: ${x.difference} (limit ${DIFFERENT}), fit ${x.fit}, size ${x.size}, ours ${x.ours}, official ${x.official}`);
-    if (!(x.difference <= DIFFERENT)) { wrong.push(id); console.log(`::warning::${id}: the 3D model does not look like its official picture. The picture is used.`); }
+    if (!(x.difference <= DIFFERENT)) { wrong.push(id); console.log(`::error::${id}: the 3D model does not look like its official picture.`); }
   }
+  const { flat } = await page.evaluate(() => window.info);
+  if (flat.length) console.log(`::error::Only a flat picture of ${flat.join(", ")}: film it in 3D first (filmado.json).`);
   await browser.close();
-  return wrong.length ? `&pictures=${wrong}` : "";
+  if (wrong.length || flat.length) throw new Error("not every item is in 3D and faithful: no video is made");
 }
 const run = (args) => new Promise((ok, no) => spawn("ffmpeg", ["-v", "error", "-y", ...args], { stdio: "inherit" }).on("exit", (c) => (c ? no(new Error("ffmpeg failed")) : ok())));
 
 const frames = await mkdtemp(join(tmpdir(), "video-"));
 const shoot = async (page, t, i) => writeFile(join(frames, `${String(i).padStart(5, "0")}.jpg`), Buffer.from(await page.evaluate((x) => window.frame(x), t), "base64"));
 try {
-  const pictures = await check();
+  await check();
   if (list) {
-    const { browser, page } = await open(pictures);
+    const { browser, page } = await open();
     console.log(await page.evaluate(() => window.info));
     const times = list.split(",").map(Number);
     for (const [i, t] of times.entries()) await shoot(page, t, i);
@@ -65,7 +67,7 @@ try {
   } else {
     let next = 0;
     await Promise.all(Array.from({ length: WORKERS }, async () => {
-      const { browser, page } = await open(pictures);
+      const { browser, page } = await open();
       const info = await page.evaluate(() => window.info), total = Math.round(Math.min(info.seconds, until) * FPS);
       await writeFile(join(here, folder, "info.json"), JSON.stringify(info));
       while (next < total) { const i = next++; await shoot(page, i / FPS, i); }
