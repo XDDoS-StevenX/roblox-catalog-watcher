@@ -44,6 +44,7 @@ jobs:
       # La narración completa, para armar el video en otra máquina. Sin el modelo de Kokoro: aquí solo narra ElevenLabs.
       - if: inputs.que == 'narrar'
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           npm install --no-audit --no-fund --ignore-scripts
           pip install -q -r requirements.txt
           mkdir -p trabajo/en trabajo/es
