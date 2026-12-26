@@ -87,7 +87,7 @@ const sides = await Promise.all(["ft", "lf", "bk", "rt"].map(async (f, i) => {
   const light = Array.from({ length: 1024 }, (_, k) => data[k * 4] + data[k * 4 + 1] + data[k * 4 + 2]), mean = light.reduce((a, b) => a + b) / 1024;
   return { yaw: (-i * Math.PI) / 2, detail: light.reduce((a, v) => a + (v - mean) ** 2, 0) };
 }));
-const startYaw = sides.sort((a, b) => b.detail - a.detail)[0].yaw + 0.5;
+const startYaw = sides.sort((a, b) => b.detail - a.detail)[0].yaw + 0.5 + (script.variant?.yaw ?? 0);
 
 const loader = new THREE.TextureLoader();
 async function loadTexture(url) {
@@ -271,7 +271,8 @@ async function dress(who) {
   head.position.y = 1.5;
   head.add(new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ color })));
   head.add(new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ map: await loadTexture(look.face), transparent: true, polygonOffset: true, polygonOffsetFactor: -1 })));
-  body.add(head);
+  // A hollow pumpkin glows from inside in its official picture: a head in there would show through its mouth.
+  if (!script.variant?.headless) body.add(head);
   if (look.hair && !hidesInHair) body.add((await build(await json(`recursos/personajes/${look.hair}/objeto.json`), `recursos/personajes/${look.hair}`)).group);
 }
 // A picture can't be worn. Something that covers the whole head, or is hair itself, goes on the bald noob.
@@ -292,7 +293,9 @@ for (const [id, o] of Object.entries(extraObjects)) {
   // What goes on the neck, the face or the back is thin seen from the side: it sways, and always showing
   // its whole width it needs some room at the edges.
   const sways = built.flat || /Neck|Face|Front|Back/.test(o.worn ?? "");
-  extras.set(Number(id), { ...built, stage, size: ((sways && !built.flat ? 0.86 : 1) * unit) / built.radius, sways });
+  // A tall one would reach its own name.
+  const tall = built.top - built.low > 1.8 * built.radius;
+  extras.set(Number(id), { ...built, stage, size: ((sways && !built.flat ? 0.86 : built.flat ? 0.8 : tall ? 0.82 : 1) * unit) / built.radius, sways });
 }
 const extraOf = (line) => (line.shot === "origin" ? extras.get(line.extra) : undefined);
 // The item is off the stage while a relative, the character or the price ranking is on.
@@ -340,6 +343,7 @@ for (const e of effects) {
     ...(add && { blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }),
   }));
   e.points.frustumCulled = false;
+  if (e.extraEdge) e.points.renderOrder = -1; // the wider flame that colors the edges stays behind the main one
   scene.add(e.points);
 }
 function particles(e, t, startAt) {
@@ -393,7 +397,8 @@ const lineAt = (t) => Math.max(0, lines.findLastIndex((l) => l.start <= t));
 const [landing] = when("land"), spins = when("spin");
 function pose(t) {
   // The item swings like on a display, from three quarters to three quarters: its back and its side say little about it.
-  const angle = main.flat ? 0.5 * Math.sin(t * 0.9) : 0.8 * Math.sin(0.75 * t - 0.6 + lines.reduce((a, l) => a + 0.5 * ease((t - l.start) / 0.7), 0)); // a quick turn with every new line
+  const { mirror, open } = script.variant ?? {}, entrance = open === "turn" ? 2 * Math.PI * (1 - ease(t / 1.3)) : 0;
+  const angle = entrance + (mirror ? -1 : 1) * (main.flat ? 0.5 * Math.sin(t * 0.9) : 0.8 * Math.sin(0.75 * t - 0.6 + lines.reduce((a, l) => a + 0.5 * ease((t - l.start) / 0.7), 0))); // a quick turn with every new line
   const lean = new THREE.Euler(0.42 + 0.12 * Math.sin(t * 0.8), Math.PI + angle, 0.12 * Math.sin(t * 0.7), "XYZ");
   const spot = new THREE.Vector3(0.05 * Math.sin(t * 0.7), 0.08 * Math.sin(t * 1.05), 0).multiplyScalar(unit);
   return new THREE.Matrix4().compose(spot, new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
@@ -420,6 +425,8 @@ const SHOTS = {
   wear: { d: 5.2, y: -0.2 }, price: { d: 6, y: -0.12 }, change: { d: 5.6, y: -0.1 }, effect: { d: 5.2, y: -0.2 }, ask: { d: 5.4, y: -0.28 }, rank: { d: 5.6, y: -0.28 }, game: { d: main.flat ? 9.5 : 8, y: 0.65 },
 };
 const NO_SHOT = { d: 5, y: -0.3 };
+// A picture fills its square, so its tip would reach the name: smaller and a little lower.
+if (main.flat) for (const name of ["hook", "item", "quote", "price", "change", "effect", "wear", "ask"]) Object.assign(SHOTS[name], { d: 6.4, y: -0.12 });
 // The character's own camera, in studs: close when there are effects to see, and far enough for tall items.
 const high = main.flat ? 0 : Math.max(0, main.middle.y + main.radius - 2.8);
 // Something small, like a crown, gets the camera closer, with the head at the same height on screen.
@@ -463,6 +470,8 @@ const drawSign = (x, y, h) => { const w = (h * sign.width) / sign.height; c.draw
 function backdrop(t) {
   const shine = [...when("shine"), ...when("open")].reduce((m, s) => Math.max(m, t >= s ? Math.exp(-(t - s) * 1.2) : 0), 0);
   const second = Boolean(extraOf(lines[lineAt(t)]));
+  const dimmed = script.variant?.fitted?.[lines[lineAt(t)].extra]?.dark;
+  if (dimmed) { c.fillStyle = "rgba(12,22,96,0.6)"; c.fillRect(0, 0, W, H); }
   // Glass and ice take the color of what is behind them. On a dark sky, a darker one keeps them readable; on a bright one,
   // a white cloud right behind the item does it, like the light background of its official picture.
   if (ownLight && dark) { c.fillStyle = `rgba(0,0,0,${object.look?.clear ? 0.55 : 0.3})`; c.fillRect(0, 0, W, H); }
@@ -476,7 +485,7 @@ function backdrop(t) {
   }
   const [r, g, b] = (second ? [0.8, 0.85, 1] : glowColor ?? [1, 1, 1]).map((v) => Math.round(255 * mix(v, 1, 0.15)));
   const size = 760 + 40 * Math.sin(t * 1.3) + 260 * shine, glow = c.createRadialGradient(W / 2, 830, 0, W / 2, 830, size);
-  glow.addColorStop(0, `rgba(${r},${g},${b},${(second ? 0.5 : object.look?.clear ? 0.1 : ownLight ? 0.22 : glowColor ? 0.5 : dark ? 0.28 : 0.45) + 0.3 * shine})`);
+  glow.addColorStop(0, `rgba(${r},${g},${b},${(dimmed ? 0.12 : second ? 0.5 : object.look?.clear ? 0.1 : ownLight ? 0.22 : glowColor ? 0.5 : dark ? 0.28 : 0.45) + 0.3 * shine})`);
   glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
   c.globalCompositeOperation = "lighter";
   c.fillStyle = glow;
@@ -485,15 +494,32 @@ function backdrop(t) {
 }
 // The key fact (a year, how many exist) lands huge behind the item. A long number goes in front and higher, or the item would hide digits.
 const flames = effects.some((e) => e.picture?.endsWith("fire_main.png")); // tall ones would cover a number behind them
+// Two numbers, one above the other, with the digits they share in yellow: "618.033.988|1,618033988".
+function matching(rows) {
+  const digits = rows[0].replace(/\D/g, "");
+  c.textAlign = "left";
+  rows.forEach((text, row) => {
+    c.font = "800 100px Inter";
+    c.font = `800 ${Math.min(150, 84000 / c.measureText(text).width)}px Inter`;
+    const from = row ? text.indexOf(digits) : 0;
+    let x = -c.measureText(text).width / 2;
+    [...text].forEach((letter, i) => {
+      outlined(letter, x, row ? 85 : -75, i >= from && /\d/.test(letter) ? "#ffe100" : "#fff", 22);
+      x += c.measureText(letter).width;
+    });
+  });
+}
 function stamp(t, front) {
-  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === (x.text.length > 4 || x.text.startsWith("x") || flames) && !events.some((n) => ["name", "price"].includes(n.type) && n.time > x.time && t >= n.time))) {
+  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === (x.text.length > 4 || x.text.startsWith("x") || flames) && !events.some((n) => ["name", "price", "stamp"].includes(n.type) && n.time > x.time && t >= n.time))) {
     const u = t - e.time, s = mix(1.7, 1, ease(u / 0.18)) * (1 + 0.03 * u);
     c.globalAlpha = Math.min(1, u / 0.08) * clamp((e.until - t) / 0.2);
-    scaled(W / 2, front ? 330 : 470, s, () => {
+    scaled(W / 2, front ? 330 : 310, s, () => {
       c.textAlign = "center";
       c.textBaseline = "middle";
+      const rows = e.text.split("|");
+      if (rows.length === 2) return matching(rows);
       c.font = "800 100px Inter";
-      c.font = `800 ${Math.min(400, 84000 / c.measureText(e.text).width)}px Inter`;
+      c.font = `800 ${Math.min(280, 84000 / c.measureText(e.text).width)}px Inter`;
       outlined(e.text, 0, 0, "#fff", 26);
     });
     c.globalAlpha = 1;
@@ -541,8 +567,8 @@ function priceTag(t) {
     c.restore();
   });
 }
-// Who or what the story talks about: a well-known player's avatar, a game's icon with round corners, or another item's
-// catalog picture, with its effects. Flames reach the edge of that picture, so its edges fade out.
+// Who or what the story talks about: a well-known player's avatar, a game's icon or the item's own flat texture with round
+// corners, or another item's catalog picture, with its effects. Flames reach the edge of that picture, so its edges fade out.
 const portraits = new Map(await Promise.all([...new Set(lines.map((l) => l.picture).filter(Boolean))].map(async (ref) => {
   const picture = await image(`${folder}/${ref.replace(":", "-")}.png`);
   if (!ref.startsWith("asset")) return [ref, picture];
@@ -561,7 +587,7 @@ function portrait(t) {
   if (!line.picture) return;
   let first = at;
   while (lines[first - 1]?.picture === line.picture) first--;
-  const u = t - lines[first].start, icon = line.picture.startsWith("place"), size = icon ? 560 : line.picture.startsWith("user") ? 1180 : 940;
+  const u = t - lines[first].start, icon = /^(place|texture)/.test(line.picture), size = line.picture.startsWith("texture") ? 760 : icon ? 560 : line.picture.startsWith("user") ? 1180 : 940;
   c.save();
   c.translate(W / 2, 830 + 14 * Math.sin(t * 1.6));
   c.rotate(0.035 * Math.sin(t * 1.1));
@@ -697,15 +723,17 @@ function translation(t) {
   rows.forEach((row, i) => outlined(row, W / 2, CAPTION.y + 95 + i * 62, "#8fe3ff", 12));
   c.globalAlpha = 1;
 }
+// The words change together with the picture: a name never stays on screen over the next thing.
+const shownFrom = chunks.map((k) => lines.find((l) => l.start <= k[0].start && k[0].start - l.start < 0.25)?.start ?? k[0].start - 0.04);
 function captions(t) {
-  const i = Math.max(0, chunks.findLastIndex((k) => k[0].start - 0.04 <= t));
+  const i = Math.max(0, shownFrom.findLastIndex((from) => from <= t));
   if (t > chunks[i].at(-1).end + 0.45) return;
   const words = chunks[i].map((w) => ({ ...w, money: /^robux/i.test(w.text), text: w.text.replace(/[.,]+$/, "").toUpperCase() }));
   const size = 104, icon = 150;
   c.font = `800 ${size}px Inter`;
   const gap = size * 0.28, widths = words.map((w) => c.measureText(w.text).width + (w.money ? icon + 22 : 0));
   const total = widths.reduce((a, b) => a + b, 0) + gap * (words.length - 1), fit = Math.min(1, CAPTION.wide / total);
-  scaled(W / 2, wearing(t) ? CAPTION.worn : CAPTION.y, (0.8 + 0.2 * pop((t - chunks[i][0].start + 0.08) / 0.16)) * fit, () => {
+  scaled(W / 2, wearing(t) ? CAPTION.worn : CAPTION.y, (0.8 + 0.2 * pop((t - shownFrom[i] + 0.04) / 0.16)) * fit, () => {
     c.textAlign = "left";
     c.textBaseline = "middle";
     let x = -total / 2;
@@ -905,7 +933,9 @@ function draw(t) {
   const y = worn ? WEAR.y + (tiny ? 0.85 : 0.1 + 0.8 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
   // The camera follows the subject, softly, so close shots keep it in frame; what sits on a shoulder pulls it to that side.
   const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x;
-  camera.position.set(x, y, d * (1 - 0.012 * u - punch));
+  // variant.open: the item can come in close and the camera pulls back, or start far and rush in.
+  const opening = { close: 1 - 0.12 * (1 - ease(t / 1.6)), far: 1 + 0.35 * (1 - ease(t / 0.7)) }[script.variant?.open] ?? 1;
+  camera.position.set(x, y, d * opening * (1 - 0.012 * u - punch));
   camera.lookAt(x, y, 0);
   camera.updateMatrixWorld();
   skyCamera.rotation.set(0.24 + 0.03 * Math.sin(t * 0.5), startYaw - t * 0.05, 0.02 * Math.sin(t * 0.4), "YXZ");
@@ -917,7 +947,7 @@ function draw(t) {
   const extra = extraOf(line), showExtra = Boolean(extra), ranking = line.shot === "rank", back = lines.findLast((l) => away(l) && l.end <= t + 0.001)?.end;
   show.visible = !away(line);
   body.visible = worn;
-  if (show.visible && back !== undefined && t - back < 0.3) show.matrix.multiply(new THREE.Matrix4().makeTranslation(...main.middle)).multiply(new THREE.Matrix4().makeScale(...Array(3).fill(Math.max(0.05, pop((t - back) / 0.3))))).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
+  if (show.visible && back !== undefined && t - back < 0.3) show.matrix.multiply(new THREE.Matrix4().makeTranslation(...main.middle)).multiply(new THREE.Matrix4().makeScale(...Array(3).fill(Math.max(0.5, pop((t - back) / 0.3))))).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
   if (worn) {
     body.matrix.copy(standing(t));
     limbs.right.rotation.set(0.25 * Math.sin(t * 0.9 + 0.5), 0, 0.45 + 0.25 * Math.sin(t * 0.8));
@@ -926,12 +956,27 @@ function draw(t) {
     limbs.legLeft.rotation.x = 0.1 + 0.38 * Math.sin(t * 0.9 + 3.6);
   }
   for (const x of extras.values()) x.stage.visible = x === extra;
-  if (showExtra) {
+  // Something made for the item is shown on it: the item faces the camera and the add-on's picture goes in front.
+  const fitted = showExtra && extra.flat ? script.variant?.fitted?.[line.extra] : undefined;
+  if (fitted) {
+    const since = t - line.start, pulse = Math.max(0.01, pop(since / 0.2)), sway = 0.12 * Math.sin(t * 1.6);
+    show.visible = true;
+    show.matrix.copy(new THREE.Matrix4().compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.2, Math.PI + sway, 0)), new THREE.Vector3(1, 1, 1))).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
+    const size = (fitted.size * unit * pulse) / 2.5;
+    extra.stage.matrix.compose(new THREE.Vector3((fitted.x ?? 0) * unit, (fitted.y ?? 0) * unit, 1.3 * unit), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI + sway, 0)), new THREE.Vector3(size, size, size));
+  } else if (showExtra) {
     // Two sentences about the same object: it stays, it does not pop in again.
     const since = t - lines.find((l) => l.extra === line.extra && l.shot === "origin").start;
     const shake = script.facts.gift ? 0.12 * Math.sin(t * 34) * clamp((t - line.end + 0.9) / 0.6) : 0, size = extra.size * Math.max(0.01, pop(since / 0.25));
-    const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.sways ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
-    extra.stage.matrix.compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size, size, size)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
+    // Two objects that people mix up: from the line where that is told, both on screen, facing the viewer.
+    const pair = at >= (script.variant?.fitted?.[line.extra]?.pair ?? Infinity), near = pair ? 0.56 : 1;
+    const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.sways || pair ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
+    if (pair) {
+      const small = 0.62 * Math.max(0.01, pop((t - lines[script.variant.fitted[line.extra].pair].start) / 0.25));
+      show.visible = true;
+      show.matrix.compose(new THREE.Vector3(0, 0.74 * unit, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, Math.PI + 0.35 * Math.sin(t), 0)), new THREE.Vector3(small, small, small)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
+    }
+    extra.stage.matrix.compose(new THREE.Vector3(0, pair ? -0.27 * unit : 0, 0), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size * near, size * near, size * near)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
   }
   for (const e of effects) { e.points.visible = t >= landing && !showExtra && !ranking && !line.picture; if (e.points.visible) particles(e, t, landing); }
 

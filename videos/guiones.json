@@ -26,50 +26,40 @@
       ],
       [
         "effect",
-        "Hoy, en todo Roblox, solo hay @stamp:23 23."
+        "Al principio eran @stamp:26 26, y hoy solo quedan @stamp:23 23 registrados."
       ],
       [
         "item",
-        "Y el más barato es justo el de ^Luke: @price:618.033.988 618 millones de @coin Robux.",
+        "¿Y los otros 3? Según la wiki de Roblox, los borraron sus propios dueños, cuando todavía se podía."
+      ],
+      [
+        "effect",
+        "Entre ellos estaba el @stamp:#1 número 1. Imagínate borrar el primer ^Dominus de la historia."
+      ],
+      [
+        "item",
+        "Y su descripción está en latín. Suena a hechizo antiguo, ¿verdad?"
+      ],
+      [
+        "effect",
+        "Pues dice algo así: @shine cualquier cosa dicha en latín suena profunda. O sea, era una broma."
+      ],
+      [
+        "item",
+        "Y ^Luke tiene el suyo a la venta por @price:618.033.988 618 millones de @coin Robux.",
         "user:80254"
       ],
       [
         "effect",
-        "¿Por qué ese número tan raro? @shine Son los decimales del @stamp:1,618033988 número áureo. Le puso matemáticas al precio."
-      ],
-      [
-        "change",
-        "Solo hay otro a la venta, y piden casi @price:999.999.999.999 un billón de @coin Robux. O sea, no lo quiere vender."
-      ],
-      [
-        "item",
-        "Pero en junio de 2026 pasó algo increíble: uno se vendió por @price:99 99 @coin Robux. Sí, noventa y nueve."
-      ],
-      [
-        "item",
-        "Era de @name:Shedletsky ^Shedletsky, una leyenda de Roblox.",
-        "user:261"
-      ],
-      [
-        "item",
-        "Le hackearon una cuenta que llevaba más de 5 años sin usar, y remataron sus sombreros.",
-        "user:15189"
-      ],
-      [
-        "item",
-        "Según la wiki de Roblox, al día siguiente le devolvieron todo."
-      ],
-      [
-        "wear",
-        "O sea que alguien tuvo este ^Dominus por 99 Robux, y le duró un día."
+        "¿Por qué ese precio tan raro? Fíjate bien: @stamp:618.033.988|1,618033988 son los primeros decimales del número áureo."
       ],
       [
         "ask",
-        "Dime la verdad: si ves un ^Dominus a @price:99 99 Robux, @spin ¿lo compras, o sospechas?"
+        "Ahora dime: @spin ¿cuál es tu ^Dominus favorito?"
       ],
       [
         "game",
-        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
+        "¿Estás esperando el próximo ^Dominus? @search Busca @typing ^Sale ^Place para no perderte los sombreros nuevos, y pruébatelos gratis."
       ]
     ],
     "en": [
@@ -93,177 +83,147 @@
       ],
       [
         "price",
-        "It came out in 2010, for @price:13,337 13337 @coin Robux."
+        "It came out in 2010, and it cost @price:13,337 13337 @coin Robux."
       ],
       [
         "effect",
-        "Today, there are only @stamp:23 23 on all of Roblox."
+        "There were @stamp:26 26 at first, and today there are only @stamp:23 23 on record."
       ],
       [
         "item",
-        "And the cheapest one for sale is Luke's: @price:618,033,988 618 million @coin Robux.",
+        "What about the other 3? According to the Roblox wiki, their own owners deleted them, back when you still could."
+      ],
+      [
+        "effect",
+        "One of them was @stamp:#1 number 1. Imagine deleting the first Dominus ever."
+      ],
+      [
+        "item",
+        "And its description is in Latin. Sounds like an ancient spell, right?"
+      ],
+      [
+        "effect",
+        "Well, it says something like this: @shine anything said in Latin sounds deep. So yeah, it was a joke."
+      ],
+      [
+        "item",
+        "And Luke has his up for sale for @price:618,033,988 618 million @coin Robux.",
         "user:80254"
       ],
       [
         "effect",
-        "Why such a weird number? @shine Those are the decimals of the @stamp:1.618033988 golden ratio. He put math in the price."
-      ],
-      [
-        "change",
-        "Only one other is for sale, for almost @price:999,999,999,999 a trillion @coin Robux. So, not really for sale."
-      ],
-      [
-        "item",
-        "But in June 2026, something crazy happened: one sold for @price:99 99 @coin Robux. Yes, ninety-nine."
-      ],
-      [
-        "item",
-        "It belonged to @name:Shedletsky Shedletsky, a Roblox legend.",
-        "user:261"
-      ],
-      [
-        "item",
-        "An account he hadn't used in over 5 years got hacked, and his hats were sold off for almost nothing.",
-        "user:15189"
-      ],
-      [
-        "item",
-        "According to the Roblox wiki, he got everything back the next day."
-      ],
-      [
-        "wear",
-        "So somebody owned this Dominus for 99 Robux, for about a day."
+        "Why such a weird price? Look closely: @stamp:618,033,988|1.618033988 those are the first digits after the decimal point in the golden ratio."
       ],
       [
         "ask",
-        "Be honest: if you see a Dominus for @price:99 99 Robux, @spin do you buy it, or do you get suspicious?"
+        "So tell me: @spin what's your favorite Dominus?"
       ],
       [
         "game",
-        "@search Search for @typing Sale Place to discover new hats and try them on for free."
+        "Waiting for the next Dominus? @search Search for @typing Sale Place so you don't miss new hats, and try them on for free."
       ]
     ],
-    "source": "Ventas y copias: Rolimons (venta 8199697, 99 Robux, 7 de junio de 2026) y catálogo. Vendedores: lista de reventa de Roblox. Cuenta hackeada: wiki de Roblox, HelloItsVG y vxdb en X. Devolución: solo la wiki, por eso se dice. Primer Dominus: descripción oficial."
+    "source": "Precio original (13.337) y el más barato en reventa (618.033.988, de Luke): catálogo, 26 de diciembre de 2026; comprobar el mismo día. Copias: catálogo y Rolimons (23). Las 26 del principio y los números 1, 18 y 22 borrados por sus dueños: solo la wiki de Roblox, por eso se dice. Primer Dominus y latín: descripción oficial. Precio de Luke (618.033.988): lista de reventa de Roblox. Sombrero característico de Stickmasterluke: wiki."
   },
   "439945661": {
     "sky": "night2009",
     "es": [
       [
         "hook",
-        "Esta corona @name:Silver_King_of_the_Night costaba @price:45 45 @coin Robux."
-      ],
-      [
-        "origin",
-        "Esta otra también costaba @price:45 45 @coin Robux, y es de la misma familia.",
-        553970961
-      ],
-      [
-        "origin",
-        "De cada una se vendieron más o menos las mismas: unas @stamp:10.000 10 mil.",
-        553970961
-      ],
-      [
-        "origin",
-        "Pero hoy, la verde cuesta más de @price:100.000 100 mil @coin Robux.",
-        553970961
+        "Esta corona @name:Silver_King_of_the_Night de Roblox costaba @price:45 45 @coin Robux."
       ],
       [
         "price",
-        "¿Y la plateada? @price:490.000 490 mil @coin Robux. Más de 4 veces más."
+        "Hoy, por la más barata piden @price:490.000 490 mil @coin Robux."
       ],
       [
         "item",
-        "¿Por qué, si son casi iguales?"
+        "Se llama ^Silver ^King ^of ^the ^Night, pero los traders le dicen por sus iniciales: @stamp:SKOTN SKOTN.=ese,_ca,_o,_te,_ene."
       ],
       [
         "effect",
-        "Porque esta fue de las primeras. Se llama @name:Silver_King_of_the_Night ^Silver ^King ^of ^the ^Night, y salió en junio de 2016."
+        "¿Soy el único que la asocia con los eboys=íbois de Roblox?"
       ],
       [
         "origin",
-        "Con ella salió su hermana negra, la @name:Black_Iron_King ^Black ^Iron ^King. Solo hicieron @stamp:200 200, y hoy la más barata cuesta @price:10.000.000 10 millones.",
+        "Salió en junio de 2016, junto a su versión negra, la @name:Black_Iron_King_of_the_Night ^Black ^Iron ^King ^of ^the ^Night.",
+        439946249
+      ],
+      [
+        "origin",
+        "De la negra hay unas @stamp:200 200.=doscientas.",
         439946249
       ],
       [
         "item",
-        "Y ojo con esto: de esta corona ya no pueden salir más. Solo pueden quedar menos."
+        "De la plateada, unas @stamp:10.000 10 mil."
+      ],
+      [
+        "item",
+        "Pero más de @stamp:265.000 265=doscientas_sesenta_y_cinco mil personas la tienen en favoritos."
       ],
       [
         "effect",
-        "Cada vez que Roblox borra una cuenta, @shine su corona se va con ella. Para siempre."
-      ],
-      [
-        "wear",
-        "Así que cada año que pasa, este sombrero de 45 Robux es más difícil de encontrar."
+        "Y de esas 10 mil, la página de los traders, ^Rolimons, solo encuentra unas @stamp:3.900 3900.=tres_mil_novecientas."
       ],
       [
         "ask",
-        "Ahora piénsalo: estás en 2016 y tienes 45 Robux. @spin ¿Los guardas, o te llevas la corona?"
+        "Ahora imagina que vuelves a 2016 con 45 Robux. @spin ¿Los guardas, o te llevas la corona?"
       ],
       [
         "game",
-        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
+        "Si te gustan las coronas, @search busca @typing ^Sale ^Place. Ahí ves los sombreros nuevos y te los pruebas gratis."
       ]
     ],
     "en": [
       [
         "hook",
-        "This crown @name:Silver_King_of_the_Night was @price:45 45 @coin Robux."
-      ],
-      [
-        "origin",
-        "This one was also @price:45 45 @coin Robux, and it's from the same family.",
-        553970961
-      ],
-      [
-        "origin",
-        "They sold about as many of each: around @stamp:10,000 10 thousand.",
-        553970961
-      ],
-      [
-        "origin",
-        "But today, the green one costs over @price:100,000 100 thousand @coin Robux.",
-        553970961
+        "This Roblox crown @name:Silver_King_of_the_Night used to cost @price:45 45 @coin Robux."
       ],
       [
         "price",
-        "And the silver one? @price:490,000 Almost half a million @coin Robux. More than 4 times as much."
+        "Today, the cheapest one is going for @price:490,000 490 thousand @coin Robux."
       ],
       [
         "item",
-        "Why, if they look almost the same?"
+        "It's called Silver King of the Night, but traders just use the initials: @stamp:SKOTN SKOTN.=S,_K,_O,_T,_N."
       ],
       [
         "effect",
-        "Because this was one of the first. It's called @name:Silver_King_of_the_Night Silver King of the Night, and it came out in June 2016."
+        "Am I the only one who thinks of Roblox eboys=e-boys when I see it?"
       ],
       [
         "origin",
-        "Its black sister came out with it, the @name:Black_Iron_King Black Iron King. They only made @stamp:200 200, and today the cheapest one costs @price:10,000,000 10 million.",
+        "It came out in June 2016, along with its black version, the @name:Black_Iron_King_of_the_Night Black Iron King of the Night.",
+        439946249
+      ],
+      [
+        "origin",
+        "There are about @stamp:200 200 of the black one,",
         439946249
       ],
       [
         "item",
-        "And here's the thing: no more of these crowns can ever be made. There can only be fewer."
+        "and about @stamp:10,000 10 thousand of the silver one."
+      ],
+      [
+        "item",
+        "And over @stamp:265,000 265 thousand people have it in their favorites."
       ],
       [
         "effect",
-        "Every time Roblox deletes an account, @shine its crown goes with it. Forever."
-      ],
-      [
-        "wear",
-        "So every year, this 45 Robux hat gets harder to find."
+        "But according to Rolimons, only about @stamp:3,900 3900 of those 10 thousand are still around."
       ],
       [
         "ask",
-        "Now think about it: it's 2016, and you have 45 Robux. @spin Do you save them, or do you get the crown?"
+        "Now imagine you're back in 2016 with 45 Robux. @spin Do you save them, or grab the crown?"
       ],
       [
         "game",
-        "@search Search for @typing Sale Place to discover new hats and try them on for free."
+        "If you're into crowns, @search search for @typing Sale Place. You can see the new hats there and try them on for free."
       ]
     ],
-    "source": "Precios, cantidades y fechas: catálogo, wiki de Roblox (Silver King, Green Queen, Black Iron King) y rbxinvest. Las copias solo bajan cuando se borra una cuenta: guía de Rolimons."
+    "source": "Precio original (45) y el más barato en reventa (490.000): catálogo, 26 de diciembre de 2026; comprobar el mismo día. Fecha y 200 copias: wiki de Roblox, Rolimons y catálogo. Copias y favoritos (10.028 y 265.566): catálogo, 26 de diciembre de 2026. SKOTN: sigla en Rolimons y en decenas de objetos del catálogo. 3.909 disponibles: Rolimons (junta cuentas borradas e inventarios privados). Lo de los eboys no tiene fuente: por eso es una pregunta."
   },
   "74891470": {
     "sky": "alien",
@@ -277,12 +237,12 @@
         "Estos son los @name:Frozen_Horns_of_the_Frigid_Planes ^Frozen ^Horns ^of ^the ^Frigid ^Planes."
       ],
       [
-        "price",
-        "En 2017 los vendieron 5 días, por @price:5.000 5000 @coin Robux, y se fueron."
+        "effect",
+        "En 2017 los vendieron @stamp:5_días 5 días, y se fueron."
       ],
       [
         "item",
-        "Según la wiki de Roblox, los jugadores pidieron que fueran limitados, para poder revenderlos."
+        "Los jugadores pidieron que fueran limitados, para poder revenderlos. Eso cuenta la wiki de Roblox."
       ],
       [
         "origin",
@@ -291,12 +251,12 @@
       ],
       [
         "origin",
-        "Se llaman casi igual: @name:Frozen_Horns_of_the_Dangerous_One ^Frozen ^Horns ^of ^the ^Dangerous ^One.",
+        "Estos otros: @name:Frozen_Horns_of_the_Dangerous_One ^Frozen ^Horns ^of ^the ^Dangerous ^One. Sin nada de fuego.",
         241542617
       ],
       [
         "origin",
-        "Muchos creyeron que Roblox confundió los nombres, y hubo bastante enojo.",
+        "Según la wiki, muchos creyeron que Roblox confundió los nombres, y hubo bastante enojo.",
         241542617
       ],
       [
@@ -305,16 +265,16 @@
       ],
       [
         "origin",
-        "¿Y cómo terminó? Los que salieron primero hoy cuestan menos de @price:10.000 10 mil @coin Robux.",
+        "Y ahora mira la diferencia. Por los blancos, hoy piden más de @price:+9.000 9000 @coin Robux.",
         241542617
       ],
       [
-        "price",
-        "Y estos cuestan @price:2.500.000 dos millones y medio de @coin Robux."
+        "effect",
+        "¿Y por los de fuego azul? Unos @price:2.500.000 2 millones y medio."
       ],
       [
         "wear",
-        "Su descripción dice que lo desterraron para apagar su fuego, y solo lograron que ardiera más frío."
+        "Todo ese enredo, por dos sombreros que se llaman casi igual."
       ],
       [
         "ask",
@@ -322,7 +282,7 @@
       ],
       [
         "game",
-        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
+        "¿Te gustan los sombreros con efectos? @search Busca @typing ^Sale ^Place para descubrir los nuevos y probártelos gratis."
       ]
     ],
     "en": [
@@ -335,8 +295,8 @@
         "These are the @name:Frozen_Horns_of_the_Frigid_Planes Frozen Horns of the Frigid Planes."
       ],
       [
-        "price",
-        "In 2017 they were on sale for 5 days, for @price:5,000 5000 @coin Robux, and then they were gone."
+        "effect",
+        "In 2017 they were on sale for @stamp:5_days 5 days, and then they were gone."
       ],
       [
         "item",
@@ -349,12 +309,12 @@
       ],
       [
         "origin",
-        "They have almost the same name: @name:Frozen_Horns_of_the_Dangerous_One Frozen Horns of the Dangerous One.",
+        "These ones: @name:Frozen_Horns_of_the_Dangerous_One Frozen Horns of the Dangerous One. No fire at all.",
         241542617
       ],
       [
         "origin",
-        "Many people thought Roblox mixed up the names, and they were pretty mad.",
+        "The wiki says many people thought Roblox mixed up the names, and they were pretty mad.",
         241542617
       ],
       [
@@ -363,16 +323,16 @@
       ],
       [
         "origin",
-        "So how did it end? The ones that went first cost less than @price:10,000 10 thousand @coin Robux today.",
+        "Now look at the difference. Today, the white ones go for over @price:+9,000 9000 @coin Robux.",
         241542617
       ],
       [
-        "price",
-        "And these cost @price:2,500,000 two and a half million @coin Robux."
+        "effect",
+        "And the ones with blue fire? Around @price:2,500,000 two and a half million."
       ],
       [
         "wear",
-        "Their description says he was banished to put out his fire, but it only made it burn colder."
+        "All that mess, over two hats with almost the same name."
       ],
       [
         "ask",
@@ -380,7 +340,7 @@
       ],
       [
         "game",
-        "@search Search for @typing Sale Place to discover new hats and try them on for free."
+        "Do you like hats with effects? @search Search for @typing Sale Place to discover new ones and try them on for free."
       ]
     ],
     "source": "Salida y precio: wiki y Roblox+. Los otros cuernos se volvieron limitados el 26 de noviembre de 2017 y estos el 25 de noviembre de 2018: wiki y fechas de Rolimons. La confusión de nombres y el enojo: solo la wiki, por eso se dice."
@@ -390,49 +350,45 @@
     "es": [
       [
         "hook",
-        "Durante casi 4 años, nadie pudo comprar @name:Poisoned_Horns estos cuernos."
+        "Roblox te dio @name:Poisoned_Horns 3 días para conseguir estos cuernos. Si te los perdiste, te tocó esperar casi 4 años."
       ],
       [
         "item",
-        "Son los @name:Poisoned_Horns_of_the_Toxic_Wasteland ^Poisoned ^Horns ^of ^the ^Toxic ^Wasteland."
-      ],
-      [
-        "price",
-        "Salieron en mayo de 2018. Costaban @price:10.000 10000 @coin Robux, y solo tuviste 3 días."
+        "Son los @name:Poisoned_Horns_of_the_Toxic_Wasteland ^Poisoned ^Horns ^of ^the ^Toxic ^Wasteland, de mayo de 2018. Costaban @price:10.000 10000 @coin Robux."
       ],
       [
         "effect",
-        "Mira las puntas: son moradas. Según la wiki de Roblox, muchos esperaban un fuego morado. @shine Y salió verde."
+        "Mira las puntas: son moradas. ¿De qué color te imaginas el fuego? @shine Pues salió verde."
       ],
       [
         "item",
-        "Porque así eran sus hermanos: los de puntas rojas, con fuego naranja.",
+        "Y sus hermanos sí combinan: puntas rojas, fuego naranja.",
         "asset:215718515"
       ],
       [
         "item",
-        "Y los de puntas azules, con fuego azul.",
+        "Puntas azules, fuego azul.",
         "asset:74891470"
       ],
       [
-        "item",
-        "Después de esos 3 días, se acabó. Si no los compraste, ya no había manera."
+        "effect",
+        "Pero a estos les tocó morado con verde, y por eso se reconocen de lejos."
       ],
       [
         "item",
+        "Después de esos 3 días, se acabó. No había manera de comprarlos."
+      ],
+      [
+        "effect",
         "Hasta que un día de mayo de 2022, sin avisar a nadie, @shine Roblox los volvió limitados."
       ],
       [
         "item",
-        "De un momento a otro, sus dueños podían venderlos. Y se vendieron por más de @price:250.000 250 mil @coin Robux."
+        "De un momento a otro, sus dueños por fin podían venderlos."
       ],
       [
-        "price",
-        "¿Y hoy? El par más barato cuesta @price:1.515.000 un millón y medio de @coin Robux."
-      ],
-      [
-        "wear",
-        "Dicen que envenenan el corazón de quien se atreve a usarlos. Es su descripción oficial."
+        "effect",
+        "Y hoy, por los más baratos piden cerca de @price:1.500.000 un millón y medio."
       ],
       [
         "ask",
@@ -440,55 +396,51 @@
       ],
       [
         "game",
-        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
+        "¿Y si los próximos cuernos salen mañana? @search Busca @typing ^Sale ^Place para enterarte de lo nuevo, y pruébatelo gratis."
       ]
     ],
     "en": [
       [
         "hook",
-        "For almost 4 years, nobody could buy @name:Poisoned_Horns these horns."
+        "Roblox gave you @name:Poisoned_Horns 3 days to get these horns. If you missed them, you had to wait almost 4 years."
       ],
       [
         "item",
-        "They're the @name:Poisoned_Horns_of_the_Toxic_Wasteland Poisoned Horns of the Toxic Wasteland."
-      ],
-      [
-        "price",
-        "They came out in May 2018. They cost @price:10,000 10000 @coin Robux, and you only had 3 days."
+        "They're the @name:Poisoned_Horns_of_the_Toxic_Wasteland Poisoned Horns of the Toxic Wasteland, from May 2018. They cost @price:10,000 10000 @coin Robux."
       ],
       [
         "effect",
-        "Look at the tips: they're purple. According to the Roblox wiki, most people expected purple fire. @shine And it came out green."
+        "Look at the tips: they're purple. What color would you expect the fire to be? @shine Well, it came out green."
       ],
       [
         "item",
-        "Because that's how their brothers were: red tips, orange fire.",
+        "And their brothers do match: red tips, orange fire.",
         "asset:215718515"
       ],
       [
         "item",
-        "And blue tips, blue fire.",
+        "Blue tips, blue fire.",
         "asset:74891470"
       ],
       [
-        "item",
-        "After those 3 days, that was it. If you didn't buy them, there was no way to get them."
+        "effect",
+        "But these got purple and green, so you can spot them from far away."
       ],
       [
         "item",
+        "After those 3 days, that was it. There was no way to buy them."
+      ],
+      [
+        "effect",
         "Until one day in May 2022, without telling anyone, @shine Roblox made them limited."
       ],
       [
         "item",
-        "Suddenly, their owners could sell them. And they sold for over @price:250,000 250 thousand @coin Robux."
+        "Suddenly, their owners could finally sell them."
       ],
       [
-        "price",
-        "And today? The cheapest pair costs @price:1,515,000 a million and a half @coin Robux."
-      ],
-      [
-        "wear",
-        "They say these horns poison the heart of anyone who dares to wear them. That's the official description."
+        "effect",
+        "And today, the cheapest ones go for around @price:1,500,000 a million and a half."
       ],
       [
         "ask",
@@ -496,10 +448,10 @@
       ],
       [
         "game",
-        "@search Search for @typing Sale Place to discover new hats and try them on for free."
+        "What if the next horns come out tomorrow? @search Search for @typing Sale Place to see what's new, and try it on for free."
       ]
     ],
-    "source": "Salida, precio y 3 días: wiki. Limitados en mayo de 2022, sin anuncio, vendidos entre 250 y 350 mil: artículo de Rolimons del 12 de mayo de 2022 y wiki. Lo del fuego morado: solo la wiki, por eso se dice."
+    "source": "Salida y 3 días: wiki. Limitados en mayo de 2022, sin anuncio: artículo de Rolimons del 12 de mayo de 2022 y wiki. Colores: el objeto oficial."
   },
   "16598513": {
     "sky": "plain2006",
@@ -509,12 +461,8 @@
         "El primer limitado de Roblox no fue un ^Dominus. @name:Green_Bow_Tie Fue este corbatín."
       ],
       [
-        "price",
-        "Salió en octubre de 2009, y costaba @price:100 100 @coin Robux."
-      ],
-      [
         "item",
-        "Solo vendieron @stamp:100 100, y cada uno llevaba su propio número."
+        "Salió en octubre de 2009. Solo vendieron @stamp:100 100, y cada uno llevaba su propio número."
       ],
       [
         "origin",
@@ -523,30 +471,22 @@
       ],
       [
         "origin",
-        "Y también uno morado. @name:Purple_Bow_Tie Del rojo vendieron 500, y del morado, mil.",
-        16598444
-      ],
-      [
-        "item",
-        "Los tres costaban lo mismo. Ahora mira cuánto piden hoy."
-      ],
-      [
-        "origin",
-        "Por el morado, unos @price:28.000 28 mil @coin Robux.",
+        "Y también @name:Purple_Bow_Tie uno morado.",
         16598444
       ],
       [
         "origin",
-        "Por el rojo, unos @price:62.000 62 mil @coin Robux.",
+        "Del rojo vendieron @stamp:500 500,",
         16598440
       ],
       [
-        "price",
-        "¿Y por el verde? El más barato pasa de @price:3.000.000 3 millones de @coin Robux."
+        "origin",
+        "y del morado, @stamp:1.000 mil.",
+        16598444
       ],
       [
-        "item",
-        "Y ya no quedan los 100: según ^Rolimons, más de 30 están en cuentas borradas."
+        "effect",
+        "¿Y el verde? Salieron 100, pero hoy la página de los traders, ^Rolimons, encuentra menos de 70."
       ],
       [
         "wear",
@@ -558,7 +498,7 @@
       ],
       [
         "game",
-        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
+        "Todo empezó con un corbatín. Para ver qué sale ahora, @search busca @typing ^Sale ^Place y pruébate los sombreros nuevos gratis."
       ]
     ],
     "en": [
@@ -567,12 +507,8 @@
         "The first limited on Roblox wasn't a Dominus. @name:Green_Bow_Tie It was this bow tie."
       ],
       [
-        "price",
-        "It came out in October 2009, and it cost @price:100 100 @coin Robux."
-      ],
-      [
         "item",
-        "They only sold @stamp:100 100, and each one had its own number."
+        "It came out in October 2009. They only sold @stamp:100 100, and each one had its own number."
       ],
       [
         "origin",
@@ -581,30 +517,22 @@
       ],
       [
         "origin",
-        "And there was a purple one too. @name:Purple_Bow_Tie They sold 500 of the red, and a thousand of the purple.",
-        16598444
-      ],
-      [
-        "item",
-        "All three cost the same. Now look at what people ask for them today."
-      ],
-      [
-        "origin",
-        "For the purple one, about @price:28,000 28 thousand @coin Robux.",
+        "And there was a @name:Purple_Bow_Tie purple one too.",
         16598444
       ],
       [
         "origin",
-        "For the red one, about @price:62,000 62 thousand @coin Robux.",
+        "They sold @stamp:500 500 of the red,",
         16598440
       ],
       [
-        "price",
-        "And the green one? The cheapest is over @price:3,000,000 3 million @coin Robux."
+        "origin",
+        "and a @stamp:1,000 thousand of the purple.",
+        16598444
       ],
       [
-        "item",
-        "And there aren't 100 anymore: according to Rolimons, more than 30 are on deleted accounts."
+        "effect",
+        "What about the green one? There were 100, but today the traders' website, Rolimons, can find fewer than 70."
       ],
       [
         "wear",
@@ -616,9 +544,709 @@
       ],
       [
         "game",
-        "@search Search for @typing Sale Place to discover new hats and try them on for free."
+        "It all started with a bow tie. To see what's coming out now, @search search for @typing Sale Place and try on new hats for free."
       ]
     ],
-    "source": "Primer limitado: descripción oficial, wiki de Roblox y guía de Rolimons. Fecha: wiki, Rolimons y catálogo. 100, 500 y 1.000 vendidos: wiki y un resumen de noticias de octubre de 2009. El rojo para quien no alcanzó el verde: descripción oficial. 32 copias borradas: Rolimons. Precios pedidos: catálogo, 25 de diciembre de 2026 (27.999, 62.399 y 3.333.333)."
+    "source": "Primer limitado: descripción oficial, wiki de Roblox y guía de Rolimons. Fecha: wiki, Rolimons y catálogo. 100, 500 y 1.000 vendidos: wiki y un resumen de noticias de octubre de 2009. El rojo para quien no alcanzó el verde: descripción oficial. Menos de 70 disponibles: Rolimons (64 a 66 en diciembre de 2026; junta cuentas borradas e inventarios privados)."
+  },
+  "113717396025516": {
+    "sky": "plain2006",
+    "es": [
+      [
+        "hook",
+        "Esta valquiria cuesta @price:50.000 50000 @coin Robux, y hay gente que asegura que la pintó una IA."
+      ],
+      [
+        "item",
+        "Es la @name:Frostfall_Valkyrie ^Frostfall ^Valkyrie. Roblox la sacó en plena Navidad."
+      ],
+      [
+        "origin",
+        "Pero debajo de la escarcha está @shine el mismo casco de la primera valquiria, la de @stamp:2008 2008.",
+        1365767
+      ],
+      [
+        "effect",
+        "Y un jugador del foro de Roblox asegura que encontró"
+      ],
+      [
+        "item",
+        "en la textura una marca invisible que Google añade a las imágenes creadas o editadas con su IA.",
+        "texture:113717396025516"
+      ],
+      [
+        "item",
+        "Otro hizo su propia versión para demostrar que se podía mejorar. Dice que tardó @stamp:10_minutos diez minutos."
+      ],
+      [
+        "item",
+        "Roblox todavía no ha respondido en ese hilo."
+      ],
+      [
+        "effect",
+        "La nieve también dio de qué hablar: cuando caminas, los copos no dejan rastro. Se quedan pegados a ti."
+      ],
+      [
+        "origin",
+        "Y ojo, que ya hubo una de hielo: la @name:Ice_Valkyrie ^Ice ^Valkyrie, de 2019. Costaba menos que esta, y hoy por la más barata piden más de @price:+500.000 medio millón de @coin Robux.",
+        4390891467
+      ],
+      [
+        "wear",
+        "¿Pasará lo mismo con la nueva? Nadie lo sabe. Se va el @stamp:29_de_diciembre 29 de diciembre."
+      ],
+      [
+        "ask",
+        "Si de verdad usaron IA para la textura, @spin ¿te la comprarías igual?"
+      ],
+      [
+        "game",
+        "Y si quieres verla puesta antes de decidir, @search busca @typing ^Sale ^Place: te pruebas gratis los sombreros nuevos."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "This Valkyrie costs @price:50,000 50000 @coin Robux, and some people swear an AI painted it."
+      ],
+      [
+        "item",
+        "It's the @name:Frostfall_Valkyrie Frostfall Valkyrie. Roblox dropped it on Christmas Day."
+      ],
+      [
+        "origin",
+        "But under the frost, @shine it's the same helmet as the very first Valkyrie, from @stamp:2008 2008.",
+        1365767
+      ],
+      [
+        "effect",
+        "And a player on the Roblox forum claims they found"
+      ],
+      [
+        "item",
+        "Google's invisible AI watermark in the texture.",
+        "texture:113717396025516"
+      ],
+      [
+        "item",
+        "Another player made their own version, to show it could be done better. They say it took @stamp:10_minutes ten minutes."
+      ],
+      [
+        "item",
+        "Roblox still hasn't replied in that thread."
+      ],
+      [
+        "effect",
+        "The snow got people talking too: when you walk, the snowflakes leave no trail. They just stick to you."
+      ],
+      [
+        "origin",
+        "And this isn't the first icy one: there's the @name:Ice_Valkyrie Ice Valkyrie, from 2019. It cost less than this, and today the cheapest one goes for over @price:+500,000 half a million @coin Robux.",
+        4390891467
+      ],
+      [
+        "wear",
+        "Will the same thing happen to the new one? Nobody knows. It leaves on @stamp:December_29 December 29."
+      ],
+      [
+        "ask",
+        "If they really used AI for the texture, @spin would you still buy it?"
+      ],
+      [
+        "game",
+        "And if you want to see it on before you decide, @search search for @typing Sale Place: you can try on the new hats for free."
+      ]
+    ],
+    "source": "Precio, fechas y descripción: catálogo y wiki. Mismo casco: modelo 3D comparado con el de la Ice Valkyrie, que usa el de 2008. La IA: un jugador en el foro (tema 5048350), por eso se dice así; releerlo antes de publicar."
+  },
+  "123100016173083": {
+    "sky": "broken",
+    "es": [
+      [
+        "hook",
+        "En Roblox hay una corona con una historia triste. Y solo existen @stamp:13 13."
+      ],
+      [
+        "item",
+        "Es la @name:Dowager_of_the_Federation ^Dowager ^of ^the ^Federation. Su descripción cuenta que la guerra terminó, y que desde ese día ella solo viste de negro."
+      ],
+      [
+        "effect",
+        "¿Qué guerra? Las coronas de la ^Federation cuentan una historia desde 2012. Hay"
+      ],
+      [
+        "effect",
+        "lores,",
+        "asset:88885069"
+      ],
+      [
+        "effect",
+        "duques,",
+        "asset:128158708"
+      ],
+      [
+        "effect",
+        "condesas,",
+        "asset:188003914"
+      ],
+      [
+        "effect",
+        "y hasta un barón que perdió su honor.",
+        "asset:1180419124"
+      ],
+      [
+        "origin",
+        "La primera de todas fue la @name:Lord_of_the_Federation ^Lord ^of ^the ^Federation, y solo hicieron @stamp:10 10.",
+        88885069
+      ],
+      [
+        "item",
+        "Esta salió en Halloween, por @price:2.000.000 2 millones de @coin Robux."
+      ],
+      [
+        "item",
+        "Y mira esto: ^Rolimons, una página para los que intercambian objetos, hoy solo encuentra @stamp:5_de_13 5 de las 13."
+      ],
+      [
+        "item",
+        "¿Cuánto piden por una? @price:100.000.000 100 millones. Otra cosa es que alguien los pague."
+      ],
+      [
+        "effect",
+        "Además suelta chispas negras y @shine destellos rojos, por si le faltaba drama."
+      ],
+      [
+        "ask",
+        "Pero la descripción no dice por quién está triste. ¿Tú qué crees:"
+      ],
+      [
+        "ask",
+        "@spin por el ^Lord,",
+        "asset:88885069"
+      ],
+      [
+        "ask",
+        "por el ^Duke",
+        "asset:128158708"
+      ],
+      [
+        "ask",
+        "o por el ^Archduke?",
+        "asset:293316452"
+      ],
+      [
+        "game",
+        "Para ver qué corona sale después, @search busca @typing ^Sale ^Place: los sombreros nuevos te los pruebas gratis."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "There's a crown in Roblox with a sad story. And only @stamp:13 13 exist."
+      ],
+      [
+        "item",
+        "It's the @name:Dowager_of_the_Federation Dowager of the Federation. Its description says the war is over, and she has worn black ever since."
+      ],
+      [
+        "effect",
+        "What war? The Federation crowns have been telling a story since 2012. There are"
+      ],
+      [
+        "effect",
+        "lords,",
+        "asset:88885069"
+      ],
+      [
+        "effect",
+        "dukes,",
+        "asset:128158708"
+      ],
+      [
+        "effect",
+        "countesses,",
+        "asset:188003914"
+      ],
+      [
+        "effect",
+        "and even a baron who lost his honor.",
+        "asset:1180419124"
+      ],
+      [
+        "origin",
+        "The first one of all was the @name:Lord_of_the_Federation Lord of the Federation, and they only made @stamp:10 10.",
+        88885069
+      ],
+      [
+        "item",
+        "This one came out on Halloween, for @price:2,000,000 2 million @coin Robux."
+      ],
+      [
+        "item",
+        "And look at this: Rolimons, a site for people who trade items, can only find @stamp:5_of_13 5 of the 13 today."
+      ],
+      [
+        "item",
+        "How much are they asking for one? @price:100,000,000 100 million. Whether anyone will pay it is another story."
+      ],
+      [
+        "effect",
+        "It also gives off black specks and @shine red sparkles, in case it needed more drama."
+      ],
+      [
+        "ask",
+        "But the description doesn't say who she's sad about. What do you think:"
+      ],
+      [
+        "ask",
+        "@spin the Lord,",
+        "asset:88885069"
+      ],
+      [
+        "ask",
+        "the Duke,",
+        "asset:128158708"
+      ],
+      [
+        "ask",
+        "or the Archduke?",
+        "asset:293316452"
+      ],
+      [
+        "game",
+        "To see which crown comes next, @search search for @typing Sale Place: you can try on the new hats for free."
+      ]
+    ],
+    "source": "Catálogo (2.000.000, 13 copias, 100.000.000, descripción), Rolimons (5 disponibles), wiki (serie, Lord 2012 con 10 copias, Halloween)."
+  },
+  "74457178768653": {
+    "sky": "day",
+    "es": [
+      [
+        "hook",
+        "El precio de esta corona es un chiste para programadores: @price:1.010.101 1010101 @coin Robux."
+      ],
+      [
+        "item",
+        "Es la @name:The_Null_Star ^Null ^Star. Puros unos y ceros, y hasta la cantidad de copias sigue la broma: @stamp:101 101."
+      ],
+      [
+        "effect",
+        "En programación, ^null apunta a la nada. Y su descripción dice que algo se mueve ahí, donde no debería haber nada."
+      ],
+      [
+        "origin",
+        "Es la hermana de la @name:The_Void_Star ^Void ^Star, de 2007. Para ganar aquella corona, había que resolver acertijos de Roblox.",
+        1125510
+      ],
+      [
+        "item",
+        "La ^Null ^Star salió en Halloween, y RoUtility=ro_iutíliti cuenta que se agotó en @stamp:20_segundos 20 segundos."
+      ],
+      [
+        "item",
+        "Pero luego llegaron las quejas: en un avatar R6=erre_seis se veía tan distinta que, en el foro, un dueño dijo que no era lo que había comprado."
+      ],
+      [
+        "effect",
+        "Otro jugador rediseñó la textura, y varios le piden a Roblox que use la suya."
+      ],
+      [
+        "item",
+        "Aun con todo eso, hoy por la más barata piden cerca de @price:4.000.000 4 millones de @coin Robux."
+      ],
+      [
+        "ask",
+        "¿Con cuál te quedas:"
+      ],
+      [
+        "ask",
+        "@spin la ^Void ^Star de 2007,",
+        "asset:1125510"
+      ],
+      [
+        "ask",
+        "o la ^Null ^Star?",
+        "asset:74457178768653"
+      ],
+      [
+        "game",
+        "¿Te gustan los objetos con secretos? @search Busca @typing ^Sale ^Place, mira los sombreros nuevos y pruébatelos gratis."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "The price of this crown is a joke for programmers: @price:1,010,101 1010101 @coin Robux."
+      ],
+      [
+        "item",
+        "It's the @name:The_Null_Star Null Star. All ones and zeros, and even the number of copies is in on the joke: @stamp:101 101."
+      ],
+      [
+        "effect",
+        "In programming, null points to nothing. And its description says something is stirring there, where nothing should be."
+      ],
+      [
+        "origin",
+        "It's the sister of the @name:The_Void_Star Void Star, from 2007. To win that crown, you had to solve riddles made by Roblox.",
+        1125510
+      ],
+      [
+        "item",
+        "The Null Star came out on Halloween, and RoUtility=Ro_Utility says it sold out in @stamp:20_seconds 20 seconds."
+      ],
+      [
+        "item",
+        "But then the complaints came: on an R6=R_six avatar it looked so different that, on the forum, one owner said it wasn't what they had paid for."
+      ],
+      [
+        "effect",
+        "Another player redesigned the texture, and several people are asking Roblox to use that one."
+      ],
+      [
+        "item",
+        "Even with all that, today the cheapest one goes for around @price:4,000,000 4 million @coin Robux."
+      ],
+      [
+        "ask",
+        "Which one are you keeping:"
+      ],
+      [
+        "ask",
+        "@spin the Void Star from 2007,",
+        "asset:1125510"
+      ],
+      [
+        "ask",
+        "or the Null Star?",
+        "asset:74457178768653"
+      ],
+      [
+        "game",
+        "Do you like items with secrets? @search Search for @typing Sale Place, check out the new hats, and try them on for free."
+      ]
+    ],
+    "source": "Catálogo (1.010.101, 101 copias, 3.900.000), wiki, foro 4990112, titular de RoUtility."
+  },
+  "84271337813105": {
+    "sky": "east",
+    "es": [
+      [
+        "hook",
+        "Roblox le puso fuego a esta calabaza, y se armó una pelea."
+      ],
+      [
+        "item",
+        "Es la @name:Ghostly_Pumpkin_Head ^Ghostly ^Pumpkin ^Head. Salió en Halloween por @price:310.000 310000 @coin Robux, y solo hicieron 310."
+      ],
+      [
+        "effect",
+        "Dos semanas después, Roblox la mejoró: @shine le puso fuego de verdad."
+      ],
+      [
+        "origin",
+        "Unos celebraron. Otros pidieron en el foro que lo quitaran, porque el fuego era cosa de otras calabazas, como la @name:Shedletsekkar ^Shedletsekkar=Shed_letsekkar.",
+        93762663362787
+      ],
+      [
+        "item",
+        "Un jugador hasta propuso que, si le dejaban el fuego, por lo menos le cambiaran el nombre."
+      ],
+      [
+        "effect",
+        "Y según la wiki, Roblox cambió el efecto, lo volvió a cambiar, y al final dejó el fuego."
+      ],
+      [
+        "item",
+        "Y un dueño respondió: si le quitan el fuego, que nos devuelvan los Robux."
+      ],
+      [
+        "item",
+        "Hoy, por la más barata piden cerca de @price:1.500.000 un millón y medio."
+      ],
+      [
+        "ask",
+        "¿Tú de qué lado estás: @spin con fuego, o sin fuego?"
+      ],
+      [
+        "game",
+        "Antes de pelear por un sombrero, pruébatelo: @search busca @typing ^Sale ^Place, y los nuevos te los pones gratis."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "Roblox set this pumpkin on fire, and a fight broke out."
+      ],
+      [
+        "item",
+        "It's the @name:Ghostly_Pumpkin_Head Ghostly Pumpkin Head. It came out on Halloween for @price:310,000 310000 @coin Robux, and they only made 310."
+      ],
+      [
+        "effect",
+        "Two weeks later, Roblox upgraded it: @shine they gave it real fire."
+      ],
+      [
+        "origin",
+        "Some people celebrated. Others asked on the forum to take it away, because fire was for other pumpkins, like the @name:Shedletsekkar Shedletsekkar=Shed_letsekkar.",
+        93762663362787
+      ],
+      [
+        "item",
+        "One player even said that if it kept the fire, they should at least change its name."
+      ],
+      [
+        "effect",
+        "And according to the wiki, Roblox changed the effect, changed it again, and in the end kept the fire."
+      ],
+      [
+        "item",
+        "And one owner answered: if you take the fire away, give us our Robux back."
+      ],
+      [
+        "item",
+        "Today, the cheapest one goes for around @price:1,500,000 a million and a half."
+      ],
+      [
+        "ask",
+        "Whose side are you on: @spin fire, or no fire?"
+      ],
+      [
+        "game",
+        "Before you fight over a hat, try it on: @search search for @typing Sale Place, and you can wear the new ones for free."
+      ]
+    ],
+    "source": "Catálogo (310.000, 310 copias, 1.490.000), wiki (cambios del efecto), foro 4989901, archivo del objeto (hoy tiene fuego)."
+  },
+  "93762663362787": {
+    "sky": "plain2006",
+    "es": [
+      [
+        "hook",
+        "Roblox cumplió 20 años, y lo celebró con una calabaza de @price:2.000.000 2 millones de @coin Robux."
+      ],
+      [
+        "item",
+        "Se llama @name:Shedletsekkar ^Shedletsekkar=Shed_letsekkar,"
+      ],
+      [
+        "item",
+        "por Shedletsky=Shedletski, uno de los nombres más conocidos de Roblox.",
+        "user:261"
+      ],
+      [
+        "origin",
+        "Antes ya existía la @name:The_Dusekkar ^Dusekkar, por Matt=Mat Dusek=Dúsek.",
+        1474657
+      ],
+      [
+        "effect",
+        "20 años, @stamp:20_copias 20 copias. Y ningún limitado había salido tan caro."
+      ],
+      [
+        "item",
+        "Y aun así, la página ClaimCodes=Cleim_Couds cuenta que se agotó en cerca de un minuto."
+      ],
+      [
+        "item",
+        "Hoy, por una piden @price:100.000.000 100 millones. Pero la misma página cuenta que un dueño cambió la suya por"
+      ],
+      [
+        "item",
+        "una ^Emerald ^Valkyrie",
+        "asset:2830437685"
+      ],
+      [
+        "item",
+        "y un ^Sparkle ^Time ^Fedora verde.",
+        "asset:100929604"
+      ],
+      [
+        "effect",
+        "Y tiene un secreto: lleva humo negro por dentro, pero está apagado. En el juego no se ve."
+      ],
+      [
+        "wear",
+        "¿Y Shedletsky=Shedletski?",
+        "user:261"
+      ],
+      [
+        "wear",
+        "Según la wiki de Roblox, él no la tiene."
+      ],
+      [
+        "ask",
+        "¿Roblox debería regalarle una, @spin o que la compre como todos?"
+      ],
+      [
+        "game",
+        "@search Busca @typing ^Sale ^Place para ver los sombreros nuevos. Probártelos es gratis, hasta para Shedletsky=Shedletski."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "Roblox turned 20, and celebrated with a @price:2,000,000 2 million @coin Robux pumpkin."
+      ],
+      [
+        "item",
+        "It's called @name:Shedletsekkar Shedletsekkar=Shed_letsekkar,"
+      ],
+      [
+        "item",
+        "after Shedletsky, one of the best-known names in Roblox.",
+        "user:261"
+      ],
+      [
+        "origin",
+        "Before it there was the @name:The_Dusekkar Dusekkar, after Matt Dusek.",
+        1474657
+      ],
+      [
+        "effect",
+        "20 years, @stamp:20_copies 20 copies. And no limited had ever launched for that much."
+      ],
+      [
+        "item",
+        "And still, the site ClaimCodes=Claim_Codes says it sold out in about a minute."
+      ],
+      [
+        "item",
+        "Today, they're asking @price:100,000,000 100 million for one. But the same site says one owner traded theirs for"
+      ],
+      [
+        "item",
+        "an Emerald Valkyrie",
+        "asset:2830437685"
+      ],
+      [
+        "item",
+        "and a Green Sparkle Time Fedora.",
+        "asset:100929604"
+      ],
+      [
+        "effect",
+        "And it has a secret: there's black smoke inside, but it's turned off. You can't see it in the game."
+      ],
+      [
+        "wear",
+        "And Shedletsky?",
+        "user:261"
+      ],
+      [
+        "wear",
+        "According to the Roblox wiki, he doesn't have one."
+      ],
+      [
+        "ask",
+        "Should Roblox give him one, @spin or should he buy it like everyone else?"
+      ],
+      [
+        "game",
+        "@search Search for @typing Sale Place to see the new hats. Trying them on is free, even for Shedletsky."
+      ]
+    ],
+    "source": "Catálogo (2.000.000, 20 copias, 100.000.000), wiki, archivo del objeto (Smoke apagado), RBX Invest (precio de salida más alto), ClaimCodes (un minuto y el intercambio)."
+  },
+  "76479271580913": {
+    "sky": "west",
+    "es": [
+      [
+        "hook",
+        "Estos cuernos llevan un rayo entre las puntas. Y desde junio hay gente pidiéndole a Roblox que lo arregle."
+      ],
+      [
+        "item",
+        "Son los @name:Stormbreak_Horns_of_the_Tempest_Skies ^Stormbreak ^Horns ^of ^the ^Tempest ^Skies, y costaban @price:30.000 30000 @coin Robux."
+      ],
+      [
+        "item",
+        "Según la wiki, iban a venderlos 3 días, y al final fueron @stamp:4_días 4. Se vendieron más de 30000."
+      ],
+      [
+        "effect",
+        "¿Qué tiene de malo el rayo? Que cuando caminas, se queda quieto."
+      ],
+      [
+        "origin",
+        "El fuego de sus hermanos, en cambio, deja un rastro detrás de ti.",
+        215718515
+      ],
+      [
+        "effect",
+        "En el foro, un jugador dice que eso se arregla con @stamp:1_clic un clic. Otro hizo su propia versión del rayo, y dice que tardó un minuto."
+      ],
+      [
+        "item",
+        "Y en noviembre, cuando Roblox le puso fuego a la ^Ghostly ^Pumpkin,",
+        "asset:84271337813105"
+      ],
+      [
+        "item",
+        "volvieron a preguntar: ¿y los cuernos para cuándo?"
+      ],
+      [
+        "wear",
+        "Ya no están a la venta. Si no los compraste esos 4 días, te toca esperar."
+      ],
+      [
+        "ask",
+        "¿Tú los arreglarías, @spin o el rayo está bien así?"
+      ],
+      [
+        "game",
+        "Para que el próximo no se te escape, @search busca @typing ^Sale ^Place: ves los sombreros nuevos y te los pruebas gratis."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "These horns have lightning between the tips. And since June, people have been asking Roblox to fix it."
+      ],
+      [
+        "item",
+        "They're the @name:Stormbreak_Horns_of_the_Tempest_Skies Stormbreak Horns of the Tempest Skies, and they cost @price:30,000 30000 @coin Robux."
+      ],
+      [
+        "item",
+        "According to the wiki, they were going to be on sale for 3 days, but it ended up being @stamp:4_days 4. More than 30000 were sold."
+      ],
+      [
+        "effect",
+        "So what's wrong with the lightning? When you walk, it stays still."
+      ],
+      [
+        "origin",
+        "The fire on their brothers leaves a trail behind you.",
+        215718515
+      ],
+      [
+        "effect",
+        "On the forum, one player says it's a @stamp:1_click one-click fix. Another made their own version of the lightning, and says it took a minute."
+      ],
+      [
+        "item",
+        "And in November, when Roblox gave the Ghostly Pumpkin real fire,",
+        "asset:84271337813105"
+      ],
+      [
+        "item",
+        "they asked again: what about the horns?"
+      ],
+      [
+        "wear",
+        "They're off sale now. If you didn't buy them in those 4 days, you'll have to wait."
+      ],
+      [
+        "ask",
+        "Would you fix them, @spin or is the lightning fine like this?"
+      ],
+      [
+        "game",
+        "So you don't miss the next ones, @search search for @typing Sale Place: see the new hats and try them on for free."
+      ]
+    ],
+    "source": "Catálogo (30.000, fuera de venta), wiki (fechas y ventas), foro 4690938 y 4990026."
   }
 }
