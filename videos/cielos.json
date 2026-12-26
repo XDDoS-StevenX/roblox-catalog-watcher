@@ -1,11 +1,12 @@
 {
   "reglas": [
-    "1. Si el objeto trae efectos que brillan, solo compiten los cielos oscuros, para que se vean.",
+    "1. Solo compiten los cielos claros y con color. Los oscuros quedan guardados: Steven vio el video muy oscuro. Una sombra suave separa el objeto del cielo.",
     "2. Suma 30 puntos el cielo cuyo tema aparece en el nombre o la descripción del objeto.",
     "3. Suma el contraste entre el color principal del objeto (o el de sus efectos) y el del cielo.",
     "4. Resta 40 puntos el cielo del video anterior, para no repetir. 'winter' es el cielo del mapa de Sale Place: resta 25."
   ],
   "cielos": {
+    "day": { "words": ["frost", "ice", "snow", "winter", "sky", "wing", "summer"] },
     "broken": { "words": ["cloud", "wing", "angel", "white", "sakura", "flower", "spring"] },
     "east": { "words": ["sakura", "pink", "heart", "love", "sun", "summer"] },
     "autumn": { "words": ["leaf", "leaves", "autumn", "gold", "golden", "honey", "crown", "king", "queen"] },
