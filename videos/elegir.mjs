@@ -11,7 +11,6 @@ const REPOSO = 20 * 60 * 1000; // el catálogo cambia mucho en los primeros minu
 const INTENTOS = 3;
 export const PRECIO_MINIMO = 1000;
 const PRECIO_ABSURDO = 1_000_000_000; // hay reventas a 9.999.999.999 que nadie va a pagar
-export const PERSONAJES = ["noob", "bacon", "red", "guest", "gray"];
 
 const esAccesorio = (it) => Number(it.assetTypeId) === 8 || / Accessory$/.test(it.assetTypeName ?? "");
 const fecha = (it) => (it.returning ? it.relistedAt : it.firstSeenAt);
@@ -64,12 +63,6 @@ export function comprobar(datos, vivo) {
     if (vivo.totalQuantity !== item.quantity) motivos.push("cambió la cantidad de copias");
   }
   return motivos;
-}
-
-// Ni el cielo del video anterior ni ninguno de los dos últimos personajes.
-export function elegirPersonaje(id, videos) {
-  const libres = PERSONAJES.filter((p) => !(videos.personajes ?? []).slice(-2).includes(p));
-  return libres[Number(BigInt(id) % BigInt(libres.length))];
 }
 
 // "en", "es", "en,es" (dos videos) o "both" (uno, con los dos textos).

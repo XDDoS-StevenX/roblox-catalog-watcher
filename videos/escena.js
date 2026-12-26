@@ -9,6 +9,9 @@ const extraObjects = await json(`${folder}/extras.json`);
 // Roblox keeps the parts of some items private. Those are filmed in Studio, in 3D and with their live effects, one frame of
 // video at a time and cut out (filmado.json says which clips and how many studs they show).
 const film = await fetch(`${folder}/filmado.json`).then((r) => (r.ok ? r.json() : null));
+// What is filmed in Studio has Roblox's own effects: nothing of it is drawn here.
+if (film?.item) Object.assign(object, { flat: true, effects: [] });
+for (const id in film?.extras) Object.assign(extraObjects[id], { flat: true, effects: [] });
 const { lines, events, seconds, item } = script;
 // Another item is never a flat picture: it takes the stage in 3D, in its own line. The item itself is just shown.
 for (const l of lines) {
@@ -170,6 +173,8 @@ async function surface(url, { alpha, color, part }) {
   return picture;
 }
 
+// Mean light of a texture, 0 to 255.
+const brightness = (picture) => { const data = pixels(picture, 32, 32); let sum = 0; for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2]; return sum / (data.length / 4) / 3; };
 // An item in the axes of a classic body, with its middle and its size.
 async function build(o, from = folder) {
   const group = new THREE.Group(), handle = new THREE.Group();
@@ -182,6 +187,10 @@ async function build(o, from = folder) {
   }
   const map = await loadTexture(`${from}/${o.texture}`), color = new THREE.Color(...o.tint), l = o.look;
   let material = new THREE.MeshLambertMaterial({ map, color, side: THREE.DoubleSide });
+  // Old black items are only read by their shine, silver in the official pictures: without it they are a black stain.
+  // Their light is painted on one side, so they also face the camera.
+  const painted = !l && brightness(map.image) * Math.max(...o.tint) < 60;
+  if (painted) material = new THREE.MeshPhongMaterial({ map, color, side: THREE.DoubleSide, specular: 0xb8bcc8, shininess: 9, envMap: reflections, combine: THREE.AddOperation, reflectivity: 0.22 });
   if (l) {
     const maps = await pictures({ normalMap: l.normal, metalnessMap: l.metal, roughnessMap: l.rough }, plain);
     const picture = await surface(`${from}/${o.texture}`, l);
@@ -211,7 +220,7 @@ async function build(o, from = folder) {
   group.add(handle);
   group.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(mesh, true), size = box.getSize(new THREE.Vector3());
-  return { group, frame, low: box.min.y, top: box.max.y, middle: box.getCenter(new THREE.Vector3()), radius: Math.max(Math.hypot(size.x, size.z) / 2, size.y / 2) };
+  return { group, frame, painted, low: box.min.y, top: box.max.y, middle: box.getCenter(new THREE.Vector3()), radius: Math.max(Math.hypot(size.x, size.z) / 2, size.y / 2) };
 }
 
 // The item is always shown alone, on `show`. Near the end one classic character tries it on, on `body`.
@@ -225,10 +234,6 @@ scene.add(show);
 const CHARACTERS = {
   noob: { head: [245, 205, 48], arms: [245, 205, 48], torso: [13, 105, 172], legs: [75, 151, 75], face: "recursos/face.png" },
   bacon: { skin: [242, 243, 243], clothes: "bacon", hair: "bacon-pelo", face: "recursos/personajes/bacon-face.png" },
-  // The first Roblox players got plain colors at random.
-  red: { head: [204, 142, 105], arms: [204, 142, 105], torso: [196, 40, 28], legs: [13, 105, 172], face: "recursos/face.png" },
-  gray: { head: [163, 162, 165], arms: [163, 162, 165], torso: [75, 151, 75], legs: [105, 64, 40], face: "recursos/face.png" },
-  guest: { skin: [242, 243, 243], clothes: "guest", hair: "guest-pelo", face: "recursos/face.png" },
 };
 // Left corner of each side in a clothes template; every part is 128 tall and 64 deep.
 const TEMPLATE = {
@@ -237,13 +242,11 @@ const TEMPLATE = {
   leftLimb: { right: [506, 355], left: [374, 355], top: [308, 289], bottom: [308, 485], back: [440, 355], front: [308, 355] },
 };
 // The body group keeps Roblox axes (it faces -Z). Each piece hangs from its joint, as in Roblox, so Roblox's own animations fit.
-const body = new THREE.Group(), pieces = {};
-body.matrixAutoUpdate = false;
-scene.add(body);
 const [{ joints: JOINTS, pieces: MESHES }, GESTURES] = await Promise.all(["cuerpos", "gestos"].map((x) => json(`recursos/personajes/${x}.json`)));
-// Hair would swallow a small hat or its glow, so then the character goes without.
-const hidesInHair = object.worn === "HatAttachment" && (ownLight || main.top < 3);
-async function dress(who) {
+async function dress(who, extra = false) {
+  const rig = who === "bacon" ? "R15" : "R6", body = new THREE.Group(), pieces = {}; // the bacon hair came with the R15 body; the noob and the guest are older
+  body.matrixAutoUpdate = false;
+  scene.add(body);
   const css = (rgb) => `rgb(${rgb.join(",")})`, look = CHARACTERS[who];
   const [shirt, pants] = look.clothes ? await Promise.all(["shirt", "pants"].map((x) => image(`recursos/personajes/${look.clothes}-${x}.png`))) : [];
   const piece = (name, ...things) => { const g = (pieces[name] = new THREE.Group()); g.matrixAutoUpdate = false; g.add(...things); body.add(g); };
@@ -309,42 +312,51 @@ async function dress(who) {
   }
   const headShape = await headGeometry(), color = new THREE.Color().setRGB(...(look.head ?? look.skin).map((v) => v / 255), THREE.SRGBColorSpace), things = [new THREE.Group()];
   // A hollow pumpkin glows from inside in its official picture: a head in there would show through its mouth.
-  if (!script.variant?.headless) things.push(new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ color })), new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ map: await loadTexture(look.face), transparent: true, polygonOffset: true, polygonOffsetFactor: -1 })));
-  if (look.hair && !hidesInHair) things.push(onPiece("Head", (await build(await json(`recursos/personajes/${look.hair}/objeto.json`), `recursos/personajes/${look.hair}`)).group));
+  if (extra || !script.variant?.headless) things.push(new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ color })), new THREE.Mesh(headShape, new THREE.MeshLambertMaterial({ map: await loadTexture(look.face), transparent: true, polygonOffset: true, polygonOffsetFactor: -1 })));
+  // Under a hood or a pumpkin there is no room for hair.
+  const hair = look.hair && !coversHead && !script.variant?.headless;
+  if (hair) things.push(onPiece(rig, "Head", (await build(await json(`recursos/personajes/${look.hair}/objeto.json`), `recursos/personajes/${look.hair}`)).group));
   piece("Head", ...things);
+  // The bacon hair would swallow a crown or a small hat: it goes on top of the hair, as players place it.
+  return { who, rig, body, pieces, lift: hair && object.worn === "HatAttachment" ? script.variant?.lift ?? (main.top < 3 ? 0.4 : 0) : 0 };
 }
 // Where a piece is, in the body, for a pose: { piece: turn and place } on top of how its joint is made.
-const STILL = {}, jointOf = (name) => {
+const STILL = {}, jointOf = (rig, name) => {
   const [parent, a, b, turn] = JOINTS[rig][name], spin = new THREE.Matrix4();
   if (turn) spin.set(turn[0], turn[1], turn[2], 0, turn[3], turn[4], turn[5], 0, turn[6], turn[7], turn[8], 0, 0, 0, 0, 1);
   return { parent, before: spin.clone().setPosition(...a), after: spin.clone().setPosition(...b).invert() };
 };
-let joints;
-function pieceAt(name, act) {
+const joints = {};
+function pieceAt(rig, name, act) {
   if (name === "HumanoidRootPart") return new THREE.Matrix4();
-  joints ??= Object.fromEntries(Object.keys(JOINTS[rig]).map((x) => [x, jointOf(x)]));
-  const { parent, before, after } = joints[name], m = pieceAt(parent, act).multiply(before), a = act[name];
+  joints[rig] ??= Object.fromEntries(Object.keys(JOINTS[rig]).map((x) => [x, jointOf(rig, x)]));
+  const { parent, before, after } = joints[rig][name], m = pieceAt(rig, parent, act).multiply(before), a = act[name];
   if (a) m.multiply(new THREE.Matrix4().compose(a.at, a.turn, new THREE.Vector3(1, 1, 1)));
   return m.multiply(after);
 }
 // Items are built around the middle of the body: hung from a piece, they keep their place on it.
-function onPiece(name, thing) {
+function onPiece(rig, name, thing) {
   const g = new THREE.Group();
   g.matrixAutoUpdate = false;
-  g.matrix.copy(pieceAt(name, STILL).invert());
+  g.matrix.copy(pieceAt(rig, name, STILL).invert());
   g.add(thing);
   return g;
 }
 // A picture can't be worn. Something that covers the whole head, or is hair itself, goes on the bald noob.
 const coversHead = !main.flat && /^(Hat|Hair|Face)/.test(object.worn) && (object.worn === "HairAttachment" || main.low < 1.35);
 const wornBehind = /Back/.test(object.worn ?? "");
-const character = main.flat ? (film?.worn ? "filmed" : null) : (coversHead && !script.variant?.headless && script.character !== "red") || (wornBehind && script.character === "guest") ? "noob" : (script.character ?? "noob");
-const rig = character === "bacon" ? "R15" : "R6"; // the bacon hair came with the R15 body; the noob and the guest are older
-const carrier = /^(Hat|Hair|Face)/.test(object.worn ?? "Hat") ? "Head" : rig === "R15" ? "UpperTorso" : "Torso";
-if (character && !main.flat) {
-  await dress(character);
-  pieces[carrier].add(onPiece(carrier, main.group.clone()));
+const character = main.flat ? (film?.worn ? "filmed" : null) : script.character === "noob" ? "noob" : "bacon";
+// Who is on in each line: the bacon wears the item; `cast` in the variant gives a line to another ({ "5": "noob" }).
+const cast = new Map(), guests = [];
+const actorOf = (l) => cast.get(script.variant?.cast?.[lines.findIndex((x) => x.start >= l.start && x.end <= l.end)] ?? character), carrierOf = (rig) => (/^(Hat|Hair|Face)/.test(object.worn ?? "Hat") ? "Head" : rig === "R15" ? "UpperTorso" : "Torso");
+if (character && !main.flat) for (const who of new Set([character, ...Object.values(script.variant?.cast ?? {})])) {
+  const actor = await dress(who), carrier = carrierOf(actor.rig), worn = main.group.clone();
+  worn.position.y += actor.lift;
+  actor.pieces[carrier].add(onPiece(actor.rig, carrier, worn));
+  cast.set(who, actor);
 }
+// A second character comes along at the end only when the story needs it (`extra` in the variant).
+if (character && script.variant?.extra) guests.push(await dress(script.variant.extra, true));
 // The other objects of the story (a gift, relatives) take the stage in their own lines.
 const extras = new Map();
 for (const [id, o] of Object.entries(extraObjects)) {
@@ -354,7 +366,7 @@ for (const [id, o] of Object.entries(extraObjects)) {
   scene.add(stage);
   // What goes on the neck, the face or the back is thin seen from the side: it sways, and always showing
   // its whole width it needs some room at the edges.
-  const sways = built.flat || /Neck|Face|Front|Back/.test(o.worn ?? "");
+  const sways = built.flat || built.painted || /Neck|Face|Front|Back/.test(o.worn ?? "");
   // A tall one would reach its own name.
   const tall = built.top - built.low > 1.8 * built.radius;
   const burns = Boolean(o.effects?.some((e) => e.type === "Fire")); // it moves and its flames go up: smaller too
@@ -485,33 +497,39 @@ if (character) for (const l of lines) {
 }
 const wearLine = (t) => worns.find((l) => t >= l.start && (t < l.end || l.end === seconds)), wearing = (t) => Boolean(wearLine(t));
 // The character floats, drops into place from above (rising, its head would cross the words) and turns around once
-// to show the item. The guest never shows its back,
-// which asks people to sign up.
+// to show the item.
+// It makes room for the guest of the last line, and the camera stays between both.
+const far = () => (WEAR.d + 3.4) / 11.4; // the same places on screen when the camera is farther
+function room(t) {
+  const last = guests.length && lines.find((x) => x.shot === "game" && t >= x.start);
+  return last ? 1.1 * far() * ease((t - last.start - 0.3) / 0.6) * (script.lang === "es" ? -1 : 1) : 0;
+}
 function standing(t) {
-  const { start, end } = wearLine(t), u = t - start, s = spins.find((x) => x >= start && x < end) ?? Infinity, turn = t < s || character === "guest" || script.variant?.headless ? 0 : -(1 - ease((t - s) / 1.1)) * Math.PI * 2;
-  const spot = new THREE.Vector3(0.14 * Math.sin(t * 0.7), 0.2 * Math.sin(t * 1.05) + 4.5 * (1 - pop(u / 0.4)), 0);
+  const { start, end } = wearLine(t), u = t - start, s = spins.find((x) => x >= start && x < end) ?? Infinity, turn = t < s || script.variant?.headless ? 0 : -(1 - ease((t - s) / 1.1)) * Math.PI * 2;
+  const spot = new THREE.Vector3(room(t) + 0.14 * Math.sin(t * 0.7), 0.2 * Math.sin(t * 1.05) + 4.5 * (1 - pop(u / 0.4)), 0);
   const lean = new THREE.Euler(0.12 + 0.1 * Math.sin(t * 0.8 + 1), (wornBehind ? 0.5 : Math.PI) + 0.3 * Math.sin(t * 0.95 - 0.7) + turn, 0.12 * Math.sin(t * 0.75), "YXZ");
   return new THREE.Matrix4().compose(spot, new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(1, 1, 1));
 }
 // What the character does while the voice speaks: Roblox's own gestures over its calm animation. A video may name them
 // for a line (`acts` in its variant); if not, it celebrates the item when it puts it on, asks with its hands and says goodbye dancing.
-const gestures = {
+const gesturesOf = (rig) => ({
   ...GESTURES[rig],
   // The classic body never had this one.
   ...(rig === "R6" && { shrug: { seconds: 1.7, make: (u) => {
     const k = ease(u / 0.3) * (1 - ease((u - 1.35) / 0.35)), up = k * (1 + 0.08 * Math.sin(u * 9)), turn = (x, y, z) => ({ turn: new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)), at: new THREE.Vector3() });
     return { "Right Arm": turn(-1.2 * up, 0, 0), "Left Arm": turn(-1.2 * up, 0, 0), Head: turn(0, 0.22 * k, 0) };
   } } }),
-};
-const DANCES = ["dance", "dance2", "dance3"], dancing = rig === "R6" || script.variant?.headless ? "dance2" : DANCES[(item.id + (script.lang === "es" ? 1 : 0)) % 3]; // the other two put an arm in front of the face
+}), gestures = { R6: gesturesOf("R6"), R15: gesturesOf("R15") };
+const DANCES = ["dance2", "dance3"], dancingOf = (rig) => rig === "R6" || script.variant?.headless ? "dance2" : DANCES[(item.id + (script.lang === "es" ? 1 : 0)) % 2]; // "dance" takes the hands to the face, and on the blocky body "dance3" too
 // With the blocky body, some gestures put an arm in front of the face and the neck: not when the item is there.
-const hides = rig === "R6" && (script.variant?.headless || /Neck/.test(object.worn ?? ""));
+const hidesOf = (rig) => rig === "R6" && (script.variant?.headless || /Neck/.test(object.worn ?? ""));
 const acts = [];
 if (character && !main.flat) for (const l of lines.filter((x) => WORN.includes(x.shot))) {
+  const { rig } = actorOf(l), hides = hidesOf(rig), dancing = dancingOf(rig);
   const list = [script.variant?.acts?.[lines.indexOf(l)] ?? { wear: ["cheer"], ask: hides ? ["shrug"] : ["shrug", "point"], game: ["wave", dancing] }[l.shot]].flat();
   let start = l.start + (worns.some((w) => w.start === l.start) ? 0.3 : 0.05);
   for (const name of list) {
-    const g = gestures[name], loop = name.startsWith("dance"), left = l.end - start;
+    const g = gestures[rig][name], loop = name.startsWith("dance"), left = l.end - start;
     if (!g) throw new Error(`no gesture ${name}`);
     if (left < (loop ? 0.8 : 0.7 * g.seconds)) continue;
     acts.push({ g, start, end: loop ? l.end + (l.end === seconds ? 1 : 0) : Math.min(l.end + 0.2, start + g.seconds), loop });
@@ -528,10 +546,10 @@ function gestureAt(g, u, loop) {
   return out;
 }
 const acted = new Map();
-function acting(t) {
+function acting(t, rig = actorOf(wearLine(t)).rig) {
   const key = Math.round(t * 1000);
   if (acted.has(key)) return acted.get(key);
-  let now = gestureAt(gestures.idle, t, true);
+  let now = gestureAt(gestures[rig].idle, t, true);
   for (const { g, start, end, loop } of acts) {
     const k = Math.min(ease((t - start) / 0.22), 1 - ease((t - end + 0.2) / 0.25));
     if (t < start || t > end + 0.1 || k <= 0) continue;
@@ -544,7 +562,17 @@ function acting(t) {
   return now;
 }
 // Where the item is while it is worn: it goes with the piece that carries it.
-const carried = (t) => standing(t).multiply(pieceAt(carrier, acting(t))).multiply(pieceAt(carrier, STILL).invert());
+const carried = (t) => {
+  const { rig, lift } = actorOf(wearLine(t)), carrier = carrierOf(rig);
+  return standing(t).multiply(pieceAt(rig, carrier, acting(t))).multiply(pieceAt(rig, carrier, STILL).invert()).multiply(new THREE.Matrix4().makeTranslation(0, lift, 0));
+};
+// The guest pops up behind one shoulder, a step back so it never covers the item, when the game is named: it waves and then dances.
+function beside(t, l) {
+  const side = script.lang === "es" ? 1 : -1, u = t - l.start - 0.5, wave = gestures.R6.wave, k = Math.min(ease(u / 0.22), 1 - ease((u - wave.seconds + 0.2) / 0.25));
+  const spot = new THREE.Vector3(side * 1.9 * far(), 0.5 + 0.15 * Math.sin(t * 1.3 + 1) - 9 * (1 - pop(u / 0.45)), -4), a = gestureAt(gestures.R6.dance2, Math.max(0, u - wave.seconds + 0.2), true), b = gestureAt(wave, u, false), act = {}, none = { turn: new THREE.Quaternion(), at: new THREE.Vector3() };
+  for (const name of new Set([...Object.keys(a), ...Object.keys(b)])) { const x = a[name] ?? none, y = b[name] ?? none; act[name] = { turn: x.turn.clone().slerp(y.turn, k), at: x.at.clone().lerp(y.at, k) }; }
+  return [new THREE.Matrix4().compose(spot, new THREE.Quaternion().setFromEuler(new THREE.Euler(0.1, Math.PI + 0.2 * side + 0.2 * Math.sin(t * 0.9), 0.06 * Math.sin(t))), new THREE.Vector3(1, 1, 1)), act];
+}
 // Two sentences about the same object: it stays, it does not pop in again.
 const extraStart = (extra, t) => {
   let i = lines.findLastIndex((l) => extraOf(l) === extra && l.start <= t + 0.001);
@@ -991,7 +1019,7 @@ const fits = lines.map((line) => {
 // In the ranking the item shows its own model: the catalog picture of something with smoke or snow is hard to read small.
 if (rowPictures.size && !main.flat) {
   const turned = new THREE.Matrix4().compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, Math.PI - 0.5, 0, "XYZ")), new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
-  body.visible = false;
+  for (const actor of [...cast.values(), ...guests]) actor.body.visible = false;
   for (const x of [...extras.values()]) x.stage.visible = false;
   for (const e of effects) e.points.visible = false;
   show.matrix.copy(turned);
@@ -1100,6 +1128,9 @@ const clipPicture = (clip, n) => `/${clip.folder}/${String(clamp(Math.round(n), 
 function filmed(t) {
   if (!film) return [];
   const at = lineAt(t), line = lines[at], start = (same) => { let i = at; while (i > 0 && same(lines[i - 1])) i--; return lines[i].start; };
+  // Two objects side by side: the item goes above, and the other one, drawn here, below.
+  const pair = film.item && pairLine(at);
+  if (pair) return [[film.item, (t - pair.start) * 30, { ...film.item.view, ...film.item.pair, size: 0.55 * Math.max(0.01, pop((t - pair.start) / 0.25)) }, 1]];
   const other = film.pictures?.[line.picture] ?? (extraOf(line) && film.extras?.[line.extra]);
   if (other) {
     const since = t - start((l) => (line.picture ? l.picture === line.picture : extraOf(l) === extraOf(line)));
@@ -1145,7 +1176,7 @@ function draw(t) {
   const aside = worn && line.shot === "game" ? k : 0;
   const y = worn ? WEAR.y + (tiny ? 0.85 : 0.1 + 0.4 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
   // The camera follows the subject, softly, so close shots keep it in frame; what sits on a shoulder pulls it to that side.
-  const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x;
+  const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x - (worn ? 0.8 * room(t) : 0);
   // variant.open: the item can come in close and the camera pulls back, or start far and rush in.
   const opening = { close: 1 - 0.12 * (1 - ease(t / 1.6)), far: 1 + 0.35 * (1 - ease(t / 0.7)) }[script.variant?.open] ?? 1;
   camera.position.set(x, y, d * opening * (1 - 0.012 * u - punch));
@@ -1159,14 +1190,23 @@ function draw(t) {
   // While the second object or the character is on, the item waits; then it comes back with a pop.
   const extra = extraOf(line), showExtra = Boolean(extra), ranking = line.shot === "rank", back = lines.findLast((l) => away(l) && l.end <= t + 0.001)?.end;
   show.visible = !away(line) && !film?.item;
-  body.visible = worn && !main.flat;
-  if (show.visible && back !== undefined && t - back < 0.3) show.matrix.multiply(new THREE.Matrix4().makeTranslation(...main.middle)).multiply(new THREE.Matrix4().makeScale(...Array(3).fill(Math.max(0.5, pop((t - back) / 0.3))))).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
-  if (worn && !main.flat) {
-    body.matrix.copy(standing(t));
-    const act = acting(t);
-    for (const [name, g] of Object.entries(pieces)) g.matrix.copy(pieceAt(name, act));
+  const star = worn && !main.flat ? actorOf(wearLine(t)) : null, final = worn && line.shot === "game" && u > 0.5;
+  for (const actor of cast.values()) actor.body.visible = actor === star;
+  for (const actor of guests) {
+    actor.body.visible = final;
+    if (!final) continue;
+    const [place, act] = beside(t, line);
+    actor.body.matrix.copy(place);
+    for (const [name, g] of Object.entries(actor.pieces)) g.matrix.copy(pieceAt(actor.rig, name, act));
   }
-  for (const x of extras.values()) x.stage.visible = x === extra;
+  if (show.visible && back !== undefined && t - back < 0.3) show.matrix.multiply(new THREE.Matrix4().makeTranslation(...main.middle)).multiply(new THREE.Matrix4().makeScale(...Array(3).fill(Math.max(0.5, pop((t - back) / 0.3))))).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
+  if (star) {
+    star.body.matrix.copy(standing(t));
+    const act = acting(t);
+    for (const [name, g] of Object.entries(star.pieces)) g.matrix.copy(pieceAt(star.rig, name, act));
+  }
+  // What was filmed is drawn later: its catalog picture must not stay behind it.
+  for (const x of extras.values()) x.stage.visible = x === extra && !film?.extras?.[line.extra];
   // Something made for the item is shown on it: the item faces the camera and the add-on's picture goes in front.
   const fitted = showExtra && extra.flat ? script.variant?.fitted?.[line.extra] : undefined;
   if (fitted) {
@@ -1178,7 +1218,7 @@ function draw(t) {
   } else if (showExtra) {
     const pair = pairLine(at);
     if (pair) {
-      show.visible = true;
+      show.visible = !film?.item;
       show.matrix.copy(pairPose(t, pair.start));
     }
     extra.stage.matrix.copy(extraPose(extra, at, t));
