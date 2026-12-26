@@ -483,7 +483,7 @@ function backdrop(t) {
 // The key fact (a year, how many exist) lands huge behind the item. A long number goes in front and higher, or the item would hide digits.
 const flames = effects.some((e) => e.picture?.endsWith("fire_main.png")); // tall ones would cover a number behind them
 function stamp(t, front) {
-  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === (x.text.length > 4 || x.text.startsWith("x") || flames) && !events.some((n) => n.type === "name" && n.time > x.time && t >= n.time))) {
+  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === (x.text.length > 4 || x.text.startsWith("x") || flames) && !events.some((n) => ["name", "price"].includes(n.type) && n.time > x.time && t >= n.time))) {
     const u = t - e.time, s = mix(1.7, 1, ease(u / 0.18)) * (1 + 0.03 * u);
     c.globalAlpha = Math.min(1, u / 0.08) * clamp((e.until - t) / 0.2);
     scaled(W / 2, front ? 330 : 470, s, () => {
@@ -538,14 +538,27 @@ function priceTag(t) {
     c.restore();
   });
 }
-// Who or what the story talks about: a well-known player's avatar, or a game's icon with round corners.
-const portraits = new Map(await Promise.all([...new Set(lines.map((l) => l.picture).filter(Boolean))].map(async (ref) => [ref, await image(`${folder}/${ref.replace(":", "-")}.png`)])));
+// Who or what the story talks about: a well-known player's avatar, a game's icon with round corners, or another item's
+// catalog picture, with its effects. Flames reach the edge of that picture, so its edges fade out.
+const portraits = new Map(await Promise.all([...new Set(lines.map((l) => l.picture).filter(Boolean))].map(async (ref) => {
+  const picture = await image(`${folder}/${ref.replace(":", "-")}.png`);
+  if (!ref.startsWith("asset")) return [ref, picture];
+  const n = picture.width, soft = Object.assign(document.createElement("canvas"), { width: n, height: n }), paint = soft.getContext("2d");
+  paint.drawImage(picture, 0, 0);
+  paint.globalCompositeOperation = "destination-in";
+  const fade = paint.createLinearGradient(0, 0, 0, n * 0.22);
+  fade.addColorStop(0, "rgba(0,0,0,0)");
+  fade.addColorStop(1, "#000");
+  paint.fillStyle = fade;
+  paint.fillRect(0, 0, n, n);
+  return [ref, soft];
+})));
 function portrait(t) {
   const at = lineAt(t), line = lines[at];
   if (!line.picture) return;
   let first = at;
   while (lines[first - 1]?.picture === line.picture) first--;
-  const u = t - lines[first].start, person = line.picture.startsWith("user"), size = person ? 1180 : 560;
+  const u = t - lines[first].start, icon = line.picture.startsWith("place"), size = icon ? 560 : line.picture.startsWith("user") ? 1180 : 940;
   c.save();
   c.translate(W / 2, 830 + 14 * Math.sin(t * 1.6));
   c.rotate(0.035 * Math.sin(t * 1.1));
@@ -553,7 +566,7 @@ function portrait(t) {
     c.shadowColor = "rgba(20,40,110,0.55)";
     c.shadowBlur = 28;
     c.shadowOffsetY = 10;
-    if (!person) {
+    if (icon) {
       c.fillStyle = "#fff";
       c.beginPath();
       c.roundRect(-size / 2 - 14, -size / 2 - 14, size + 28, size + 28, 74);
@@ -911,7 +924,10 @@ function draw(t) {
   for (const e of effects) { e.points.visible = t >= landing && !showExtra && !ranking && !line.picture; if (e.points.visible) particles(e, t, landing); }
 
   renderer.render(skyScene, skyCamera);
+  // A night sky is lifted: Steven found dark videos hard to see.
+  c.filter = `brightness(${skies.cielos[sky.name].bright ?? 1})`;
   c.drawImage(renderer.domElement, 0, 0);
+  c.filter = "none";
   // Behind Roblox's own words the sky dims a little: the videos have to stay bright.
   for (const e of events.filter((x) => x.type === "dark" && t >= x.time - 0.3 && t < x.until + 0.3)) {
     c.fillStyle = `rgba(0,0,0,${0.15 * Math.min(clamp((t - e.time + 0.3) / 0.4), clamp((e.until + 0.3 - t) / 0.4))})`;

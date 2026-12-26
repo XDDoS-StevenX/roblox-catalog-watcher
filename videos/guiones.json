@@ -287,14 +287,14 @@
         "Mira las puntas: son moradas. Según la wiki de Roblox, muchos esperaban un fuego morado. @shine Y salió verde."
       ],
       [
-        "origin",
-        "Porque así eran sus hermanos: los de puntas rojas, con fuego rojo.",
-        215718515
+        "item",
+        "Porque así eran sus hermanos: los de puntas rojas, con fuego naranja.",
+        "asset:215718515"
       ],
       [
-        "origin",
+        "item",
         "Y los de puntas azules, con fuego azul.",
-        74891470
+        "asset:74891470"
       ],
       [
         "item",
@@ -318,7 +318,7 @@
       ],
       [
         "ask",
-        "Entonces, ¿con cuál fuego te quedas: @spin rojo, azul, o verde?"
+        "Entonces, ¿con cuál fuego te quedas: @spin naranja, azul, o verde?"
       ],
       [
         "game",

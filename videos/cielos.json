@@ -17,7 +17,7 @@
     "alien": { "dark": true, "words": ["fire", "flame", "burning", "scorched", "ember", "blood", "bloodshot", "dragon", "lava", "demon", "red"] },
     "oblivion": { "dark": true, "words": ["doom", "skull", "bone", "reaper", "pumpkin", "witch", "zombie", "grave", "poison"] },
     "nebula": { "dark": true, "words": ["star", "null", "void", "galaxy", "cosmic", "space", "nebula", "moon", "dominus", "federation"] },
-    "night2009": { "dark": true, "words": ["candy", "christmas", "santa", "snow", "snowman", "reindeer", "festive", "gift", "winter", "ice", "frost", "holiday"] },
+    "night2009": { "dark": true, "bright": 1.7, "words": ["candy", "christmas", "santa", "snow", "snowman", "reindeer", "festive", "gift", "winter", "ice", "frost", "holiday"] },
     "shiver": { "dark": true, "words": ["ghost", "ghostly", "spirit", "shadow", "sinister", "night", "storm", "thunder"] },
     "starry": { "dark": true, "words": ["dream", "sleep", "opal", "crystal", "diamond", "sparkle", "sparkling", "magic", "wizard"] }
   }
