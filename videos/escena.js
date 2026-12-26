@@ -338,7 +338,7 @@ function onPiece(name, thing) {
 // A picture can't be worn. Something that covers the whole head, or is hair itself, goes on the bald noob.
 const coversHead = !main.flat && /^(Hat|Hair|Face)/.test(object.worn) && (object.worn === "HairAttachment" || main.low < 1.35);
 const wornBehind = /Back/.test(object.worn ?? "");
-const character = main.flat ? (film?.worn ? "filmed" : null) : (coversHead && !script.variant?.headless) || (wornBehind && script.character === "guest") ? "noob" : (script.character ?? "noob");
+const character = main.flat ? (film?.worn ? "filmed" : null) : (coversHead && !script.variant?.headless && script.character !== "red") || (wornBehind && script.character === "guest") ? "noob" : (script.character ?? "noob");
 const rig = character === "bacon" ? "R15" : "R6"; // the bacon hair came with the R15 body; the noob and the guest are older
 const carrier = /^(Hat|Hair|Face)/.test(object.worn ?? "Hat") ? "Head" : rig === "R15" ? "UpperTorso" : "Torso";
 if (character && !main.flat) {
@@ -424,7 +424,7 @@ function particles(e, t, startAt) {
   const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), toward = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 2);
   const local = frameOf(e.frame), axis = new THREE.Vector3(...DIRECTIONS[e.EmissionDirection]), inward = e.ShapeInOut === 1 ? -1 : 1;
   // Particles born before the character came in follow it from where it stops.
-  const since = wearing(t) ? Math.min(t, wearLine(t).start + 0.4) : -Infinity;
+  const pair = !e.owner && pairLine(lineAt(t)), since = pair ? pair.start + 0.25 : wearing(t) ? Math.min(t, wearLine(t).start + 0.4) : -Infinity;
   let used = 0;
   for (let k = Math.ceil((clock - longest) * e.Rate); k <= clock * e.Rate && used < ROOM; k++) {
     const age = clock - k / e.Rate, life = mix(...e.Lifetime, random(k, 1)), n = age / life, born = t - age / e.TimeScale;
@@ -439,8 +439,8 @@ function particles(e, t, startAt) {
     const go = axis.clone().multiplyScalar(inward), side = Math.abs(axis.y) ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
     const spread = (j, limit) => ((random(k, j) * 2 - 1) * Math.abs(limit) * Math.PI) / 180;
     go.applyAxisAngle(side, spread(6, e.SpreadAngle[0])).applyAxisAngle(side.clone().cross(axis), spread(7, e.SpreadAngle[1]));
-    const when = e.LockedToPart ? t : Math.max(born, e.owner ? extraStart(e.owner, t) + 0.25 : since), scale = e.owner?.size ?? 1;
-    const m = (e.owner ? extraPose(e.owner, lineAt(t), when) : (wearing(t) ? carried : pose)(when)).multiply(e.owner?.frame ?? itemFrame).multiply(local);
+    const when = e.LockedToPart ? t : Math.max(born, e.owner ? extraStart(e.owner, t) + 0.25 : since), scale = pair ? 0.5 : e.owner?.size ?? 1;
+    const m = (e.owner ? extraPose(e.owner, lineAt(t), when) : pair ? pairPose(when, pair.start) : (wearing(t) ? carried : pose)(when)).multiply(e.owner?.frame ?? itemFrame).multiply(local);
     at.applyMatrix4(m);
     go.transformDirection(m);
     const lambda = e.Drag * Math.LN2, reach = lambda ? (1 - Math.exp(-lambda * age)) / lambda : age;
@@ -484,11 +484,12 @@ if (character) for (const l of lines) {
   else worns.push({ start: l.start, end: l.end });
 }
 const wearLine = (t) => worns.find((l) => t >= l.start && (t < l.end || l.end === seconds)), wearing = (t) => Boolean(wearLine(t));
-// The character floats, rises into place and turns around once to show the item. The guest never shows its back,
+// The character floats, drops into place from above (rising, its head would cross the words) and turns around once
+// to show the item. The guest never shows its back,
 // which asks people to sign up.
 function standing(t) {
   const { start, end } = wearLine(t), u = t - start, s = spins.find((x) => x >= start && x < end) ?? Infinity, turn = t < s || character === "guest" || script.variant?.headless ? 0 : -(1 - ease((t - s) / 1.1)) * Math.PI * 2;
-  const spot = new THREE.Vector3(0.14 * Math.sin(t * 0.7), 0.2 * Math.sin(t * 1.05) - 7 * (1 - pop(u / 0.4)), 0);
+  const spot = new THREE.Vector3(0.14 * Math.sin(t * 0.7), 0.2 * Math.sin(t * 1.05) + 4.5 * (1 - pop(u / 0.4)), 0);
   const lean = new THREE.Euler(0.12 + 0.1 * Math.sin(t * 0.8 + 1), (wornBehind ? 0.5 : Math.PI) + 0.3 * Math.sin(t * 0.95 - 0.7) + turn, 0.12 * Math.sin(t * 0.75), "YXZ");
   return new THREE.Matrix4().compose(spot, new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(1, 1, 1));
 }
@@ -503,8 +504,8 @@ const gestures = {
   } } }),
 };
 const DANCES = ["dance", "dance2", "dance3"], dancing = rig === "R6" || script.variant?.headless ? "dance2" : DANCES[(item.id + (script.lang === "es" ? 1 : 0)) % 3]; // the other two put an arm in front of the face
-// With the blocky body, some gestures put an arm in front of the face: not when the item is the head.
-const hides = script.variant?.headless && rig === "R6";
+// With the blocky body, some gestures put an arm in front of the face and the neck: not when the item is there.
+const hides = rig === "R6" && (script.variant?.headless || /Neck/.test(object.worn ?? ""));
 const acts = [];
 if (character && !main.flat) for (const l of lines.filter((x) => WORN.includes(x.shot))) {
   const list = [script.variant?.acts?.[lines.indexOf(l)] ?? { wear: ["cheer"], ask: hides ? ["shrug"] : ["shrug", "point"], game: ["wave", dancing] }[l.shot]].flat();
@@ -550,15 +551,20 @@ const extraStart = (extra, t) => {
   while (extraOf(lines[i - 1] ?? {}) === extra) i--;
   return lines[i].start;
 };
+// Two objects that people mix up: from the line where that is told, both on screen, the item above and the other below.
+const pairLine = (at) => { const from = script.variant?.fitted?.[lines[at].extra]?.pair; return at >= (from ?? Infinity) ? lines[from] : undefined; };
+function pairPose(t, start) {
+  const small = 0.5 * Math.max(0.01, pop((t - start) / 0.25));
+  return new THREE.Matrix4().compose(new THREE.Vector3(0, 0.3 * unit, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, Math.PI + 0.35 * Math.sin(t), 0)), new THREE.Vector3(small, small, small)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
+}
 function extraPose(extra, at, t) {
   const line = lines[at], since = Math.max(0, t - extraStart(extra, t));
   const shake = script.facts.gift ? 0.12 * Math.sin(t * 34) * clamp((t - line.end + 0.9) / 0.6) : 0, size = extra.size * Math.max(0.01, pop(since / 0.25));
-  // Two objects that people mix up: from the line where that is told, both on screen, facing the viewer.
-  const pair = at >= (script.variant?.fitted?.[line.extra]?.pair ?? Infinity), near = pair ? 0.56 : 1;
+  const pair = pairLine(at), near = pair ? 0.46 : script.variant?.fitted?.[line.extra]?.near ?? 1;
   const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.sways || extra.burns || pair ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
   // One on fire moves from side to side, so that the flames trail behind it.
   const walk = extra.burns ? 0.22 * unit * Math.sin(since * 2.6) : 0;
-  return new THREE.Matrix4().compose(new THREE.Vector3(walk, pair ? -0.27 * unit : 0, 0), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size * near, size * near, size * near)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
+  return new THREE.Matrix4().compose(new THREE.Vector3(walk, pair ? -0.5 * unit : 0, 0), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size * near, size * near, size * near)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
 }
 // Camera per shot. Distances count in item sizes and the item sits a little above the middle.
 const SHOTS = {
@@ -837,6 +843,10 @@ function search(t) {
   c.translate(0, -260 * (1 - ease(u / 0.3)));
   c.fillStyle = "#fff";
   c.fillRect(110, 200, 860, 116);
+  // A gray edge, so that the box is seen on a white sky too.
+  c.strokeStyle = "#8b8f94";
+  c.lineWidth = 4;
+  c.strokeRect(112, 202, 856, 112);
   c.fillStyle = "#191b1d";
   c.font = "600 60px Inter";
   c.textAlign = "left";
@@ -1166,15 +1176,14 @@ function draw(t) {
     const size = (fitted.size * unit * pulse) / 2.5;
     extra.stage.matrix.compose(new THREE.Vector3((fitted.x ?? 0) * unit, (fitted.y ?? 0) * unit, 1.3 * unit), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI + sway, 0)), new THREE.Vector3(size, size, size));
   } else if (showExtra) {
-    const pair = at >= (script.variant?.fitted?.[line.extra]?.pair ?? Infinity);
+    const pair = pairLine(at);
     if (pair) {
-      const small = 0.62 * Math.max(0.01, pop((t - lines[script.variant.fitted[line.extra].pair].start) / 0.25));
       show.visible = true;
-      show.matrix.compose(new THREE.Vector3(0, 0.74 * unit, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, Math.PI + 0.35 * Math.sin(t), 0)), new THREE.Vector3(small, small, small)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
+      show.matrix.copy(pairPose(t, pair.start));
     }
     extra.stage.matrix.copy(extraPose(extra, at, t));
   }
-  for (const e of effects) { e.points.visible = e.owner ? e.owner === extra && !fitted && t > extraStart(extra, t) + 0.1 : t >= landing && !showExtra && !ranking && !line.picture; if (e.points.visible) particles(e, t, e.owner ? extraStart(extra, t) : landing); }
+  for (const e of effects) { e.points.visible = e.owner ? e.owner === extra && !fitted && t > extraStart(extra, t) + 0.1 : t >= landing && (!showExtra || pairLine(at)) && !ranking && !line.picture; if (e.points.visible) particles(e, t, e.owner ? extraStart(extra, t) : landing); }
 
   renderer.render(skyScene, skyCamera);
   // A night sky is lifted: Steven found dark videos hard to see.
