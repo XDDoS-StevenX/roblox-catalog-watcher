@@ -506,7 +506,7 @@ function matching(rows) {
   });
 }
 function stamp(t, front) {
-  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === (x.text.length > 4 || x.text.startsWith("x") || flames) && !events.some((n) => ["name", "price"].includes(n.type) && n.time > x.time && t >= n.time))) {
+  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === (x.text.length > 4 || x.text.startsWith("x") || flames) && !events.some((n) => ["name", "price", "stamp"].includes(n.type) && n.time > x.time && t >= n.time))) {
     const u = t - e.time, s = mix(1.7, 1, ease(u / 0.18)) * (1 + 0.03 * u);
     c.globalAlpha = Math.min(1, u / 0.08) * clamp((e.until - t) / 0.2);
     scaled(W / 2, front ? 330 : 310, s, () => {
