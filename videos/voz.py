@@ -325,7 +325,8 @@ def write_script(data, without=()):
 
 def handwritten(lines, lang):
     """A script written by hand for one item (guiones.json): [shot, text, picture or relative]. In the text, a word like @coin
-    makes that happen on the next word, @name:Two_words also carries what is shown, and ^ marks an English word in Spanish."""
+    makes that happen on the next word, @name:Two_words also carries what is shown, and ^ marks an English word in Spanish.
+    SKOTN.=S,_K,_O,_T,_N. shows the first and says the second."""
     out = []
     for shot, text, *of in lines:
         words, events = [], []
@@ -334,6 +335,7 @@ def handwritten(lines, lang):
                 kind, _, shown = token[1:].partition(":")
                 events.append({"type": kind, "text": shown.replace("_", " ")} if shown else {"type": kind})
                 continue
+            token, _, sounds = token.partition("=")
             word, said = token.removeprefix("^"), EN + token[1:] if token[0] == "^" else token
             if number := re.fullmatch(r"(\d+)([.,?!:]*)", word):
                 n, tail = int(number[1]), number[2]
@@ -343,6 +345,8 @@ def handwritten(lines, lang):
                 said = (spoken_year(n) if year else spoken(n) if lang == "en" else hablado(n, "un" if not tail else "uno")) + tail
             elif word.startswith("Robux"):
                 said = word.replace("Robux", "Roebucks" if lang == "en" else "Róbux")
+            if sounds:
+                said = sounds.replace("_", " ")
             words.append((word, said, events))
             events = []
         assert not events, f"nothing to attach to in: {text}"
