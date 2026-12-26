@@ -216,8 +216,8 @@ def write_script(data, without=()):
             quote = quote[: end + 1]
         first, *rest = quote.split()
         say("quote", [(first, first, [{"type": "dark"}, {"type": "name", "text": "Roblox's description"}]), " ".join(rest)], None, pause=0.3)
-    if dear and seen:
-        pass  # said with its name
+    if dear and seen or note.get("effect"):
+        pass  # said with its name, or in the hook by how it is called there
     elif seen and "clear" in traits:
         say("effect", [on("It's", "shine"), f"see-through, with {around} around it."], [on("Es", "shine"), f"transparente, con {alrededor} alrededor."])
     elif seen:

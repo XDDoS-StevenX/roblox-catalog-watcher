@@ -389,8 +389,8 @@ function particles(e, t, startAt) {
 const lineAt = (t) => Math.max(0, lines.findLastIndex((l) => l.start <= t));
 const [landing] = when("land"), spins = when("spin");
 function pose(t) {
-  // The item turns like on a display and leans toward the viewer.
-  const angle = main.flat ? 0.5 * Math.sin(t * 0.9) : 0.45 * t - 0.5 + lines.reduce((a, l) => a + 0.6 * ease((t - l.start) / 0.7), 0); // a quick turn with every new line
+  // The item swings like on a display, from three quarters to three quarters: its back and its side say little about it.
+  const angle = main.flat ? 0.5 * Math.sin(t * 0.9) : 0.8 * Math.sin(0.75 * t - 0.6 + lines.reduce((a, l) => a + 0.5 * ease((t - l.start) / 0.7), 0)); // a quick turn with every new line
   const lean = new THREE.Euler(0.42 + 0.12 * Math.sin(t * 0.8), Math.PI + angle, 0.12 * Math.sin(t * 0.7), "XYZ");
   const spot = new THREE.Vector3(0.05 * Math.sin(t * 0.7), 0.08 * Math.sin(t * 1.05), 0).multiplyScalar(unit);
   return new THREE.Matrix4().compose(spot, new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
@@ -419,7 +419,9 @@ const SHOTS = {
 const NO_SHOT = { d: 5, y: -0.3 };
 // The character's own camera, in studs: close when there are effects to see, and far enough for tall items.
 const high = main.flat ? 0 : Math.max(0, main.middle.y + main.radius - 2.8);
-const WEAR = ownLight ? { d: 6.8 + 2.4 * high, y: 1.68 + 0.4 * high } : { d: 10.5 + 2 * high, y: 1.1 + 0.4 * high };
+// Something small, like a crown, gets the camera closer, with the head at the same height on screen.
+const tiny = character && !main.flat && !ownLight && main.radius < 1.5;
+const WEAR = tiny ? { d: 8, y: 1.31 } : ownLight ? { d: 6.8 + 2.4 * high, y: 1.68 + 0.4 * high } : { d: 10.5 + 2 * high, y: 1.1 + 0.4 * high };
 
 // ---------- Drawing over the scene ----------
 const page = Object.assign(document.createElement("canvas"), { width: W, height: H });
@@ -846,7 +848,7 @@ function draw(t) {
   const punch = when("coin").reduce((m, s) => m + (t >= s ? 0.035 * Math.exp(-(t - s) * 7) : 0), 0);
   // With the game's search on top, the character steps back and down.
   const aside = worn && line.shot === "game" ? k : 0;
-  const y = worn ? WEAR.y + (0.1 + 0.8 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
+  const y = worn ? WEAR.y + (tiny ? 0.85 : 0.1 + 0.8 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
   // The camera follows the subject, softly, so close shots keep it in frame; what sits on a shoulder pulls it to that side.
   const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x;
   camera.position.set(x, y, d * (1 - 0.012 * u - punch));
