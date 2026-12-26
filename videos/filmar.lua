@@ -13,6 +13,7 @@
 --      effects too), stop, start another recording, hold = false, and go on. The cuts join without a jump.
 -- Each frame of video lasts 8 frames of screen: 4 over black and 4 over white, so the cut knows what is see-through; the squares
 -- on the side write the number of the frame. The camera lies on its side to use the whole screen.
+-- A see-through item needs a dark sky in the video, or it can hardly be seen.
 local RS = game:GetService("ReplicatedStorage")
 local Run = game:GetService("RunService")
 local Players = game:GetService("Players")
@@ -121,10 +122,8 @@ local function film()
 	local gui = Players.LocalPlayer.PlayerGui
 	local wall = Instance.new("Part")
 	wall.Anchored, wall.Size, wall.CFrame, wall.Parent = true, Vector3.new(400, 400, 1), W * CFrame.new(0, 0, -60), workspace
-	local back = Instance.new("SurfaceGui")
-	back.Face, back.LightInfluence, back.SizingMode, back.PixelsPerStud, back.Adornee, back.Parent = Enum.NormalId.Back, 0, Enum.SurfaceGuiSizingMode.PixelsPerStud, 2, wall, gui
-	local color = Instance.new("Frame")
-	color.Size, color.BorderSizePixel, color.Parent = UDim2.fromScale(1, 1), 0, back
+	-- A bright part, not a SurfaceGui: a SurfaceGui is drawn over see-through items (Frostfall Valkyrie) and hides them.
+	wall.Material, wall.CastShadow = Enum.Material.Neon, false
 	local marks = Instance.new("ScreenGui")
 	marks.IgnoreGuiInset, marks.Parent = true, gui
 	local bits = {}
@@ -144,7 +143,7 @@ local function film()
 		if not get("go") then n = 0 end
 		local i = math.min(get("from") + math.floor(n / K), get("n"))
 		local t = i / 30
-		color.BackgroundColor3 = if n % K >= K / 2 then Color3.new(1, 1, 1) else Color3.new(0, 0, 0)
+		wall.Color = if n % K >= K / 2 then Color3.new(0.5, 0.5, 0.5) else Color3.new(0, 0, 0)
 		for b = 0, 11 do bits[b].BackgroundColor3 = if bit32.band(i + (get("off") or 0), 2 ^ b) ~= 0 then Color3.new(1, 1, 1) else Color3.new(0, 0, 0) end
 		if rig then
 			local T, spin = t + get("base"), get("spin")
@@ -162,7 +161,7 @@ local function film()
 	end)
 	clean = function()
 		Run:UnbindFromRenderStep("film")
-		for _, x in { item, wall, back, marks } do x:Destroy() end
+		for _, x in { item, wall, marks } do x:Destroy() end
 		if rig then rig:Destroy() end
 	end
 end
