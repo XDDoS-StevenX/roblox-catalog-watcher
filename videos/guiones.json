@@ -204,7 +204,66 @@
         "game",
         "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
       ]
-    ]
+    ],
+    "en": [
+      [
+        "hook",
+        "This crown @name:Silver_King_of_the_Night was @price:45 45 @coin Robux."
+      ],
+      [
+        "origin",
+        "This one was also @price:45 45 @coin Robux, and it's from the same family.",
+        553970961
+      ],
+      [
+        "origin",
+        "They sold about as many of each: around @stamp:10,000 10 thousand.",
+        553970961
+      ],
+      [
+        "origin",
+        "But today, the green one costs @price:109,500 109 thousand @coin Robux.",
+        553970961
+      ],
+      [
+        "price",
+        "And the silver one? @price:490,000 490 thousand @coin Robux. More than 4 times as much."
+      ],
+      [
+        "item",
+        "Why, if they look almost the same?"
+      ],
+      [
+        "effect",
+        "Because this was one of the first. It's called @name:Silver_King_of_the_Night Silver King of the Night, and it came out in June 2016."
+      ],
+      [
+        "origin",
+        "Its black sister came out with it, the @name:Black_Iron_King Black Iron King. They only made @stamp:200 200, and today the cheapest one costs @price:10,000,000 10 million.",
+        439946249
+      ],
+      [
+        "item",
+        "And here's the thing: no more of these crowns can ever be made. There can only be fewer."
+      ],
+      [
+        "effect",
+        "Every time Roblox deletes an account, @shine its crown goes with it. Forever."
+      ],
+      [
+        "wear",
+        "So every year, this 45 Robux hat gets harder to find."
+      ],
+      [
+        "ask",
+        "Now think about it: it's 2016, and you have 45 Robux. @spin Do you save them, or do you get the crown?"
+      ],
+      [
+        "game",
+        "@search Search for @typing Sale Place to discover new hats and try them on for free."
+      ]
+    ],
+    "source": "Precios, cantidades y fechas: catálogo, wiki de Roblox (Silver King, Green Queen, Black Iron King) y rbxinvest. Las copias solo bajan cuando se borra una cuenta: guía de Rolimons."
   },
   "74891470": {
     "sky": "alien",
@@ -265,7 +324,66 @@
         "game",
         "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
       ]
-    ]
+    ],
+    "en": [
+      [
+        "hook",
+        "Did Roblox @name:Frozen_Horns pick the wrong horns?"
+      ],
+      [
+        "item",
+        "These are the @name:Frozen_Horns_of_the_Frigid_Planes Frozen Horns of the Frigid Planes."
+      ],
+      [
+        "price",
+        "In 2017 they were on sale for 5 days, for @price:5,000 5000 @coin Robux, and then they were gone."
+      ],
+      [
+        "item",
+        "According to the Roblox wiki, players asked for them to go limited, so they could be resold."
+      ],
+      [
+        "origin",
+        "Black Friday came, and Roblox made some Frozen Horns limited. @shine But it was these.",
+        241542617
+      ],
+      [
+        "origin",
+        "They have almost the same name: @name:Frozen_Horns_of_the_Dangerous_One Frozen Horns of the Dangerous One.",
+        241542617
+      ],
+      [
+        "origin",
+        "Many people thought Roblox mixed up the names, and they were pretty mad.",
+        241542617
+      ],
+      [
+        "item",
+        "The ones with blue fire had to wait a whole year, until Black Friday 2018."
+      ],
+      [
+        "origin",
+        "So how did it end? The ones that went first cost less than @price:10,000 10 thousand @coin Robux today.",
+        241542617
+      ],
+      [
+        "price",
+        "And these cost @price:2,500,000 two and a half million @coin Robux."
+      ],
+      [
+        "wear",
+        "Their description says he was banished to put out his fire, but it only made it burn colder."
+      ],
+      [
+        "ask",
+        "So what do you think: @spin did Roblox mix them up, or was it on purpose?"
+      ],
+      [
+        "game",
+        "@search Search for @typing Sale Place to discover new hats and try them on for free."
+      ]
+    ],
+    "source": "Salida y precio: wiki y Roblox+. Los otros cuernos se volvieron limitados el 26 de noviembre de 2017 y estos el 25 de noviembre de 2018: wiki y fechas de Rolimons. La confusión de nombres y el enojo: solo la wiki, por eso se dice."
   },
   "1744060292": {
     "sky": "winter",
@@ -324,6 +442,63 @@
         "game",
         "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
       ]
-    ]
+    ],
+    "en": [
+      [
+        "hook",
+        "For almost 4 years, nobody could buy @name:Poisoned_Horns these horns."
+      ],
+      [
+        "item",
+        "They're the @name:Poisoned_Horns_of_the_Toxic_Wasteland Poisoned Horns of the Toxic Wasteland."
+      ],
+      [
+        "price",
+        "They came out in May 2018. They cost @price:10,000 10000 @coin Robux, and you only had 3 days."
+      ],
+      [
+        "effect",
+        "Look at the tips: they're purple. According to the Roblox wiki, most people expected purple fire. @shine And it came out green."
+      ],
+      [
+        "item",
+        "Because that's how their brothers were: red tips, orange fire.",
+        "asset:215718515"
+      ],
+      [
+        "item",
+        "And blue tips, blue fire.",
+        "asset:74891470"
+      ],
+      [
+        "item",
+        "After those 3 days, that was it. If you didn't buy them, there was no way to get them."
+      ],
+      [
+        "item",
+        "Until one day in May 2022, without telling anyone, @shine Roblox made them limited."
+      ],
+      [
+        "item",
+        "Suddenly, their owners could sell them. And they sold for over @price:250,000 250 thousand @coin Robux."
+      ],
+      [
+        "price",
+        "And today? The cheapest pair costs @price:1,515,000 a million and a half @coin Robux."
+      ],
+      [
+        "wear",
+        "They say these horns poison the heart of anyone who dares to wear them. That's the official description."
+      ],
+      [
+        "ask",
+        "So, which fire are you picking: @spin orange, blue, or green?"
+      ],
+      [
+        "game",
+        "@search Search for @typing Sale Place to discover new hats and try them on for free."
+      ]
+    ],
+    "source": "Salida, precio y 3 días: wiki. Limitados en mayo de 2022, sin anuncio, vendidos entre 250 y 350 mil: artículo de Rolimons del 12 de mayo de 2022 y wiki. Lo del fuego morado: solo la wiki, por eso se dice."
   }
 }
