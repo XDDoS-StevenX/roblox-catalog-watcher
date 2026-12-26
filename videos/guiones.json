@@ -567,7 +567,12 @@
       ],
       [
         "effect",
-        "Y un jugador del foro de Roblox asegura que encontró en la textura una marca invisible que Google añade a las imágenes creadas o editadas con su IA."
+        "Y un jugador del foro de Roblox asegura que encontró"
+      ],
+      [
+        "item",
+        "en la textura una marca invisible que Google añade a las imágenes creadas o editadas con su IA.",
+        "texture:113717396025516"
       ],
       [
         "item",
@@ -615,7 +620,12 @@
       ],
       [
         "effect",
-        "And a player on the Roblox forum claims they found Google's invisible AI watermark in the texture."
+        "And a player on the Roblox forum claims they found"
+      ],
+      [
+        "item",
+        "Google's invisible AI watermark in the texture.",
+        "texture:113717396025516"
       ],
       [
         "item",
@@ -654,28 +664,48 @@
     "es": [
       [
         "hook",
-        "Esta corona está de luto. Y solo existen @stamp:13 13."
+        "En Roblox hay una corona con una historia triste. Y solo existen @stamp:13 13."
       ],
       [
         "item",
-        "Es la @name:Dowager_of_the_Federation ^Dowager ^of ^the ^Federation. ^Dowager es una viuda de la nobleza, y su descripción dice que viste de negro desde que terminó la guerra."
+        "Es la @name:Dowager_of_the_Federation ^Dowager ^of ^the ^Federation. Su descripción cuenta que la guerra terminó, y que desde ese día ella solo viste de negro."
       ],
       [
         "effect",
-        "¿Qué guerra? Las coronas de la ^Federation cuentan su propia historia desde 2012: lores, duques, condesas, y hasta un barón caído en desgracia."
+        "¿Qué guerra? Las coronas de la ^Federation cuentan una historia desde 2012. Hay"
+      ],
+      [
+        "effect",
+        "lores,",
+        "asset:88885069"
+      ],
+      [
+        "effect",
+        "duques,",
+        "asset:128158708"
+      ],
+      [
+        "effect",
+        "condesas,",
+        "asset:188003914"
+      ],
+      [
+        "effect",
+        "y hasta un barón que perdió su honor.",
+        "asset:1180419124"
       ],
       [
         "origin",
-        "La primera de la familia fue la @name:Lord_of_the_Federation ^Lord ^of ^the ^Federation, y solo hicieron @stamp:10 10.",
+        "La primera de todas fue la @name:Lord_of_the_Federation ^Lord ^of ^the ^Federation, y solo hicieron @stamp:10 10.",
         88885069
       ],
       [
         "item",
-        "La viuda salió en Halloween, por @price:2.000.000 2 millones de @coin Robux."
+        "Esta salió en Halloween, por @price:2.000.000 2 millones de @coin Robux."
       ],
       [
         "item",
-        "Y mira esto: ^Rolimons, la página de los traders, hoy solo encuentra @stamp:5_de_13 5 de las 13."
+        "Y mira esto: ^Rolimons, una página para los que intercambian objetos, hoy solo encuentra @stamp:5_de_13 5 de las 13."
       ],
       [
         "item",
@@ -687,7 +717,22 @@
       ],
       [
         "ask",
-        "Te toca inventar el final: @spin ¿de quién crees que es viuda, del ^Lord, del ^Duke o del ^Archduke?"
+        "Pero la descripción no dice por quién está triste. ¿Tú qué crees:"
+      ],
+      [
+        "ask",
+        "@spin por el ^Lord,",
+        "asset:88885069"
+      ],
+      [
+        "ask",
+        "por el ^Duke",
+        "asset:128158708"
+      ],
+      [
+        "ask",
+        "o por el ^Archduke?",
+        "asset:293316452"
       ],
       [
         "game",
@@ -697,28 +742,48 @@
     "en": [
       [
         "hook",
-        "This crown is in mourning. And only @stamp:13 13 exist."
+        "There's a crown in Roblox with a sad story. And only @stamp:13 13 exist."
       ],
       [
         "item",
-        "It's the @name:Dowager_of_the_Federation Dowager of the Federation. A dowager is a noble widow, and the description says she has worn black ever since the war ended."
+        "It's the @name:Dowager_of_the_Federation Dowager of the Federation. Its description says the war is over, and she has worn black ever since."
       ],
       [
         "effect",
-        "What war? The Federation crowns have been telling their own story since 2012: lords, dukes, countesses, even a disgraced baron."
+        "What war? The Federation crowns have been telling a story since 2012. There are"
+      ],
+      [
+        "effect",
+        "lords,",
+        "asset:88885069"
+      ],
+      [
+        "effect",
+        "dukes,",
+        "asset:128158708"
+      ],
+      [
+        "effect",
+        "countesses,",
+        "asset:188003914"
+      ],
+      [
+        "effect",
+        "and even a baron who lost his honor.",
+        "asset:1180419124"
       ],
       [
         "origin",
-        "The first of the family was the @name:Lord_of_the_Federation Lord of the Federation, and they only made @stamp:10 10.",
+        "The first one of all was the @name:Lord_of_the_Federation Lord of the Federation, and they only made @stamp:10 10.",
         88885069
       ],
       [
         "item",
-        "The widow came out on Halloween, for @price:2,000,000 2 million @coin Robux."
+        "This one came out on Halloween, for @price:2,000,000 2 million @coin Robux."
       ],
       [
         "item",
-        "And look at this: Rolimons, the traders' site, can only find @stamp:5_of_13 5 of the 13 today."
+        "And look at this: Rolimons, a site for people who trade items, can only find @stamp:5_of_13 5 of the 13 today."
       ],
       [
         "item",
@@ -726,11 +791,26 @@
       ],
       [
         "effect",
-        "She also gives off black specks and @shine red sparkles, in case she needed more drama."
+        "It also gives off black specks and @shine red sparkles, in case it needed more drama."
       ],
       [
         "ask",
-        "You write the ending: @spin whose widow do you think she is, the Lord's, the Duke's, or the Archduke's?"
+        "But the description doesn't say who she's sad about. What do you think:"
+      ],
+      [
+        "ask",
+        "@spin the Lord,",
+        "asset:88885069"
+      ],
+      [
+        "ask",
+        "the Duke,",
+        "asset:128158708"
+      ],
+      [
+        "ask",
+        "or the Archduke?",
+        "asset:293316452"
       ],
       [
         "game",
@@ -777,7 +857,17 @@
       ],
       [
         "ask",
-        "¿Con cuál te quedas: @spin la ^Void ^Star de 2007, o la ^Null ^Star?"
+        "¿Con cuál te quedas:"
+      ],
+      [
+        "ask",
+        "@spin la ^Void ^Star de 2007,",
+        "asset:1125510"
+      ],
+      [
+        "ask",
+        "o la ^Null ^Star?",
+        "asset:74457178768653"
       ],
       [
         "game",
@@ -820,7 +910,17 @@
       ],
       [
         "ask",
-        "Which one are you keeping: @spin the Void Star from 2007, or the Null Star?"
+        "Which one are you keeping:"
+      ],
+      [
+        "ask",
+        "@spin the Void Star from 2007,",
+        "asset:1125510"
+      ],
+      [
+        "ask",
+        "or the Null Star?",
+        "asset:74457178768653"
       ],
       [
         "game",
@@ -928,7 +1028,12 @@
       ],
       [
         "item",
-        "Se llama @name:Shedletsekkar ^Shedletsekkar=Shed_letsekkar, por Shedletsky=Shedletski, uno de los nombres más conocidos de Roblox."
+        "Se llama @name:Shedletsekkar ^Shedletsekkar=Shed_letsekkar,"
+      ],
+      [
+        "item",
+        "por Shedletsky=Shedletski, uno de los nombres más conocidos de Roblox.",
+        "user:261"
       ],
       [
         "origin",
@@ -945,7 +1050,17 @@
       ],
       [
         "item",
-        "Hoy, por una piden @price:100.000.000 100 millones. Pero la misma página cuenta que un dueño cambió la suya por una ^Emerald ^Valkyrie y un ^Sparkle ^Time ^Fedora verde."
+        "Hoy, por una piden @price:100.000.000 100 millones. Pero la misma página cuenta que un dueño cambió la suya por"
+      ],
+      [
+        "item",
+        "una ^Emerald ^Valkyrie",
+        "asset:2830437685"
+      ],
+      [
+        "item",
+        "y un ^Sparkle ^Time ^Fedora verde.",
+        "asset:100929604"
       ],
       [
         "effect",
@@ -953,7 +1068,12 @@
       ],
       [
         "wear",
-        "¿Y Shedletsky=Shedletski? Según la wiki de Roblox, él no la tiene."
+        "¿Y Shedletsky=Shedletski?",
+        "user:261"
+      ],
+      [
+        "wear",
+        "Según la wiki de Roblox, él no la tiene."
       ],
       [
         "ask",
@@ -971,7 +1091,12 @@
       ],
       [
         "item",
-        "It's called @name:Shedletsekkar Shedletsekkar=Shed_letsekkar, after Shedletsky, one of the best-known names in Roblox."
+        "It's called @name:Shedletsekkar Shedletsekkar=Shed_letsekkar,"
+      ],
+      [
+        "item",
+        "after Shedletsky, one of the best-known names in Roblox.",
+        "user:261"
       ],
       [
         "origin",
@@ -988,7 +1113,17 @@
       ],
       [
         "item",
-        "Today, they're asking @price:100,000,000 100 million for one. But the same site says one owner traded theirs for an Emerald Valkyrie and a Green Sparkle Time Fedora."
+        "Today, they're asking @price:100,000,000 100 million for one. But the same site says one owner traded theirs for"
+      ],
+      [
+        "item",
+        "an Emerald Valkyrie",
+        "asset:2830437685"
+      ],
+      [
+        "item",
+        "and a Green Sparkle Time Fedora.",
+        "asset:100929604"
       ],
       [
         "effect",
@@ -996,7 +1131,12 @@
       ],
       [
         "wear",
-        "And Shedletsky? According to the Roblox wiki, he doesn't have one."
+        "And Shedletsky?",
+        "user:261"
+      ],
+      [
+        "wear",
+        "According to the Roblox wiki, he doesn't have one."
       ],
       [
         "ask",
@@ -1039,7 +1179,12 @@
       ],
       [
         "item",
-        "Y en noviembre, cuando Roblox le puso fuego a la ^Ghostly ^Pumpkin, volvieron a preguntar: ¿y los cuernos para cuándo?"
+        "Y en noviembre, cuando Roblox le puso fuego a la ^Ghostly ^Pumpkin,",
+        "asset:84271337813105"
+      ],
+      [
+        "item",
+        "volvieron a preguntar: ¿y los cuernos para cuándo?"
       ],
       [
         "wear",
@@ -1082,7 +1227,12 @@
       ],
       [
         "item",
-        "And in November, when Roblox gave the Ghostly Pumpkin real fire, they asked again: what about the horns?"
+        "And in November, when Roblox gave the Ghostly Pumpkin real fire,",
+        "asset:84271337813105"
+      ],
+      [
+        "item",
+        "they asked again: what about the horns?"
       ],
       [
         "wear",

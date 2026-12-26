@@ -563,8 +563,8 @@ function priceTag(t) {
     c.restore();
   });
 }
-// Who or what the story talks about: a well-known player's avatar, a game's icon with round corners, or another item's
-// catalog picture, with its effects. Flames reach the edge of that picture, so its edges fade out.
+// Who or what the story talks about: a well-known player's avatar, a game's icon or the item's own flat texture with round
+// corners, or another item's catalog picture, with its effects. Flames reach the edge of that picture, so its edges fade out.
 const portraits = new Map(await Promise.all([...new Set(lines.map((l) => l.picture).filter(Boolean))].map(async (ref) => {
   const picture = await image(`${folder}/${ref.replace(":", "-")}.png`);
   if (!ref.startsWith("asset")) return [ref, picture];
@@ -583,7 +583,7 @@ function portrait(t) {
   if (!line.picture) return;
   let first = at;
   while (lines[first - 1]?.picture === line.picture) first--;
-  const u = t - lines[first].start, icon = line.picture.startsWith("place"), size = icon ? 560 : line.picture.startsWith("user") ? 1180 : 940;
+  const u = t - lines[first].start, icon = /^(place|texture)/.test(line.picture), size = line.picture.startsWith("texture") ? 760 : icon ? 560 : line.picture.startsWith("user") ? 1180 : 940;
   c.save();
   c.translate(W / 2, 830 + 14 * Math.sin(t * 1.6));
   c.rotate(0.035 * Math.sin(t * 1.1));

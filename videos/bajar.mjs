@@ -2,7 +2,7 @@
 // Writes objeto.json (3D parts, glow, effects, where it is worn) and its pictures, and extras.json with the other
 // objects of the story: the gift it came in, or its family. The pictures of the price ranking go in lista-<id>.png.
 import { execFile } from "node:child_process";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { asset, assetId, readMesh, readModel, walk } from "./rbx.mjs";
 import { json } from "./red.mjs";
@@ -99,6 +99,7 @@ await writeFile(`${folder}/objeto.json`, JSON.stringify(object));
 const story = Object.entries(JSON.parse(await readFile(new URL("guiones.json", import.meta.url)))[data.item.id] ?? {}).flatMap(([lang, lines]) => (lang === data.lang ? lines : []));
 for (const ref of new Set(story.map((l) => l[2]).filter((x) => typeof x === "string"))) {
   const [kind, id] = ref.split(":");
+  if (kind === "texture") { await copyFile(`${folder}/${object.texture}`, `${folder}/${kind}-${id}.png`); continue; }
   const { data: found } = await json(`https://thumbnails.roblox.com/v1/${{ user: "users/avatar?userIds=", place: "places/gameicons?placeIds=", asset: "assets?assetIds=" }[kind]}${id}&size=${{ user: "720x720", place: "512x512", asset: "700x700" }[kind]}&format=Png`);
   if (found?.[0]?.state !== "Completed") throw new Error(`no picture for ${ref}`);
   await writeFile(`${folder}/${kind}-${id}.png`, Buffer.from(await fetch(found[0].imageUrl).then((r) => r.arrayBuffer())));
