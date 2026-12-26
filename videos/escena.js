@@ -490,6 +490,21 @@ function backdrop(t) {
 }
 // The key fact (a year, how many exist) lands huge behind the item. A long number goes in front and higher, or the item would hide digits.
 const flames = effects.some((e) => e.picture?.endsWith("fire_main.png")); // tall ones would cover a number behind them
+// Two numbers, one above the other, with the digits they share in yellow: "618.033.988|1,618033988".
+function matching(rows) {
+  const digits = rows[0].replace(/\D/g, "");
+  c.textAlign = "left";
+  rows.forEach((text, row) => {
+    c.font = "800 100px Inter";
+    c.font = `800 ${Math.min(150, 84000 / c.measureText(text).width)}px Inter`;
+    const from = row ? text.indexOf(digits) : 0;
+    let x = -c.measureText(text).width / 2;
+    [...text].forEach((letter, i) => {
+      outlined(letter, x, row ? 85 : -75, i >= from && /\d/.test(letter) ? "#ffe100" : "#fff", 22);
+      x += c.measureText(letter).width;
+    });
+  });
+}
 function stamp(t, front) {
   for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === (x.text.length > 4 || x.text.startsWith("x") || flames) && !events.some((n) => ["name", "price"].includes(n.type) && n.time > x.time && t >= n.time))) {
     const u = t - e.time, s = mix(1.7, 1, ease(u / 0.18)) * (1 + 0.03 * u);
@@ -497,6 +512,8 @@ function stamp(t, front) {
     scaled(W / 2, front ? 330 : 310, s, () => {
       c.textAlign = "center";
       c.textBaseline = "middle";
+      const rows = e.text.split("|");
+      if (rows.length === 2) return matching(rows);
       c.font = "800 100px Inter";
       c.font = `800 ${Math.min(280, 84000 / c.measureText(e.text).width)}px Inter`;
       outlined(e.text, 0, 0, "#fff", 26);

@@ -21,8 +21,12 @@
         "El sombrero es el @name:Dominus_Empyreus ^Dominus ^Empyreus, el primer ^Dominus de todos."
       ],
       [
+        "price",
+        "Salió en 2010, y costaba @price:13.337 13337 @coin Robux."
+      ],
+      [
         "effect",
-        "Salió en 2010. Al principio eran @stamp:26 26, y hoy solo quedan @stamp:23 23 registrados."
+        "Al principio eran @stamp:26 26, y hoy solo quedan @stamp:23 23 registrados."
       ],
       [
         "item",
@@ -42,8 +46,12 @@
       ],
       [
         "item",
-        "Y ^Luke puso el suyo a la venta usando los decimales del @stamp:1,618033988 número áureo.",
+        "Y ^Luke tiene el suyo a la venta por @price:618.033.988 618 millones de @coin Robux.",
         "user:80254"
+      ],
+      [
+        "effect",
+        "¿Por qué ese precio tan raro? Fíjate bien: @stamp:618.033.988|1,618033988 son los primeros decimales del número áureo."
       ],
       [
         "ask",
@@ -74,8 +82,12 @@
         "The hat is the @name:Dominus_Empyreus Dominus Empyreus, the very first Dominus."
       ],
       [
+        "price",
+        "It came out in 2010, and it cost @price:13,337 13337 @coin Robux."
+      ],
+      [
         "effect",
-        "It came out in 2010. There were @stamp:26 26 at first, and today there are only @stamp:23 23 on record."
+        "There were @stamp:26 26 at first, and today there are only @stamp:23 23 on record."
       ],
       [
         "item",
@@ -95,8 +107,12 @@
       ],
       [
         "item",
-        "And Luke has his up for sale using the decimals of the @stamp:1.618033988 golden ratio.",
+        "And Luke has his up for sale for @price:618,033,988 618 million @coin Robux.",
         "user:80254"
+      ],
+      [
+        "effect",
+        "Why such a weird price? Look closely: @stamp:618,033,988|1.618033988 those are the first digits after the decimal point in the golden ratio."
       ],
       [
         "ask",
@@ -107,14 +123,18 @@
         "Waiting for the next Dominus? @search Search for @typing Sale Place so you don't miss new hats, and try them on for free."
       ]
     ],
-    "source": "Copias: catálogo y Rolimons (23). Las 26 del principio y los números 1, 18 y 22 borrados por sus dueños: solo la wiki de Roblox, por eso se dice. Primer Dominus y latín: descripción oficial. Precio de Luke (618.033.988): lista de reventa de Roblox. Sombrero característico de Stickmasterluke: wiki."
+    "source": "Precio original (13.337) y el más barato en reventa (618.033.988, de Luke): catálogo, 26 de diciembre de 2026; comprobar el mismo día. Copias: catálogo y Rolimons (23). Las 26 del principio y los números 1, 18 y 22 borrados por sus dueños: solo la wiki de Roblox, por eso se dice. Primer Dominus y latín: descripción oficial. Precio de Luke (618.033.988): lista de reventa de Roblox. Sombrero característico de Stickmasterluke: wiki."
   },
   "439945661": {
     "sky": "night2009",
     "es": [
       [
         "hook",
-        "¿Por qué @name:Silver_King_of_the_Night esta corona de Roblox tiene sus propios accesorios?"
+        "Esta corona @name:Silver_King_of_the_Night de Roblox costaba @price:45 45 @coin Robux."
+      ],
+      [
+        "price",
+        "Hoy, por la más barata piden @price:490.000 490 mil @coin Robux."
       ],
       [
         "item",
@@ -140,7 +160,7 @@
       ],
       [
         "item",
-        "Pero más de @stamp:265.000 265=doscientas_sesenta_y_cinco mil personas la tienen en favoritos. Son como 26 por cada corona."
+        "Pero más de @stamp:265.000 265=doscientas_sesenta_y_cinco mil personas la tienen en favoritos."
       ],
       [
         "effect",
@@ -171,7 +191,7 @@
       ],
       [
         "ask",
-        "¿Tú cómo la llevarías: @spin sola, con lazo, o con gatitos?"
+        "Ahora imagina que vuelves a 2016 con 45 Robux. @spin ¿Los guardas, o te llevas la corona?"
       ],
       [
         "game",
@@ -181,7 +201,11 @@
     "en": [
       [
         "hook",
-        "Why does @name:Silver_King_of_the_Night this Roblox crown have its own accessories?"
+        "This Roblox crown @name:Silver_King_of_the_Night used to cost @price:45 45 @coin Robux."
+      ],
+      [
+        "price",
+        "Today, the cheapest one is going for @price:490,000 490 thousand @coin Robux."
       ],
       [
         "item",
@@ -207,11 +231,11 @@
       ],
       [
         "item",
-        "But over @stamp:265,000 265 thousand people have it in their favorites. That's like 26 for every crown."
+        "And over @stamp:265,000 265 thousand people have it in their favorites."
       ],
       [
         "effect",
-        "And out of those 10 thousand, the traders' website, Rolimons, can only find about @stamp:3,900 3900."
+        "But according to Rolimons, only about @stamp:3,900 3900 of those 10 thousand are still around."
       ],
       [
         "item",
@@ -238,14 +262,14 @@
       ],
       [
         "ask",
-        "How would you wear it: @spin plain, with a bow, or with cats?"
+        "Now imagine you're back in 2016 with 45 Robux. @spin Do you save them, or grab the crown?"
       ],
       [
         "game",
         "If you're into crowns, @search search for @typing Sale Place. You can see the new hats there and try them on for free."
       ]
     ],
-    "source": "Fecha y 200 copias: wiki de Roblox, Rolimons y catálogo. Copias y favoritos (10.028 y 265.566): catálogo, 26 de diciembre de 2026. SKOTN: sigla en Rolimons y en decenas de objetos del catálogo. 3.909 disponibles: Rolimons (junta cuentas borradas e inventarios privados). Accesorios hechos para la corona: catálogo (17510488615, 98018939517618, 17477672470). Lo de los eboys no tiene fuente: por eso es una pregunta."
+    "source": "Precio original (45) y el más barato en reventa (490.000): catálogo, 26 de diciembre de 2026; comprobar el mismo día. Fecha y 200 copias: wiki de Roblox, Rolimons y catálogo. Copias y favoritos (10.028 y 265.566): catálogo, 26 de diciembre de 2026. SKOTN: sigla en Rolimons y en decenas de objetos del catálogo. 3.909 disponibles: Rolimons (junta cuentas borradas e inventarios privados). Accesorios hechos para la corona: catálogo (17510488615, 98018939517618, 17477672470). Lo de los eboys no tiene fuente: por eso es una pregunta."
   },
   "74891470": {
     "sky": "alien",
