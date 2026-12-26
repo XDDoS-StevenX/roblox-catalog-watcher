@@ -22,7 +22,7 @@ permissions:
 jobs:
   voces:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: videos
@@ -50,6 +50,16 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           npm install --no-audit --no-fund --ignore-scripts
           pip install -q -r requirements.txt
+          # Whisper escucha cada voz y la compara con el guion.
+          mkdir -p modelo && cd modelo
+          W=sherpa-onnx-whisper-small
+          [ -f small-tokens.txt ] || curl -fsSL --retry 3 "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$W.tar.bz2" | tar xj --strip-components=1 "$W/small-encoder.int8.onnx" "$W/small-decoder.int8.onnx" "$W/small-tokens.txt"
+          sha256sum -c <<'SUMAS'
+          4cbe7b22fa9026b843b60a68640c747de05bafb1a11b57edc0e66c232d9f33a9  small-encoder.int8.onnx
+          acad50b5c782696e91b55914cc5ab4f756f1532f76e22aa6fc615f39fb69a8ee  small-decoder.int8.onnx
+          b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126  small-tokens.txt
+          SUMAS
+          cd ..
           mkdir -p trabajo/en trabajo/es
           node historia.mjs "$ID" "$TIPO" trabajo/datos.json
           for l in $IDIOMAS; do

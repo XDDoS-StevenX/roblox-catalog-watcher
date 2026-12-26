@@ -398,13 +398,13 @@ function standing(t) {
 }
 // Camera per shot. Distances count in item sizes and the item sits a little above the middle.
 const SHOTS = {
-  hook: { d: 6, y: -0.35 }, item: { d: 5.3, y: -0.28 }, quote: { d: 4.8, y: -0.25 }, origin: { d: 5.8, y: -0.3 }, reveal: { d: 5.6, y: -0.28 },
+  hook: { d: 5.2, y: -0.32 }, item: { d: 5.3, y: -0.28 }, quote: { d: 4.8, y: -0.25 }, origin: { d: 5, y: -0.28 }, reveal: { d: 5.6, y: -0.28 },
   wear: { d: 5.2, y: -0.2 }, price: { d: 6, y: -0.12 }, change: { d: 5.6, y: -0.1 }, effect: { d: 5.2, y: -0.2 }, ask: { d: 5.4, y: -0.28 }, rank: { d: 5.6, y: -0.28 }, game: { d: main.flat ? 9.5 : 8, y: 0.65 },
 };
 const NO_SHOT = { d: 5, y: -0.3 };
 // The character's own camera, in studs: close when there are effects to see, and far enough for tall items.
 const high = main.flat ? 0 : Math.max(0, main.middle.y + main.radius - 2.8);
-const WEAR = ownLight ? { d: 7.6 + 2.4 * high, y: 1.7 + 0.4 * high } : { d: 10.5 + 2 * high, y: 1.1 + 0.4 * high };
+const WEAR = ownLight ? { d: 6.8 + 2.4 * high, y: 1.68 + 0.4 * high } : { d: 10.5 + 2 * high, y: 1.1 + 0.4 * high };
 
 // ---------- Drawing over the scene ----------
 const page = Object.assign(document.createElement("canvas"), { width: W, height: H });
@@ -481,6 +481,7 @@ function stamp(t, front) {
 function priceTag(t) {
   // Signs burst out of the tag every time Robux are named.
   for (const start of when("coin")) {
+    if (lines[lineAt(start)].shot === "rank") continue; // they would cover the names in the list
     const u = t - start;
     if (u < 0 || u > 1.5) continue;
     for (let i = 0; i < 18; i++) {
@@ -521,7 +522,7 @@ function priceTag(t) {
 }
 function label(t) {
   const e = events.find((x) => x.type === "name" && t >= x.time && t < x.until);
-  if (!e || events.some((x) => x.type === "stamp" && x.time > e.time && t >= x.time)) return;
+  if (!e || events.some((x) => ["stamp", "price"].includes(x.type) && x.time > e.time && t >= x.time)) return;
   scaled(W / 2, 330, pop((t - e.time) / 0.22), () => {
     c.textAlign = "center";
     c.textBaseline = "middle";
@@ -530,14 +531,15 @@ function label(t) {
     outlined(e.text, 0, 0, "#fff", 18);
   });
 }
-// The family by price: five rows around the item, from the cheapest up, and its place lights up when the voice says it.
-const order = script.facts.family?.ranking ?? [], place = order.findIndex((x) => x.id === item.id);
+// The family by price: three rows around the item, from the cheapest up, and its place lights up when the voice says it.
+// The item goes before others at its price, and every row has its own number.
+const order = [...(script.facts.family?.ranking ?? [])].sort((a, b) => a.now - b.now || (b.id === item.id) - (a.id === item.id)), place = order.findIndex((x) => x.id === item.id);
 const rowPictures = new Map(await Promise.all((lines.some((l) => l.shot === "rank") ? order : []).map(async (x) => [x.id, await image(`${folder}/lista-${x.id}.png`)])));
 function ladder(t) {
   const e = events.find((x) => x.type === "rank" && t >= x.time && t < x.until);
   if (!e) return;
-  const [said] = when("place"), [near = Infinity] = when("near"), number = new Intl.NumberFormat(script.lang === "es" ? "de-DE" : "en-US");
-  const count = Math.min(3, order.length), from = Math.max(0, Math.min(place - 1, order.length - count)), top = 300, tall = both ? 280 : 320;
+  const [said] = when("place"), [tied = Infinity] = when("tie"), [near = Infinity] = when("near"), number = new Intl.NumberFormat(script.lang === "es" ? "de-DE" : "en-US");
+  const count = Math.min(3, order.length), from = Math.max(0, Math.min(place - (order[place + 1]?.now === order[place].now ? 0 : 1), order.length - count)), top = 300, tall = both ? 280 : 320;
   c.textBaseline = "middle";
   // It travels up the list, from the cheaper ones to the item's own rows.
   const travel = from * ease((t - e.time) / Math.max(0.6, said - e.time));
@@ -548,20 +550,27 @@ function ladder(t) {
   order.forEach((x, i) => {
     const y = top + (i - travel + 0.5) * tall;
     if (y < top - tall || y > top + (count + 1) * tall) return;
-    const own = i === place && t >= said, beside = Math.abs(i - place) === 1 && t >= near;
+    const own = i === place && t >= said, next = order.findIndex((o) => o.now > order[place].now), beside = t >= near ? i === next : t >= tied && x.now === order[place].now;
     const s = own ? 1 + 0.04 * pop((t - said) / 0.25) : 1;
     c.save();
-    c.globalAlpha = clamp((t - e.time) / 0.25) * (t >= near && !own && !beside ? 0.35 : 1);
+    c.globalAlpha = clamp((t - e.time) / 0.25) * (t >= Math.min(tied, near) && !own && !beside ? 0.35 : 1);
     c.translate(W / 2, y);
     c.scale(s, s);
-    c.fillStyle = own ? "rgba(245,170,0,0.88)" : "rgba(24,52,140,0.68)";
+    c.fillStyle = "rgba(24,52,140,0.68)";
     c.beginPath();
     c.roundRect(-490, -tall / 2 + 10, 980, tall - 20, 30);
     c.fill();
+    // A gold frame, not a gold row: see-through items would take its color.
+    if (own) { c.strokeStyle = "#ffb800"; c.lineWidth = 16; c.stroke(); }
     c.textAlign = "center";
     c.font = "800 92px Inter";
-    outlined(String(1 + order.filter((o) => o.now < x.now).length), -420, 0, "#fff", 16);
+    outlined(String(i + 1), -420, 0, "#fff", 16);
     const size = tall - 50;
+    // A dark tile, so pale and see-through items stand out.
+    c.fillStyle = "rgba(6,14,52,0.72)";
+    c.beginPath();
+    c.roundRect(-365, -size / 2, size, size, 24);
+    c.fill();
     c.drawImage(rowPictures.get(x.id), -365, -size / 2, size, size);
     c.textAlign = "left";
     c.font = "800 66px Inter";
@@ -598,7 +607,7 @@ function search(t) {
 }
 
 // Captions: up to three words at a time, never across a sentence.
-const chunks = [], both = script.subtitles === "both", CAPTION = { y: both ? 1240 : 1400, wide: 800 };
+const chunks = [], both = script.subtitles === "both", CAPTION = { y: both ? 1240 : 1400, worn: both ? 1240 : 1490, wide: 800 };
 for (const line of lines) {
   let now = [];
   for (const w of line.words) {
@@ -633,7 +642,7 @@ function captions(t) {
   c.font = `800 ${size}px Inter`;
   const gap = size * 0.28, widths = words.map((w) => c.measureText(w.text).width + (w.money ? icon + 22 : 0));
   const total = widths.reduce((a, b) => a + b, 0) + gap * (words.length - 1), fit = Math.min(1, CAPTION.wide / total);
-  scaled(W / 2, CAPTION.y, (0.8 + 0.2 * pop((t - chunks[i][0].start + 0.08) / 0.16)) * fit, () => {
+  scaled(W / 2, wearing(t) ? CAPTION.worn : CAPTION.y, (0.8 + 0.2 * pop((t - chunks[i][0].start + 0.08) / 0.16)) * fit, () => {
     c.textAlign = "left";
     c.textBaseline = "middle";
     let x = -total / 2;
@@ -733,7 +742,9 @@ if (rowPictures.size && !main.flat) {
   renderer.render(scene, camera);
   const half = Math.min(W / 2, Math.max(...itemPoints.map((p) => { const q = p.clone().applyMatrix4(turned); return (LENS * Math.max(Math.abs(q.x), Math.abs(q.y))) / (far - q.z); })) * 1.05);
   const own = Object.assign(document.createElement("canvas"), { width: 420, height: 420 });
-  own.getContext("2d").drawImage(renderer.domElement, W / 2 - half, H / 2 - half, half * 2, half * 2, 0, 0, 420, 420);
+  const small = own.getContext("2d");
+  if (object.look?.clear) small.filter = "brightness(1.7)"; // a see-through item takes the color of the dark tile
+  small.drawImage(renderer.domElement, W / 2 - half, H / 2 - half, half * 2, half * 2, 0, 0, 420, 420);
   rowPictures.set(item.id, own);
 }
 
@@ -811,7 +822,7 @@ function draw(t) {
   const punch = when("coin").reduce((m, s) => m + (t >= s ? 0.035 * Math.exp(-(t - s) * 7) : 0), 0);
   // With the game's search on top, the character steps back and down.
   const aside = worn && line.shot === "game" ? k : 0;
-  const y = worn ? WEAR.y + (0.35 + 0.8 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
+  const y = worn ? WEAR.y + (0.1 + 0.8 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
   // The camera follows the subject, softly, so close shots keep it in frame; what sits on a shoulder pulls it to that side.
   const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x;
   camera.position.set(x, y, d * (1 - 0.012 * u - punch));

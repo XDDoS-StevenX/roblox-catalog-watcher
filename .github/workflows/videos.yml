@@ -78,7 +78,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: videos/modelo
-          key: kokoro-v1.0-timings-1
+          key: kokoro-v1.0-whisper-small-1
 
       - name: Instalar
         if: steps.elegir.outputs.hay == 'true'
@@ -91,9 +91,15 @@ jobs:
           for f in kokoro-v1.0.onnx voices-v1.0.bin; do
             [ -f "$f" ] || curl -fsSL --retry 3 -o "$f" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/$f"
           done
+          # Whisper escucha cada voz y la compara con el guion.
+          W=sherpa-onnx-whisper-small
+          [ -f small-tokens.txt ] || curl -fsSL --retry 3 "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/$W.tar.bz2" | tar xj --strip-components=1 "$W/small-encoder.int8.onnx" "$W/small-decoder.int8.onnx" "$W/small-tokens.txt"
           sha256sum -c <<'SUMAS'
           beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a  kokoro-v1.0.onnx
           bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin
+          4cbe7b22fa9026b843b60a68640c747de05bafb1a11b57edc0e66c232d9f33a9  small-encoder.int8.onnx
+          acad50b5c782696e91b55914cc5ab4f756f1532f76e22aa6fc615f39fb69a8ee  small-decoder.int8.onnx
+          b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126  small-tokens.txt
           SUMAS
 
       - name: Hacer el video
