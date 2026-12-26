@@ -149,60 +149,9 @@
     "sky": "night2009",
     "es": [
       [
-        "hook",
-        "Esta corona @name:Silver_King_of_the_Night costaba @price:45 45 @coin Robux."
-      ],
-      [
-        "origin",
-        "Esta otra también costaba @price:45 45 @coin Robux, y es de la misma familia.",
-        553970961
-      ],
-      [
-        "origin",
-        "De cada una se vendieron más o menos las mismas: unas @stamp:10.000 10 mil.",
-        553970961
-      ],
-      [
         "origin",
         "Pero hoy, la verde cuesta más de @price:100.000 100 mil @coin Robux.",
         553970961
-      ],
-      [
-        "price",
-        "¿Y la plateada? @price:490.000 490 mil @coin Robux. Más de 4 veces más."
-      ],
-      [
-        "item",
-        "¿Por qué, si son casi iguales?"
-      ],
-      [
-        "effect",
-        "Porque esta fue de las primeras. Se llama @name:Silver_King_of_the_Night ^Silver ^King ^of ^the ^Night, y salió en junio de 2016."
-      ],
-      [
-        "origin",
-        "Con ella salió su hermana negra, la @name:Black_Iron_King ^Black ^Iron ^King. Solo hicieron @stamp:200 200, y hoy la más barata cuesta @price:10.000.000 10 millones.",
-        439946249
-      ],
-      [
-        "item",
-        "Y ojo con esto: de esta corona ya no pueden salir más. Solo pueden quedar menos."
-      ],
-      [
-        "effect",
-        "Cada vez que Roblox borra una cuenta, @shine su corona se va con ella. Para siempre."
-      ],
-      [
-        "wear",
-        "Así que cada año que pasa, este sombrero de 45 Robux es más difícil de encontrar."
-      ],
-      [
-        "ask",
-        "Ahora piénsalo: estás en 2016 y tienes 45 Robux. @spin ¿Los guardas, o te llevas la corona?"
-      ],
-      [
-        "game",
-        "@search Busca @typing ^Sale ^Place para enterarte de los sombreros nuevos y probártelos gratis."
       ]
     ],
     "en": [
