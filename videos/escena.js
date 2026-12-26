@@ -404,7 +404,7 @@ const SHOTS = {
 const NO_SHOT = { d: 5, y: -0.3 };
 // The character's own camera, in studs: close when there are effects to see, and far enough for tall items.
 const high = main.flat ? 0 : Math.max(0, main.middle.y + main.radius - 2.8);
-const WEAR = ownLight ? { d: 6.8 + 2.4 * high, y: 1.85 + 0.4 * high } : { d: 10.5 + 2 * high, y: 1.1 + 0.4 * high };
+const WEAR = ownLight ? { d: 6.8 + 2.4 * high, y: 1.68 + 0.4 * high } : { d: 10.5 + 2 * high, y: 1.1 + 0.4 * high };
 
 // ---------- Drawing over the scene ----------
 const page = Object.assign(document.createElement("canvas"), { width: W, height: H });
@@ -521,7 +521,7 @@ function priceTag(t) {
 }
 function label(t) {
   const e = events.find((x) => x.type === "name" && t >= x.time && t < x.until);
-  if (!e || events.some((x) => x.type === "stamp" && x.time > e.time && t >= x.time)) return;
+  if (!e || events.some((x) => ["stamp", "price"].includes(x.type) && x.time > e.time && t >= x.time)) return;
   scaled(W / 2, 330, pop((t - e.time) / 0.22), () => {
     c.textAlign = "center";
     c.textBaseline = "middle";
@@ -565,6 +565,11 @@ function ladder(t) {
     c.font = "800 92px Inter";
     outlined(String(i + 1), -420, 0, "#fff", 16);
     const size = tall - 50;
+    // A dark tile, so pale and see-through items stand out.
+    c.fillStyle = "rgba(6,14,52,0.72)";
+    c.beginPath();
+    c.roundRect(-365, -size / 2, size, size, 24);
+    c.fill();
     c.drawImage(rowPictures.get(x.id), -365, -size / 2, size, size);
     c.textAlign = "left";
     c.font = "800 66px Inter";
@@ -814,7 +819,7 @@ function draw(t) {
   const punch = when("coin").reduce((m, s) => m + (t >= s ? 0.035 * Math.exp(-(t - s) * 7) : 0), 0);
   // With the game's search on top, the character steps back and down.
   const aside = worn && line.shot === "game" ? k : 0;
-  const y = worn ? WEAR.y + (0.35 + 0.8 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
+  const y = worn ? WEAR.y + (0.1 + 0.8 * high) * aside : mix(before.y, shot.y, k), d = worn ? WEAR.d + 3.4 * aside : mix(before.d, shot.d, k);
   // The camera follows the subject, softly, so close shots keep it in frame; what sits on a shoulder pulls it to that side.
   const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x;
   camera.position.set(x, y, d * (1 - 0.012 * u - punch));
