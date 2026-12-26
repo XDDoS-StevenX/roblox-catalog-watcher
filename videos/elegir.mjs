@@ -4,6 +4,8 @@ import { thumbnailItemFlags } from "../thumbnail-updater.js";
 const HORA = 60 * 60 * 1000;
 export const ESPERA_ENTRE_VIDEOS = 20 * HORA; // como mucho uno al día
 const ENTRE_INTENTOS = 50 * 60 * 1000; // si uno falla, se le da tiempo a lo que esté caído
+// Ya publicados a mano: el estado de los videos no los conoce.
+const A_MANO = new Set(["113717396025516"]); // Frostfall Valkyrie, 25 dic 2026
 const NOVEDAD = 48 * HORA;
 const REPOSO = 20 * 60 * 1000; // el catálogo cambia mucho en los primeros minutos
 const INTENTOS = 3;
@@ -25,7 +27,7 @@ export function candidatos(state, videos, ahora = Date.now()) {
       if (lanasLife || eventPrize) return false;
       if (!(it.forSale === true || it.forSale === "inferred") && !it.isLimited) return false;
       if (!(it.isLimited || Number(it.price) >= PRECIO_MINIMO)) return false;
-      return !videos.hechos?.[id] && (videos.intentos?.[id] ?? 0) < INTENTOS;
+      return !videos.hechos?.[id] && !A_MANO.has(id) && (videos.intentos?.[id] ?? 0) < INTENTOS;
     })
     .map(([id, it]) => ({ id, ...it }))
     // Primero los Limited, después los clásicos que vuelven, después el precio.

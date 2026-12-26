@@ -1,7 +1,9 @@
 // Prepares one item for the video: node bajar.mjs datos.json carpeta
-// Writes objeto.json (3D parts, glow, effects, where it is worn) and its pictures, and extra.json for the second
-// object of the story: the gift it came in, or the first item of its family.
+// Writes objeto.json (3D parts, glow, effects, where it is worn) and its pictures, and extras.json with the other
+// objects of the story: the gift it came in, or its family. The pictures of the price ranking go in lista-<id>.png.
+import { execFile } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { promisify } from "node:util";
 import { asset, assetId, readMesh, readModel, walk } from "./rbx.mjs";
 import { json } from "./red.mjs";
 
@@ -16,6 +18,15 @@ const BODY = {
   WaistFrontAttachment: [0, -1, -0.5], WaistCenterAttachment: [0, -1, 0], WaistBackAttachment: [0, -1, 0.5], LeftShoulderAttachment: [-1.5, 1, 0], RightShoulderAttachment: [1.5, 1, 0],
 };
 const EFFECTS = ["ParticleEmitter", "Fire", "Sparkles"];
+// What the narrator may say about the effects: only what the model names clearly. An emitter called "Emitter1" stays unsaid.
+const TRAITS = { snow: /snow/i, fire: /fire|flame|ember/i, smoke: /smoke/i, mist: /mist|fog|cold/i, sparkles: /spark|glitter|twinkle/i, bubbles: /bubble/i, lightning: /lightning|electric/i, stars: /^stars?\b/i, petals: /petal/i, leaves: /lea(f|ves)/i, hearts: /heart/i };
+const traits = (effects, look) => [...(look?.clear ? ["clear"] : []), ... Object.keys(TRAITS).filter((k) => effects.some((e) => (e.type === "ParticleEmitter" ? TRAITS[k].test(e.Name) : k === e.type.toLowerCase()))), ...(look?.glow ? ["glow"] : [])];
+
+// See-through, not just cut out: much of the picture has a middle alpha.
+async function halfClear(picture) {
+  const { stdout } = await promisify(execFile)("ffmpeg", ["-v", "error", "-i", picture, "-vf", "format=rgba,alphaextract,scale=64:64:flags=neighbor", "-f", "rawvideo", "-pix_fmt", "gray", "-"], { encoding: "buffer" });
+  return stdout.filter((a) => a > 25 && a < 230).length > stdout.length / 5;
+}
 
 async function save(id, name) {
   await writeFile(`${folder}/${name}.png`, await asset(id));
@@ -35,8 +46,12 @@ async function build(id, prefix, modern) {
   const glow = surface?.props.EmissiveStrength > 0 ? await map("EmissiveMask") : null;
   const look = surface && {
     glow, glowStrength: surface.props.EmissiveStrength, glowTint: surface.props.EmissiveTint,
-    normal: await map("NormalMap"), metal: await map("MetalnessMap"), rough: await map("RoughnessMap"), cut: surface.props.AlphaMode === 1,
+    normal: await map("NormalMap"), metal: await map("MetalnessMap"), rough: await map("RoughnessMap"),
+    // 0: the picture over the part's color, 1: its alpha is transparency, 2: its alpha says how much to tint, 3: opaque.
+    alpha: surface.props.AlphaMode ?? 0, color: surface.props.Color ?? [1, 1, 1], part: handle.props.Color3uint8 ?? handle.props.Color ?? [1, 1, 1],
   };
+  const picture = await save(texture, `${prefix}textura`);
+  if (look) look.clear = look.alpha === 1 && (await halfClear(`${folder}/${picture}`));
   const size = handle.props.size ?? handle.props.Size ?? [1, 1, 1];
   let scale = special?.props.Scale ?? [1, 1, 1];
   if (!special) {
@@ -56,22 +71,38 @@ async function build(id, prefix, modern) {
       console.log(`effect left out: ${e.message}`);
     }
   }
-  return { mesh, look, texture: await save(texture, `${prefix}textura`), scale, offset: special?.props.Offset ?? [0, 0, 0], tint: special?.props.VertexColor ?? [1, 1, 1], worn: spot.props.Name, body: BODY[spot.props.Name], attach: spot.props.CFrame, effects };
+  // Where Roblox puts the camera for the catalog picture, measured from the item. Old items don't say.
+  const seen = all.find(({ node }) => node.props.Name === "ThumbnailCameraValue")?.node.props.Value ?? null;
+  return { seen, mesh, look, texture: picture, scale, offset: special?.props.Offset ?? [0, 0, 0], tint: special?.props.VertexColor ?? [1, 1, 1], worn: spot.props.Name, body: BODY[spot.props.Name], attach: spot.props.CFrame, effects, traits: traits(effects, look) };
+}
+
+// The catalog picture: escena.js compares the 3D item with it, and shows it instead when they don't look alike.
+async function official(id, prefix) {
+  const { data: found } = await json(`https://thumbnails.roblox.com/v1/assets?assetIds=${id}&size=700x700&format=Png`);
+  if (found?.[0]?.state !== "Completed") throw new Error(`no catalog picture for ${id} yet`);
+  await writeFile(`${folder}/${prefix}oficial.png`, Buffer.from(await fetch(found[0].imageUrl).then((r) => r.arrayBuffer())));
+  return `${prefix}oficial.png`;
 }
 
 async function prepare(id, prefix) {
+  const picture = await official(id, prefix);
   // Current version first: the classic one has no glow. Then the classic one.
   for (const modern of [true, false]) {
-    try { return await build(id, prefix, modern); } catch (e) { console.log(`${id}, ${modern ? "current" : "classic"} version: ${e.message}`); }
+    try { return { ...(await build(id, prefix, modern)), official: picture }; } catch (e) { console.log(`${id}, ${modern ? "current" : "classic"} version: ${e.message}`); }
   }
   // Some creators' models are private: use the official catalog picture, which is always public.
-  const { data: found } = await json(`https://thumbnails.roblox.com/v1/assets?assetIds=${id}&size=700x700&format=Png`);
-  if (found?.[0]?.state !== "Completed") throw new Error(`no catalog picture for ${id} yet`);
-  await writeFile(`${folder}/${prefix}textura.png`, Buffer.from(await fetch(found[0].imageUrl).then((r) => r.arrayBuffer())));
-  return { flat: true, texture: `${prefix}textura.png`, effects: [] };
+  return { flat: true, texture: picture, effects: [] };
 }
 const object = await prepare(data.item.id, "");
 await writeFile(`${folder}/objeto.json`, JSON.stringify(object));
-const extra = data.facts?.gift?.id ?? data.facts?.family?.id;
-if (extra) await writeFile(`${folder}/extra.json`, JSON.stringify(await prepare(extra, "extra-")));
-console.log(data.item.name, object.flat ? "picture" : `${object.mesh.position.length / 9} triangles, worn at ${object.worn}`, `| effects: ${object.effects.map((e) => e.type).join(", ") || "none"} | glow: ${Boolean(object.look?.glow)} | extra: ${extra ?? "none"}`);
+const { gift, family } = data.facts ?? {}, extras = {};
+for (const x of gift?.id ? [gift] : family ? [family, family.top, family.rare].filter(Boolean) : []) extras[x.id] = await prepare(x.id, `extra-${x.id}-`);
+await writeFile(`${folder}/extras.json`, JSON.stringify(extras));
+if (family?.ranking) {
+  const { data: pictures } = await json(`https://thumbnails.roblox.com/v1/assets?assetIds=${family.ranking.map((x) => x.id).join(",")}&size=420x420&format=Png`);
+  for (const p of pictures) {
+    if (p.state !== "Completed") throw new Error(`no catalog picture for ${p.targetId} yet`);
+    await writeFile(`${folder}/lista-${p.targetId}.png`, Buffer.from(await fetch(p.imageUrl).then((r) => r.arrayBuffer())));
+  }
+}
+console.log(data.item.name, object.flat ? "picture" : `${object.mesh.position.length / 9} triangles, worn at ${object.worn}`, `| effects: ${object.effects.map((e) => e.type).join(", ") || "none"} | glow: ${Boolean(object.look?.glow)} | extras: ${Object.keys(extras).join(", ") || "none"}`);

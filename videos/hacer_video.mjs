@@ -28,21 +28,35 @@ const server = createServer((req, res) => {
 }).listen(0, "127.0.0.1");
 await new Promise((r) => server.once("listening", r));
 
-async function open() {
+async function open(extra = "") {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   page.on("pageerror", (e) => { console.error(e); process.exit(1); });
-  await page.goto(`http://127.0.0.1:${server.address().port}/escena.html?folder=${encodeURIComponent(folder)}&sky=${chosenSky}`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/escena.html?folder=${encodeURIComponent(folder)}&sky=${chosenSky}${extra}`);
   await page.waitForFunction(() => window.ready, null, { timeout: 60000 });
   return { browser, page };
+}
+// Every 3D item is compared with its official catalog picture first. One that looks different is shown with that picture
+// instead: a video never shows a hat with colors it does not have. The comparison stays in comparacion-<id>.jpg.
+const DIFFERENT = 18;
+async function check() {
+  const { browser, page } = await open("&compare=1"), wrong = [];
+  for (const [id, { sheet, ...x }] of Object.entries(await page.evaluate(() => window.likeness))) {
+    await writeFile(join(here, folder, `comparacion-${id}.jpg`), Buffer.from(sheet, "base64"));
+    console.log(`${id} against its official picture: ${x.difference} (limit ${DIFFERENT}), fit ${x.fit}, size ${x.size}, ours ${x.ours}, official ${x.official}`);
+    if (!(x.difference <= DIFFERENT)) { wrong.push(id); console.log(`::warning::${id}: the 3D model does not look like its official picture. The picture is used.`); }
+  }
+  await browser.close();
+  return wrong.length ? `&pictures=${wrong}` : "";
 }
 const run = (args) => new Promise((ok, no) => spawn("ffmpeg", ["-v", "error", "-y", ...args], { stdio: "inherit" }).on("exit", (c) => (c ? no(new Error("ffmpeg failed")) : ok())));
 
 const frames = await mkdtemp(join(tmpdir(), "video-"));
 const shoot = async (page, t, i) => writeFile(join(frames, `${String(i).padStart(5, "0")}.jpg`), Buffer.from(await page.evaluate((x) => window.frame(x), t), "base64"));
 try {
+  const pictures = await check();
   if (list) {
-    const { browser, page } = await open();
+    const { browser, page } = await open(pictures);
     console.log(await page.evaluate(() => window.info));
     const times = list.split(",").map(Number);
     for (const [i, t] of times.entries()) await shoot(page, t, i);
@@ -51,7 +65,7 @@ try {
   } else {
     let next = 0;
     await Promise.all(Array.from({ length: WORKERS }, async () => {
-      const { browser, page } = await open();
+      const { browser, page } = await open(pictures);
       const info = await page.evaluate(() => window.info), total = Math.round(info.seconds * FPS);
       await writeFile(join(here, folder, "info.json"), JSON.stringify(info));
       while (next < total) { const i = next++; await shoot(page, i / FPS, i); }
