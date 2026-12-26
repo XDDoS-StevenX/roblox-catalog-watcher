@@ -1,0 +1,45 @@
+{
+  "21070012": {
+    "name": "Dominus Empyreus",
+    "this": [
+      "this Dominus",
+      "este Dominus"
+    ],
+    "story": [
+      "It was the first Dominus of them all.",
+      "Fue el primer Dominus de todos."
+    ],
+    "source": "Descripción oficial: \"Our original hat in the Dominus series.\""
+  },
+  "74891470": {
+    "name": "Frozen Horns of the Frigid Planes",
+    "released": "2017-02-19",
+    "this": [
+      "these horns with blue flames",
+      "estos cuernos de fuego azul"
+    ],
+    "pair": true,
+    "effect": true,
+    "source": "Salida: wiki de Roblox y aviso de Roblox+ (x.com/RPlusNotifier/status/833439177752662016), los dos del 19 de febrero de 2017. El catálogo dice 2012, que es cuando se creó."
+  },
+  "439945661": {
+    "name": "Silver King of the Night",
+    "this": [
+      "this crown",
+      "esta corona"
+    ],
+    "she": true,
+    "source": "Salida (25 de junio de 2016) y precio (45): catálogo y wiki de Roblox."
+  },
+  "1744060292": {
+    "name": "Poisoned Horns of the Toxic Wasteland",
+    "released": "2018-05-25",
+    "this": [
+      "these horns with green flames",
+      "estos cuernos de fuego verde"
+    ],
+    "pair": true,
+    "effect": true,
+    "source": "Salida (25 de mayo de 2018) y precio (10.000): wiki de Roblox y aviso de Roblox+. El fuego verde es el de su modelo."
+  }
+}

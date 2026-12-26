@@ -4,6 +4,7 @@ python3 voz.py datos.json carpeta_modelo carpeta   (after bajar.mjs, same folder
 Every sound effect here is computed in this file: no recordings, no samples, nobody else's rights.
 The voice is Kokoro, or ElevenLabs when there is a key and a chosen voice (eleven.py)."""
 import json
+import re
 import sys
 from datetime import date
 from itertools import groupby
@@ -77,7 +78,8 @@ def write_script(data, without=()):
     `without` leaves out parts of the story when the video would be too long.
     Each line is written in English and in Spanish; `lang` is the one that is spoken."""
     item, facts, lang = data["item"], data["facts"], data.get("lang", "en")
-    today, created = date.fromisoformat(data["today"]), date.fromisoformat(item["created"])
+    # Only a confirmed release date (historia.mjs). `created` is when Roblox made the item, not when it came out.
+    today, out = date.fromisoformat(data["today"]), item.get("released") and date.fromisoformat(item["released"])
     limited, family, gift = data["kind"] == "limited", facts.get("family"), facts.get("gift")
     pick = lambda options: options[item["id"] % len(options)]
     # Roblox type numbers: 8 is a hat, 41 is hair.
@@ -119,23 +121,39 @@ def write_script(data, without=()):
     ranked = bool(family and "ranking" in family and not gift)
     traits = data.get("traits", [])
     # A family name used as the noun, when it works as one. In Spanish, "la Valkyrie".
-    she = ranked and family["title"] == "Valkyrie"
+    note = facts.get("note", {})
+    she = ranked and family["title"] == "Valkyrie" or note.get("she", False)
     o = "a" if she else "o"
-    age = (today - created).days // 365
+    age = (today - out).days // 365 if out else 0
     dear = not limited and data["kind"] != "returning" and not gift and item["price"] >= 10_000
     # A family name that people use as the noun: "this Dominus", "las Valkyries".
     known = ranked and family["title"] in ("Valkyrie", "Dominus")
+    # Checked by hand for hats picked by hand (notas.json): how to call it and a line of its story.
+    pair = note.get("pair", False)
     # Bought back then, it would be worth many times more today.
     times = item["lowestPrice"] // item["price"] if limited and item["price"] else 0
-    rise = times >= 10 and age >= 2 and not gift
+    rise = times >= 10 and not gift and item.get("priceChecked", False)
     if rise:
         thing, cosa = (family["title"],) * 2 if known else (noun, nombre)
-        say("hook", ["For", price(item["price"], ""), f"you could buy this {thing} in", year(created.year, ".")],
-            ["Por", precio(item["price"], ""), "podías comprar", "esta" if she else "este", (cosa, (EN if known else "") + cosa, []), "en", (f"{created.year}.", hablado(created.year, "uno") + ".", [])], hold=1)
-        say("wear", ["Today, the cheapest one costs", price(item["lowestPrice"])], ["Hoy,", "la" if she else "el", f"más barat{o} cuesta", precio(item["lowestPrice"])])
+        this, esto = note.get("this", (f"this {thing}", None))
+        esto = [(w, (EN if w == "Dominus" else "") + w, []) for w in esto.split()] if esto else [("esta" if she else "este",) * 2 + ([],), (cosa, (EN if known else "") + cosa, [])]
+        if out:
+            when, cuando = ["in", year(out.year, ".")], ["en", (f"{out.year}.", hablado(out.year, "uno") + ".", [])]
+        else:
+            when, cuando = ["when they came out." if pair else "when it came out."], ["cuando salieron." if pair else "cuando salió."]
+        say("hook", ["For", price(item["price"], ""), f"you could buy {this}", *when], ["Por", precio(item["price"], ""), "podías comprar", esto, *cuando], hold=1)
+        now, tag, etiqueta, over, mas = item["lowestPrice"], price(item["lowestPrice"]), precio(item["lowestPrice"]), "", ""
+        if now >= 10_000_000:
+            # "618 million" is said and read much faster than 618,033,988, which stays on screen.
+            n, over, mas = now // 1_000_000, "over", "más de"
+            tag = [(f"{n:,}", spoken(n), [{"type": "price", "text": shown(now)}]), ("million", "million", []), ("Robux.", "Roebucks.", [{"type": "coin"}])]
+            etiqueta = [(shown(n), hablado(n), [{"type": "price", "text": shown(now)}]), ("millones", "millones", []), ("de", "de", []), ("Robux.", "Róbux.", [{"type": "coin"}])]
+        say("wear", [f"Today, the cheapest {'pair' if pair else 'one'} costs", over, tag], ["Hoy,", "la" if she else "el", f"{'par ' if pair else ''}más barat{o} cuesta", mas, etiqueta])
         exact = item["lowestPrice"] % item["price"] == 0
-        say("effect", ["That's" + ("" if exact else " over"), (f"{times}", spoken(times), [{"type": "shine"}, *stamp(f"x{shown(times)}" + ("" if exact else "+"))]), "times the original price."],
-            ["Eso es" + ("" if exact else " más de"), (f"{times}", hablado(times, "una"), [{"type": "shine"}, *stamp(f"x{shown(times)}" + ("" if exact else "+"))]), "veces el precio original."])
+        if times >= 1000:
+            times, exact = times // 1000 * 1000, exact and times % 1000 == 0
+        say("effect", ["That's" + ("" if exact else " over"), (f"{times:,}", spoken(times), [{"type": "shine"}, *stamp(f"x{shown(times)}" + ("" if exact else "+"))]), "times the original price."],
+            ["Eso es" + ("" if exact else " más de"), (shown(times), hablado(times, "una"), [{"type": "shine"}, *stamp(f"x{shown(times)}" + ("" if exact else "+"))]), "veces el precio original."])
     elif limited:
         n = item["quantity"]
         say("hook", ["There are only" if n <= 1000 else "There are", (f"{n:,}", spoken(n), stamp(shown(n))), "of these on all of Roblox."],
@@ -149,8 +167,8 @@ def write_script(data, without=()):
         say("hook", [f"The last time you could buy this {noun} was", year(y, ".", stamp(str(y)))],
             [f"La última vez que vendieron este {nombre} fue en", (f"{y}.", hablado(y, "uno") + ".", stamp(str(y)))])
     elif data["kind"] == "returning" and age >= 2:
-        say("hook", [f"This {noun} is", (f"{age}", spoken(age), stamp(str(created.year))), "years old, and it's on sale right now."],
-            [f"Este {nombre} tiene", (f"{age}", hablado(age), stamp(str(created.year))), "años, y está a la venta ahora mismo."])
+        say("hook", [f"This {noun} is", (f"{age}", spoken(age), stamp(str(out.year))), "years old, and it's on sale right now."],
+            [f"Este {nombre} tiene", (f"{age}", hablado(age), stamp(str(out.year))), "años, y está a la venta ahora mismo."])
     elif dear:
         clear, transparente = ("see-through ", " transparente") if "clear" in traits else ("", "")
         thing, cosa = ("Valkyrie", [("esta", "esta", []), ("Valkyrie" + ("" if transparente else "?"), EN + "Valkyrie" + ("" if transparente else "?"), [])]) if she else (noun, [("este", "este", []), (nombre + ("" if transparente else "?"),) * 2 + ([],)])
@@ -174,11 +192,16 @@ def write_script(data, without=()):
         # After a question about the price, a character already wears it: people see what they would get.
         say("wear", ["It's the" if she else "It's called", called(item["name"] + ","), on("with", "shine"), f"{around} around it."], ["Es la" if she else "Se llama", called(item["name"] + ",", EN), on("con", "shine"), f"{alrededor} alrededor."])
     else:
-        say("wear" if dear else "item", ["It's called", called(item["name"] + ".")], ["Se llama", called(item["name"] + ".", EN)])
+        say("wear" if dear else "item", ["They're called" if pair else "It's called", called(item["name"] + ".")], ["Se llaman" if pair else "Se llama", called(item["name"] + ".", EN)])
     if rise:
         n = item["quantity"]
         say("item", ["There are only" if n <= 1000 else "There are", (f"{n:,}", spoken(n), stamp(shown(n))), "on all of Roblox."],
             ["En todo Roblox solo hay" if n <= 1000 else "En todo Roblox hay", (f"{n:,}.".replace(",", "."), hablado(n, "uno") + ".", stamp(shown(n)))])
+    if note.get("story"):
+        en, es = note["story"]
+        first, *rest = es.split()
+        # The names inside the Spanish line are said in English.
+        say("effect", [on(en.split()[0], "shine"), " ".join(en.split()[1:])], [on(first, "shine"), [(w, (EN if re.match("Clockwork|Dominus|Valkyrie", w) else "") + w, []) for w in rest]])
     if gift:
         y = int(gift["date"][:4])
         say("origin" if gift.get("id") else "item", ["Back in", year(y, ","), "it was hidden inside a gift."], ["En", (f"{y},", hablado(y, "uno") + ",", []), "venía escondido dentro de un regalo."], extra=gift.get("id"))
@@ -193,8 +216,8 @@ def write_script(data, without=()):
             quote = quote[: end + 1]
         first, *rest = quote.split()
         say("quote", [(first, first, [{"type": "dark"}, {"type": "name", "text": "Roblox's description"}]), " ".join(rest)], None, pause=0.3)
-    if dear and seen:
-        pass  # said with its name
+    if dear and seen or note.get("effect"):
+        pass  # said with its name, or in the hook by how it is called there
     elif seen and "clear" in traits:
         say("effect", [on("It's", "shine"), f"see-through, with {around} around it."], [on("Es", "shine"), f"transparente, con {alrededor} alrededor."])
     elif seen:
@@ -214,8 +237,8 @@ def write_script(data, without=()):
             n = rare["copies"]
             say("origin", ["And there are only", (f"{n}", spoken(n), stamp(shown(n))), "copies of", called(rare["name"] + ".")],
                 ["Y solo hay", (f"{n}", hablado(n, "una"), stamp(shown(n))), "copias de", called(rare["name"] + ".", EN)], extra=rare["id"])
-    elif family and not gift and "family" not in without:
-        y, gap = family["year"], created.year - family["year"]
+    elif family and not gift and "family" not in without and out and out.year > family["year"]:
+        y, gap = family["year"], out.year - family["year"]
         say("origin", ["Its family started in", year(y, ","), "with", called(family["name"] + ".")], ["Su familia empezó en", (f"{y},", hablado(y, "uno") + ",", []), "con", called(family["name"] + ".", EN)], extra=family["id"])
         say("effect", [(f"{gap}", spoken(gap), [{"type": "shine"}]), "years later, this one showed up."], [(f"{gap}", hablado(gap), [{"type": "shine"}]), "años después, apareció este."])
 
@@ -223,7 +246,7 @@ def write_script(data, without=()):
     if rise:
         pass  # the hook already said it
     elif limited:
-        now, before = item["lowestPrice"], item["price"]
+        now, before = item["lowestPrice"], item["price"] if item.get("priceChecked") else 0
         # A long original price is only shown, crossed out; a short one is also said.
         if before and before != now and len(spoken(before).split()) <= 3:
             say("price", ["It came out for", price(before)], ["Salió a", precio(before)], hold=1)
@@ -287,12 +310,12 @@ def write_script(data, without=()):
 
     # 4. The question, with the item on a character, and the game only at the end.
     if (item["lowestPrice"] if limited else item["price"]) >= 10_000:
-        say("ask", ["Would you buy it,", on("or", "spin"), "are you too broke?"], [f"¿L{o} comprarías,", on("o", "spin"), "no te alcanza?"], tail=1.0)
+        say("ask", [f"Would you buy {'them' if pair else 'it'},", on("or", "spin"), "are you too broke?"], [f"¿L{o}{'s' if pair else ''} comprarías,", on("o", "spin"), "no te alcanza?"], tail=1.0)
     elif limited:
         say("ask", ["Would you pay that,", on("or", "spin"), "is it too much?"], ["¿Pagarías eso,", on("o", "spin"), "es demasiado?"], tail=1.0)
     else:
         say("ask", ["Would you buy it,", on("or", "spin"), "not?"], ["¿Lo comprarías,", on("o", "spin"), "no?"], tail=1.0)
-    say("game", [on("Search", "search"), on("Sale", "typing"), "Place to see new hats and try them on free."],
+    say("game", [on("Search", "search"), "for", on("Sale", "typing"), "Place to discover new hats and try them on for free."],
         [on("Busca", "search"), ("Sale", EN + "Sale", [{"type": "typing"}]), ("Place", EN + "Place", []), "para enterarte de los sombreros nuevos y probártelos gratis."])
     return lines
 
