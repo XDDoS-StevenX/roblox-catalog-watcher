@@ -95,7 +95,16 @@ async function prepare(id, prefix) {
 }
 const object = await prepare(data.item.id, "");
 await writeFile(`${folder}/objeto.json`, JSON.stringify(object));
+// A script written by hand (guiones.json) names its own relatives and pictures: the avatar of a well-known player or a game's icon.
+const story = Object.entries(JSON.parse(await readFile(new URL("guiones.json", import.meta.url)))[data.item.id] ?? {}).flatMap(([lang, lines]) => (lang === data.lang ? lines : []));
+for (const ref of new Set(story.map((l) => l[2]).filter((x) => typeof x === "string"))) {
+  const [kind, id] = ref.split(":");
+  const { data: found } = await json(kind === "user" ? `https://thumbnails.roblox.com/v1/users/avatar?userIds=${id}&size=720x720&format=Png` : `https://thumbnails.roblox.com/v1/places/gameicons?placeIds=${id}&size=512x512&format=Png`);
+  if (found?.[0]?.state !== "Completed") throw new Error(`no picture for ${ref}`);
+  await writeFile(`${folder}/${kind}-${id}.png`, Buffer.from(await fetch(found[0].imageUrl).then((r) => r.arrayBuffer())));
+}
 const { gift, family } = data.facts ?? {}, extras = {};
+for (const id of new Set(story.map((l) => l[2]).filter((x) => typeof x === "number"))) extras[id] = await prepare(id, `extra-${id}-`);
 for (const x of gift?.id ? [gift] : family ? [family, family.top, family.rare].filter(Boolean) : []) extras[x.id] = await prepare(x.id, `extra-${x.id}-`);
 await writeFile(`${folder}/extras.json`, JSON.stringify(extras));
 if (family?.ranking) {

@@ -6,6 +6,8 @@
     "4. Resta 40 puntos el cielo del video anterior, para no repetir. 'winter' es el cielo del mapa de Sale Place: resta 25."
   ],
   "cielos": {
+    "plain2006": { "words": [] },
+    "plain2009": { "words": [] },
     "day": { "words": ["frost", "ice", "snow", "winter", "sky", "wing", "summer"] },
     "broken": { "words": ["cloud", "wing", "angel", "white", "sakura", "flower", "spring"] },
     "east": { "words": ["sakura", "pink", "heart", "love", "sun", "summer"] },

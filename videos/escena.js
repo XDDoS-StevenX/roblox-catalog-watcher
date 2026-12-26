@@ -294,7 +294,7 @@ for (const [id, o] of Object.entries(extraObjects)) {
 const extraOf = (line) => (line.shot === "origin" ? extras.get(line.extra) : undefined);
 // The item is off the stage while a relative, the character or the price ranking is on.
 const WORN = ["wear", "ask", "game"]; // the character has the item on
-const away = (line) => Boolean(extraOf(line)) || line.shot === "rank" || (Boolean(character) && WORN.includes(line.shot));
+const away = (line) => Boolean(extraOf(line)) || Boolean(line.picture) || line.shot === "rank" || (Boolean(character) && WORN.includes(line.shot));
 
 // ---------- Roblox particles, computed for any moment ----------
 function classicEffect(e) {
@@ -537,6 +537,35 @@ function priceTag(t) {
     });
     c.restore();
   });
+}
+// Who or what the story talks about: a well-known player's avatar, or a game's icon with round corners.
+const portraits = new Map(await Promise.all([...new Set(lines.map((l) => l.picture).filter(Boolean))].map(async (ref) => [ref, await image(`${folder}/${ref.replace(":", "-")}.png`)])));
+function portrait(t) {
+  const at = lineAt(t), line = lines[at];
+  if (!line.picture) return;
+  let first = at;
+  while (lines[first - 1]?.picture === line.picture) first--;
+  const u = t - lines[first].start, person = line.picture.startsWith("user"), size = person ? 1180 : 560;
+  c.save();
+  c.translate(W / 2, 830 + 14 * Math.sin(t * 1.6));
+  c.rotate(0.035 * Math.sin(t * 1.1));
+  scaled(0, 0, pop(u / 0.25) * (1 + 0.02 * u), () => {
+    c.shadowColor = "rgba(20,40,110,0.55)";
+    c.shadowBlur = 28;
+    c.shadowOffsetY = 10;
+    if (!person) {
+      c.fillStyle = "#fff";
+      c.beginPath();
+      c.roundRect(-size / 2 - 14, -size / 2 - 14, size + 28, size + 28, 74);
+      c.fill();
+      c.shadowColor = "transparent";
+      c.beginPath();
+      c.roundRect(-size / 2, -size / 2, size, size, 62);
+      c.clip();
+    }
+    c.drawImage(portraits.get(line.picture), -size / 2, -size / 2, size, size);
+  });
+  c.restore();
 }
 function label(t) {
   const e = events.find((x) => x.type === "name" && t >= x.time && t < x.until);
@@ -879,7 +908,7 @@ function draw(t) {
     const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.flat ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
     extra.stage.matrix.compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size, size, size)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
   }
-  for (const e of effects) { e.points.visible = t >= landing && !showExtra && !ranking; if (e.points.visible) particles(e, t, landing); }
+  for (const e of effects) { e.points.visible = t >= landing && !showExtra && !ranking && !line.picture; if (e.points.visible) particles(e, t, landing); }
 
   renderer.render(skyScene, skyCamera);
   c.drawImage(renderer.domElement, 0, 0);
@@ -895,8 +924,9 @@ function draw(t) {
   if (!dark) c.filter = "drop-shadow(0 4px 10px rgba(20,60,150,0.6))";
   c.drawImage(renderer.domElement, 0, 0);
   c.filter = "none";
-  if (!showExtra && !ranking) bloom();
+  if (!showExtra && !ranking && !line.picture) bloom();
   ladder(t);
+  portrait(t);
   stamp(t, true);
   label(t);
   priceTag(t);

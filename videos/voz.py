@@ -77,6 +77,8 @@ def write_script(data, without=()):
     Every claim comes from `item` or `facts` (historia.mjs). A fact that is missing leaves its line out: nothing is made up.
     `without` leaves out parts of the story when the video would be too long.
     Each line is written in English and in Spanish; `lang` is the one that is spoken."""
+    if by_hand := json.loads((Path(__file__).parent / "guiones.json").read_text()).get(str(data["item"]["id"])):
+        return handwritten(by_hand[data.get("lang", "en")], data.get("lang", "en"))
     item, facts, lang = data["item"], data["facts"], data.get("lang", "en")
     # Only a confirmed release date (historia.mjs). `created` is when Roblox made the item, not when it came out.
     today, out = date.fromisoformat(data["today"]), item.get("released") and date.fromisoformat(item["released"])
@@ -320,6 +322,38 @@ def write_script(data, without=()):
     return lines
 
 
+def handwritten(lines, lang):
+    """A script written by hand for one item (guiones.json): [shot, text, picture or relative]. In the text, a word like @coin
+    makes that happen on the next word, @name:Two_words also carries what is shown, and ^ marks an English word in Spanish."""
+    out = []
+    for shot, text, *of in lines:
+        words, events = [], []
+        for token in text.split():
+            if token[0] == "@":
+                kind, _, shown = token[1:].partition(":")
+                events.append({"type": kind, "text": shown.replace("_", " ")} if shown else {"type": kind})
+                continue
+            word, said = token.removeprefix("^"), EN + token[1:] if token[0] == "^" else token
+            if number := re.fullmatch(r"(\d+)([.,?!:]*)", word):
+                n, tail = int(number[1]), number[2]
+                like_year = 2000 <= n < 2100
+                year = like_year and lang == "en"
+                word = (str(n) if like_year else f"{n:,}".replace(",", "," if lang == "en" else ".")) + tail
+                said = (spoken_year(n) if year else spoken(n) if lang == "en" else hablado(n, "un" if not tail else "uno")) + tail
+            elif word.startswith("Robux"):
+                said = word.replace("Robux", "Roebucks" if lang == "en" else "Róbux")
+            words.append((word, said, events))
+            events = []
+        assert not events, f"nothing to attach to in: {text}"
+        line = {"shot": shot, "words": words, "hold": 0, "translation": ""}
+        if of:
+            line["picture" if ":" in str(of[0]) else "extra"] = of[0]
+        if shot == "ask":
+            line["tail"] = 0.8
+        out.append(line)
+    return out
+
+
 def phonemes(kokoro, said, lang):
     """What the voice says. In Spanish, names marked with EN keep their English sounds."""
     if lang == "en":
@@ -529,6 +563,8 @@ def main():
     lang = data.get("lang", "en")
     ranked = "ranking" in (data["facts"].get("family") or {})
     longest = LONGEST_FAMILY if ranked else LONGEST
+    if str(data["item"]["id"]) in json.loads(Path(__file__).with_name("guiones.json").read_text()):
+        longest = 90  # written by hand: nothing is left out
     shorter = ((), ("quote end",), ("quote",), ("quote", "rare"), ("quote", "rare", "top")) if ranked else ((), ("quote end",), ("quote",), ("quote", "family"))
     speech = None
     if voice := eleven.available(lang, data["kind"] == "limited"):
