@@ -553,7 +553,11 @@ def misread(speech, lines, lang, model):
         print("::warning::Nobody listened to this voice: Whisper is not installed.")
         return []
     ways = (lambda n: [spoken(n), spoken_year(n)] if 2000 <= n < 2100 else [spoken(n)]) if lang == "en" else lambda n: [hablado(n), hablado(n, "una"), hablado(n, "uno")]
-    return comprobar_voz.problems([" ".join(w["text"] for w in l["words"]) for l in lines], comprobar_voz.listen(speech, SR, lines, lang, model), ways)
+    check = lambda some, language: comprobar_voz.problems([" ".join(w["text"] for w in l["words"]) for l in some], comprobar_voz.listen(speech, SR, some, language, model), ways)
+    if lang == "en":
+        return check(lines, lang)
+    # Listening in Spanish, "Frozen Horns" comes back as "hornos frios". Such a line is heard again in English before it is rejected.
+    return [x for line in lines if (wrong := check([line], lang)) and check([line], "en") for x in wrong]
 
 
 def main():
