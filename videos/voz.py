@@ -1,7 +1,8 @@
 """Script, narration, sound effects and music for one hat, only from the bot's data.
 python3 voz.py datos.json carpeta_modelo carpeta   (after bajar.mjs, same folder)
 
-Every sound here is computed in this file: no recordings, no samples, nobody else's rights."""
+Every sound effect here is computed in this file: no recordings, no samples, nobody else's rights.
+The voice is Kokoro, or ElevenLabs when there is a key and a chosen voice (eleven.py)."""
 import json
 import sys
 from datetime import date
@@ -12,6 +13,8 @@ import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 from scipy.signal import butter, resample_poly, sosfilt
+
+import eleven
 
 SR = 24000  # Kokoro
 OUT = 48000
@@ -420,14 +423,24 @@ def main():
     data = json.loads(Path(data_file).read_text())
     data["traits"] = json.loads((folder / "objeto.json").read_text()).get("traits", [])
     lang = data.get("lang", "en")
-    voice = VOICES[lang][data["kind"] != "limited"]
-    kokoro = Kokoro(f"{model}/kokoro-v1.0.onnx", f"{model}/voices-v1.0.bin")
     ranked = "ranking" in (data["facts"].get("family") or {})
     longest = LONGEST_FAMILY if ranked else LONGEST
-    for without in ((), ("quote end",), ("quote",), ("quote", "rare"), ("quote", "rare", "top")) if ranked else ((), ("quote end",), ("quote",), ("quote", "family")):
-        speech, lines = narrate(kokoro, voice, write_script(data, without), SPEEDS[voice], lang)
-        if len(speech) / SR <= longest:
-            break
+    shorter = ((), ("quote end",), ("quote",), ("quote", "rare"), ("quote", "rare", "top")) if ranked else ((), ("quote end",), ("quote",), ("quote", "family"))
+    speech = None
+    if voice := eleven.available(lang, data["kind"] == "limited"):
+        # The length is estimated first: every recording costs credits.
+        without = next((w for w in shorter if eleven.estimate(write_script(data, w)) <= longest), shorter[-1])
+        try:
+            speech, lines = eleven.narrate(voice, write_script(data, without), lang, folder)
+        except Exception as e:
+            print(f"::warning::ElevenLabs did not work, Kokoro narrates this one. {e}")
+    if speech is None:
+        voice = VOICES[lang][data["kind"] != "limited"]
+        kokoro = Kokoro(f"{model}/kokoro-v1.0.onnx", f"{model}/voices-v1.0.bin")
+        for without in shorter:
+            speech, lines = narrate(kokoro, voice, write_script(data, without), SPEEDS[voice], lang)
+            if len(speech) / SR <= longest:
+                break
     speech = np.concatenate([speech, np.zeros(int(0.7 * SR))])
     # Start on the first word: no silence before the hook.
     lead = max(0.0, lines[0]["words"][0]["start"] - 0.05)
