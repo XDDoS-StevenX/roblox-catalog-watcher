@@ -3,6 +3,10 @@ name: Muestras de voces
 # Graba la misma frase con cada voz candidata de videos/voces.json (unos 1.200 créditos de ElevenLabs). No publica nada.
 on:
   workflow_dispatch:
+    inputs:
+      que:
+        description: "muestras (graba las candidatas) o populares (solo lista las más usadas, sin gastar créditos)"
+        default: "muestras"
 
 permissions:
   contents: read
@@ -20,10 +24,12 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -q numpy==2.5.5 soundfile==0.14.0
-      - run: python3 eleven.py muestras muestras
+      - run: python3 eleven.py "$QUE" muestras
         env:
+          QUE: ${{ inputs.que }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       - uses: actions/upload-artifact@v4
+        if: inputs.que == 'muestras'
         with:
           name: voces
           path: videos/muestras

@@ -1,6 +1,7 @@
 """Narration with ElevenLabs, timed by its own character timings. Used only when the key exists and a voice was chosen in
 voces.json; on any failure voz.py goes on with Kokoro, which is free and runs here.
-python3 eleven.py muestras carpeta   records the same sentence with every candidate of voces.json, to choose by ear."""
+python3 eleven.py muestras carpeta   records the same sentence with every candidate of voces.json, to choose by ear.
+python3 eleven.py populares          lists the most used voices of the public library, with how much each is used."""
 import base64
 import hashlib
 import json
@@ -107,5 +108,21 @@ def samples(folder):
         sys.exit("No voice could be recorded.")
 
 
+def popular():
+    """The library's own numbers: characters spoken with each voice in the last 7 days and in the last year."""
+    for lang, extra in (("en", ""), ("en", "&use_cases=social_media"), ("es", ""), ("es", "&use_cases=social_media")):
+        for sort in ("usage_character_count_7d", "usage_character_count_1y"):
+            url = f"{URL}/v1/shared-voices?page_size=25&language={lang}&sort={sort}{extra}"
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={"xi-api-key": os.environ["ELEVENLABS_API_KEY"].strip()}), timeout=60) as r:
+                    found = json.load(r)["voices"]
+            except urllib.error.HTTPError as e:
+                print(f"::warning::{lang} {sort}: {e.code} {e.read()[:300].decode(errors='replace')}")
+                continue
+            print(f"== {lang}{extra} {sort}")
+            for v in found:
+                print("|".join(str(v.get(k)) for k in ("name", "voice_id", "gender", "age", "accent", "use_case", "usage_character_count_7d", "usage_character_count_1y", "cloned_by_count", "notice_period", "rate", "free_users_allowed")))
+
+
 if __name__ == "__main__":
-    samples(sys.argv[2])
+    popular() if sys.argv[1] == "populares" else samples(sys.argv[2])
