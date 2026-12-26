@@ -1,16 +1,17 @@
 -- Films an item (alone or on an animated character) in Roblox Studio: every item with effects (Steven wants Roblox's own, not
 -- ours) and those whose parts Roblox keeps private, which bajar.mjs can't have. How to use it, in an empty Baseplate:
---   1. In ReplicatedStorage: the accessory as "I<item id>" (InsertService:LoadAsset), its attachment named HatAttachment; the
---      characters by name (Players:CreateHumanoidModelFromUserId for a player); and Clips/R6 and Clips/R15 with the official
+--   1. In ReplicatedStorage: the accessory as "I<item id>" (InsertService:LoadAsset); the characters by name
+--      (Players:CreateHumanoidModelFromUserId for a player; the bacon is outfit 131929496 with Head and Face 0, shirt 144076358,
+--      pants 144076760, hair 63690008, skin 242 243 243 and the classic face.png on the head); and Clips/R6 and Clips/R15 with the official
 --      animations (KeyframeSequence, ids in personajes.mjs), named as there. This file goes in StarterPlayerScripts.
 --   2. Set the attributes of ReplicatedStorage before Play: id (0: only the character), worn, who, half (studs from the middle
 --      to the side), up (height of the camera), dist, from and n (first and last frame), acts ("wave:0.4:2.1;dance2:2.6:7"), base
 --      and spin (seconds), take, go = false.
---      (optional: headless, when the item is the head; lift, studs to raise a small hat over the bacon hair, 0.42 for a crown;
---      off, added to the number that is written, so that several takes share one folder of frames).
+--      (optional: headless, when the item is the head; bald, when it covers the hair; lift, studs to raise a small hat over the
+--      bacon hair, 0.42 for a crown; off, added to the number that is written, so that several takes share one folder of frames).
 --   3. Start recording, set go = true, wait (n - from + 3) * 8 frames, stop. For another take: go = false, new values, take + 1.
 --      A recording stops by itself at 30 seconds, 208 frames of video: for more, set hold = true (everything freezes, the
---      effects too), stop, start another recording, hold = false, and go on. The cuts join without a jump.
+--      effects too), stop, start another recording, hold = false, and go on. The cuts join without a jump. filmar_tandas.lua does all this for a list of takes.
 -- Each frame of video lasts 8 frames of screen: 4 over black and 4 over white, so the cut knows what is see-through; the squares
 -- on the side write the number of the frame. The camera lies on its side to use the whole screen.
 -- A see-through item needs a dark sky in the video, or it can hardly be seen.
@@ -66,9 +67,14 @@ local function character(item, spot)
 	if rig:FindFirstChild("Animate") then rig.Animate:Destroy() end
 	if get("id") ~= 0 then item.Parent = rig end
 	local weld = Instance.new("Weld")
-	weld.Part0, weld.Part1, weld.C0, weld.C1 = rig.Head, item.Handle, rig.Head.HatAttachment.CFrame + Vector3.new(0, 1, -0.28) * (get("lift") or 0), spot.CFrame
+	local place = rig.Head.HatAttachment
+	for _, d in rig:GetDescendants() do if d:IsA("Attachment") and d.Name == spot.Name and not d:FindFirstAncestorWhichIsA("Accoutrement") then place = d end end
+	weld.Part0, weld.Part1, weld.C0, weld.C1 = place.Parent, item.Handle, place.CFrame + Vector3.new(0, 1, -0.28) * (get("lift") or 0), spot.CFrame
 	weld.Parent = item.Handle
 	item.Handle.Anchored, item.Handle.CanCollide = false, false
+	if get("bald") then -- the item covers the whole head: no hair through it
+		for _, x in rig:GetChildren() do if x:IsA("Accoutrement") and x ~= item then x:Destroy() end end
+	end
 	if get("headless") then -- the item is the head
 		rig.Head.Transparency = 1
 		for _, d in rig.Head:GetChildren() do if d:IsA("Decal") then d.Transparency = 1 end end
@@ -116,7 +122,7 @@ local function film()
 	for _, d in item:GetDescendants() do -- the effects slow down as much as the recording
 		if d:IsA("ParticleEmitter") or d:IsA("Fire") then d.TimeScale = 2 / K elseif d:IsA("Beam") then d.TextureSpeed *= 2 / K end
 	end
-	local spot, rig, pose = item.Handle.HatAttachment, nil, nil
+	local spot, rig, pose = item.Handle:FindFirstChildWhichIsA("Attachment"), nil, nil
 	if get("worn") then rig, pose = character(item, spot) else item.Parent = workspace item.Handle.Anchored = true end
 
 	local gui = Players.LocalPlayer.PlayerGui
