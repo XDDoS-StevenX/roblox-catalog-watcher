@@ -1248,5 +1248,143 @@
       ]
     ],
     "source": "Catálogo (30.000, fuera de venta), wiki (fechas y ventas), foro 4690938 y 4990026."
+  },
+  "48545806": {
+    "sky": "east",
+    "es": [
+      [
+        "hook",
+        "Vendió su ^Dominus por @price:200.000.000 200 millones de @coin Robux."
+      ],
+      [
+        "effect",
+        "Y lo raro vino @stamp:47_días 47 días después."
+      ],
+      [
+        "item",
+        "El vendedor fue @name:Bourgist ^Bourgist.",
+        "user:241063740"
+      ],
+      [
+        "item",
+        "Él creó @name:Driving_Empire ^Driving ^Empire. Acuérdate de él.",
+        "place:3351674303"
+      ],
+      [
+        "item",
+        "En 2011, Roblox puso a la venta 26 copias del @name:Dominus_Frigidus ^Dominus ^Frigidus."
+      ],
+      [
+        "effect",
+        "@stamp:Marzo_de_2011 Cada una con su propio número."
+      ],
+      [
+        "item",
+        "¿Te suena @name:Speed_Run_4 ^Speed ^Run 4?",
+        "place:183364845"
+      ],
+      [
+        "item",
+        "Su creador, @name:Vurse ^Vurse, tenía la número 13.",
+        "user:41163986"
+      ],
+      [
+        "effect",
+        "Y justo @stamp:19_ene_2023 47 días después de la venta de ^Bourgist, ^Vurse vendió el suyo."
+      ],
+      [
+        "price",
+        "¿Por cuánto? Por @price:55.000.000 55 millones de @coin Robux."
+      ],
+      [
+        "item",
+        "Así que busqué la @stamp:#13 copia 13 en Rolimon’s."
+      ],
+      [
+        "effect",
+        "@stamp:Vurse_→_¿? ¿Adivinas qué nombre aparece después de ^Vurse?"
+      ],
+      [
+        "item",
+        "@name:Bourgist @shine ¡Bourgist! El que había vendido el suyo por 200 millones.",
+        "user:241063740"
+      ],
+      [
+        "ask",
+        "Y tú, @spin ¿te quedas con el número 13 o con los 55 millones?"
+      ],
+      [
+        "game",
+        "@search Busca @typing ^Sale ^Place y pruébate los sombreros nuevos gratis."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "He sold his Dominus for @price:200,000,000 200 million @coin Robux."
+      ],
+      [
+        "effect",
+        "Then things got weird @stamp:47_days 47 days later."
+      ],
+      [
+        "item",
+        "The seller was @name:Bourgist Bourgist.",
+        "user:241063740"
+      ],
+      [
+        "item",
+        "He made @name:Driving_Empire Driving Empire. Remember him.",
+        "place:3351674303"
+      ],
+      [
+        "item",
+        "In 2011, Roblox put 26 copies of the @name:Dominus_Frigidus Dominus Frigidus up for sale."
+      ],
+      [
+        "effect",
+        "@stamp:March_2011 Each one had its own serial number."
+      ],
+      [
+        "item",
+        "Remember @name:Speed_Run_4 Speed Run 4?",
+        "place:183364845"
+      ],
+      [
+        "item",
+        "The guy who made it, @name:Vurse Vurse, owned number 13.",
+        "user:41163986"
+      ],
+      [
+        "effect",
+        "And @stamp:Jan_19,_2023 47 days after that first sale, Vurse sold his."
+      ],
+      [
+        "price",
+        "The price? @price:55,000,000 55 million @coin Robux."
+      ],
+      [
+        "item",
+        "So I looked up @stamp:#13 copy number 13 on Rolimon’s."
+      ],
+      [
+        "effect",
+        "@stamp:Vurse_→_? Guess whose name shows up after Vurse."
+      ],
+      [
+        "item",
+        "@name:Bourgist @shine Bourgist! The guy who sold his for 200 million.",
+        "user:241063740"
+      ],
+      [
+        "ask",
+        "Which would you @spin take, number 13 or the 55 million Robux?"
+      ],
+      [
+        "game",
+        "@search Search for @typing Sale Place to try on the newest hats for free."
+      ]
+    ],
+    "source": "Catálogo 48545806, Roblox Wiki, Rolimon’s (historial #13), Roblox Trading News y archivo de ventas. Precios históricos redondeados."
   }
 }
