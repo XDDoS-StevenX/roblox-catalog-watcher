@@ -27,6 +27,7 @@ test("deja fuera lo que no merece video", () => {
   };
   assert.deepEqual(ids(Object.fromEntries(Object.entries(malos).map(([id, x]) => [id, { ...base, ...x }]))), []);
   assert.deepEqual(ids({ 1: base }, { hechos: { 1: 5 } }), []);
+  assert.deepEqual(ids({ 113717396025516: base }), []);
   assert.deepEqual(ids({ 1: base }, { intentos: { 1: 3 } }), []);
 });
 

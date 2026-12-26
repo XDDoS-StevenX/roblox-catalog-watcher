@@ -4,8 +4,12 @@ const W = 1080, H = 1920;
 const query = new URLSearchParams(location.search), folder = query.get("folder");
 const json = (u) => fetch(u).then((r) => r.json());
 const image = async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; };
-const [script, object, skies] = await Promise.all([json(`${folder}/guion.json`), json(`${folder}/objeto.json`), json("cielos.json")]);
-const extraObject = await fetch(`${folder}/extra.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+const [script, realObject, skies] = await Promise.all([json(`${folder}/guion.json`), json(`${folder}/objeto.json`), json("cielos.json")]);
+const extraObjects = await json(`${folder}/extras.json`);
+// Items whose 3D version does not look like the catalog picture (see `likeness`) are shown with that picture.
+const pictured = (id, o) => (query.get("pictures")?.split(",").includes(String(id)) ? { flat: true, texture: o.official, effects: [] } : o);
+const object = pictured(script.item.id, realObject);
+for (const id in extraObjects) extraObjects[id] = pictured(id, extraObjects[id]);
 const { lines, events, seconds, item } = script;
 const [gamePicture, robux] = await Promise.all([image("recursos/juego.jpg"), image("recursos/robux-viejo.png")]);
 await Promise.all([document.fonts.load("800 90px Inter"), document.fonts.load("600 50px Inter")]);
@@ -71,7 +75,8 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, W / H,
 const dark = skies.cielos[sky.name].dark;
 // Items that shine by themselves get less outside light, so the glow stands out.
 const ownLight = Boolean(glowing || object.look?.glow);
-const ambient = new THREE.AmbientLight(0xffffff, 2);
+// Measured on official catalog pictures, so colors come out as in Roblox.
+const ambient = new THREE.AmbientLight(0xffffff, 1.2);
 scene.add(ambient);
 const sun = new THREE.DirectionalLight(0xffffff, 1.9);
 sun.position.set(-4, 8, 7);
@@ -138,7 +143,27 @@ const frameOf = (cf) => {
 const reflections = new THREE.PMREMGenerator(renderer).fromScene(skyScene, 0.02).texture;
 const pictures = async (names, load = loadTexture) => Object.fromEntries(await Promise.all(Object.entries(names).filter(([, n]) => n).map(async ([k, n]) => [k, await load(`${folder}/${n}`)])));
 const plain = (u) => loader.loadAsync(u);
-const glowing3d = [];
+
+const halos = new Map();
+// The color picture of a SurfaceAppearance as Roblox reads it.
+async function surface(url, { alpha, color, part }) {
+  const img = await image(url), page = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height }), x = page.getContext("2d");
+  x.drawImage(img, 0, 0);
+  const data = x.getImageData(0, 0, img.width, img.height), d = data.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3] / 255;
+    for (let k = 0; k < 3; k++) {
+      const tinted = d[i + k] * color[k];
+      d[i + k] = alpha === 0 ? mix(part[k] * 255, tinted, a) : alpha === 2 ? mix(d[i + k], tinted, a) : tinted;
+    }
+    if (alpha !== 1) d[i + 3] = 255;
+  }
+  x.putImageData(data, 0, 0);
+  const picture = new THREE.CanvasTexture(page);
+  Object.assign(picture, { colorSpace: THREE.SRGBColorSpace, anisotropy: 4 });
+  picture.wrapS = picture.wrapT = THREE.RepeatWrapping;
+  return picture;
+}
 
 // An item in the axes of a classic body, with its middle and its size.
 async function build(o, from = folder) {
@@ -154,10 +179,22 @@ async function build(o, from = folder) {
   let material = new THREE.MeshLambertMaterial({ map, color, side: THREE.DoubleSide });
   if (l) {
     const maps = await pictures({ normalMap: l.normal, metalnessMap: l.metal, roughnessMap: l.rough }, plain);
-    material = new THREE.MeshStandardMaterial({ map, color, side: THREE.DoubleSide, ...maps, metalness: l.metal ? 1 : 0, roughness: l.rough ? 1 : 0.6, envMap: reflections, envMapIntensity: l.metal ? 1.2 : 0.4, alphaTest: l.cut ? 0.4 : 0 });
+    const picture = await surface(`${from}/${o.texture}`, l);
+    // Little shine on what is not metal, or black parts turn gray.
+    material = new THREE.MeshPhysicalMaterial({ specularIntensity: 0.2, map: picture, side: THREE.DoubleSide, ...maps, metalness: l.metal ? 1 : 0, roughness: l.rough ? 1 : 0.9, envMap: reflections, envMapIntensity: l.metal ? 0.5 : 0.1, transparent: Boolean(l.clear), alphaTest: !l.clear && l.alpha === 1 ? 0.4 : 0 });
     if (l.glow) {
-      const emissiveMap = await loadTexture(`${folder}/${l.glow}`);
-      Object.assign(material, { emissiveMap, emissive: new THREE.Color().setRGB(...l.glowTint, THREE.SRGBColorSpace), emissiveIntensity: Math.min(8, l.glowStrength * 0.7) });
+      Object.assign(material, { emissiveMap: await loadTexture(`${from}/${l.glow}`), emissive: new THREE.Color().setRGB(...l.glowTint, THREE.SRGBColorSpace), emissiveIntensity: l.glowStrength });
+      // As in Roblox: the mask is a gray picture, and its light multiplies the item's own color instead of covering it.
+      material.onBeforeCompile = (x) => { x.fragmentShader = x.fragmentShader.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance *= texture2D(emissiveMap, vEmissiveMapUv).r * diffuseColor.rgb;"); };
+      // Its halo, as in the catalog pictures. Glass and ice have none there.
+      if (!l.clear) {
+        const only = new THREE.MeshBasicMaterial({ map: picture, color: material.emissive, side: THREE.DoubleSide });
+        only.onBeforeCompile = (x) => {
+          x.uniforms.mask = { value: material.emissiveMap };
+          x.fragmentShader = `uniform sampler2D mask;\n${x.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>\ndiffuseColor.rgb *= texture2D(mask, vMapUv).r * ${Math.min(3, l.glowStrength).toFixed(2)};`)}`;
+        };
+        halos.set(material, only);
+      }
     }
   }
   const shape = geometry(o.mesh), mesh = new THREE.Mesh(shape, material);
@@ -167,7 +204,6 @@ async function build(o, from = folder) {
   handle.matrix.copy(frame);
   handle.add(mesh);
   group.add(handle);
-  if (o.look?.glow) glowing3d.push({ material, only: new THREE.MeshBasicMaterial({ map: material.emissiveMap, color: material.emissive, side: THREE.DoubleSide }) });
   group.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(mesh, true), size = box.getSize(new THREE.Vector3());
   return { group, frame, low: box.min.y, top: box.max.y, middle: box.getCenter(new THREE.Vector3()), radius: Math.max(Math.hypot(size.x, size.z) / 2, size.y / 2) };
@@ -246,12 +282,18 @@ if (character) {
   await dress(character);
   body.add(main.group.clone());
 }
-// The second object of the story takes the stage in its own lines.
-const extra = extraObject && (await build(extraObject)), stage = new THREE.Group();
-stage.matrixAutoUpdate = false;
-if (extra) { stage.add(extra.group); scene.add(stage); }
-const extraSize = extra ? unit / extra.radius : 1;
-
+// The other objects of the story (a gift, relatives) take the stage in their own lines.
+const extras = new Map();
+for (const [id, o] of Object.entries(extraObjects)) {
+  const built = await build(o), stage = new THREE.Group();
+  stage.matrixAutoUpdate = false;
+  stage.add(built.group);
+  scene.add(stage);
+  extras.set(Number(id), { ...built, stage, size: unit / built.radius });
+}
+const extraOf = (line) => (line.shot === "origin" ? extras.get(line.extra) : undefined);
+// The item is off the stage while a relative, the character or the price ranking is on.
+const away = (line) => Boolean(extraOf(line)) || line.shot === "rank" || (Boolean(character) && line.shot === "ask");
 
 // ---------- Roblox particles, computed for any moment ----------
 function classicEffect(e) {
@@ -349,7 +391,7 @@ function standing(t) {
 // Camera per shot. Distances count in item sizes and the item sits a little above the middle.
 const SHOTS = {
   hook: { d: 6, y: -0.35 }, item: { d: 5.3, y: -0.28 }, quote: { d: 4.8, y: -0.25 }, origin: { d: 5.8, y: -0.3 }, reveal: { d: 5.6, y: -0.28 },
-  price: { d: 6, y: -0.12 }, change: { d: 5.6, y: -0.1 }, effect: { d: 4.3, y: -0.2 }, ask: { d: 5.4, y: -0.28 }, game: { d: main.flat ? 9.5 : 8, y: 0.65 },
+  price: { d: 6, y: -0.12 }, change: { d: 5.6, y: -0.1 }, effect: { d: 5.2, y: -0.2 }, ask: { d: 5.4, y: -0.28 }, rank: { d: 5.6, y: -0.28 }, game: { d: main.flat ? 9.5 : 8, y: 0.65 },
 };
 const NO_SHOT = { d: 5, y: -0.3 };
 // The character's own camera, in studs: close when there are effects to see, and far enough for tall items.
@@ -392,11 +434,12 @@ const drawSign = (x, y, h) => { const w = (h * sign.width) / sign.height; c.draw
 
 function backdrop(t) {
   const shine = [...when("shine"), ...when("open")].reduce((m, s) => Math.max(m, t >= s ? Math.exp(-(t - s) * 1.2) : 0), 0);
-  const second = Boolean(extra) && lines[lineAt(t)].shot === "origin";
-  if (ownLight) { c.fillStyle = "rgba(0,0,0,0.3)"; c.fillRect(0, 0, W, H); }
+  const second = Boolean(extraOf(lines[lineAt(t)]));
+  // Glass and ice take the color of what is behind them: a darker sky keeps them readable without adding light to them.
+  if (ownLight) { c.fillStyle = `rgba(0,0,0,${object.look?.clear ? 0.55 : 0.3})`; c.fillRect(0, 0, W, H); }
   const [r, g, b] = (second ? [0.8, 0.85, 1] : glowColor ?? [1, 1, 1]).map((v) => Math.round(255 * mix(v, 1, 0.15)));
   const size = 760 + 40 * Math.sin(t * 1.3) + 260 * shine, glow = c.createRadialGradient(W / 2, 830, 0, W / 2, 830, size);
-  glow.addColorStop(0, `rgba(${r},${g},${b},${(second ? 0.5 : ownLight ? 0.22 : glowColor ? 0.5 : dark ? 0.28 : 0.45) + 0.3 * shine})`);
+  glow.addColorStop(0, `rgba(${r},${g},${b},${(second ? 0.5 : object.look?.clear ? 0.1 : ownLight ? 0.22 : glowColor ? 0.5 : dark ? 0.28 : 0.45) + 0.3 * shine})`);
   glow.addColorStop(1, `rgba(${r},${g},${b},0)`);
   c.globalCompositeOperation = "lighter";
   c.fillStyle = glow;
@@ -405,7 +448,7 @@ function backdrop(t) {
 }
 // The key fact (a year, how many exist) lands huge behind the item. A long number goes in front and higher, or the item would hide digits.
 function stamp(t, front) {
-  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === x.text.length > 4)) {
+  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === x.text.length > 4 && !events.some((n) => n.type === "name" && n.time > x.time && t >= n.time))) {
     const u = t - e.time, s = mix(1.7, 1, ease(u / 0.18)) * (1 + 0.03 * u);
     c.globalAlpha = Math.min(1, u / 0.08) * clamp((e.until - t) / 0.2);
     scaled(W / 2, front ? 330 : 470, s, () => {
@@ -470,6 +513,50 @@ function label(t) {
     outlined(e.text, 0, 0, "#fff", 18);
   });
 }
+// The family by price: five rows around the item, from the cheapest up, and its place lights up when the voice says it.
+const order = script.facts.family?.ranking ?? [], place = order.findIndex((x) => x.id === item.id);
+const rowPictures = new Map(await Promise.all((lines.some((l) => l.shot === "rank") ? order : []).map(async (x) => [x.id, await image(`${folder}/lista-${x.id}.png`)])));
+function ladder(t) {
+  const e = events.find((x) => x.type === "rank" && t >= x.time && t < x.until);
+  if (!e) return;
+  const [said] = when("place"), [near = Infinity] = when("near"), number = new Intl.NumberFormat(script.lang === "es" ? "de-DE" : "en-US");
+  const count = Math.min(5, order.length), from = Math.max(0, Math.min(place - 2, order.length - count)), top = 300, tall = both ? 168 : 196;
+  c.textBaseline = "middle";
+  // It travels up the list, from the cheapest to the item's own rows.
+  const travel = from * ease((t - e.time) / Math.max(0.6, said - e.time));
+  c.save();
+  c.beginPath();
+  c.rect(0, top - 10, W, count * tall + 20);
+  c.clip();
+  order.forEach((x, i) => {
+    const y = top + (i - travel + 0.5) * tall;
+    if (y < top - tall || y > top + (count + 1) * tall) return;
+    const own = i === place && t >= said, beside = Math.abs(i - place) === 1 && t >= near;
+    const s = own ? 1 + 0.05 * pop((t - said) / 0.25) : 1;
+    c.save();
+    c.globalAlpha = clamp((t - e.time) / 0.25) * (t >= near && !own && !beside ? 0.35 : 1);
+    c.translate(W / 2, y);
+    c.scale(s, s);
+    c.fillStyle = own ? "rgba(255,225,0,0.32)" : "rgba(0,0,0,0.42)";
+    c.beginPath();
+    c.roundRect(-470, -tall / 2 + 7, 940, tall - 14, 22);
+    c.fill();
+    c.textAlign = "center";
+    c.font = "800 64px Inter";
+    outlined(String(1 + order.filter((o) => o.now < x.now).length), -412, 0, own ? "#ffe100" : "#fff", 12);
+    const size = tall - 26;
+    c.drawImage(rowPictures.get(x.id), -355, -size / 2, size, size);
+    c.textAlign = "left";
+    c.font = "800 50px Inter";
+    c.font = `800 ${Math.min(50, (50 * 620) / c.measureText(x.name).width)}px Inter`;
+    outlined(x.name, -165, -34, "#fff", 10);
+    drawSign(-128, 36, 52);
+    c.font = "800 52px Inter";
+    outlined(number.format(x.now), -76, 38, own ? "#ffe100" : "#fff", 10);
+    c.restore();
+  });
+  c.restore();
+}
 function search(t) {
   const [start] = when("search"), u = t - start;
   if (!(u >= 0)) return;
@@ -494,7 +581,7 @@ function search(t) {
 }
 
 // Captions: up to three words at a time, never across a sentence.
-const chunks = [];
+const chunks = [], both = script.subtitles === "both", CAPTION = { y: both ? 1240 : 1400, wide: 800 };
 for (const line of lines) {
   let now = [];
   for (const w of line.words) {
@@ -505,7 +592,6 @@ for (const line of lines) {
   if (now.length) chunks.push(now);
 }
 // TikTok covers the right edge with its buttons and everything under about y = 1480 with the description.
-const both = script.subtitles === "both", CAPTION = { y: both ? 1240 : 1400, wide: 800 };
 // The other language: the whole sentence, smaller and in another color.
 function translation(t) {
   const { translation: text, start } = lines[lineAt(t)];
@@ -543,21 +629,21 @@ function captions(t) {
   });
 }
 
-// Glow spills around the lit parts: the glow and particles alone, blurred at quarter size and added on top.
+// Glow spills around what gives light (fire, sparks, lit parts): that alone, blurred at quarter size and added on top.
 const small = Object.assign(document.createElement("canvas"), { width: W / 4, height: H / 4 }), sc = small.getContext("2d");
 const black = new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide });
 function bloom() {
-  if (!glowing && !glowing3d.length) return;
+  if (!glowing && !halos.size) return;
   const kept = [];
   scene.traverse((o) => {
     if (!o.isMesh || effects.some((e) => e.points === o)) return;
     kept.push([o, o.material]);
-    o.material = glowing3d.find((g) => g.material === o.material)?.only ?? black;
+    o.material = halos.get(o.material) ?? black;
   });
   renderer.render(scene, camera);
   for (const [o, m] of kept) o.material = m;
   c.globalCompositeOperation = "lighter";
-  for (const [radius, strength] of [[3, 0.75], [12, 0.75]]) {
+  for (const [radius, strength] of [[3, 0.3], [12, 0.3]]) {
     sc.globalCompositeOperation = "source-over";
     sc.filter = "none";
     sc.fillStyle = "#000";
@@ -571,11 +657,142 @@ function bloom() {
   c.globalCompositeOperation = "source-over";
 }
 
+// The words never cover the item: each shot backs away until the whole item, as it really turns, fits above the
+// captions, and at the end also below the picture of the game.
+async function outline(x, o) {
+  const points = [];
+  if (x.flat) {
+    const data = pixels(await image(`${folder}/${o.texture}`), 24, 24);
+    for (let i = 0; i < 576; i++) if (data[i * 4 + 3] > 40) points.push(new THREE.Vector3(2.5 - ((i % 24) + 0.5) * (5 / 24), 2.5 - (Math.floor(i / 24) + 0.5) * (5 / 24), 0));
+  } else {
+    x.group.updateMatrixWorld(true);
+    x.group.traverse((m) => {
+      if (!m.isMesh) return;
+      const p = m.geometry.attributes.position, step = Math.max(1, Math.floor(p.count / 700));
+      // Only the item's own transforms: what is above the group moves with time.
+      const local = new THREE.Matrix4();
+      for (let n = m; n && n !== x.group; n = n.parent) { if (n.matrixAutoUpdate) n.updateMatrix(); local.premultiply(n.matrix); }
+      for (let i = 0; i < p.count; i += step) points.push(new THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(local));
+    });
+  }
+  return points;
+}
+const LIMIT = { bottom: CAPTION.y - 75, gameTop: 800 }, itemPoints = await outline(main, object), LENS = H / 2 / Math.tan((20 * Math.PI) / 180);
+const fits = lines.map((line) => {
+  const shot = SHOTS[line.shot];
+  if (away(line)) return { d: unit * shot.d, y: unit * shot.y };
+  const seen = [];
+  for (let k = 0; k <= 12; k++) { const m = pose(mix(line.start, line.end, k / 12)); for (const p of itemPoints) seen.push(p.clone().applyMatrix4(m)); }
+  let { d, y } = shot;
+  d *= unit; y *= unit;
+  for (let n = 0; n < 80; n++) {
+    let high = Infinity, low = -Infinity;
+    for (const p of seen) { const at = H / 2 - (LENS * (p.y - y)) / (d - p.z); high = Math.min(high, at); low = Math.max(low, at); }
+    if (line.shot === "game") {
+      // Centered in the space that is left.
+      const room = LIMIT.bottom - LIMIT.gameTop;
+      y += (((LIMIT.gameTop + LIMIT.bottom) / 2 - (high + low) / 2) * d) / LENS;
+      if (low - high <= room && Math.abs((high + low) / 2 - (LIMIT.gameTop + LIMIT.bottom) / 2) < 4) break;
+      if (low - high > room) d *= 1.04;
+    } else {
+      if (low <= LIMIT.bottom) break;
+      // First up, while there is room above; then away.
+      if (high > 200) y -= (Math.min(low - LIMIT.bottom, high - 200) * d) / LENS + 0.001; else d *= 1.04;
+    }
+  }
+  return { d, y };
+});
+
+// In the ranking the item shows its own model: the catalog picture of something with smoke or snow is hard to read small.
+if (rowPictures.size && !main.flat) {
+  const turned = new THREE.Matrix4().compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, Math.PI - 0.5, 0, "XYZ")), new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
+  body.visible = false;
+  for (const x of [...extras.values()]) x.stage.visible = false;
+  for (const e of effects) e.points.visible = false;
+  show.matrix.copy(turned);
+  const far = unit * 7;
+  camera.position.set(0, 0, far);
+  camera.lookAt(0, 0, 0);
+  renderer.render(scene, camera);
+  const half = Math.min(W / 2, Math.max(...itemPoints.map((p) => { const q = p.clone().applyMatrix4(turned); return (LENS * Math.max(Math.abs(q.x), Math.abs(q.y))) / (far - q.z); })) * 1.05);
+  const own = Object.assign(document.createElement("canvas"), { width: 420, height: 420 });
+  own.getContext("2d").drawImage(renderer.domElement, W / 2 - half, H / 2 - half, half * 2, half * 2, 0, 0, 420, 420);
+  rowPictures.set(item.id, own);
+}
+
+// How close the 3D item is to its official catalog picture: color distance (0 is the same; 10 is easy to see) and how
+// see-through it is. The picture also has particles and no camera data on old items, so the pose is searched for.
+async function likeness(built, o) {
+  const N = 72, real = pixels(await image(`${folder}/${o.official}`), N, N), eye = new THREE.PerspectiveCamera(o.seen ? 70 : 30, 1, 0.1, 200);
+  const alone = new THREE.Scene(), middle = built.middle.clone(), turns = [];
+  alone.add(ambient.clone(), sun.clone());
+  const holder = built.group.parent;
+  alone.add(built.group);
+  const camera = o.seen && built.frame.clone().multiply(frameOf(o.seen));
+  const place = (turn) => {
+    if (camera) return camera.decompose(eye.position, eye.quaternion, new THREE.Vector3());
+    eye.position.copy(middle).addScaledVector(turn, built.radius * 5.2);
+    eye.lookAt(middle);
+  };
+  if (camera) turns.push(null);
+  else for (let yaw = 0; yaw < 360; yaw += 15) for (const up of [-0.1, 0.15, 0.35, 0.6]) turns.push(new THREE.Vector3(Math.sin((yaw * Math.PI) / 180), up, Math.cos((yaw * Math.PI) / 180)).normalize());
+  // What a full pixel of the item counts, so that see-through ones also fit.
+  const solid = [...real.filter((_, i) => i % 4 === 3 && real[i] > 25)].sort((a, b) => a - b).at(-20);
+  let best = { score: -Infinity };
+  renderer.setSize(420, 420);
+  const [smallest, largest, far] = camera ? [0.6, 3.2, 8] : [0.6, 2.2, 8];
+  for (const turn of turns) {
+    place(turn);
+    renderer.render(alone, eye);
+    const ours = pixels(renderer.domElement, N, N);
+    for (let size = smallest; size < largest; size += 0.1) for (let dx = -far; dx <= far; dx += 2) for (let dy = -far; dy <= far; dy += 2) {
+      let inside = 0, n = 0, all = 0;
+      for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2) {
+        const u = Math.round((x - N / 2 - dx) / size + N / 2), v = Math.round((y - N / 2 - dy) / size + N / 2);
+        const hit = u >= 0 && v >= 0 && u < N && v < N && ours[(v * N + u) * 4 + 3] > 25, a = real[(y * N + x) * 4 + 3];
+        all += a;
+        if (hit) { inside += a; n++; }
+      }
+      const score = (2 * inside) / (n * solid + all);
+      if (score > best.score) best = { score, size, dx, dy, ours, turn };
+    }
+  }
+  // Both side by side on the same gray: ours, the official one.
+  const sheet = Object.assign(document.createElement("canvas"), { width: 840, height: 420 }), side = sheet.getContext("2d"), wide = 420 * best.size;
+  place(best.turn);
+  renderer.render(alone, eye);
+  side.fillStyle = "#4a5068";
+  side.fillRect(0, 0, 840, 420);
+  side.drawImage(await image(`${folder}/${o.official}`), 420, 0, 420, 420);
+  side.beginPath();
+  side.rect(0, 0, 420, 420);
+  side.clip();
+  side.drawImage(renderer.domElement, 210 + (best.dx * 420) / N - wide / 2, 210 + (best.dy * 420) / N - wide / 2, wide, wide);
+  renderer.setSize(W, H);
+  holder.add(built.group);
+  // Compared as they are seen, over that gray, only where both have the item.
+  const mine = [], theirs = [], seen = (d, i) => lab([74, 80, 104].map((v, k) => mix(v, d[i + k], d[i + 3] / 255) / 255));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = Math.round((x - N / 2 - best.dx) / best.size + N / 2), v = Math.round((y - N / 2 - best.dy) / best.size + N / 2), i = (y * N + x) * 4, j = (v * N + u) * 4;
+    if (u < 0 || v < 0 || u >= N || v >= N || best.ours[j + 3] < 25 || real[i + 3] < 25) continue;
+    mine.push(seen(best.ours, j));
+    theirs.push(seen(real, i));
+  }
+  const average = (list) => [0, 1, 2].map((k) => list.reduce((s, p) => s + p[k], 0) / list.length);
+  const [a, b] = [average(mine), average(theirs)], round = (v) => Math.round(v * 10) / 10;
+  return { difference: round(Math.hypot(...a.map((v, k) => v - b[k]))), fit: Math.round(best.score * 100), size: round(best.size), ours: a.map(round).join(" "), official: b.map(round).join(" "), sheet: sheet.toDataURL("image/jpeg", 0.92).slice(23) };
+}
+const alike = {};
+if (query.get("compare")) {
+if (!main.flat) alike[item.id] = await likeness(main, object);
+for (const id in extraObjects) if (!extraObjects[id].flat) alike[id] = await likeness(extras.get(Number(id)), extraObjects[id]);
+}
+
 function draw(t) {
   const at = lineAt(t), line = lines[at], u = t - line.start;
-  const worn = wearing(t), shot = SHOTS[line.shot], before = at ? SHOTS[lines[at - 1].shot] : NO_SHOT, k = ease(u / 0.45);
+  const worn = wearing(t), shot = fits[at], before = at && !away(line) && !away(lines[at - 1]) ? fits[at - 1] : at ? shot : { d: unit * NO_SHOT.d, y: unit * NO_SHOT.y }, k = ease(u / 0.45);
   const punch = when("coin").reduce((m, s) => m + (t >= s ? 0.035 * Math.exp(-(t - s) * 7) : 0), 0);
-  const y = worn ? WEAR.y : unit * mix(before.y, shot.y, k), d = worn ? WEAR.d : unit * mix(before.d, shot.d, k);
+  const y = worn ? WEAR.y : mix(before.y, shot.y, k), d = worn ? WEAR.d : mix(before.d, shot.d, k);
   // The camera follows the subject, softly, so close shots keep it in frame; what sits on a shoulder pulls it to that side.
   const x = 0.8 * (worn ? new THREE.Vector3(0.6 * main.middle.x, 2, 0).applyMatrix4(standing(t)) : main.middle.clone().applyMatrix4(pose(t))).x;
   camera.position.set(x, y, d * (1 - 0.012 * u - punch));
@@ -587,8 +804,8 @@ function draw(t) {
   shown.position.y = 0.45 * unit * (1 - clamp(t / landing) ** 2);
   show.matrix.copy(pose(t));
   // While the second object or the character is on, the item waits; then it comes back with a pop.
-  const showExtra = Boolean(extra) && line.shot === "origin", back = lines.findLast((l) => (l.shot === "origin" || (character && l.shot === "ask")) && l.end <= t + 0.001)?.end;
-  show.visible = !showExtra && !worn;
+  const extra = extraOf(line), showExtra = Boolean(extra), ranking = line.shot === "rank", back = lines.findLast((l) => away(l) && l.end <= t + 0.001)?.end;
+  show.visible = !away(line);
   body.visible = worn;
   if (show.visible && back !== undefined && t - back < 0.3) show.matrix.multiply(new THREE.Matrix4().makeTranslation(...main.middle)).multiply(new THREE.Matrix4().makeScale(...Array(3).fill(Math.max(0.05, pop((t - back) / 0.3))))).multiply(new THREE.Matrix4().makeTranslation(...main.middle.clone().negate()));
   if (worn) {
@@ -598,15 +815,15 @@ function draw(t) {
     limbs.legRight.rotation.x = 0.2 + 0.38 * Math.sin(t * 0.9 + 1.2);
     limbs.legLeft.rotation.x = 0.1 + 0.38 * Math.sin(t * 0.9 + 3.6);
   }
-  ambient.intensity = ownLight && !showExtra ? (worn ? 1.3 : 0.6) : dark ? 1.75 : 2;
-  sun.intensity = ownLight && !showExtra ? (worn ? 1.5 : 0.9) : showExtra ? 2.8 : 1.9;
-  stage.visible = showExtra;
+  for (const x of extras.values()) x.stage.visible = x === extra;
   if (showExtra) {
-    const shake = script.facts.gift ? 0.12 * Math.sin(t * 34) * clamp((t - line.end + 0.9) / 0.6) : 0, size = extraSize * Math.max(0.01, pop(u / 0.25));
-    const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.flat ? 0.4 * Math.sin(t) : u * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
-    stage.matrix.compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size, size, size)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
+    // Two sentences about the same object: it stays, it does not pop in again.
+    const since = t - lines.find((l) => l.extra === line.extra && l.shot === "origin").start;
+    const shake = script.facts.gift ? 0.12 * Math.sin(t * 34) * clamp((t - line.end + 0.9) / 0.6) : 0, size = extra.size * Math.max(0.01, pop(since / 0.25));
+    const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.flat ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
+    extra.stage.matrix.compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size, size, size)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
   }
-  for (const e of effects) { e.points.visible = t >= landing && !showExtra; if (e.points.visible) particles(e, t, landing); }
+  for (const e of effects) { e.points.visible = t >= landing && !showExtra && !ranking; if (e.points.visible) particles(e, t, landing); }
 
   renderer.render(skyScene, skyCamera);
   c.drawImage(renderer.domElement, 0, 0);
@@ -619,7 +836,8 @@ function draw(t) {
   stamp(t, false);
   renderer.render(scene, camera);
   c.drawImage(renderer.domElement, 0, 0);
-  if (!showExtra) bloom();
+  if (!showExtra && !ranking) bloom();
+  ladder(t);
   stamp(t, true);
   label(t);
   priceTag(t);
@@ -630,4 +848,5 @@ function draw(t) {
 
 window.info = { seconds, character, sky: sky.name, scores: sky.all?.map((s) => `${s.name} ${s.score}`).join(", ") };
 window.frame = (t, quality = 0.93) => { draw(t); return page.toDataURL("image/jpeg", quality).slice(23); };
+window.likeness = alike;
 window.ready = true;

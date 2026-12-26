@@ -76,7 +76,7 @@ async function revisarVideo(archivo) {
   const exec = promisify(execFile);
   const { stdout } = await exec("ffprobe", ["-v", "error", "-show_entries", "format=duration:stream=codec_type,width,height", "-of", "json", archivo]);
   const { streams, format } = JSON.parse(stdout), imagen = streams.find((s) => s.codec_type === "video"), dura = Number(format.duration);
-  if (!(dura >= 10 && dura <= 35)) throw new Error(`El video dura ${dura} s.`);
+  if (!(dura >= 10 && dura <= 45)) throw new Error(`El video dura ${dura} s.`);
   if (imagen?.width !== 1080 || imagen?.height !== 1920 || !streams.some((s) => s.codec_type === "audio")) throw new Error("Al video le falta imagen o sonido.");
   const { stderr } = await exec("ffmpeg", ["-hide_banner", "-i", archivo, "-vf", "fps=2,scale=108:-1,blackdetect=d=1:pix_th=0.03", "-af", "volumedetect", "-f", "null", "-"], { maxBuffer: 1 << 26 });
   if (/black_start/.test(stderr)) throw new Error("El video tiene una parte en negro.");
@@ -101,15 +101,15 @@ async function hacer() {
     await escribir(`${nombre}.json`, { ...datos, lang, subtitles });
     await correr(python, "voz.py", `trabajo/${nombre}.json`, modelo, `trabajo/${nombre}`);
     await correr("node", "hacer_video.mjs", `trabajo/${nombre}.mp4`, `trabajo/${nombre}`);
-    const dura = await revisarVideo(join(trabajo, `${nombre}.mp4`)), guion = await leer(`${nombre}/guion.json`), { sky } = await leer(`${nombre}/info.json`);
-    hechas.push({ nombre, lang, dura, cielo: sky, texto: textoDelPost(datos, guion) });
+    const dura = await revisarVideo(join(trabajo, `${nombre}.mp4`)), guion = await leer(`${nombre}/guion.json`), { sky, character } = await leer(`${nombre}/info.json`);
+    hechas.push({ nombre, lang, dura, cielo: sky, personaje: character, texto: textoDelPost(datos, guion) });
     console.log(`${nombre}: ${dura.toFixed(1)} s, cielo ${sky}\n${hechas.at(-1).texto}\n`);
   }
   await escribir("listo.json", hechas);
 }
 
 async function mandar() {
-  const { id, manual, personaje } = await leer("elegido.json"), datos = await leer("datos.json"), hechas = await leer("listo.json");
+  const { id, manual } = await leer("elegido.json"), datos = await leer("datos.json"), hechas = await leer("listo.json");
   if (manual || process.env.VIDEOS !== "on") return console.log("Prueba: el video queda hecho y no se publica.");
   const motivos = comprobar(datos, await catalogo(id));
   if (motivos.length) throw new Error(`No se publica: ${motivos.join(", ")}.`);
@@ -135,7 +135,8 @@ async function mandar() {
   videos.hechos = Object.fromEntries([...Object.entries(videos.hechos ?? {}), [id, Date.now()]].slice(-500));
   videos.ultimo = Date.now();
   videos.cielo = hechas[0].cielo;
-  videos.personajes = [...(videos.personajes ?? []), personaje].slice(-4);
+  // El que salió de verdad: con algunos sombreros se cambia, y con una imagen no sale ninguno.
+  if (hechas[0].personaje) videos.personajes = [...(videos.personajes ?? []), hechas[0].personaje].slice(-4);
   delete videos.intentos?.[id];
   await guardarVideos(videos);
   const fallos = [];

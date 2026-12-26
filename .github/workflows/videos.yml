@@ -105,7 +105,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: video
-          path: videos/trabajo/*.mp4
+          path: |
+            videos/trabajo/*.mp4
+            videos/trabajo/en/comparacion-*.jpg
           retention-days: 14
 
       - name: Publicar con Buffer

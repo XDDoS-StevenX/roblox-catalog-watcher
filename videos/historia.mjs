@@ -5,17 +5,18 @@
 //   Roblox wiki (written by fans): only dated tables and the family of the item, and only when the page's
 //   id and price match the catalog. If they don't match, or there is no page, the story does without them.
 import { writeFile } from "node:fs/promises";
-import { catalogo as catalog, json as get } from "./red.mjs";
+import { catalogo as catalog, catalogoVarios, json as get } from "./red.mjs";
 
 const [id, kind, file] = process.argv.slice(2);
-async function wiki(title) {
-  const q = new URLSearchParams({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", format: "json", formatversion: "2", redirects: "1", titles: title });
+const wiki = async (title) => (await wikiPages([title]))[0] ?? null;
+async function wikiPages(titles) {
+  const q = new URLSearchParams({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", format: "json", formatversion: "2", redirects: "1", titles: titles.join("|") });
   try {
     const { query } = await get(`https://roblox.fandom.com/api.php?${q}`, {}, { espejo: false });
-    return query.pages[0].revisions?.[0].slots.main.content ?? null;
+    return query.pages.map((p) => p.revisions?.[0].slots.main.content).filter(Boolean);
   } catch (e) {
     console.log(`Wiki: ${e.message}. The story goes on with the catalog only.`);
-    return null;
+    return [];
   }
 }
 const field = (page, name) => page.match(new RegExp(`\\|\\s*${name}\\s*=\\s*([^\\n|}]*)`))?.[1].trim();
@@ -23,6 +24,42 @@ const amount = (s) => Number(String(s ?? "").replace(/\D/g, ""));
 const today = new Date().toISOString().slice(0, 10);
 const day = (s) => { const d = new Date(`${s} UTC`); return Number.isNaN(+d) ? null : d.toISOString().slice(0, 10); };
 const days = (a, b) => (new Date(b) - new Date(a)) / 864e5;
+
+// The family of the item. The fan wiki only says which items belong to it; names, dates, prices and copies are the official ones.
+async function relatives(series, page) {
+  const others = /similar|other|shard|shade|cancel|related|see also|gallery|ugc|bundle|trivia/i, titles = new Set();
+  let skip = 0;
+  for (const line of page.split("\n")) {
+    const [, marks, title] = line.match(/^(=+)\s*(.*?)\s*=+\s*$/) ?? [];
+    if (marks && (!skip || marks.length <= skip)) skip = others.test(title) ? marks.length : 0;
+    const name = !skip && line.match(/^\*\s*\[\[catalog:([^|\]]+)/i)?.[1];
+    if (name) titles.add(name.replaceAll("_", " ").trim());
+  }
+  const list = [...titles].slice(0, 50), pages = await wikiPages(list.map((t) => `Catalog:${t}`));
+  const ids = new Set([Number(id), ...pages.map((p) => amount(field(p, "id"))).filter(Boolean)]);
+  const items = [], official = await catalogoVarios([...ids]).catch((e) => { console.log(`Family: ${e.message}`); return []; });
+  // Without every member there is no ranking.
+  const complete = titles.size <= 50 && pages.length === list.length && pages.every((p) => amount(field(p, "id"))) && official.length === ids.size;
+  for (const x of official) {
+    if (x.creatorName !== "Roblox" || x.assetType !== found.assetType) continue;
+    const limited = x.itemRestrictions.length > 0, resale = x.lowestResalePrice;
+    const now = limited ? (x.hasResellers && resale > 0 && resale < 1e9 ? resale : null) : x.price > 0 && !x.isOffSale && !/off\s*sale/i.test(x.priceStatus ?? "") ? x.price : null;
+    items.push({ id: x.id, name: x.name.trim(), created: x.itemCreatedUtc.slice(0, 10), now, copies: limited ? x.totalQuantity : null });
+  }
+  items.sort((a, b) => a.created.localeCompare(b.created));
+  const [first] = items, start = day(field(page, "first"));
+  // The oldest one must be the one the wiki calls the first, and clearly older than this item.
+  if (!first || first.id === Number(id) || !start || Math.abs(days(start, first.created)) >= 8 || days(first.created, item.created) < 365) return undefined;
+  const result = { title: series.replace(/ \(series\)$/, ""), id: first.id, name: first.name, year: Number(first.created.slice(0, 4)), lowestPrice: first.now };
+  const priced = items.filter((x) => x.now).sort((a, b) => a.now - b.now || a.created.localeCompare(b.created));
+  // Its place among them only counts when every member could be checked.
+  if (!complete || priced.length < 4 || !priced.some((x) => x.id === Number(id))) return result;
+  const used = [first.id, Number(id)], top = priced.at(-1);
+  if (!used.includes(top.id)) { result.top = top; used.push(top.id); }
+  const rare = items.filter((x) => x.copies > 0 && x.copies <= 1000 && !used.includes(x.id)).sort((a, b) => a.copies - b.copies)[0];
+  if (rare) result.rare = rare;
+  return { ...result, ranking: priced };
+}
 
 const found = await catalog(id);
 const item = { id: Number(id), name: found.name.trim(), description: found.description, price: found.price, created: found.itemCreatedUtc.slice(0, 10), favorites: found.favoriteCount, type: found.assetType };
@@ -61,18 +98,8 @@ if (same) {
     const boxItem = await catalog(amount(field(boxPage, "id"))).catch(() => null);
     if (boxItem?.creatorName === "Roblox" && boxItem.description.includes(item.name)) facts.gift.id = boxItem.id;
   }
-  // The first item of its family, checked against the catalog's own date.
-  const series = page.match(/\[\[([^|\]]+ \(series\))/)?.[1], family = series && (await wiki(series)), first = family && day(field(family, "first"));
-  if (first && days(first, item.created) > 365) {
-    const names = [...new Set([...family.matchAll(/^\*\s*\[\[catalog:([^|\]]+)/gim)].map((m) => m[1].replaceAll("_", " ")))].slice(0, 8);
-    for (const name of names) {
-      const p = await wiki(`Catalog:${name}`), x = p && (await catalog(amount(field(p, "id"))).catch(() => null));
-      if (x?.creatorName === "Roblox" && Math.abs(days(first, x.itemCreatedUtc)) < 8) {
-        facts.family = { id: x.id, name: x.name.trim(), year: Number(first.slice(0, 4)), lowestPrice: x.itemRestrictions.length ? x.lowestResalePrice : null };
-        break;
-      }
-    }
-  }
+  const series = page.match(/\[\[([^|\]]+ \(series\))/)?.[1], family = series && (await wiki(series));
+  if (family) facts.family = await relatives(series, family);
 }
 await writeFile(file, JSON.stringify({ today, kind, item, facts, wiki: Boolean(same) }, null, 1));
 console.log(item.name, "| wiki:", Boolean(same), "|", JSON.stringify(facts));

@@ -26,3 +26,23 @@ export async function pedir(url, options = {}, { espejo = true, intentos = 3 } =
 
 export const json = async (url, options, extra) => (await pedir(url, options, extra)).json();
 export const catalogo = (id) => json(`https://catalog.roblox.com/v1/catalog/items/${id}/details?itemType=Asset`);
+// Hasta 120 objetos en un solo pedido. Roblox contesta 403 con un token nuevo hasta que se le manda uno que le guste.
+export async function catalogoVarios(ids) {
+  const body = JSON.stringify({ items: ids.map((id) => ({ itemType: "Asset", id })) });
+  let ultimo;
+  for (const host of ["catalog.roblox.com", "catalog.roproxy.com"]) {
+    let token = "";
+    for (let i = 0; i < 6; i++) {
+      try {
+        const res = await fetch(`https://${host}/v1/catalog/items/details`, {
+          method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json", ...(token && { "x-csrf-token": token }) }, body, signal: AbortSignal.timeout(20_000),
+        });
+        if (res.ok) return (await res.json()).data;
+        token = res.headers.get("x-csrf-token") ?? token;
+        ultimo = new Error(`${host}: HTTP ${res.status}`);
+      } catch (e) { ultimo = e; }
+      await delay(500 * (i + 1));
+    }
+  }
+  throw ultimo;
+}

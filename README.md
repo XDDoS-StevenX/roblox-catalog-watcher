@@ -97,6 +97,9 @@ Cada 10 corridas del bot (unos 20 minutos) mira si hay algo nuevo, con un máxim
 
 - **Probar sin publicar:** Actions > Videos de sombreros > Run workflow, con el número del objeto. El video queda como archivo descargable de esa corrida.
 - **Datos:** el catálogo oficial y, solo si el número y el precio coinciden, las fechas de roblox.fandom.com. Si falta un dato, la historia sigue sin esa frase. Si el modelo 3D es privado, se usa la imagen oficial.
+- **Familias:** si el sombrero es de una familia conocida (Valkyrie, Dominus...), cuenta cuál fue el primero, el más caro, uno de los más raros y su puesto por precio. El puesto solo sale si se pudieron mirar todos los de la familia.
+- **Fiel al original:** antes de grabar, cada objeto 3D se compara con su imagen oficial del catálogo. Si el color o el brillo se alejan demasiado, sale la imagen oficial en lugar del 3D y la corrida deja un aviso. Las comparaciones quedan junto al video descargable.
+- **Efectos:** la voz solo nombra los que trae el modelo (nieve, fuego, niebla, transparencia...).
 - **Reglas:** `cd videos && npm install && npm test`.
 - GitHub apaga los horarios de un repositorio público tras 60 días sin cambios; se reactivan en la pestaña Actions.
 
