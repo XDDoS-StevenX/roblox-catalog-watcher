@@ -289,7 +289,10 @@ for (const [id, o] of Object.entries(extraObjects)) {
   stage.matrixAutoUpdate = false;
   stage.add(built.group);
   scene.add(stage);
-  extras.set(Number(id), { ...built, stage, size: unit / built.radius });
+  // What goes on the neck, the face or the back is thin seen from the side: it sways, and always showing
+  // its whole width it needs some room at the edges.
+  const sways = built.flat || /Neck|Face|Front|Back/.test(o.worn ?? "");
+  extras.set(Number(id), { ...built, stage, size: ((sways && !built.flat ? 0.86 : 1) * unit) / built.radius, sways });
 }
 const extraOf = (line) => (line.shot === "origin" ? extras.get(line.extra) : undefined);
 // The item is off the stage while a relative, the character or the price ranking is on.
@@ -834,13 +837,14 @@ async function likeness(built, o) {
   else for (let yaw = 0; yaw < 360; yaw += 15) for (const up of [-0.1, 0.15, 0.35, 0.6]) turns.push(new THREE.Vector3(Math.sin((yaw * Math.PI) / 180), up, Math.cos((yaw * Math.PI) / 180)).normalize());
   // What a full pixel of the item counts, so that see-through ones also fit.
   const solid = [...real.filter((_, i) => i % 4 === 3 && real[i] > 25)].sort((a, b) => a - b).at(-20);
-  let best = { score: -Infinity };
+  const views = [];
   renderer.setSize(420, 420);
   const [smallest, largest, far] = camera ? [0.6, 3.2, 8] : [0.6, 2.2, 8];
   for (const turn of turns) {
     place(turn);
     renderer.render(alone, eye);
     const ours = pixels(renderer.domElement, N, N);
+    let best = { score: -Infinity };
     for (let size = smallest; size < largest; size += 0.1) for (let dx = -far; dx <= far; dx += 2) for (let dy = -far; dy <= far; dy += 2) {
       let inside = 0, n = 0, all = 0;
       for (let y = 0; y < N; y += 2) for (let x = 0; x < N; x += 2) {
@@ -852,7 +856,24 @@ async function likeness(built, o) {
       const score = (2 * inside) / (n * solid + all);
       if (score > best.score) best = { score, size, dx, dy, ours, turn };
     }
+    views.push(best);
   }
+  // Compared as they are seen, over that gray, only where both have the item.
+  const seen = (d, i) => lab([74, 80, 104].map((v, k) => mix(v, d[i + k], d[i + 3] / 255) / 255));
+  const average = (list) => [0, 1, 2].map((k) => list.reduce((s, p) => s + p[k], 0) / list.length);
+  for (const view of views) {
+    const mine = [], theirs = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u = Math.round((x - N / 2 - view.dx) / view.size + N / 2), v = Math.round((y - N / 2 - view.dy) / view.size + N / 2), i = (y * N + x) * 4, j = (v * N + u) * 4;
+      if (u < 0 || v < 0 || u >= N || v >= N || view.ours[j + 3] < 25 || real[i + 3] < 25) continue;
+      mine.push(seen(view.ours, j));
+      theirs.push(seen(real, i));
+    }
+    Object.assign(view, { a: average(mine), b: average(theirs) });
+    view.difference = Math.hypot(...view.a.map((v, k) => v - view.b[k]));
+  }
+  // A bow tie has the same outline from the front and from behind: among outlines that fit about as well, the colors decide.
+  const closest = Math.max(...views.map((x) => x.score)), best = views.filter((x) => x.score > closest - 0.04).sort((x, y) => x.difference - y.difference)[0];
   // Both side by side on the same gray: ours, the official one.
   const sheet = Object.assign(document.createElement("canvas"), { width: 840, height: 420 }), side = sheet.getContext("2d"), wide = 420 * best.size;
   place(best.turn);
@@ -866,17 +887,8 @@ async function likeness(built, o) {
   side.drawImage(renderer.domElement, 210 + (best.dx * 420) / N - wide / 2, 210 + (best.dy * 420) / N - wide / 2, wide, wide);
   renderer.setSize(W, H);
   holder.add(built.group);
-  // Compared as they are seen, over that gray, only where both have the item.
-  const mine = [], theirs = [], seen = (d, i) => lab([74, 80, 104].map((v, k) => mix(v, d[i + k], d[i + 3] / 255) / 255));
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const u = Math.round((x - N / 2 - best.dx) / best.size + N / 2), v = Math.round((y - N / 2 - best.dy) / best.size + N / 2), i = (y * N + x) * 4, j = (v * N + u) * 4;
-    if (u < 0 || v < 0 || u >= N || v >= N || best.ours[j + 3] < 25 || real[i + 3] < 25) continue;
-    mine.push(seen(best.ours, j));
-    theirs.push(seen(real, i));
-  }
-  const average = (list) => [0, 1, 2].map((k) => list.reduce((s, p) => s + p[k], 0) / list.length);
-  const [a, b] = [average(mine), average(theirs)], round = (v) => Math.round(v * 10) / 10;
-  return { difference: round(Math.hypot(...a.map((v, k) => v - b[k]))), fit: Math.round(best.score * 100), size: round(best.size), ours: a.map(round).join(" "), official: b.map(round).join(" "), sheet: sheet.toDataURL("image/jpeg", 0.92).slice(23) };
+  const round = (v) => Math.round(v * 10) / 10;
+  return { difference: round(best.difference), fit: Math.round(best.score * 100), size: round(best.size), ours: best.a.map(round).join(" "), official: best.b.map(round).join(" "), sheet: sheet.toDataURL("image/jpeg", 0.92).slice(23) };
 }
 const alike = {};
 if (query.get("compare")) {
@@ -918,7 +930,7 @@ function draw(t) {
     // Two sentences about the same object: it stays, it does not pop in again.
     const since = t - lines.find((l) => l.extra === line.extra && l.shot === "origin").start;
     const shake = script.facts.gift ? 0.12 * Math.sin(t * 34) * clamp((t - line.end + 0.9) / 0.6) : 0, size = extra.size * Math.max(0.01, pop(since / 0.25));
-    const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.flat ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
+    const lean = new THREE.Euler(0.38 + 0.08 * Math.sin(t), Math.PI + (extra.sways ? 0.4 * Math.sin(t) : since * 0.7 - 0.6), 0.1 * Math.sin(t * 0.9) + shake, "XYZ");
     extra.stage.matrix.compose(new THREE.Vector3(), new THREE.Quaternion().setFromEuler(lean), new THREE.Vector3(size, size, size)).multiply(new THREE.Matrix4().makeTranslation(...extra.middle.clone().negate()));
   }
   for (const e of effects) { e.points.visible = t >= landing && !showExtra && !ranking && !line.picture; if (e.points.visible) particles(e, t, landing); }
