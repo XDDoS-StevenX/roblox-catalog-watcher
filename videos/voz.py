@@ -134,8 +134,8 @@ def write_script(data, without=()):
             ["Por", precio(item["price"], ""), "podías comprar", "esta" if she else "este", (cosa, (EN if known else "") + cosa, []), "en", (f"{created.year}.", hablado(created.year, "uno") + ".", [])], hold=1)
         say("wear", ["Today, the cheapest one costs", price(item["lowestPrice"])], ["Hoy,", "la" if she else "el", f"más barat{o} cuesta", precio(item["lowestPrice"])])
         exact = item["lowestPrice"] % item["price"] == 0
-        say("effect", ["That's" + ("" if exact else " over"), (f"{times}", spoken(times), [{"type": "shine"}, *stamp(f"x{shown(times)}")]), "times the original price."],
-            ["Eso es" + ("" if exact else " más de"), (f"{times}", hablado(times, "una"), [{"type": "shine"}, *stamp(f"x{shown(times)}")]), "veces el precio original."])
+        say("effect", ["That's" + ("" if exact else " over"), (f"{times}", spoken(times), [{"type": "shine"}, *stamp(f"x{shown(times)}" + ("" if exact else "+"))]), "times the original price."],
+            ["Eso es" + ("" if exact else " más de"), (f"{times}", hablado(times, "una"), [{"type": "shine"}, *stamp(f"x{shown(times)}" + ("" if exact else "+"))]), "veces el precio original."])
     elif limited:
         n = item["quantity"]
         say("hook", ["There are only" if n <= 1000 else "There are", (f"{n:,}", spoken(n), stamp(shown(n))), "of these on all of Roblox."],
@@ -186,7 +186,7 @@ def write_script(data, without=()):
             say("reveal", [on("This", "open"), "week, Roblox put it on sale for the first time."], [on("Esta", "open"), "semana, Roblox lo puso a la venta por primera vez."])
         else:
             say("reveal", [on("And", "open"), "now, it's on sale."], [on("Y", "open"), "ahora está a la venta."])
-    elif facts.get("quote") and "quote" not in without and not (dear and ranked):
+    elif facts.get("quote") and "quote" not in without and not (dear and ranked) and not rise:
         # Roblox's own words, labeled as such on screen. Roblox only wrote them in English.
         quote = facts["quote"]
         if "quote end" in without and (end := max(quote.rfind(m, 0, -1) for m in ".?!")) > 0:

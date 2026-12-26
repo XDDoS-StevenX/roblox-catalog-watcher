@@ -481,14 +481,14 @@ function backdrop(t) {
 // The key fact (a year, how many exist) lands huge behind the item. A long number goes in front and higher, or the item would hide digits.
 const flames = effects.some((e) => e.picture?.endsWith("fire_main.png")); // tall ones would cover a number behind them
 function stamp(t, front) {
-  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === (x.text.length > 4 || flames) && !events.some((n) => n.type === "name" && n.time > x.time && t >= n.time))) {
+  for (const e of events.filter((x) => x.type === "stamp" && t >= x.time && t < x.until && front === (x.text.length > 4 || x.text.startsWith("x") || flames) && !events.some((n) => n.type === "name" && n.time > x.time && t >= n.time))) {
     const u = t - e.time, s = mix(1.7, 1, ease(u / 0.18)) * (1 + 0.03 * u);
     c.globalAlpha = Math.min(1, u / 0.08) * clamp((e.until - t) / 0.2);
     scaled(W / 2, front ? 330 : 470, s, () => {
       c.textAlign = "center";
       c.textBaseline = "middle";
       c.font = "800 100px Inter";
-      c.font = `800 ${Math.min(430, 96000 / c.measureText(e.text).width)}px Inter`;
+      c.font = `800 ${Math.min(400, 84000 / c.measureText(e.text).width)}px Inter`;
       outlined(e.text, 0, 0, "#fff", 26);
     });
     c.globalAlpha = 1;
