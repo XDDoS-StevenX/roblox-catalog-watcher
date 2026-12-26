@@ -12,6 +12,9 @@
 --   3. Start recording, set go = true, wait (n - from + 3) * 8 frames, stop. For another take: go = false, new values, take + 1.
 --      A recording stops by itself at 30 seconds, 208 frames of video: for more, set hold = true (everything freezes, the
 --      effects too), stop, start another recording, hold = false, and go on. The cuts join without a jump. filmar_tandas.lua does all this for a list of takes.
+--   Traps of a new Baseplate: delete Atmosphere and the effects in Lighting (they turn the black wall gray); the bacon comes with
+--   the newest head (put mesh 7430070993, no TextureID, no FaceControls) and with AnimationConstraints instead of Motor6D (make a
+--   Motor6D from each one: Part0, Part1, C0 and C1 are its two attachments), or it does not move. Studio must be on the screen.
 -- Each frame of video lasts 8 frames of screen: 4 over black and 4 over white, so the cut knows what is see-through; the squares
 -- on the side write the number of the frame. The camera lies on its side to use the whole screen.
 -- A see-through item needs a dark sky in the video, or it can hardly be seen.
