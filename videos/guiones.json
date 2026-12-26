@@ -860,12 +860,12 @@
         "¿Con cuál te quedas:"
       ],
       [
-        "ask",
+        "item",
         "@spin la ^Void ^Star de 2007,",
         "asset:1125510"
       ],
       [
-        "ask",
+        "item",
         "o la ^Null ^Star?",
         "asset:74457178768653"
       ],
@@ -913,12 +913,12 @@
         "Which one are you keeping:"
       ],
       [
-        "ask",
+        "item",
         "@spin the Void Star from 2007,",
         "asset:1125510"
       ],
       [
-        "ask",
+        "item",
         "or the Null Star?",
         "asset:74457178768653"
       ],
