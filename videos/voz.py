@@ -315,7 +315,7 @@ def write_script(data, without=()):
         say("ask", ["Would you pay that,", on("or", "spin"), "is it too much?"], ["¿Pagarías eso,", on("o", "spin"), "es demasiado?"], tail=1.0)
     else:
         say("ask", ["Would you buy it,", on("or", "spin"), "not?"], ["¿Lo comprarías,", on("o", "spin"), "no?"], tail=1.0)
-    say("game", [on("Search", "search"), on("Sale", "typing"), "Place to see new hats and try them on free."],
+    say("game", [on("Search", "search"), "for", on("Sale", "typing"), "Place to discover new hats and try them on for free."],
         [on("Busca", "search"), ("Sale", EN + "Sale", [{"type": "typing"}]), ("Place", EN + "Place", []), "para enterarte de los sombreros nuevos y probártelos gratis."])
     return lines
 
