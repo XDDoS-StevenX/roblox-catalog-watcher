@@ -165,7 +165,7 @@ end
 local off={1.7,2.15,99,2.6,3.05} local px={-2.35,-1.2,0,1.2,2.35}
 local who={
  {turn={0,.1,.5,.32,1.5,.28,1.78,0,2.7,0,3.05,.5},pitch={0,.0,.4,.03,1.72,.03,1.9,.3,2.5,.28,2.85,-.02},lean={0,.0,1.72,.0,1.85,-.12,2.3,-.03,3,.03}}, -- chats with the next one, then looks up
- {turn={0,-.1,.6,-.28,1.3,-.24,1.7,-.2,1.86,-.5,2.12,-.48,2.3,.0,2.9,.0,3.2,.45},pitch={0,.02,2.15,.02,2.35,.28,2.8,.26,3.1,-.02},lean={0,.02,2.2,.04,2.35,-.08,2.9,.02}}, -- sees the first one go out
+ {turn={0,-.1,.6,-.2,1.3,-.16,1.7,-.12,1.86,-.28,2.12,-.26,2.3,.0,2.9,.0,3.2,.45},pitch={0,.02,2.15,.02,2.35,.28,2.8,.26,3.1,-.02},lean={0,.02,2.2,.04,2.35,-.08,2.9,.02}}, -- sees the first one go out
  {turn={0,.0,.9,.1,1.7,.04,2.3,-.12,3.1,-.1,3.4,-.42,3.75,-.4,4.0,.4,4.35,.38,4.62,.0},pitch={0,.0,3.3,.0,4.5,-.02,4.7,.07},lean={0,.0,4.5,.0,4.75,-.05}}, -- Matt: checks both sides, then shrugs
  {turn={0,.05,.8,.1,1.7,.06,2.0,-.3,2.5,-.28,2.75,.0,3.1,.0,3.4,-.45},pitch={0,.22,.9,.26,1.5,.05,2.6,.0,2.8,.3,3.05,.26,3.35,-.02},lean={0,-.05,1.5,.0,2.7,-.02}}, -- admires the fire
  {turn={0,-.2,.9,-.05,1.9,-.1,2.2,-.42,3.0,-.4,3.2,-.05,3.5,-.05,3.8,-.5},pitch={0,.0,3.05,.02,3.2,.26,3.45,.2,3.75,-.12},lean={0,.0,3.2,-.05,3.7,.1}}, -- the last one gives up
@@ -174,7 +174,7 @@ scene[4]=function(t)
  gone(m) local list={{matt,hat,fire,ember}} for _,c in crowd do table.insert(list,{c.b,c.h,c.fire,c.e}) end
  local place={3,1,2,4,5}
  for i,c in list do local n=place[i] local M,h=c[1],c[2] local o=off[n] local lit=t<o local main=n==3 local w=who[n]
-  body(M,{x=px[n]*1.5,z=main and .1 or -.9-.5*math.abs(n-3),yaw=pi-px[n]*.05,lean=k(t,w.lean)+.012*math.sin(t*(1.5+.13*n)+n*2.1),twist=.35*k(t,w.turn),roll=.012*math.sin(t*(.9+.1*n)+n*1.7),
+  body(M,{x=px[n]*1.5,z=main and .1 or -1.1-.9*math.abs(n-3),yaw=pi-px[n]*.05,lean=k(t,w.lean)+.012*math.sin(t*(1.5+.13*n)+n*2.1),twist=.35*k(t,w.turn),roll=.012*math.sin(t*(.9+.1*n)+n*1.7),
    pitch=k(t,w.pitch),turn=.65*k(t,w.turn)})
   for _,s in {1,-1} do local lo=at(M,s,.95,-.62,.35,.1,-1,.2,-1,0,0) local palms=at(M,s,1.12,-.05,.85,.6,.2,.6,0,1,-.2) local up=at(M,s,1.05,.75,.75,.2,1,.1,-.3,0,1) local q=lo
    if n==1 then q=mix(lo,s==1 and palms or lo,k(t,{.1,0,.45,.8,1.2,.7,1.6,0})) q=mix(q,up,k(t,{o+.05,0,o+.22,1,o+.7,.9,o+1.1,0}))
