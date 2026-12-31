@@ -49,7 +49,8 @@ TEXTS = [
     (9, 0.75, 2.2, 1600, "Salió en un *regalo*/de 2010", ""),
     (9, 3.2, 5.59, TOP, "El *28 de diciembre*/se volvió *limited*", "ya solo la venden otros jugadores"),
     (10, 0.0, 1.7, 1600, "Hoy, la más barata/pasa de", ""),
-    (10, 1.7, 4.71, 1600, "*7 millones*/de Robux", "la moneda de Roblox"),
+    (10, 1.7, 2.75, 1600, "*7 millones*/de Robux", "la moneda de Roblox"),
+    (10, 3.75, 4.71, 1600, "*7 millones*/de Robux", "la moneda de Roblox"),  # none while the fainted face is down there
     (8, 0.0, 1.05, TOP, "Si fuera tuya", ""),
     (8, 1.05, 2.4, TOP, "¿querrías fuego/*para todos*", ""),
     (8, 2.4, 4.1, TOP, "o *solo para Matt*?", ""),
@@ -312,6 +313,8 @@ def sound():
     add(9, 3.58, bell(880), 0.18)
     add(10, 1.7, stamp(), 0.4)
     add(10, 1.72, notes((2093, 2637), 0.07, 0.8), 0.14)
+    add(10, 2.75, notes((587.33, 440, 329.63, 220), 0.07, 0.4), 0.16)  # he faints
+    add(10, 3.04, boom(), 0.4)
     add(8, 3.5, ignite(), 0.5)
     left = LENGTH - when(8, 3.6)
     add(8, 3.6, fire(left + 0.06), 0.34)
