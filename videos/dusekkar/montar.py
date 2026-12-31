@@ -63,12 +63,11 @@ TEXTS = [
     (6, 0.0, 3.1, 1600, "En 2025, los jugadores/pidieron que *lo arreglaran*", ""),
     (6, 3.25, 4.7, 1600, "¿Y qué *pasó*?", ""),
     (6, 4.72, 7.21, 1600, "*Quitaron el fuego*/de la foto", ""),
-    (9, 2.4, 3.36, TOP, "El *28 de diciembre*/se volvió", ""),
-    (9, 3.36, 4.0, TOP, "se volvió *limited*", ""),
+    (9, 2.4, 3.08, TOP, "El *28 de diciembre*", ""),
+    (9, 3.08, 4.0, TOP, "se volvió/*limited*", ""),
     (9, 4.0, 5.59, TOP, "ya solo la venden/*otros jugadores*", ""),
     (10, 0.0, 1.7, 1600, "Y la más barata/pasa de", ""),
     (10, 1.7, 2.75, 1600, "*7 millones*/de Robux", ""),
-    (10, 3.75, 4.71, 1600, "*7 millones*/de Robux", ""),  # none while the fainted face is down there
     (8, 0.0, 2.0, TOP, "¿Fuego *para todos*", ""),
     (8, 2.0, 3.6, TOP, "o *solo para Matt*?", ""),
     (13, 0.0, 1.5, 1600, "¿No tienes/*7 millones*?", ""),
@@ -315,8 +314,8 @@ def sound():
     z = when(4, 0)
     f = fire(when(5, 0) - z)
     t = np.arange(len(f)) / SR
-    add(4, 0, f * curve(t, 0, 1, when(4, 1.7) - z, 1, when(4, 3.05) - z, 0.45, len(f) / SR, 0.45), 0.36)
-    for at in (1.7, 2.15, 2.6, 3.05):
+    add(4, 0, f * curve(t, 0, 1, when(4, 1.66) - z, 1, when(4, 2.53) - z, 0.45, len(f) / SR, 0.45), 0.36)
+    for at in (1.66, 1.95, 2.24, 2.53):
         add(4, at, out_(), 0.4)
     add(4, 3.2, notes((659.25, 880), 0.1), 0.16)
     add(5, 0, fire(when(12, 0) - when(5, 0)), 0.32)
@@ -334,8 +333,8 @@ def sound():
     add(10, 3.04, boom(), 0.4)
     add(13, 1.5, notes((783.99, 1046.5, 1318.5), 0.07, 0.8), 0.15)
     for n, at in enumerate((2.35, 2.95, 3.55)):  # a new hat on
-        add(13, at, stamp(), 0.25)
-        add(13, at, bell((783.99, 987.77, 1174.66)[n]), 0.16)
+        add(13, at, pop(), 0.1)
+        add(13, at, bell((783.99, 987.77, 1174.66)[n]), 0.07)  # soft: he is talking
     for s, at, *_ in TEXTS:
         if when(s, at):
             add(s, at, pop(), 0.07)

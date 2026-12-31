@@ -34,6 +34,8 @@ local function effects(h)
  return fi,sm
 end
 local fire,smoke=effects(hat)
+-- a flame that is put out does not stay floating: what is left of it runs at full speed
+local function burn(f,on) f.Enabled=on f.TimeScale=on and ts or 1 end
 local function hidden(size) local j=Instance.new("Part") j.Transparency=1 j.Anchored=true j.CanCollide=false j.CastShadow=false j.Size=V(size,size,size) j.Parent=set return j end
 local function puff(parent,size,rise,op) local s=smoke:Clone() s.Size=size s.RiseVelocity=rise s.Opacity=op s.TimeScale=ts s.Enabled=false s.Parent=parent return s end
 local jet,mouth=hidden(.6),hidden(.3)
@@ -125,7 +127,7 @@ scene[1]=function(t)
  put(m,1,mix(mix(rest(.62,1.1),one,up),at(m,1,.66,.05,1.1,.35,.3,1,0,1,-.2),show)) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.05,.45,1.0,.2,1,.1,-.3,0,1),oh))
  clearFace() face.LipCornerPuller=k(t,{0,.7,2.7,.6,2.85,0}) face.LipCornerDown=k(t,{3,0,3.3,.6}) face.OuterBrowRaiser=k(t,{0,.9,.7,.4,2,.7,2.8,.5,2.92,1,3.4,.4})
  face.EyeUpperLidRaiser=k(t,{0,.5,.5,0,2.82,0,2.92,1,3.4,.2}) face.EyesLookRight=k(t,{0,.4,.35,0,1.9,0,2.1,.45,3.1,.45,3.4,0}) face.JawDrop=math.max(talk(t,.05,2.8),k(t,{2.82,0,2.95,.5,3.3,0})) blinks(t,{.3,1.85,3.35})
- local o=2.82 hat.CFrame=table_(.95) fire.Enabled=t<o ember.Brightness=k(t,{0,3.4,o-.02,3.4,o+.2,.9,3.7,.9})*flick(t)
+ local o=2.82 hat.CFrame=table_(.95) burn(fire,t<o) ember.Brightness=k(t,{0,3.4,o-.02,3.4,o+.2,.9,3.7,.9})*flick(t)
  local z=k(t,{0,0,3.7,1}) shot(V(.0,5.0,10),V(-.12+.12*z,4.75-.15*z,.9),5.8-.6*z)
 end
 -- 2. "Es la Dusekkar, un sombrero que hicieron para" (held up like a trophy) "Matt Dusek, uno de los primeros empleados" (Matt lights it)
@@ -144,7 +146,7 @@ scene[2]=function(t)
  for _,s in {1,-1} do local lo=at(matt,s,.95,-.62,.35,.1,-1,.2,-1,0,0) local q=lo
   if s==1 then q=mix(lo,at(matt,s,1.7,.5,.6,.35,1,.1,-.3,0,1),k(u,{0,.7,.2,1,.6,1,1.1,0})) end
   put(matt,s,mix(q,at(matt,s,1.12,-.05,.85,.6,.2,.6,0,1,-.2),k(u,{1.2,0,1.6,1,2.7,.9,3.2,.5}))) end
- wear(matt,hat) fire.Enabled=u>=o ember.Brightness=k(u,{o-.02,.2,o+.1,3,o+.4,2})*flick(t) clearFace()
+ wear(matt,hat) burn(fire,u>=o) ember.Brightness=k(u,{o-.02,.2,o+.1,3,o+.4,2})*flick(t) clearFace()
  shot(V(0,4.6,15),V(0,5.75,.2),6.5-.5*k(u,{0,0,3.2,1}))
 end
 -- 3. "En la foto salia con llamas. Te la ponias en un juego y... nada."
@@ -166,7 +168,7 @@ scene[11]=function(t)
 end
 -- 4. "Por que? Llevaba un codigo que apagaba el fuego a todos, menos a Matt."
 -- Nobody bounces or loops: each one stands, breathes and has one own reason to move; at the end the four look at Matt.
-local off={1.7,2.15,99,2.6,3.05} local px={-2.35,-1.2,0,1.2,2.35}
+local off={1.66,1.95,99,2.24,2.53} local soon={.04,.2,0,.36,.52} -- all dark when he says "menos a Matt" local px={-2.35,-1.2,0,1.2,2.35}
 local who={
  {turn={0,.1,.5,.32,1.5,.28,1.78,0,2.7,0,3.05,.5},pitch={0,.0,.4,.03,1.72,.03,1.9,.3,2.5,.28,2.85,-.02},lean={0,.0,1.72,.0,1.85,-.12,2.3,-.03,3,.03}}, -- chats with the next one, then looks up
  {turn={0,-.1,.6,-.2,1.3,-.16,1.7,-.12,1.86,-.28,2.12,-.26,2.3,.0,2.9,.0,3.2,.45},pitch={0,.02,2.15,.02,2.35,.28,2.8,.26,3.1,-.02},lean={0,.02,2.2,.04,2.35,-.08,2.9,.02}}, -- sees the first one go out
@@ -177,9 +179,9 @@ local who={
 scene[4]=function(t)
  gone(m) local list={{matt,hat,fire,ember}} for _,c in crowd do table.insert(list,{c.b,c.h,c.fire,c.e}) end
  local place={3,1,2,4,5}
- for i,c in list do local n=place[i] local M,h=c[1],c[2] local o=off[n] local lit=t<o local main=n==3 local w=who[n]
-  body(M,{x=px[n]*1.5,z=main and .1 or -1.1-.9*math.abs(n-3),yaw=pi-px[n]*.05,lean=k(t,w.lean)+.012*math.sin(t*(1.5+.13*n)+n*2.1),twist=.35*k(t,w.turn),roll=.012*math.sin(t*(.9+.1*n)+n*1.7),
-   pitch=k(t,w.pitch),turn=.65*k(t,w.turn)})
+ for i,c in list do local n=place[i] local M,h=c[1],c[2] local o=off[n] local lit=t<o local main=n==3 local w=who[n] local T=t+soon[n]*math.clamp(t/1.2,0,1)
+  body(M,{x=px[n]*1.5,z=main and .1 or -1.1-.9*math.abs(n-3),yaw=pi-px[n]*.05,lean=k(T,w.lean)+.012*math.sin(t*(1.5+.13*n)+n*2.1),twist=.35*k(T,w.turn),roll=.012*math.sin(t*(.9+.1*n)+n*1.7),
+   pitch=k(T,w.pitch),turn=.65*k(T,w.turn)})
   for _,s in {1,-1} do local lo=at(M,s,.95,-.62,.35,.1,-1,.2,-1,0,0) local palms=at(M,s,1.12,-.05,.85,.6,.2,.6,0,1,-.2) local up=at(M,s,1.05,.75,.75,.2,1,.1,-.3,0,1) local q=lo
    if n==1 then q=mix(lo,s==1 and palms or lo,k(t,{.1,0,.45,.8,1.2,.7,1.6,0})) q=mix(q,up,k(t,{o+.05,0,o+.22,1,o+.7,.9,o+1.1,0}))
    elseif n==2 then q=mix(lo,s==-1 and up or lo,k(t,{o+.1,0,o+.4,1,o+.85,.9,o+1.2,0}))
@@ -187,7 +189,7 @@ scene[4]=function(t)
    elseif main then q=mix(lo,palms,k(t,{4.3,0,4.6,1})) end
    put(M,s,q) end
   if main then wear(matt,hat) else h.CFrame=M.Head.CFrame*M.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
-  c[3].Enabled=lit c[4].Brightness=(lit and 2 or 0)*flick(t+n) end
+  burn(c[3],lit) c[4].Brightness=(lit and 2 or 0)*flick(t+n) end
  clearFace() local z=k(t,{0,0,1.3,1}) local y=k(t,{3.2,0,3.75,1}) shot(V(0,4.6,15),V(0,6.3-.6*y,.2),8.9-.6*z-2.3*y)
 end
 -- 5. "La de Matt tambien soltaba humo azul." 12. "La tuya, ni fuego ni humo." Same place and same framing, to compare.
@@ -196,7 +198,7 @@ scene[5]=function(t)
  gone(m)
  body(matt,{x=0,z=.1,yaw=pi+k(t,{0,-.05,2.3,.05}),lean=k(t,{0,.02,.9,.0,1.2,-.08,2.3,-.05}),pitch=k(t,{0,.0,.8,.02,1.2,.24,1.7,.26,2.3,.02}),turn=k(t,{0,.12,.8,.0,1.3,-.1,2.3,.1})})
  for _,s in {1,-1} do local lo=at(matt,s,.95,-.62,.35,.1,-1,.2,-1,0,0) put(matt,s,mix(lo,at(matt,s,1.12,-.05,.85,.6,.2,.6,0,1,-.2),k(t,{.6+.1*s,0,1.1+.1*s,1,2.3,.9}))) end
- wear(matt,hat) fire.Enabled=true smoke.Enabled=true ember.Brightness=2*flick(t) clearFace() two()
+ wear(matt,hat) burn(fire,true) smoke.Enabled=t>=.12 smoke.TimeScale=math.min(1,ts*3) ember.Brightness=2*flick(t) clearFace() two()
 end
 scene[12]=function(t)
  body(m,{x=0,z=.1,y=k(t,{1.6,0,1.9,-.06}),yaw=pi+k(t,{0,-.05,2.4,.05}),lean=k(t,{0,-.1,.5,-.06,1.6,-.02,1.95,.2,2.4,.22}),pitch=k(t,{0,.0,.4,.02,.65,.3,1.5,.28,1.9,-.24,2.4,-.28}),turn=k(t,{0,.0,.6,-.2,1.05,-.16,1.25,.2,1.6,.0}),tilt=k(t,{0,0,1.8,.0,2.2,.1})})
@@ -294,6 +296,7 @@ end
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
 local bits={} for i=0,8 do local b=Instance.new("Frame") b.BorderSizePixel=0 b.Size=UDim2.fromOffset(20,20) b.AnchorPoint=Vector2.new(1,0) b.Position=UDim2.new(1,-4,0,4+i*28) b.Parent=gui bits[i]=b end
 bits[8].BackgroundColor3=Color3.new(1,0,0)
+local mattHead={matt.Head} for _,v in matt.Head:GetDescendants() do if v:IsA("Decal") then table.insert(mattHead,v) end end
 local n,last=0,nil
 Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  cam.CameraType=Enum.CameraType.Scriptable
@@ -304,6 +307,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  local t=i/24 if VOZ then t=warp(sc,i) end O=(sc==4 or sc==11 or sc==2 and t>=1.65) and game_ or (sc==5 or sc==12) and yard or office bare=false if sc~=13 then for _,h in hats do h.CFrame=away end end clearFace() scene[sc](t) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
  local wearing=O~=office m.Head.Transparency=wearing and 1 or 0
  for _,c in crowd do c.b.Head.Transparency=1 end
+ for _,v in mattHead do v.Transparency=1 end -- like the others: the head under the pumpkin came out through the eyes
  hair.CFrame=(wearing or bare) and away or m.Head.CFrame*m.Head.HairAttachment.CFrame*hair.HairAttachment.CFrame:Inverse()
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
 end)
