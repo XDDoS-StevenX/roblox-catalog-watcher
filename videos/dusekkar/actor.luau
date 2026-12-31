@@ -325,8 +325,8 @@ local function hop(T,at,len,h) local u=(T-at)/len return (u>0 and u<1) and 4*h*u
 local function off_(q) for _,v in PARTS do q[v[1]].CFrame=away end end
 local back={}
 back[1]=function(T) -- the noob runs for his life, the rival comes behind with the sword
- local d=line(T,.25,1.85,-12,13) runs(noob,d,-15,-pi/2,d,{y=hop(T,.95,.5,1.6),ra=2.7,la=2.9})
- local e=line(T,.7,2.35,-12,13) runs(rival,e,-15.6,-pi/2,e,{ra=pi/2+k(T,{1.2,0,1.35,.9,1.5,-.3,1.7,0})}) hold(rival,sword) end
+ local d=line(T,.2,2.0,-15,17) runs(noob,d,-24,-pi/2,d,{y=hop(T,1.0,.5,1.6),ra=2.7,la=2.9})
+ local e=line(T,.75,2.5,-15,17) runs(rival,e,-24.6,-pi/2,e,{ra=pi/2+k(T,{1.2,0,1.35,.9,1.5,-.3,1.7,0})}) hold(rival,sword) end
 back[3]=function(T) -- he lost him: walks in, looks to one side and to the other
  local d=line(T,0,.8,-8,-4.6) local yaw=k(T,{.75,-pi/2,1.0,pi*.85}) if T<.8 then runs(rival,d,-17,yaw,d,{ra=.5}) else pose(rival,d,-17,yaw,{turn=k(T,{1.0,0,1.25,.8,1.6,.8,1.9,-.8}),ra=.4}) end hold(rival,sword) end
 back[11]=function(T) -- Crossroads: the noob answers with a rocket
@@ -335,28 +335,28 @@ back[11]=function(T) -- Crossroads: the noob answers with a rocket
  if T>=.62 and T<hit then rocket.CFrame=O*C(line(T,.62,hit,-3,5)*S,4.0*S,-13.2*S)*A(0,-pi/2,0) flame.Enabled=true end
  if T>=hit and not boomed then boomed=true local x=Instance.new("Explosion") x.BlastPressure=0 x.BlastRadius=9 x.DestroyJointRadiusPercent=0 x.TimeScale=ts*1.5 x.Position=(O*C(5*S,3*S,-13.2*S)).Position x.Parent=workspace end end
 back[6]=function(T) -- a small obby: two good jumps, the third is short, and he comes back with the shield
- local X={-8.4,-5.2,-2.0,1.2} local Z,H=-17,1.2 for i=1,4 do bricks[i].CFrame=O*C(X[i]*S,(H*i*.55)*S,Z*S) end
+ local X={-7.6,-4.4,-1.2,2.0} local Z,H=-19,1.7 for i=1,4 do bricks[i].CFrame=O*C(X[i]*S,(H*i*.55)*S,Z*S) end
  local J={.5,1.4,2.45} local x,y=X[1],H*.55+.6 for i=1,3 do local u=math.clamp((T-J[i])/.55,0,1) if T>=J[i] then local short=i==3 and .55 or 1 x=X[i]+3.2*u*short y=(i+(i<3 and u or 0))*H*.55+.6+4*2.3*u*(1-u) end end
  local fall=T-3.0 if fall>0 then y=math.max(0,3*H*.55+.6-24*fall*fall) end local dead=3.0+math.sqrt((3*H*.55+.6)/24)
  local air=hop(T,.5,.55,1)+hop(T,1.4,.55,1)+(T>2.45 and 1 or 0)
  if T<dead then pose(noob,x,Z,-pi/2,{y=y,ra=.2+2.7*math.min(1,air),la=2.9*math.min(1,air),rl=.5*math.min(1,air),ll=-.5*math.min(1,air)}) elseif T<dead+1.15 then broken(noob,O*C(x*S,0,Z*S)*A(0,-pi/2,0),T-dead)
- else pose(noob,X[1]+.2,Z+3.5,pi+k(T,{dead+1.4,0,dead+1.8,.75}),{turn=k(T,{dead+1.3,0,dead+1.6,-.4,dead+2.3,.5})}) shield.Parent=noob.M end end
+ else pose(noob,.2,Z+1,pi+k(T,{dead+1.4,0,dead+1.8,.75}),{turn=k(T,{dead+1.3,0,dead+1.6,-.4,dead+2.3,.5})}) shield.Parent=noob.M end end
 back[9]=function(T) -- the rival builds a tower; the noob goes through it
- local bx,Z,hit=-4.6,-15,2.35 local born={0,0,0,.35,.95,1.55}
+ local bx,Z,hit=-5.6,-21,2.35 local born={0,0,0,.35,.95,1.55}
  for i=1,6 do if T>=born[i] then local u=T-hit-.02*i if u<=0 then bricks[i].CFrame=O*C(bx*S,(.6+1.2*(i-1)+k(T,{born[i],.8,born[i]+.12,0}))*S,Z*S)*A(0,.12*math.sin(i*2),0)
    else local y0=.6+1.2*(i-1) local vy=5+i local y=y0+vy*u-24*u*u local b=u if y<.6 then y=.6 b=(vy+math.sqrt(vy*vy+96*(y0-.6)))/48 end bricks[i].CFrame=O*C((bx+(5+1.3*i)*b)*S,y*S,(Z+3*math.sin(i*2.4)*b)*S)*A(b*4*math.sin(i),b*3,-b*5) end end end
  local put_=0 for _,b in {.35,.95,1.55} do put_=math.max(put_,k(T,{b-.25,0,b,1,b+.25,0})) end
- if T<hit+.9 then pose(rival,-1.6,Z+.3,pi/2+k(T,{2.45,0,2.75,.0}),{ra=2.3*put_+k(T,{2.45,0,2.6,2.8}),la=2.1*put_+k(T,{2.45,0,2.6,2.8}),y=hop(T,2.7,.4,1.1)}) else local d=line(T,hit+.9,hit+2.1,-1.6,12) runs(rival,d,Z+.3,-pi/2,d,{ra=1.5,la=1.5}) end
- local n=line(T,1.45,3.35,-15,13) runs(noob,n,Z-1.6*k(n,{-5,0,-2.5,1.4}),-pi/2,n) end
+ if T<hit+.9 then pose(rival,-2.4,Z+.3,pi/2+k(T,{2.45,0,2.75,.0}),{ra=2.3*put_+k(T,{2.45,0,2.6,2.8}),la=2.1*put_+k(T,{2.45,0,2.6,2.8}),y=hop(T,2.7,.4,1.1)}) else local d=line(T,hit+.9,hit+2.1,-2.4,14) runs(rival,d,Z+.3,-pi/2,d,{ra=1.5,la=1.5}) end
+ local n=line(T,1.6,3.6,-17,15) runs(noob,n,Z-1.6*k(n,{-6,0,-3.4,1.4}),-pi/2,n) end
 back[10]=function(T,t) -- John Doe looks from behind the tree; when the host faints he is in the open, closer
  local function put_(x,z,yaw,roll) doe:PivotTo(O*C(x*S,0,z*S)*A(0,yaw,roll or 0)*doeBase) end
- if t<2.0 then local u=k(T,{.5,0,1.5,1}) put_(-5.9+1.7*u,-46.5,pi+.12,-.12*u) else put_(-1.7,-22,pi+.05) end end
+ if t<2.0 then local u=k(T,{.5,0,1.5,1}) put_(-5.9+1.7*u,-46.5,pi+.12,-.12*u) else put_(.2,-30,pi+.02) end end
 back[8]=function(T) -- now the noob has the sword
  local d=line(T,.05,1.4,9,-12) runs(rival,d,-15,pi/2,-d,{ra=2.7,la=2.9,y=hop(T,.8,.45,1.4)}) local e=line(T,.45,1.8,9,-12) runs(noob,e,-15.6,pi/2,-e,{ra=pi/2+k(T,{.9,0,1.05,.9,1.2,-.2})}) hold(noob,sword) end
 back[13]=function(T,t) -- friends: they come to see the hats
- local a=line(T,.5,2.3,-9,-3.0) local z=line(T,.5,2.3,-30,-8.5) local yaw=math.atan2(-6,-21.5) local go=T<2.3
+ local a=line(T,.5,2.3,-11,-4.7) local z=line(T,.5,2.3,-34,-14) local yaw=math.atan2(-6.3,-20) local go=T<2.3
  local up=k(t,{HT[2],0,HT[2]+.18,1,HT[2]+.6,1,HT[2]+.8,0}) if go then runs(noob,a,z,yaw,z) else pose(noob,a,z,k(T,{2.3,yaw+2*pi,2.6,pi-.15}),{turn=k(T,{2.5,0,2.8,-.35}),ra=2.8*up,la=2.8*up,y=hop(t,HT[2]+.05,.4,1.1)}) end
- local b=line(T,1.2,3.1,10,3.5) local zb=line(T,1.2,3.1,-32,-9.5) local yb=math.atan2(6.5,-22.5) local cl=k(t,{HT[4],0,HT[4]+.2,1,6.4,1,6.7,0})
+ local b=line(T,1.2,3.1,5.5,4.6) local zb=line(T,1.2,3.1,-31,-15) local yb=math.atan2(.9,-16) local cl=k(t,{HT[4],0,HT[4]+.2,1,6.4,1,6.7,0})
  if T<3.1 then runs(rival,b,zb,yb,zb) else pose(rival,b,zb,k(T,{3.1,yb+2*pi>pi*1.5 and yb or yb+2*pi,3.4,pi+.2}),{turn=k(T,{3.3,0,3.6,.3}),ra=2.7*cl}) end end
 local function backstage(sc,T,t) off_(noob) off_(rival) sword.CFrame=away tube.CFrame=away rocket.CFrame=away cone.CFrame=away for _,b in bricks do b.CFrame=away end shield.Parent=nil flame.Enabled=false doe:PivotTo(away)
  if T<=0 then boomed=false end if back[sc] then back[sc](T,t) end
