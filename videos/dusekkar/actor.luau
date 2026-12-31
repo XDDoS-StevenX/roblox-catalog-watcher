@@ -53,25 +53,27 @@ for i=1,4 do local b=m:Clone() b.Name="Extra" b["Pal Hair"]:Destroy() b.Parent=s
 local function joint(M,a,b,n,r) local at=n.."RigAttachment" M[b].CFrame=M[a].CFrame*M[a][at].CFrame*r*M[b][at].CFrame:Inverse() end
 local function swing(a,b) a=a.Unit b=b.Unit local c=a:Cross(b) if c.Magnitude<1e-5 then return C() end return CFrame.fromAxisAngle(c.Unit,math.atan2(c.Magnitude,a:Dot(b))) end
 local far=0
-local function arm(M,s,pos,dir,palm)
- local p=s==1 and "Right" or "Left"
+-- lim: how far the hand may bend from the forearm. The forearm turns with the hand, so that the wrist never breaks
+local function arm(M,s,pos,dir,palm,lim)
+ local p=s==1 and "Right" or "Left" lim=lim or .5
  local u,l,g=M[p.."UpperArm"],M[p.."LowerArm"],M[p.."Hand"]
  joint(M,"UpperTorso",p.."UpperArm",p.."Shoulder",C()) joint(M,p.."UpperArm",p.."LowerArm",p.."Elbow",C())
- dir=dir.Unit palm=(palm-dir*palm:Dot(dir)).Unit
- local hc=CFrame.fromMatrix(pos,palm*-s,-dir) -- the right palm is -X, the left one +X
+ dir=dir.Unit local want=dir
  local a=u[p.."ShoulderRigAttachment"].WorldPosition local b=u[p.."ElbowRigAttachment"].WorldPosition local c=l[p.."WristRigAttachment"].WorldPosition
- local goal=(hc*g[p.."WristRigAttachment"].CFrame).Position
- local r,q=(b-a).Magnitude,(c-b).Magnitude
- local axis=(goal-a).Unit local d=math.clamp((goal-a).Magnitude,math.abs(r-q)+.01,r+q-.01)
- local x=(r*r-q*q+d*d)/(2*d)
- local pole=M.UpperTorso.CFrame:VectorToWorldSpace(V(s*.8,-1,.35))
- local el=a+axis*x+(pole-axis*axis:Dot(pole)).Unit*math.sqrt(math.max(0,r*r-x*x))
- local sw=swing(b-a,el-a)
- u.CFrame=C(a)*sw*C(-a)*u.CFrame
- local b2=u[p.."ElbowRigAttachment"].WorldPosition
- l.CFrame=C(b2)*sw*C(-b)*l.CFrame
- local c2=l[p.."WristRigAttachment"].WorldPosition
- l.CFrame=C(b2)*swing(c2-b2,(a+axis*d)-b2)*C(-b2)*l.CFrame
+ local r,q=(b-a).Magnitude,(c-b).Magnitude local pole=M.UpperTorso.CFrame:VectorToWorldSpace(V(s*.8,-1,.35)) local hc,goal,el,wr
+ for _=1,4 do
+  palm=(palm-dir*palm:Dot(dir)).Unit hc=CFrame.fromMatrix(pos,palm*-s,-dir) -- the right palm is -X, the left one +X
+  goal=(hc*g[p.."WristRigAttachment"].CFrame).Position
+  local axis=(goal-a).Unit local d=math.clamp((goal-a).Magnitude,math.abs(r-q)+.01,r+q-.01) local x=(r*r-q*q+d*d)/(2*d)
+  el=a+axis*x+(pole-axis*axis:Dot(pole)).Unit*math.sqrt(math.max(0,r*r-x*x)) wr=a+axis*d
+  local f=(wr-el).Unit local ang=math.acos(math.clamp(f:Dot(want),-1,1))
+  dir=ang>lim and CFrame.fromAxisAngle(f:Cross(want).Unit,lim):VectorToWorldSpace(f) or want
+ end
+ palm=(palm-dir*palm:Dot(dir)).Unit hc=CFrame.fromMatrix(pos,palm*-s,-dir) goal=(hc*g[p.."WristRigAttachment"].CFrame).Position
+ u.CFrame=C(a)*swing(b-a,el-a)*C(-a)*u.CFrame
+ local f=(wr-el).Unit local px=palm*-s px=(px-f*px:Dot(f)).Unit local R=CFrame.fromMatrix(V(),px,-f)
+ l.CFrame=C(el)*R*l[p.."ElbowRigAttachment"].CFrame.Rotation:Inverse()*C(-l[p.."ElbowRigAttachment"].Position)
+ l.CFrame=C(el)*swing(l[p.."WristRigAttachment"].WorldPosition-el,wr-el)*C(-el)*l.CFrame
  g.CFrame=hc+(l[p.."WristRigAttachment"].WorldPosition-goal)
  far=math.max(far,(goal-a).Magnitude/(r+q))
 end
@@ -85,10 +87,10 @@ local function body(M,q)
  for _,p in {"Left","Right"} do joint(M,"LowerTorso",p.."UpperLeg",p.."Hip",C()) joint(M,p.."UpperLeg",p.."LowerLeg",p.."Knee",C()) joint(M,p.."LowerLeg",p.."Foot",p.."Ankle",C()) end
 end
 -- a hand between places: each place is {position, fingers, palm}
-local function rest(x,z) if x>.5 then x+=.15 end return {P(x,3.05,z+.17),V(0,-.35,1),V(0,-1,0)} end
+local function rest(x,z) if x>.5 then x+=.15 end return {P(x,3.05,z+.17),V(0,-.35,1),V(0,-1,0),1} end
 local function at(M,s,x,y,z,fx,fy,fz,px,py,pz) local c=M.UpperTorso.CFrame return {c*V(s*x*S,y*S,-z*S),c:VectorToWorldSpace(V(s*fx,fy,-fz)),c:VectorToWorldSpace(V(s*px,py,-pz))} end
-local function mix(a,b,w) if w<=0 then return a end if w>=1 then return b end return {a[1]:Lerp(b[1],w)+V(0,math.sin(w*pi)*(O==office and .9 or .35),0),a[2].Unit:Lerp(b[2].Unit,w),a[3].Unit:Lerp(b[3].Unit,w)} end
-local function put(M,s,h) arm(M,s,h[1],h[2],h[3]) end
+local function mix(a,b,w) if w<=0 then return a end if w>=1 then return b end return {a[1]:Lerp(b[1],w)+V(0,math.sin(w*pi)*(O==office and .9 or .35),0),a[2].Unit:Lerp(b[2].Unit,w),a[3].Unit:Lerp(b[3].Unit,w),(a[4] or .5)+((b[4] or .5)-(a[4] or .5))*w} end
+local function put(M,s,h) arm(M,s,h[1],h[2],h[3],h[4]) end
 
 local f=m.Head:WaitForChild("FaceControls")
 local hair=m:WaitForChild("Pal Hair"):WaitForChild("Handle")
@@ -295,72 +297,62 @@ scene[13]=function(t)
  local z=k(t,{0,0,2.2,1}) shot(V(.1,5.0,10),V(.05,4.75,.9),5.5-.25*z-.1*k(t,{5.6,0,7.2,1}))
 end
 
--- BACKSTAGE: small lives of their own behind the host, in real seconds (T). A classic noob and his rival with the traffic cone:
--- chase (1), search (3), rocket at Crossroads (11), obby fall and respawn (6), the tower knocked down (9), John Doe at the tree (10), the chase turned around (8), friends (13).
+-- BACKSTAGE: small and far away, only in five scenes, in real seconds (T). Two old R6 players, a noob and his friend with the traffic
+-- cone, move with Roblox's own R6 animations and hold Roblox's own sword and rocket launcher by their grip (set.luau):
+-- chase (3), obby fall and respawn (6), rocket against a tower (9), John Doe behind the tree (10), the two friends (13).
 local BS=Instance.new("Folder",workspace) BS.Name="Backstage"
-local function piece(M,w,h,d,col) local p=Instance.new("Part") p.Anchored=true p.CanCollide=false p.Size=V(w,h,d)*S p.BrickColor=BrickColor.new(col) p.Material=Enum.Material.Plastic p.TopSurface=0 p.BottomSurface=0 p.CFrame=away p.Parent=M return p end
-local function person(name,skinc,shirt,pants)
- local M_=Instance.new("Model") M_.Name=name local q={M=M_} q.torso=piece(M_,2,2,1,shirt) q.torso.Name="Torso" q.head=piece(M_,2,1,1,skinc) q.head.Name="Head"
- local e=Instance.new("SpecialMesh",q.head) e.MeshType=Enum.MeshType.Head e.Scale=V(1.25,1.25,1.25) local d=Instance.new("Decal",q.head) d.Texture="rbxasset://textures/face.png" d.Face=Enum.NormalId.Front
- q.ra=piece(M_,1,2,1,skinc) q.la=piece(M_,1,2,1,skinc) q.rl=piece(M_,1,2,1,pants) q.ll=piece(M_,1,2,1,pants) M_.Parent=BS return q end
-local noob=person("Noob","Bright yellow","Bright blue","Br. yellowish green") local rival=person("Rival","Light orange","Black","Dark stone grey")
 local cone=set:WaitForChild("Cone") local doe=set:WaitForChild("JohnDoe") local doeBase do local b,s=doe:GetBoundingBox() doeBase=C(0,doe:GetPivot().Y-b.Y+s.Y/2,0) end
-local sword=piece(BS,1,.8,4,"Medium stone grey") do local e=Instance.new("SpecialMesh",sword) e.MeshId="rbxasset://fonts/sword.mesh" e.TextureId="rbxasset://textures/SwordTexture.png" e.Scale=V(S,S,S) end
-local tube=piece(BS,.8,.8,3.2,"Dark green") local rocket=piece(BS,.6,.6,2,"Bright red") local flame=Instance.new("Fire",rocket) flame.Size=5 flame.Heat=0 flame.TimeScale=ts flame.Enabled=false
-local COL={"Bright red","Bright yellow","Bright blue","Bright green","Bright orange","Bright violet"} local bricks={} for i=1,6 do bricks[i]=piece(BS,2.6,1.2,2.6,COL[i]) end
-local shield=Instance.new("ForceField") local boomed=false
-local PARTS={{"torso",0,3,0},{"head",0,4.5,0},{"ra",1.5,3,0},{"la",-1.5,3,0},{"rl",.5,1,0},{"ll",-.5,1,0}}
-local function pose(q,x,z,yaw,o) o=o or {} local R=O*C(x*S,(o.y or 0)*S,z*S)*A(o.lean or 0,yaw,0)*A(o.tip or 0,0,0) q.R=R
- q.torso.CFrame=R*C(0,3*S,0) q.head.CFrame=R*C(0,4.5*S,0)*A(0,o.turn or 0,0)
- for _,l in {{"ra",1.5,3.5,.5,o.ra},{"la",-1.5,3.5,.5,o.la},{"rl",.5,2,1,o.rl},{"ll",-.5,2,1,o.ll}} do q[l[1]].CFrame=R*C(l[2]*S,l[3]*S,0)*A(l[5] or 0,0,0)*C(0,-l[4]*S,0) end end
-local function run(d) local w=math.sin(d*.85) return w end -- the step follows the distance walked
-local function runs(q,x,z,yaw,d,o) o=o or {} local w=run(d)*.95 o.rl=w o.ll=-w o.ra=o.ra or -w o.la=o.la or w pose(q,x,z,yaw,o) end
--- the old way to lose: the six pieces fall apart on their own
-local function broken(q,R,t,push) for i,v in PARTS do local s1,s2=math.sin(i*2.3),math.cos(i*4.1) local vx,vy,vz=s1*5+(push or 0),9+4*s2,s2*4
- local y=v[3]+vy*t-24*t*t local b=t if y<.5 then y=.5 b=(vy+math.sqrt(vy*vy+96*(v[3]-.5)))/48 end
- q[v[1]].CFrame=R*C((v[2]+vx*b)*S,y*S,(v[4]+vz*b)*S)*A(b*s1*7,b*s2*5,b*4*s1) end end
-local function hold(q,g,c) g.CFrame=q.ra.CFrame*C(0,-1*S,0)*(c or A(-pi/2,0,0)*C(0,0,-1.5*S)) end
+local sword,tube=set:WaitForChild("Sword"),set:WaitForChild("Launcher")
+local ANIM={} for _,q in set:WaitForChild("Anims"):GetChildren() do local tr,len={},0 -- each part: {time, movement} in order
+ local fs=q:GetKeyframes() table.sort(fs,function(a,b) return a.Time<b.Time end)
+ for _,f in fs do len=math.max(len,f.Time) for _,p in f:GetDescendants() do if p:IsA("Pose") and p.Weight>0 then tr[p.Name]=tr[p.Name] or {} table.insert(tr[p.Name],{f.Time,p.CFrame}) end end end ANIM[q.Name]={tr=tr,len=len} end
+local function moved(name,part,t,loop) local an=ANIM[name] local tr=an.tr[part] if not tr then return nil end if loop then t%=an.len end
+ if t<=tr[1][1] then return tr[1][2] end for i=2,#tr do if t<tr[i][1] then return tr[i-1][2]:Lerp(tr[i][2],(t-tr[i-1][1])/(tr[i][1]-tr[i-1][1])) end end return tr[#tr][2] end
+local function person(name) local M_=set:WaitForChild(name) local q={M=M_,j={}}
+ for _,v in M_:WaitForChild("Joints"):GetChildren() do local d={a=v:GetAttribute("A"),b=v:GetAttribute("B"),c0=v:GetAttribute("C0"),c1=v:GetAttribute("C1"):Inverse()} table.insert(q.j,d) end
+ table.sort(q.j,function(a,b) return (a.a=="HumanoidRootPart" and 0 or 1)<(b.a=="HumanoidRootPart" and 0 or 1) end) return q end
+local noob,rival=person("Noob"),person("Rival")
+-- pose(q, x, z, yaw, {{animation, second, weight, loop, only these parts}...}, y): each animation covers the ones before it
+local function pose(q,x,z,yaw,list,y) local M_=q.M M_.HumanoidRootPart.CFrame=O*C(x*S,(3+(y or 0))*S,z*S)*A(0,yaw,0)
+ for _,d in q.j do local m_=C() for _,e in list do if not e[5] or e[5][d.b] then local v=moved(e[1],d.b,e[2],e[4]) if v then m_=m_:Lerp(v,e[3]) end end end
+  M_[d.b].CFrame=M_[d.a].CFrame*d.c0*(m_.Rotation+m_.Position*S)*d.c1 end end
+local function off_(q) for _,v in q.M:GetChildren() do if v:IsA("BasePart") then v.CFrame=away end end end
+local ARM={["Right Arm"]=true}
+local function hold(q,g) g.CFrame=q.M["Right Arm"].CFrame*C(0,-S,0)*A(-pi/2,0,0)*g:GetAttribute("Grip"):Inverse() end
 local function line(T,a,b,x0,x1) return x0+(x1-x0)*math.clamp((T-a)/(b-a),0,1) end
-local function hop(T,at,len,h) local u=(T-at)/len return (u>0 and u<1) and 4*h*u*(1-u) or 0 end
-local function off_(q) for _,v in PARTS do q[v[1]].CFrame=away end end
+local PARTS={{"Torso",0,3},{"Head",0,4.5},{"Right Arm",1.5,3},{"Left Arm",-1.5,3},{"Right Leg",.5,1},{"Left Leg",-.5,1}}
+-- the old way to lose: the six pieces fall apart on their own
+local function broken(q,R,t) for i,v in PARTS do local s1,s2=math.sin(i*2.3),math.cos(i*4.1) local vx,vy,vz=s1*4,7+3*s2,s2*3
+ local h=v[1]=="Head" and .6 or .52 local y=v[3]+vy*t-24*t*t local b=t if y<h then y=h b=(vy+math.sqrt(vy*vy+96*(v[3]-h)))/48 end local e=k(t,{0,0,b+.001,1}) local lay=pi/2*math.round(s1*2)
+ q.M[v[1]].CFrame=R*C((v[2]+vx*b)*S,y*S,vz*b*S)*A(0,b*s2*5,0)*A(e*pi/2,0,0)*A(0,e*lay,0) end end
+local function brick(w,h,d,col) local p=Instance.new("Part") p.Anchored=true p.CanCollide=false p.Size=V(w,h,d)*S p.BrickColor=BrickColor.new(col) p.Material=Enum.Material.Plastic p.TopSurface=0 p.BottomSurface=0 p.CFrame=away p.Parent=BS return p end
+local steps,tower={},{} for i,c in {"Dark stone grey","Medium stone grey","Dark stone grey"} do steps[i]=brick(3,1,3,c) end for i,c in {"Bright blue","Bright yellow","Bright red","Bright blue","Bright yellow"} do tower[i]=brick(4,1.2,2,c) end
+local rocket=brick(1,1,4,"Bright red") local boomed=false
+local shield=Instance.new("ForceField")
 local back={}
-back[1]=function(T) -- the noob runs for his life, the rival comes behind with the sword
- local d=line(T,.2,2.0,-15,17) runs(noob,d,-24,-pi/2,d,{y=hop(T,1.0,.5,1.6),ra=2.7,la=2.9})
- local e=line(T,.75,2.5,-15,17) runs(rival,e,-24.6,-pi/2,e,{ra=pi/2+k(T,{1.2,0,1.35,.9,1.5,-.3,1.7,0})}) hold(rival,sword) end
-back[3]=function(T) -- he lost him: walks in, looks to one side and to the other
- local d=line(T,0,.8,-8,-4.6) local yaw=k(T,{.75,-pi/2,1.0,pi*.85}) if T<.8 then runs(rival,d,-17,yaw,d,{ra=.5}) else pose(rival,d,-17,yaw,{turn=k(T,{1.0,0,1.25,.8,1.6,.8,1.9,-.8}),ra=.4}) end hold(rival,sword) end
-back[11]=function(T) -- Crossroads: the noob answers with a rocket
- pose(noob,-4.6,-13,-pi/2,{ra=pi/2+k(T,{.62,0,.68,.35,.95,0}),la=pi/2,lean=0}) tube.CFrame=noob.ra.CFrame*A(-pi/2,0,0)*C(0,.4*S,.6*S)
- local hit=1.25 if T<hit then local d=line(T,0,1.2,8.5,5.2) runs(rival,d,-13.4,pi/2,d) else broken(rival,rival.R or C(),T-hit,-5) end
- if T>=.62 and T<hit then rocket.CFrame=O*C(line(T,.62,hit,-3,5)*S,4.0*S,-13.2*S)*A(0,-pi/2,0) flame.Enabled=true end
- if T>=hit and not boomed then boomed=true local x=Instance.new("Explosion") x.BlastPressure=0 x.BlastRadius=9 x.DestroyJointRadiusPercent=0 x.TimeScale=ts*1.5 x.Position=(O*C(5*S,3*S,-13.2*S)).Position x.Parent=workspace end end
-back[6]=function(T) -- a small obby: two good jumps, the third is short, and he comes back with the shield. Low and far: it stays under the forum card
- local X={-9.6,-5.7,-1.8,2.1} local Z,H=-28,.65 for i=1,4 do bricks[i].CFrame=O*C(X[i]*S,(H*i*.55)*S,Z*S) end
- local J={.5,1.4,2.45} local x,y=X[1],H*.55+.6 for i=1,3 do local u=math.clamp((T-J[i])/.55,0,1) if T>=J[i] then local short=i==3 and .55 or 1 x=X[i]+3.9*u*short y=(i+(i<3 and u or 0))*H*.55+.6+4*1.3*u*(1-u) end end
- local fall=T-3.0 if fall>0 then y=math.max(0,3*H*.55+.6-24*fall*fall) end local dead=3.0+math.sqrt((3*H*.55+.6)/24)
- local air=hop(T,.5,.55,1)+hop(T,1.4,.55,1)+(T>2.45 and 1 or 0)
- if T<dead then pose(noob,x,Z,-pi/2,{y=y,ra=.2+2.7*math.min(1,air),la=2.9*math.min(1,air),rl=.5*math.min(1,air),ll=-.5*math.min(1,air)}) elseif T<dead+1.15 then broken(noob,O*C(x*S,0,Z*S)*A(0,-pi/2,0),T-dead)
- else pose(noob,.1,Z+3,pi+k(T,{dead+1.4,0,dead+1.8,.75}),{turn=k(T,{dead+1.3,0,dead+1.6,-.4,dead+2.3,.5})}) shield.Parent=noob.M end end
-back[9]=function(T) -- the rival builds a tower; the noob goes through it
- local bx,Z,hit=-5.6,-21,2.35 local born={0,0,0,.35,.95,1.55}
- for i=1,6 do if T>=born[i] then local u=T-hit-.02*i if u<=0 then bricks[i].CFrame=O*C(bx*S,(.6+1.2*(i-1)+k(T,{born[i],.8,born[i]+.12,0}))*S,Z*S)*A(0,.12*math.sin(i*2),0)
-   else local y0=.6+1.2*(i-1) local vy=5+i local y=y0+vy*u-24*u*u local b=u if y<.6 then y=.6 b=(vy+math.sqrt(vy*vy+96*(y0-.6)))/48 end bricks[i].CFrame=O*C((bx+(5+1.3*i)*b)*S,y*S,(Z+3*math.sin(i*2.4)*b)*S)*A(b*4*math.sin(i),b*3,-b*5) end end end
- local put_=0 for _,b in {.35,.95,1.55} do put_=math.max(put_,k(T,{b-.25,0,b,1,b+.25,0})) end
- if T<hit+.9 then pose(rival,-2.4,Z+.3,pi/2+k(T,{2.45,0,2.75,.0}),{ra=2.3*put_+k(T,{2.45,0,2.6,2.8}),la=2.1*put_+k(T,{2.45,0,2.6,2.8}),y=hop(T,2.7,.4,1.1)}) else local d=line(T,hit+.9,hit+2.1,-2.4,14) runs(rival,d,Z+.3,-pi/2,d,{ra=1.5,la=1.5}) end
- local n=line(T,1.6,3.6,-17,15) runs(noob,n,Z-1.6*k(n,{-6,0,-3.4,1.4}),-pi/2,n) end
-back[10]=function(T,t) -- John Doe looks from behind the tree; when the host faints he is in the open, closer
- local function put_(x,z,yaw,roll) doe:PivotTo(O*C(x*S,0,z*S)*A(0,yaw,roll or 0)*doeBase) end
- if t<2.0 then local u=k(T,{.5,0,1.5,1}) put_(-5.9+1.7*u,-46.5,pi+.12,-.12*u) else put_(.2,-30,pi+.02) end end
-back[8]=function(T) -- now the noob has the sword
- local d=line(T,.05,1.4,9,-12) runs(rival,d,-15,pi/2,-d,{ra=2.7,la=2.9,y=hop(T,.8,.45,1.4)}) local e=line(T,.45,1.8,9,-12) runs(noob,e,-15.6,pi/2,-e,{ra=pi/2+k(T,{.9,0,1.05,.9,1.2,-.2})}) hold(noob,sword) end
-back[13]=function(T,t) -- friends: they come to see the hats
- local a=line(T,.5,2.3,-11.4,-5.1) local z=line(T,.5,2.3,-34,-14) local yaw=math.atan2(-6.3,-20) local go=T<2.3
- local up=k(t,{HT[2],0,HT[2]+.18,1,HT[2]+.6,1,HT[2]+.8,0}) if go then runs(noob,a,z,yaw,z) else pose(noob,a,z,k(T,{2.3,yaw+2*pi,2.6,pi-.15}),{turn=k(T,{2.5,0,2.8,-.35}),ra=2.8*up,la=2.8*up,y=hop(t,HT[2]+.05,.4,1.1)}) end
- local b=line(T,1.2,3.1,5.5,4.6) local zb=line(T,1.2,3.1,-31,-15) local yb=math.atan2(.9,-16) local cl=k(t,{HT[4],0,HT[4]+.2,1,6.4,1,6.7,0})
- if T<3.1 then runs(rival,b,zb,yb,zb) else pose(rival,b,zb,k(T,{3.1,yb+2*pi>pi*1.5 and yb or yb+2*pi,3.4,pi+.2}),{turn=k(T,{3.3,0,3.6,.3}),ra=2.7*cl}) end end
-local function backstage(sc,T,t) off_(noob) off_(rival) sword.CFrame=away tube.CFrame=away rocket.CFrame=away cone.CFrame=away for _,b in bricks do b.CFrame=away end shield.Parent=nil flame.Enabled=false doe:PivotTo(away)
+back[3]=function(T) -- far behind, the noob runs and his friend comes after him with the sword
+ local Z=-58 local d=line(T,-.4,2.4,-22,16) pose(noob,d,Z,-pi/2,{{"run",T*1.25,1,true}})
+ local e=d-6.5 pose(rival,e,Z+.6,-pi/2,{{"run",T*1.25+.2,1,true},{"toolnone",0,1,false,ARM},{"slash",T-.9,(T>.9 and T<1.4) and 1 or 0,false,ARM}}) hold(rival,sword) end
+back[6]=function(T) -- a tiny obby: two good jumps, the third is short, and he comes back with the shield
+ local X,Z={-15,-9.5,-4},-52 for i=1,3 do steps[i].CFrame=O*C(X[i]*S,(.5+1.2*(i-1))*S,Z*S) end
+ local J={.7,1.75,2.8} local x,y,an=X[1],1,{{"idle",T,1,true}}
+ for i=1,3 do local u=math.clamp((T-J[i])/.7,0,1) if T>=J[i] then x=X[i]+5.5*u*(i==3 and .8 or 1) y=1+1.2*(i-1)+(i<3 and 1.2*u or 0)+4*3.2*u*(1-u) if u<1 then an={{"idle",T,1,true},{u<.55 and "jump" or "fall",T-J[i],1,u>=.55}} end end end
+ local dead=3.5+math.sqrt(3.4/40) if T>3.5 then y=math.max(0,3.4-40*(T-3.5)^2) an={{"fall",T,1,true}} end
+ shield.Parent=nil if T<dead then pose(noob,x,Z,-pi/2,an,y) elseif T<dead+1.1 then broken(noob,O*C(x*S,0,Z*S)*A(0,-pi/2,0),T-dead) else pose(noob,X[1],Z,-pi/2,{{"idle",T,1,true}},1) shield.Parent=noob.M end end
+back[9]=function(T) -- the rocket launcher against a tower, like in the old days
+ local bx,Z,go,hit=-3,-72,2.3,2.85 local d=line(T,0,1.3,-21,-14.5)
+ pose(noob,d,Z,-pi/2,{T<1.3 and {"run",T*1.1,1,true} or {"idle",T,1,true},{"toolnone",0,1,false,ARM}}) hold(noob,tube)
+ for i,b in tower do local u=T-hit-.03*i local y0=.6+1.2*(i-1) if u<=0 then b.CFrame=O*C(bx*S,y0*S,Z*S)*A(0,.1*math.sin(i*2),0) else local vy=4+i local y=y0+vy*u-24*u*u local e=u local land=(vy+math.sqrt(vy*vy+96*(y0-.6)))/48 if u>land then y=.6 e=land end
+  b.CFrame=O*C((bx+(1.5+.9*i)*e)*S,y*S,(Z+4*math.sin(i*2.4)*e)*S)*A(0,.1*math.sin(i*2)+e*2.2*math.sin(i*1.7),0)*A(0,0,-2*pi*math.round(1+i%2)*math.min(1,u/land)) end end
+ if T>=go and T<hit then rocket.CFrame=O*C(line(T,go,hit,-12,bx-2)*S,line(T,go,hit,3.3,3)*S,Z*S)*A(0,-pi/2,0) end
+ if T>=hit and not boomed then boomed=true local x=Instance.new("Explosion") x.BlastPressure=0 x.BlastRadius=3 x.DestroyJointRadiusPercent=0 x.TimeScale=ts*1.5 x.Position=(O*C((bx-1.5)*S,3*S,Z*S)).Position x.Parent=workspace end end
+back[10]=function(T) -- John Doe looks from behind the tree and hides again when the host stands up from the floor
+ local u=k(T,{.6,0,1.6,1,3.35,1,3.6,0}) doe:PivotTo(O*C((-5.9+1.35*u)*S,0,-46.5*S)*A(0,pi+.12,-.1*u)*doeBase) end
+back[13]=function(T,t) -- the two friends sit on the grass, far away; one waves at the end
+ pose(noob,-9.5,-46,pi-.5,{{"sit",0,1}},-1.5) pose(rival,-5.6,-47,pi+.35,{{"sit",0,1},{"wave",T-7.2,(T>7.2 and T<8.7) and 1 or 0,false,{["Right Arm"]=true,["Left Arm"]=true,Head=true}}},-1.5) end
+local function backstage(sc,T,t) off_(noob) off_(rival) sword.CFrame=away tube.CFrame=away rocket.CFrame=away cone.CFrame=away for _,b in steps do b.CFrame=away end for _,b in tower do b.CFrame=away end if sc~=6 then shield.Parent=nil end doe:PivotTo(away)
  if T<=0 then boomed=false end if back[sc] then back[sc](T,t) end
- if rival.head.Position.Y>0 then cone.CFrame=rival.head.CFrame*C(0,.6*S,0)*cone.HatAttachment.CFrame:Inverse() end end
+ if rival.M.Head.Position.Y>0 then cone.CFrame=rival.M.Head.CFrame*C(0,.6*S,0)*cone.HatAttachment.CFrame:Inverse() end end
 
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
 local bits={} for i=0,8 do local b=Instance.new("Frame") b.BorderSizePixel=0 b.Size=UDim2.fromOffset(20,20) b.AnchorPoint=Vector2.new(1,0) b.Position=UDim2.new(1,-4,0,4+i*28) b.Parent=gui bits[i]=b end

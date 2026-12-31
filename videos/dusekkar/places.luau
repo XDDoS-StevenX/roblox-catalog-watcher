@@ -24,6 +24,11 @@ return function()
  local rp=RaycastParams.new() rp.FilterType=Enum.RaycastFilterType.Include rp.FilterDescendantsInstances={cr} rp.RespectCanCollide=false
  local ground=workspace:Raycast(V(-10,60,8),V(0,-80,0),rp)
  cr.WorldPivot=CFrame.lookAt(ground.Position,ground.Position+V(.8,0,-.6)) cr:PivotTo(C(8000,1050,0))
+ -- bricks of the old map that share a face with another colour flicker: the smaller one grows a hair
+ do local P,fix={},{} for _,p in cr:GetDescendants() do if p:IsA("BasePart") and p.Transparency<1 then local r=cr:GetPivot():ToObjectSpace(p.CFrame) local s,e=p.Size,{p=p,v=p.Size.X*p.Size.Y*p.Size.Z}
+   for i,n in {"X","Y","Z"} do local h=(math.abs(r.RightVector[n])*s.X+math.abs(r.UpVector[n])*s.Y+math.abs(r.LookVector[n])*s.Z)/2 e[i]={r[n]-h,r[n]+h} end table.insert(P,e) end end
+  for i=1,#P do for j=i+1,#P do local a,b=P[i],P[j] if a.p.Color~=b.p.Color then for x=1,3 do local u,v=x%3+1,(x+1)%3+1 if math.min(a[u][2],b[u][2])-math.max(a[u][1],b[u][1])>.3 and math.min(a[v][2],b[v][2])-math.max(a[v][1],b[v][1])>.3 and (math.abs(a[x][1]-b[x][1])<.02 or math.abs(a[x][2]-b[x][2])<.02) then local w=a.v<b.v and a or b fix[w.p]=(fix[w.p] or 0)+1 end end end end end
+  for p,n in fix do p.Size+=V(1,1,1)*(.1+.02*math.min(n,6)) end end
  local L=game:GetService("Lighting")
  for _,v in L:GetChildren() do if v:IsA("Atmosphere") or v:IsA("Sky") or v:IsA("SunRaysEffect") or v.Name=="DepthOfField" then v:Destroy() end end
  local sky=Instance.new("Sky") for _,f in {"Bk","Dn","Ft","Lf","Rt","Up"} do sky["Skybox"..f]="rbxasset://textures/sky/sky512_"..f:lower()..".tex" end

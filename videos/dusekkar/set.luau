@@ -29,6 +29,16 @@ h.Name="Hat"..i h.Anchored=true h.CanCollide=false h:SetAttribute("Bare",v[2]) h
 do local g=game:GetService("InsertService"):LoadAsset(1082932) local h=g:FindFirstChildWhichIsA("Accoutrement",true).Handle h.Name="Cone" h.Anchored=true h.CanCollide=false h.Parent=set g:Destroy()
 local j=game.Players:CreateHumanoidModelFromUserIdAsync(2) for _,v in j:GetDescendants() do if v:IsA("BasePart") then v.Anchored=true v.CanCollide=false elseif v:IsA("BaseScript") then v:Destroy() end end
 j.Humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None j.Name="JohnDoe" j.Parent=set end
+-- two old R6 players: the joints become data, the official animations move them (actor.luau). Limbs a hair thinner: nothing shares a plane
+for name,c in {Noob={"F5CD30","0D69AC","A4BD47"},Rival={"EAB892","1B2A35","635F62"}} do local e=Instance.new("HumanoidDescription")
+ e.HeadColor=Color3.fromHex(c[1]) e.LeftArmColor=e.HeadColor e.RightArmColor=e.HeadColor e.TorsoColor=Color3.fromHex(c[2]) e.LeftLegColor=Color3.fromHex(c[3]) e.RightLegColor=e.LeftLegColor
+ local r=game.Players:CreateHumanoidModelFromDescriptionAsync(e,Enum.HumanoidRigType.R6) r.Name=name r:ScaleTo(3) r.Humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None r.Humanoid.EvaluateStateMachine=false
+ local js=Instance.new("Folder",r) js.Name="Joints" for _,v in r:GetDescendants() do if v:IsA("Motor6D") then local x=Instance.new("Folder",js) x.Name=v.Name x:SetAttribute("A",v.Part0.Name) x:SetAttribute("B",v.Part1.Name) x:SetAttribute("C0",v.C0) x:SetAttribute("C1",v.C1) end end
+ for _,v in r:GetDescendants() do if v:IsA("BasePart") then v.Anchored=true v.CanCollide=false if v.Name:find("Arm") or v.Name:find("Leg") then v.Size*=.985 end elseif v:IsA("JointInstance") or v:IsA("BaseScript") then v:Destroy() end end r.Parent=set end
+-- Roblox's own ClassicSword (47433) and RocketLauncher (47637), with their grip
+for name,id in {Sword=47433,Launcher=47637} do local g=game:GetService("InsertService"):LoadAsset(id) local t=g:FindFirstChildWhichIsA("Tool") local h=t.Handle h.Name=name for _,v in h:GetDescendants() do if not v:IsA("SpecialMesh") then v:Destroy() end end
+ h.Size*=3 local e=h:FindFirstChildWhichIsA("SpecialMesh") if e then e.Scale*=3 end h.Anchored=true h.CanCollide=false h:SetAttribute("Grip",t.Grip.Rotation+t.Grip.Position*3) h.Parent=set g:Destroy() end
+local an=Instance.new("Folder",set) an.Name="Anims" for n,id in {idle=180435571,run=180426354,jump=125750702,fall=180436148,toolnone=182393478,slash=129967390,sit=178130996,wave=128777973} do local q=game:GetService("KeyframeSequenceProvider"):GetKeyframeSequenceAsync("rbxassetid://"..id) q.Name=n q.Parent=an end
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local O=C(0,1050,0)
 local function color(s) return Color3.fromHex(s) end
 for _,p in m:GetChildren() do if p:IsA("BasePart") then p.Color=color("e1dcd2") end end
