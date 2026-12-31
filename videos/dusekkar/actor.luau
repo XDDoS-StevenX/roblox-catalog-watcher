@@ -1,12 +1,12 @@
 -- "The hidden fire" (Dusekkar, 1474657): the bacon host acted frame by frame. LocalScript for Play in a Baseplate with
--- workspace.Take (office, bacon "B" and hat "Duse", everything x3). Attributes of ReplicatedStorage: scene (1-8), still (a
+-- workspace.Take (office, bacon "B" and hat "Duse", everything x3). Attributes of ReplicatedStorage: scene (1-11, see LEN; 11 follows 3, 9 and 10 follow 7), still (a
 -- frame, to look at it) or go = true (films from frame 0). Each frame of video lasts K frames of screen; the squares on the
 -- side write its number. The camera lies on its side. Fire and Smoke are the hat's own, only slowed down with TimeScale.
 local set=workspace:WaitForChild("Take") local m=set:WaitForChild("B") local hat=set:WaitForChild("Duse")
 local L=game:GetService("Lighting") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local O=C(0,1050,0) local S=3 local K=8 local pi=math.pi
-local LEN={5.0,5.0,4.8,5.2,6.25,7.2,8.2,4.6}
+local LEN={5.0,5.0,1.95,5.2,6.25,7.2,2.6,4.6,5.6,3.7,2.85}
 local function P(x,y,z) return O*V(x*S,y*S,z*S) end
 local function k(t,q) if t<=q[1] then return q[2] end for i=3,#q,2 do if t<q[i] then local u=(t-q[i-2])/(q[i]-q[i-2]) u=u*u*(3-2*u) return q[i-1]+(q[i+1]-q[i-1])*u end end return q[#q] end
 local cam=workspace.CurrentCamera
@@ -29,7 +29,7 @@ local fire,smoke=effects(hat)
 local function hidden(size) local j=Instance.new("Part") j.Transparency=1 j.Anchored=true j.CanCollide=false j.CastShadow=false j.Size=V(size,size,size) j.Parent=set return j end
 local function puff(parent,size,rise,op) local s=smoke:Clone() s.Size=size s.RiseVelocity=rise s.Opacity=op s.TimeScale=ts s.Enabled=false s.Parent=parent return s end
 local jet,mouth=hidden(.6),hidden(.3)
-local pj,pm={},{} for i=1,3 do pj[i]=puff(jet,.7+.25*i,25,1) pm[i]=puff(mouth,.12+.08*i,7,.9) end
+local pj,pm={},{} for i=1,3 do pj[i]=puff(jet,1.3+.45*i,13+3*i,1) end pm[1]=puff(mouth,.1,6,.6)
 local function blow(list,on) for _,s in list do s.Enabled=on s.TimeScale=.95 end end
 local function glow(p) local e=Instance.new("PointLight",p) e.Color=Color3.fromRGB(255,140,40) e.Range=10 e.Brightness=0 e.Shadows=false return e end
 local core=hidden(.6) local ember=glow(core) ember.Range=8
@@ -99,7 +99,7 @@ local function blinks(t,list) for _,b in list do face.EyeClosed=math.max(face.Ey
 -- talking, until the recorded voice sets the pace: a = start, b = end
 local function talk(t,a,b) if t<a or t>b then return 0 end local w=math.min(1,(t-a)/.08,(b-t)/.1) return w*math.clamp(.24+.2*math.sin(t*31)+.16*math.sin(t*19+1)+.1*math.sin(t*47),0,.62) end
 
-local HOME=C(P(-1.12,2.585,1.72)) local HY=hat.Size.Y/2
+local hs0=hat.Size local HOME=C(P(-1.12,2.585,1.72)) local HY=hat.Size.Y/2
 local function table_(yaw,x,z) return C(P(x or -1.12,2.585,z or 1.72)+V(0,HY,0))*A(0,pi+(yaw or .8),0) end
 local away=C(0,-400,0)
 local function wear(M,h) h.CFrame=M.Head.CFrame*M.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
@@ -122,7 +122,7 @@ scene[1]=function(t)
  face.JawDrop=math.max(k(t,{0,.3,.3,.1,.4,0}),talk(t,.15,1.9),talk(t,2.3,4.75)) blinks(t,{1.62,3.35,4.6})
  hat.CFrame=table_(.55) fire.Enabled=t<1.15
  ember.Brightness=k(t,{0,3.4,1.0,3.4,1.5,2.2,2.6,1.5,5,1.3})*flick(t)
- if t<2.0 then local z=k(t,{0,0,2,1}) shot(V(.2,5.0,9),V(.0,4.72,1),5.0-.35*z) else local z=k(t,{2,0,5,1}) shot(V(.1,5.0,10),V(.12+.06*z,4.45,.9),5.3-.3*z) end
+ if t<2.0 then local z=k(t,{0,0,2,1}) shot(V(.2,5.0,9),V(.0,4.72,1),5.0-.35*z) elseif t<3.6 then local z=k(t,{2,0,3.6,1}) shot(V(.1,5.0,10),V(.12+.06*z,4.45,.9),5.3-.2*z) else local z=k(t,{3.6,0,5,1}) shot(V(.3,5.0,8),V(1.0,4.55,.6),3.7-.2*z) end
 end
 -- 2. "Es la Dusekkar. La hicieron para Matt Dusek, uno de los primeros empleados de Roblox."
 scene[2]=function(t)
@@ -137,29 +137,28 @@ scene[2]=function(t)
   body(m,{x=1.3,yaw=2.85+.05*math.sin(t),lean=k(u,{0,.06,.5,.02,1.2,.1,2,.0,3.4,.05}),roll=.035*math.sin(t*2.1),twist=k(u,{0,-.05,1.4,.1,3.2,-.05}),pitch=k(u,{0,-.02,1.2,-.1,3.4,-.05}),turn=k(u,{0,-.1,.6,.2,3.4,.22}),tilt=k(u,{0,.08,.9,-.08,2,.12,3.2,-.04})})
   hat.CFrame=table_(.55)
   local w=k(u,{.1,0,.45,1,1.7,1,2.1,0}) local b=k(u,{1.7,0,2.05,1,2.9,1,3.3,.2})
-  put(m,1,mix(rest(.62,1.1),{hat.CFrame*V(-1.0*S,.1*S,.45*S),V(-1,.1,.35),V(-.3,-1,0)},w))
+  put(m,1,mix(rest(.62,1.1),{P(.3,3.75+.05*math.sin(t*6),1.95),V(-1,.12,.15),V(0,-1,.2)},w))
   put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.15,.12,1.0,.6,.3,.6,0,1,-.2),b))
  end
  clearFace() face.LipCornerPuller=.5 face.OuterBrowRaiser=k(t,{0,.8,.8,.3,2,.7,3,.2}) face.EyesLookDown=k(t,{.1,.5,.6,.5,.9,0})
  face.JawDrop=math.max(talk(t,.1,1.05),talk(t,1.35,4.7)) blinks(t,{.75,2.5,4.1})
  ember.Brightness=1.3*flick(t)
- if t<1.6 then shot(V(.2,5.2,12),V(0,5.15,.4),6.1-.3*k(t,{0,0,1.6,1})) else local z=k(t,{1.6,0,5,1}) shot(V(.1,5.0,10),V(.12+.06*z,4.45,.9),5.35-.35*z) end
+ if t<1.6 then shot(V(.2,5.2,12),V(0,5.15,.4),6.1-.3*k(t,{0,0,1.6,1})) elseif t<3.5 then local z=k(t,{1.6,0,3.5,1}) shot(V(.1,5.0,10),V(.12+.06*z,4.45,.9),5.35-.25*z) else local z=k(t,{3.5,0,5,1}) shot(V(.5,4.9,8),V(1.05,4.5,.6),3.8-.2*z) end
 end
 -- 3. "En la foto salia con llamas. Te la ponias en un juego y... nada."
 scene[3]=function(t)
- if t<1.95 then
   photo:PivotTo(C(P(0,4.25,1.7))*A(-.05,k(t,{0,-.12,1.9,.1}),0)) phFire.Enabled=true ember2.Brightness=.8*flick(t) spark.CFrame=ph.CFrame
   hat.CFrame=away gone(m)
   local z=k(t,{0,0,1.95,1}) shot(V(.3-.5*z,4.5,9),V(0,4.42,1.8),4.3-.45*z)
- else
-  local u=t-1.95 photo:PivotTo(away) phFire.Enabled=false ember2.Brightness=0
+end
+scene[11]=function(t)
+  local u=t
   body(m,{x=0,y=k(u,{0,-.15,.18,.1,.35,0,1.5,0,1.75,-.12}),z=.3,yaw=pi+k(u,{0,.25,.35,0,1.4,0,1.9,.16}),lean=k(u,{0,.1,.3,-.12,1.4,-.1,1.8,.16,2.8,.18}),roll=k(u,{0,0,1.1,0,1.4,.1,1.9,0}),
    pitch=k(u,{0,0,.3,.12,.9,.12,1.15,.34,1.5,.34,1.9,-.22,2.8,-.26}),turn=k(u,{0,.1,.4,0,1.0,0,1.2,.22,1.55,-.2,1.85,0}),tilt=k(u,{0,0,1.7,0,2.1,.12})})
   local w=k(u,{0,0,.25,1,1.45,1,1.8,0})
   for _,s in {1,-1} do local lo=at(m,s,.95,-.62,.35,.1,-1,.2,-1,0,0) put(m,s,mix(lo,at(m,s,1.5,.78,.5,.5,1,.1,-.3,0,1),w)) end
   wear(m,hat) ember.Brightness=k(u,{0,.2,1.6,.2,1.9,.0})
-  clearFace() shot(V(.35,5.1,11),V(0,4.55+.1*k(u,{0,0,2.8,1}),.5),k(u,{0,5.6,1.3,5.6,1.6,4.7,2.8,4.4}))
- end
+  clearFace() shot(V(.35,5.1,11),V(0,4.55+.1*k(u,{0,0,2.8,1}),.5),k(u,{0,5.6,1.3,5.6,1.6,4.9,2.8,4.6}))
 end
 -- 4. "Por que? Llevaba un codigo que apagaba el fuego a todos, menos a Matt."
 local off={1.7,2.15,99,2.6,3.05} local px={-2.35,-1.2,0,1.2,2.35}
@@ -174,7 +173,7 @@ scene[4]=function(t)
   for _,s in {1,-1} do local lo=at(M,s,.95,-.62,.35,.1,-1,.2,-1,0,0) put(M,s,mix(lo,at(M,s,1.05,.9,.7,.2,1,.1,-.3,0,1),main and g or k(t,{o,0,o+.12,.75,o+.45,0}))) end
   if main then wear(m,hat) else h.CFrame=M.Head.CFrame*M.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
   c[3].Enabled=lit c[4].Brightness=(lit and 2 or 0)*flick(t+n) end
- clearFace() local z=k(t,{0,0,1.3,1}) local y=k(t,{3.2,0,3.75,1}) shot(V(0,5.6,15),V(0,5.05-.1*y,.2),9.3-.7*z-2.9*y)
+ clearFace() local z=k(t,{0,0,1.3,1}) local y=k(t,{3.2,0,3.75,1}) shot(V(0,5.6,15),V(0,5.05-.1*y,.2),8.7-.6*z-2.5*y)
 end
 -- 5. The bacon tries to light it. No words.
 scene[5]=function(t)
@@ -200,7 +199,7 @@ scene[5]=function(t)
  local mo=(m.Head.CFrame*C(0,-.1*S,-.6*S)).Position local from=hat.CFrame*V(0,-.35*S,0) jet.CFrame=C(from)*swing(V(0,1,0),mo-from)
  mouth.CFrame=m.Head.CFrame*C(0,-.27*S,-.62*S)*A(-pi/2+.35,0,0)
  ember.Brightness=k(t,{0,.9,1.3,.9,1.8,3.2,2.1,2.4,2.3,3.2,2.5,1,2.62,1.8,2.8,.2})*flick(t)
- blow(pj,t>=3.83 and t<4.1) blow(pm,t>=5.5 and t<5.7) smoke.Enabled=t>=3.83
+ blow(pj,t>=3.8 and t<4.25) blow(pm,t>=5.5 and t<5.6) for _,s in pm do s.TimeScale=.5 end smoke.Enabled=t>=3.83
  local sh=.05*k(t,{3.86,0,3.9,1,4.3,0}) local j=V(math.sin(t*80)*sh,math.sin(t*67)*sh,0)
  if t<1.98 then local z=k(t,{0,0,1.98,1}) shot(V(-.1+.3*z,5.1,10),V(.0,4.45,1.0),5.4-.6*z)
  elseif t<3.14 then local z=k(t,{1.98,0,3.1,1}) shot(V(.1,5.0,8),V(.86+.06*z,4.55,.6),3.9-.35*z)
@@ -223,13 +222,16 @@ scene[6]=function(t)
 end
 -- 7. "El fuego sigue ahi dentro, apagado. Y desde el 28 de diciembre es limited: la mas barata pasa de 7 millones de Robux."
 scene[7]=function(t)
- hat.CFrame=table_(t<2.55 and .12 or .55,t<2.55 and 0 or -1.12)
- ember.Brightness=k(t,{0,.6,.6,2.6,1.6,3,2.4,1.2,3,1.2,8,1.2})*flick(t)
- if t<2.55 then body(m,{x=k(t,{0,.35,.6,.12,2.5,.05}),z=-.55,y=k(t,{0,-.5,.5,.18,2.5,.2}),yaw=pi,lean=.42,pitch=.1,tilt=k(t,{0,.2,.8,-.1,2.5,.08})})
+ hat.CFrame=table_(.12,0)
+ ember.Brightness=k(t,{0,.6,.6,2.6,1.6,3,2.4,1.2})*flick(t)
+ body(m,{x=k(t,{0,.35,.6,.12,2.5,.05}),z=-.55,y=k(t,{0,-.5,.5,.18,2.5,.2}),yaw=pi,lean=.42,pitch=.1,tilt=k(t,{0,.2,.8,-.1,2.5,.08})})
   for _,s in {1,-1} do put(m,s,rest(s==1 and -1.1 or 1.2,.95)) end
   clearFace() face.EyesLookDown=.8 face.EyeUpperLidRaiser=.5 face.OuterBrowRaiser=.8 face.LipCornerPuller=.3 face.JawDrop=talk(t,.1,2.2) blinks(t,{1.3})
   local z=k(t,{.2,0,2.5,1}) shot(V(.1,4.5,9),V(0,4.55-.65*z,1.7),4.9-2.3*z)
- else
+end
+-- 10. "Hoy, la mas barata pasa de 7 millones de Robux." (its clock starts at 4.6 of the old scene 7)
+scene[10]=function(u) local t=u+4.45
+  hat.CFrame=table_(.55) ember.Brightness=1.2*flick(t)
   body(m,{x=k(t,{2.5,1.2,6.4,1.25,6.6,1.45,8,1.4}),y=k(t,{6.4,0,6.52,.14,6.7,0}),yaw=k(t,{2.5,2.7,8,2.85}),lean=k(t,{2.5,.1,3.2,.0,4.6,.06,6.35,.05,6.55,-.26,7,-.14,8,-.02}),roll=.035*math.sin(t*2.3),
    pitch=k(t,{2.5,.0,4,-.06,6.35,-.05,6.55,.22,7.2,.02}),turn=k(t,{2.5,.1,5,.2,8,.24}),tilt=k(t,{2.5,.1,3.8,-.08,5,.1,6.3,-.03,7.5,.1})})
   local pt=k(t,{2.7,0,3.05,1,4.4,1,4.8,0}) local oh=k(t,{6.38,0,6.56,1,7.6,1,7.95,.4})
@@ -237,7 +239,33 @@ scene[7]=function(t)
    put(m,s,mix(q,at(m,s,.78,.95,.62,-.1,1,.0,-1,0,0),oh)) end
   clearFace() face.JawDrop=math.max(talk(t,2.7,6.3),k(t,{6.38,0,6.55,.9,7.5,.7,8,.3})) face.LipCornerPuller=k(t,{2.5,.4,6.2,.4,6.4,0}) face.OuterBrowRaiser=k(t,{2.5,.3,3,.8,4,.3,6.38,.3,6.55,1}) face.EyeUpperLidRaiser=k(t,{6.38,0,6.55,1,7.8,.6}) blinks(t,{3.2,4.9,7.3})
   local z=k(t,{2.55,0,6.3,1,6.6,2}) shot(V(.3,5.0,10),V(.1+.06*z,4.5,.9),5.45-.22*z)
- end
+end
+-- 9. "En 2010 salio de un regalo del Giftsplosion. Y el 28 de diciembre, en el nuevo Giftsplosion, Roblox la volvio limited."
+local box=set:WaitForChild("Box") local bs=box.Size*4 box.CFrame=away
+local stars=Instance.new("Sparkles",spark) stars.Enabled=false stars.SparkleColor=Color3.fromRGB(255,214,120) stars.TimeScale=.7
+local tag=Instance.new("Part") tag.Anchored=true tag.CanCollide=false tag.Size=V(2.5,.72,.14)*S tag.Color=Color3.fromHex("0c8a3e") tag.Material=Enum.Material.SmoothPlastic tag.CFrame=away tag.Parent=set
+do local g=Instance.new("SurfaceGui",tag) g.Face=Enum.NormalId.Back g.CanvasSize=Vector2.new(1000,288) g.LightInfluence=.2
+ local l=Instance.new("TextLabel",g) l.BackgroundTransparency=1 l.Size=UDim2.fromScale(1,1) l.Font=Enum.Font.BuilderSansExtraBold l.TextSize=210 l.TextColor3=Color3.new(1,1,1) l.Text="LIMITED" end
+scene[9]=function(t)
+ local pop=1.25 local X,Z=-1.0,1.55
+ body(m,{x=k(t,{0,1.42,.8,1.3,1.2,1.25,1.4,1.62,2.4,1.4}),y=k(t,{pop,0,pop+.12,.16,pop+.3,0,3.55,0,3.66,.1,3.8,0}),yaw=k(t,{0,2.7,1.9,2.7,2.5,2.86}),lean=k(t,{0,.12,.9,.28,pop,.3,pop+.14,-.3,pop+.5,-.12,2.3,.02,3.3,-.08,3.52,.22,3.9,.02}),roll=.03*math.sin(t*2.2),
+  pitch=k(t,{0,.02,1.2,.1,1.4,.3,1.9,.14,2.5,-.05}),turn=k(t,{0,-.12,2.1,-.12,2.5,.2,3.3,.1,3.6,-.1,4.0,.2}),tilt=k(t,{0,.1,.6,-.12,1.1,.1,1.5,0,3,.1,4.6,-.08})})
+ local wow=k(t,{pop,0,pop+.14,1,1.95,1,2.35,0}) local raise=k(t,{2.95,0,3.25,1,3.42,1,3.55,0}) local open=k(t,{4.1,0,4.4,1,5.1,1,5.4,.3})
+ for _,s in {1,-1} do local r=s==1 and rest(.72,1.12) or rest(2.2,1.0)
+  local q=mix(r,at(m,s,.8,.9,.7,-.1,1,.0,-1,0,0),wow) if s==1 then q=mix(q,at(m,s,.8,1.15,.75,0,1,.1,-1,0,0),raise) end
+  put(m,s,mix(q,at(m,s,1.2,.1,1.0,.6,.25,.6,0,1,-.2),open)) end
+ local sh=k(t,{.25,0,.5,1,1.2,1.8})*(t<pop and 1 or 0)
+ local g=k(t,{1.0,1,pop,1.16}) local bh=bs.Y*g
+ box.Size=bs*g box.CFrame=t<pop and C(P(X,2.585,Z)+V(0,bh/2+math.abs(math.sin(t*22))*.16*sh,0))*A(0,pi+.25+.05*sh*math.sin(t*41),.06*sh*math.sin(t*34)) or away
+ local z=k(t,{pop,.25,pop+.22,1.12,pop+.36,1}) hat.Size=hs0*z
+ hat.CFrame=t<pop and away or C(P(X-.12,2.585+k(t,{pop,.55,pop+.24,1.25,pop+.5,0,pop+.58,.12,pop+.68,0}),Z+.17)+V(0,HY*z,0))*A(0,pi+.55+k(t,{pop,-3.2,pop+.5,0}),0)
+ spark.CFrame=C(P(X,3.9,Z)) stars.Enabled=t>=pop and t<pop+.35 ember2.Brightness=k(t,{pop-.01,0,pop,4,pop+.5,0})
+ ember.Brightness=t<pop and 0 or 1.6*flick(t)
+ local d=k(t,{3.42,3.2,3.56,0,3.62,.1,3.7,0}) tag.CFrame=t<3.42 and away or C(P(.0,2.96+d,2.62))*A(-.12,-.03,k(t,{3.42,.25,3.56,-.05,3.7,.02}))
+ clearFace() face.JawDrop=math.max(talk(t,.1,1.15),k(t,{pop,0,pop+.1,.85,1.8,.4,2.0,0}),talk(t,2.05,3.3),talk(t,3.75,5.3)) face.LipCornerPuller=k(t,{0,.4,1.1,.6,1.3,0,1.9,.7,3.3,.4,3.7,.8,5.6,.5}) face.OuterBrowRaiser=k(t,{0,.6,1.1,.8,1.3,1,2,.5,3,.2,3.6,.9,4.4,.3})
+ face.EyeUpperLidRaiser=k(t,{pop,0,pop+.1,1,1.9,0}) face.EyesLookRight=k(t,{0,.4,1.9,.4,2.3,0}) face.EyesLookDown=k(t,{0,.3,1.1,.3,1.3,0,3.4,0,3.55,.5,3.9,0}) blinks(t,{.6,2.2,3.95,5.0})
+ local j=.05*k(t,{3.54,0,3.57,1,3.85,0})*math.sin(t*75)
+ if t<2.3 then local y=k(t,{0,0,1.2,1}) shot(V(.1,5.0,10),V(.12,4.5+.12*k(t,{pop,0,pop+.3,1}),.9),5.35-.3*y) else local y=k(t,{2.3,0,5.6,1}) shot(V(.0,4.9,10),V(.14,4.35+j,1),5.2-.25*y) end
 end
 -- 8. "Si fuera tuya, querrias fuego para todos, o solo para Matt?" It ends as scene 1 begins.
 scene[8]=function(t)
@@ -257,10 +285,10 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  cam.CameraType=Enum.CameraType.Scriptable
  local sc=RS:GetAttribute("scene") or 1 local still=RS:GetAttribute("still") local i=still or 0
  if RS:GetAttribute("go") then i=math.min(math.floor(n/K),math.floor(LEN[sc]*24+.5)) n+=1 elseif not still then n=0 end
- if last~=sc then last=sc for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end photo:PivotTo(away) phFire.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
+ if last~=sc then last=sc for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end photo:PivotTo(away) box.CFrame=away tag.CFrame=away hat.Size=hs0 hat.CFrame=away stars.Enabled=false phFire.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
  for b=0,7 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
  clearFace() scene[sc](i/24) setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
- local wearing=sc==4 or (sc==3 and i/24>=1.95) m.Head.Transparency=wearing and 1 or 0
+ local wearing=sc==4 or sc==11 m.Head.Transparency=wearing and 1 or 0
  for _,c in crowd do c.b.Head.Transparency=1 end
  hair.CFrame=wearing and away or m.Head.CFrame*(sc==5 and A(k(i/24,{3.88,0,3.98,.12,4.2,-.03,4.4,0}),0,0) or C())*m.Head.HairAttachment.CFrame*hair.HairAttachment.CFrame:Inverse()
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
