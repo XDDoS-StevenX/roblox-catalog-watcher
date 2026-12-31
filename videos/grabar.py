@@ -1,16 +1,21 @@
-"""Records a story of guiones.json once with ElevenLabs and saves it with its timings: python3 grabar.py id lang folder
+"""Records a story of guiones.json with ElevenLabs, line by line, and saves it with its timings:
+python3 grabar.py id lang folder [speed] [line,line]   (the numbers of the lines, from 0, to record only those)
 Nobody listens to it here: comprobar_voz.py does that afterwards, on another machine."""
-import json
 import sys
 import types
 from pathlib import Path
+
+import numpy as np
 
 sys.modules.setdefault("kokoro_onnx", types.SimpleNamespace(Kokoro=None))  # voz.py wants it; not used here
 import eleven
 import voz
 
-number, lang, folder = sys.argv[1:4]
+number, lang, folder, speed, only = (*sys.argv[1:], "", "")[:5]
 Path(folder).mkdir(parents=True, exist_ok=True)
-lines = voz.handwritten(voz.BY_HAND[number][lang], lang)
-sound, _ = eleven.narrate(eleven.available(lang, True), lines, lang, folder)
-print(f"{len(sound) / eleven.SR:.1f} s")
+texts = [" ".join(eleven.spelled(s) for _, s, _ in line["words"]) for line in voz.handwritten(voz.BY_HAND[number][lang], lang)]
+if only:
+    texts = [texts[int(n)] for n in only.split(",")]
+sound, starts, ends = eleven.apart(eleven.available(lang, True), texts, lang, speed=float(speed or 1.1))
+np.savez_compressed(Path(folder) / f"eleven-{number}-{lang}{'-' + only.replace(',', '_') if only else ''}.npz", sound=sound, starts=starts, ends=ends)
+print(f"{len(sound) / eleven.SR:.1f} s, {sum(map(len, texts))} characters")
