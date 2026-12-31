@@ -12,6 +12,9 @@ on:
       tipo:
         description: "Solo para narrar: tipo de objeto (8 sombrero, 41 cabello)"
         default: "8"
+      lineas:
+        description: "Con que=voz: solo estas frases, desde 0 y separadas por comas (repetir un número da otra toma)"
+        default: ""
       idiomas:
         description: "Solo para narrar: en, es o los dos separados por un espacio"
         default: "en es"
@@ -36,8 +39,9 @@ jobs:
       - if: inputs.que == 'voz'
         run: |
           pip install -q scipy
-          for l in $IDIOMAS; do python3 grabar.py "$ID" "$l" "trabajo/$l"; done
+          for l in $IDIOMAS; do python3 grabar.py "$ID" "$l" "trabajo/$l" "" "$LINEAS"; done
         env:
+          LINEAS: ${{ inputs.lineas }}
           ID: ${{ inputs.video_id }}
           IDIOMAS: ${{ inputs.idiomas }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
