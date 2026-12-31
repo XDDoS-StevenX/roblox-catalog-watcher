@@ -5,7 +5,7 @@
 local set=workspace:WaitForChild("Take") local m=set:WaitForChild("B") local matt=set:WaitForChild("Matt") local hat=set:WaitForChild("Duse")
 local L=game:GetService("Lighting") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
-local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local office,game_=C(0,1050,0),C(8000,1050,0) local O=office local S=3 local K=8 local pi=math.pi
+local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local office,game_=C(0,1050,0),C(8000,1050,0) local yard=C(0,1050.01,0) -- yard: the same garden without the counter, close to the pale wall (blue smoke shows there) local O=office local S=3 local K=8 local pi=math.pi
 local LEN={3.7,4.9,1.95,5.2,2.3,7.2,2.6,3.35,5.6,4.7,2.85,2.4,5.5}
 local function P(x,y,z) return O*V(x*S,y*S,z*S) end
 local function k(t,q) if t<=q[1] then return q[2] end for i=3,#q,2 do if t<q[i] then local u=(t-q[i-2])/(q[i]-q[i-2]) u=u*u*(3-2*u) return q[i-1]+(q[i+1]-q[i-1])*u end end return q[#q] end
@@ -23,9 +23,9 @@ for _,v in set.Decor:GetChildren() do if v.Name=="Lamp" then local l=v.PointLigh
 L.EnvironmentDiffuseScale=0 L.EnvironmentSpecularScale=0 L.ShadowSoftness=.05 L.Ambient=Color3.fromRGB(176,174,172) L.OutdoorAmbient=Color3.fromRGB(196,194,192) L.Brightness=2.5
 L.Bloom.Enabled=false L.Optic04.Enabled=false for _,v in set.Decor:GetChildren() do if v.Name=="Lamp" then v.PointLight.Enabled=false end end
 -- corners of Happy Home: the map turns around the host {x, z, degrees}
-local SPOT={house={4,105,0},slide={-80,5,0},trees={100,40,-40}} local WHERE={"house","house","slide",nil,nil,"trees","house","house","house","trees",nil,nil,"slide"}
-local home=workspace:WaitForChild("Home")
-local function spot(sc) local q=SPOT[WHERE[sc] or "house"] home:PivotTo(office*A(0,math.rad(q[3]),0)*C((4-q[1])*S,0,(105-q[2])*S)) end
+local SPOT={house={4,105,0},slide={-80,5,0},trees={100,40,-40},wall={4,8,0}} local WHERE={"house","house","slide",nil,"wall","trees","house","house","house","trees",nil,"wall","slide"}
+local home=workspace:WaitForChild("Home") local bar=workspace:WaitForChild("Bar") local barAt=bar:GetPivot()
+local function spot(sc) local q=SPOT[WHERE[sc] or "house"] home:PivotTo(office*A(0,math.rad(q[3]),0)*C((4-q[1])*S,0,(105-q[2])*S)) bar:PivotTo((sc==5 or sc==12) and C(0,-900,0) or barAt) end
 
 local function effects(h)
  local fi,sm=h:FindFirstChildWhichIsA("Fire",true),h:FindFirstChildWhichIsA("Smoke",true)
@@ -300,8 +300,8 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  if RS:GetAttribute("go") then i=math.min(math.floor(n/K),(VOZ and VOZ[sc].n or math.floor(LEN[sc]*24+.5))) n+=1 elseif not still then n=0 end
  if last~=sc then last=sc spot(sc) gone(matt) for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end box.CFrame=away tag.CFrame=away hat.Size=hs0 hat.CFrame=away stars.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
  for b=0,7 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
- local t=i/24 if VOZ then t=warp(sc,i) end O=(sc==4 or sc==5 or sc==11 or sc==12 or sc==2 and t>=1.65) and game_ or office bare=false if sc~=13 then for _,h in hats do h.CFrame=away end end clearFace() scene[sc](t) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
- local wearing=O==game_ m.Head.Transparency=wearing and 1 or 0
+ local t=i/24 if VOZ then t=warp(sc,i) end O=(sc==4 or sc==11 or sc==2 and t>=1.65) and game_ or (sc==5 or sc==12) and yard or office bare=false if sc~=13 then for _,h in hats do h.CFrame=away end end clearFace() scene[sc](t) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
+ local wearing=O~=office m.Head.Transparency=wearing and 1 or 0
  for _,c in crowd do c.b.Head.Transparency=1 end
  hair.CFrame=(wearing or bare) and away or m.Head.CFrame*m.Head.HairAttachment.CFrame*hair.HairAttachment.CFrame:Inverse()
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
