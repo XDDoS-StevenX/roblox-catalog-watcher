@@ -43,6 +43,9 @@ return function()
   local r=game.Players:CreateHumanoidModelFromDescriptionAsync(e,Enum.HumanoidRigType.R6) r.Name=name r.Humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None r.Humanoid.EvaluateStateMachine=false
   local js=Instance.new("Folder",r) js.Name="Joints" for _,v in r:GetDescendants() do if v:IsA("Motor6D") then local x=Instance.new("Folder",js) x.Name=v.Name x:SetAttribute("A",v.Part0.Name) x:SetAttribute("B",v.Part1.Name) x:SetAttribute("C0",v.C0.Rotation+v.C0.Position*S) x:SetAttribute("C1",v.C1.Rotation+v.C1.Position*S) end end
   for _,v in r:GetDescendants() do if v:IsA("BasePart") then v.Anchored=true v.CanCollide=false if v.Name:find("Arm") or v.Name:find("Leg") then v.Size*=.985 end elseif v:IsA("JointInstance") or v:IsA("BaseScript") then v:Destroy() end end r.Parent=set end
+ -- the same two players in R15, for the fight: they bend at the waist, the elbows and the knees
+ for name,c in {Noob15={"F5CD30","0D69AC","A4BD47"},Rival15={"EAB892","1B2A35","635F62"}} do local e=Instance.new("HumanoidDescription") e.HeadColor=Color3.fromHex(c[1]) e.LeftArmColor=e.HeadColor e.RightArmColor=e.HeadColor e.TorsoColor=Color3.fromHex(c[2]) e.LeftLegColor=Color3.fromHex(c[3]) e.RightLegColor=e.LeftLegColor
+  local r=game.Players:CreateHumanoidModelFromDescriptionAsync(e,Enum.HumanoidRigType.R15) still(r) r.Name=name r.Parent=set for _,n_ in {"LeftLowerLeg","RightLowerLeg","LeftLowerArm","RightLowerArm","LowerTorso"} do r[n_].Size*=V(.985,1,.985) end end
  local an=Instance.new("Folder",set) an.Name="Anims" for n,id in {idle=180435571,run=180426354,jump=125750702,fall=180436148,toolnone=182393478,slash=129967390,sit=178130996,wave=128777973,climb=180436334,left=74894663,over=74897796,right=74813494,freeze=86504773} do local q=game:GetService("KeyframeSequenceProvider"):GetKeyframeSequenceAsync("rbxassetid://"..id):Clone() q.Name=n q.Parent=an end
  do local q=set.Pal2:Clone() q.Name="PalFis" for _,d in q:GetDescendants() do d:Destroy() end if q:IsA("MeshPart") then q.CollisionFidelity=Enum.CollisionFidelity.Default end q.Parent=set end
  -- the fight behind him: Roblox's own ice gears (Ice Breaker 87361662, Freezing Elf's Ice Sword 1213388821) with the block, the cold air and the sparkles of their own scripts
@@ -51,7 +54,7 @@ return function()
   if id==87361662 then local puff,cold,sp=tool.Server.Freeze.Puff,tool.Server.Puff,tool.Server.Freeze.FrostSparkles
    local ice=Instance.new("Part") ice.Name="Ice" ice.Anchored=true ice.CanCollide=false ice.Size=V(4.2,4,6.3) ice.Transparency=.4 local me=Instance.new("SpecialMesh",ice) me.MeshId="rbxassetid://66876751" me.TextureId="rbxassetid://66876766" ice.Parent=set
    local e=puff:Clone() e.Name="Puff" e.Enabled=false e.Parent=ice e=sp:Clone() e.Name="Sparkles" e.Enabled=false e.Parent=ice
-   e=cold:Clone() e.Name="Cold" e.Enabled=false e.Parent=set.Rival["Left Arm"] e=cold:Clone() e.Name="Cold" e.Enabled=false e.Parent=set.Noob["Left Arm"]
+   for _,n_ in {"ColdN","ColdR"} do e=cold:Clone() e.Name=n_ e.Enabled=false e.Parent=set end
    for i=1,8 do local b=Instance.new("Part") b.Name="Shard"..i b.Anchored=true b.CanCollide=false local q=Random.new(i) b.Size=V(q:NextNumber(.8,1.9),q:NextNumber(.8,1.9),q:NextNumber(.8,1.9)) b.Transparency=.3 b.Material=Enum.Material.Glass b.TopSurface=0 b.BottomSurface=0 b.Color=i%3==1 and Color3.fromRGB(170,255,255) or Color3.fromRGB(0,170,255) b.Parent=set end end x:Destroy() end
  set.WorldPivot=C() set:ScaleTo(S)
  -- the sign: its paper is written by actor.luau

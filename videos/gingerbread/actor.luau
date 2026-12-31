@@ -66,14 +66,14 @@ end
 -- feet stay where they are: STEP[scene] = {second, x, yaw}..., one foot after the other goes to the next mark. The hips follow the weight
 local STEP={[2]={{0,-.1,.1},{2.75,-.1,-.32}},[3]={{0,0,0}},[4]={{0,-1.45,.55},{.2,-1.3,.6},{.95,-1.12,.66},{2.24,-1.42,.4},{2.75,-1.4,.2}},[5]={{0,-1.4,.22},{.5,-1.4,.42}},[7]={{0,-.1,.1}},[8]={{0,-.25,-.3}},[11]={{0,0,0},{2.5,0,-.28}},[12]={{0,-1.5,.68},{1.72,-1.5,.42}}}
 local SC,TT,LIFE=1,0,0 local REST={}
-local function planted(M,s,q) local g=M==m and STEP[SC] if not g then return C(V(q.x or 0,3.183,q.z or 0)*S)*A(0,q.yaw or pi,0) end
+local function planted(M,s,q) if q.feet then local F=q.feet[s] return C(V(F.x,3.183+F.y,q.z)*S)*A(0,F.yaw,0) end local g=M==m and STEP[SC] if not g then return C(V(q.x or 0,3.183,q.z or 0)*S)*A(0,q.yaw or pi,0) end
  local x,w,up=g[1][2],g[1][3],0 for i=2,#g do local t0=g[i][1]+((g[i][2]-g[i-1][2])*s>.02 and .17 or (g[i][2]-g[i-1][2])*s<-.02 and 0 or s==1 and 0 or .17) local u=math.clamp((TT-t0)/.27,0,1) local e=u*u*(3-2*u) x+=(g[i][2]-x)*e w+=(g[i][3]-w)*e if u>0 and u<1 then up=.2*math.sin(u*pi) end end
  return C(V(x,3.183+up,q.z or 0)*S)*A(0,pi+w,0) end
 -- body(M, {x,y,z,yaw, lean,twist,roll, pitch,turn,tilt}) ; hands are set after it
 local function body(M,q)
- local id=M==m and 0 or 50 local function n(o,f) return math.noise(LIFE*f,id+o+SC*3.7,.5) end -- nobody is ever completely still
+ local id=M==m and 0 or M==girl and 50 or 90 local function n(o,f) return math.noise(LIFE*f,id+o+SC*3.7,.5) end -- nobody is ever completely still
  local lean,twist,roll,pitch,turn,tilt=(q.lean or 0)+.018*n(1,.8),(q.twist or 0)+.02*n(2,.6),(q.roll or 0)+.016*n(3,.7),(q.pitch or 0)+.035*n(4,1),(q.turn or 0)+.05*n(5,.8),(q.tilt or 0)+.035*n(6,.7)
- local root=O*C(V(q.x or 0,3.183+(q.y or 0),q.z or 0)*S)*A(0,q.yaw or pi,0) local drop=0
+ local root=O*C(V(q.x or 0,3.183+(q.y or 0),q.z or 0)*S)*A(0,q.yaw or pi,0)*A(-(q.tip or 0),0,0) local drop=0
  if not REST[M] then REST[M]={} M.HumanoidRootPart.CFrame=C() joint(M,"HumanoidRootPart","LowerTorso","Root",C()) for _,p in {"Left","Right"} do joint(M,"LowerTorso",p.."UpperLeg",p.."Hip",C()) joint(M,p.."UpperLeg",p.."LowerLeg",p.."Knee",C()) joint(M,p.."LowerLeg",p.."Foot",p.."Ankle",C())
    local u,l,f_=M[p.."UpperLeg"],M[p.."LowerLeg"],M[p.."Foot"] REST[M][p]={foot=f_.CFrame,hip=u[p.."HipRigAttachment"].WorldPosition,ank=l[p.."AnkleRigAttachment"].WorldPosition,a=(u[p.."KneeRigAttachment"].WorldPosition-u[p.."HipRigAttachment"].WorldPosition).Magnitude,b=(l[p.."AnkleRigAttachment"].WorldPosition-l[p.."KneeRigAttachment"].WorldPosition).Magnitude} end end
  local hopy=math.max(0,q.y or 0)*S local feet={} for s,p in {[1]="Right",[-1]="Left"} do local pl=O*planted(M,s,q)+V(0,hopy,0) local R=REST[M][p] feet[p]=pl local ank,hip=pl*R.ank,root*R.hip local h=V(ank.X-hip.X,0,ank.Z-hip.Z).Magnitude drop=math.max(drop,(hip.Y-ank.Y)-math.sqrt(math.max(1,((R.a+R.b)*.998)^2-h*h))) end
@@ -118,7 +118,10 @@ local function shoulder(q) return q.UpperTorso.CFrame*q.UpperTorso.LeftCollarAtt
 local function wear(h,at_) h.CFrame=m.Head.CFrame*m.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
 local box,gift,step,tag=set:WaitForChild("Open"),set:WaitForChild("Gift"),set:WaitForChild("Gift2"),set:WaitForChild("Tag") for i,q in {gift,step} do q:ScaleTo((i==1 and .36 or .6)*S) q.PrimaryPart=nil q:PivotTo(C()) local b,s=q:GetBoundingBox() q.WorldPivot=C(b.Position-V(0,s.Y/2,0)) end
 local old,new={},{} for i=1,4 do old[i]=set:WaitForChild("Old"..i) end for i=1,2 do new[i]=set:WaitForChild("New"..i) for _,e in new[i]:GetDescendants() do if e:IsA("ParticleEmitter") then e.TimeScale=ts end end end
-local paper=set:WaitForChild("Paper") local clip=set:WaitForChild("Clip") local function sign(txt) local l=paper.SurfaceGui.T l.Text=txt l.TextColor3=Color3.fromHex(txt=="LIMITED" and "0c8a3e" or "2b2118") end
+local paper=set:WaitForChild("Paper") local clip=set:WaitForChild("Clip") local G=paper.SurfaceGui local function sprite(d,x,y,w,h,tint) local e=game:GetService("AssetService"):CreateEditableImage({Size=Vector2.new(d.w,d.h)}) local b=buffer.create(d.w*d.h*4) local o=0 for a,n in d.run:gmatch("(%x%x)(%x%x)") do local c=tonumber(a,16)*8 local px=tonumber(d.pal:sub(c+7,c+8)..d.pal:sub(c+5,c+6)..d.pal:sub(c+3,c+4)..d.pal:sub(c+1,c+2),16) for _=1,tonumber(n,16) do buffer.writeu32(b,o,px) o+=4 end end e:WritePixelsBuffer(Vector2.zero,Vector2.new(d.w,d.h),b)
+ local i=Instance.new("ImageLabel",G) i.BackgroundTransparency=1 i.Position=UDim2.fromOffset(x,y) i.Size=UDim2.fromOffset(w,h) i.ImageColor3=tint or Color3.new(1,1,1) i.ImageContent=Content.fromObject(e) return i end
+local SPR=require(RS:WaitForChild("Sprites")) local lab,rob=sprite(SPR.limited,24,87,420,84),sprite(SPR.robux,66,72,105,114,Color3.fromHex("2b2118")) G.T.Position=UDim2.fromOffset(182,48) G.T.Size=UDim2.fromOffset(230,162) G.T.Text="200" G.T.TextColor3=Color3.fromHex("2b2118") G.T.TextXAlignment=Enum.TextXAlignment.Left
+local function sign(txt) local l=txt=="LIMITED" lab.Visible=l rob.Visible=not l G.T.Visible=not l end
 -- nine million of them: a courtyard full
 local rnd=Random.new(7) local many={} do local F=Instance.new("Folder",workspace) F.Name="Many"
  for r=-3,17 do for c=-8,8 do local x,z=c*1.78+(r%2)*.89+rnd:NextNumber(-.42,.42),4.2-r*1.5+rnd:NextNumber(-.5,.5)
@@ -176,14 +179,14 @@ scene[4]=function(t) shop(t)
  local reach=k(t,{.8,0,1.3,1,2.18,1,2.34,0}) local wow=k(t,{2.18,0,2.34,1,2.8,.9,3.2,0}) 
  for _,s in {1,-1} do put(m,s,mix(mix(lo(m,s),at(m,s,.62,.24,1.35,.0,.15,1,0,.9,-.3),reach),at(m,s,1.05,.35,.8,.1,1,.1,-.2,0,1),wow)) end
  face.JawDrop=math.max(talk(t,.1,3.5),k(t,{2.2,0,2.35,.6,2.8,.1})) face.LipCornerPuller=k(t,{0,.6,.6,.95,2.15,.9,2.3,0}) face.LipCornerDown=k(t,{2.4,0,2.8,.7}) face.OuterBrowRaiser=k(t,{0,.9,1.2,.5,2.2,.4,2.35,1,3.0,.2}) face.BrowLowerer=k(t,{3.0,0,3.4,.6}) face.EyeUpperLidRaiser=k(t,{.2,0,.4,.6,.9,0,2.2,0,2.32,.9,2.8,0}) blinks(t,{1.1,2.75,3.6})
- local z=k(t,{0,0,1.9,1}) shot(V(.1,4.9,12),V(.12,3.75,.3),6.5-.2*z-.2*k(t,{2.2,0,3.9,1}))
+ local z=k(t,{0,0,1.9,1}) shot(V(.1,8.6,12),V(.12,4.35,.3),6.7-.2*z-.2*k(t,{2.2,0,3.9,1}))
 end
 scene[5]=function(t) shop(t) stand(pal,PX,TOP_,.5,-.12)
  local a=k(t,{.95,0,1.55,4*pi}) sign(a<pi and "200 Robux" or "LIMITED") tag.CFrame=O*C(V(PX,1.03+.5*math.sin(math.clamp((t-.95)/.6,0,1)*pi),2.15)*S)*A(-.08,-.1+a,0)
  body(m,{x=-1.4,y=k(t,{1.45,0,1.55,.12,1.7,0}),yaw=pi+k(t,{0,.2,.8,.45,2.4,.4}),lean=k(t,{0,.0,.9,.16,1.45,.2,1.62,-.14,2.4,-.04}),pitch=k(t,{0,.0,.7,-.22,1.45,-.26,1.65,-.06,2.4,-.1}),turn=k(t,{0,-.1,.6,.3,2.4,.24}),tilt=k(t,{0,-.08,.8,.05,1.6,0,2.4,.1})})
  local chin=k(t,{.1,0,.5,1,1.42,1,1.6,0}) local up=k(t,{1.42,0,1.6,1}) for _,s in {1,-1} do put(m,s,mix(mix(lo(m,s),s==1 and at(m,1,.2,.66,.8,-.3,1,.1,-.1,.2,-1) or at(m,-1,.05,-.35,.98,-1,.1,.1,0,0,-1),chin),at(m,s,1.05,.35,.8,.1,1,.1,-.2,0,1),up)) end
  face.JawDrop=math.max(talk(t,.1,2.2),k(t,{1.5,0,1.65,.45,2.4,.3})) face.BrowLowerer=k(t,{0,.4,1.4,.5,1.55,0}) face.OuterBrowRaiser=k(t,{1.45,0,1.6,1}) face.EyeUpperLidRaiser=k(t,{1.45,0,1.6,.9}) face.EyesLookDown=k(t,{.4,0,.7,.3,2.4,.3}) blinks(t,{.4,1.5})
- local z=k(t,{.7,0,1.6,1}) shot(V(.1,4.9,12),V(.12,3.75-.1*z,.3),6.1-.35*z)
+ local z=k(t,{.7,0,1.6,1}) shot(V(.1,8.6,12),V(.12,4.35-.05*z,.3),6.4-.2*z)
 end
 -- 12 (second half of line 5). "Ya solo lo venden otros jugadores." Another player has it and holds out her hand.
 scene[12]=function(t)
@@ -192,7 +195,7 @@ scene[12]=function(t)
  body(girl,{x=1.5,yaw=pi-k(t,{0,.35,2.9,.45}),lean=k(t,{0,0,.6,.06,2.9,.04}),pitch=k(t,{0,.0,.7,.05,1.2,-.05,1.4,.04,2.9,.0}),turn=k(t,{0,.0,.3,-.25,2.0,-.25,2.4,.0}),tilt=k(t,{0,-.05,1.5,.05,2.9,-.05})})
  put(girl,1,mix(lo(girl,1),at(girl,1,.45,.2,1.2,-.05,.1,1,0,1,-.1),k(t,{.2,0,.65,1}))) put(girl,-1,lo(girl,-1)) pal2.CFrame=shoulder(girl) pal2:FindFirstChildWhichIsA("ParticleEmitter",true).Enabled=true
  face.JawDrop=talk(t,.1,2.5) face.LipCornerPuller=k(t,{0,.3,1.4,.1}) face.LipCornerDown=k(t,{1.4,0,1.8,.7}) face.InnerBrowRaiser=k(t,{1.4,0,1.8,.9}) face.EyesLookDown=k(t,{1.2,0,1.5,.6,1.9,.5,2.2,0}) blinks(t,{.7,2.15})
- local z=k(t,{0,0,2.9,1}) shot(V(.1,5.0,13),V(.05,4.3,.2),7.0-.35*z)
+ local z=k(t,{0,0,2.9,1}) shot(V(.1,8.8,13),V(.05,4.6,.2),6.9-.25*z)
 end
 -- 6. "Hay nueve millones. Es el limited con mas copias de Roblox." It rains pals until only his head is out. The rain is Roblox's own physics, recorded once before filming.
 local HEAP={n=560,T=4.7} do local rng=Random.new(11) HEAP.p={} for i=1,HEAP.n do local x,z repeat x,z=rng:NextNumber(-1,1),rng:NextNumber(-1,1) until x*x+z*z<1 local w=1 if i>3 then local q=math.sqrt(x*x+z*z) if i%2==0 then w=1.75 else w=(2.1+1.0*q)/math.max(q,.05) end end
@@ -279,7 +282,7 @@ local function pose(q,x,z,yaw,list,y) local M_=q.M M_.HumanoidRootPart.CFrame=O*
   M_[d.b].CFrame=M_[d.a].CFrame*d.c0*(m_.Rotation+m_.Position*S)*d.c1 end end
 local function off_(q) for _,v in q.M:GetChildren() do if v:IsA("BasePart") then v.CFrame=away end end end
 local ARM={["Right Arm"]=true}
-local back={}
+local back={} local fightReset,fightClear
 local function lying(x,z) pal2.CFrame=O*C(V(x,.25,z)*S)*A(-pi/2,0,.5) end
 back[3]=function(T) -- the noob throws his pal away and leaves
  local Z=-26.5 if T<1.15 then pose(noob,4.2,Z,-pi/2,{{"idle",T,1,true},{"toolnone",0,1,false,ARM},{"slash",T-.45,(T>.45 and T<.85) and 1 or 0,false,ARM}}) else pose(noob,4.2-8*(T-1.15),Z,pi/2,{{"run",T*1.2,1,true}}) end
@@ -288,39 +291,94 @@ back[11]=function(T) -- he comes back running for it
  local Z,X=-26,1.1 local x=math.max(X+.8,16-8*(T-3.9)) local run=x>X+.8 local got=T>5.95
  local up=(T>6.3 and T<6.9) and (T-6.3)/.6 or nil pose(noob,T<3.9 and 60 or x,Z,pi/2+k(T,{5.95,0,6.2,pi/2}),run and {{"run",T*1.2,1,true}} or up and {{"jump",up*.3,1,false}} or {{"idle",T,1,true}},up and 6*up*(1-up) or 0)
  if got then pal2.CFrame=noob.M.Torso.CFrame*C(V(1.25,1+H,0)*S) else lying(X,Z+.6) end end
--- broken the old way: the six parts fly from the pose they had at the hit, bounce once and stay on the floor
-local function broken(q,T,push) local rg=Random.new(5) local i=0 for _,n_ in {"Head","Torso","Left Arm","Right Arm","Left Leg","Right Leg"} do i+=1 local p=q.M[n_] local o=O:ToObjectSpace(p.CFrame) local v=V(push*rg:NextNumber(.6,3)+(i%2==0 and -1 or 1)*rg:NextNumber(.4,1.6),({9,5,7,7,3,3})[i]*rg:NextNumber(.9,1.2),rg:NextNumber(-1.5,2))
-  local g=40 local y0=o.Y/S-.5 local t1=(v.Y+math.sqrt(v.Y*v.Y+2*g*y0))/g local vb=(g*t1-v.Y)*.28 local t2=t1+2*vb/g local u=math.min(T,t2) local y=u<t1 and y0+v.Y*u-g*u*u/2 or vb*(u-t1)-g*(u-t1)^2/2
-  local far_=T<t2 and u or t2+.12*(1-math.exp(-(T-t2)/.12)) local turn=o.Rotation*A(0,0,0) local flat=A(0,rg:NextNumber(-pi,pi),0)*A(pi/2,0,0) local w=math.min(1,T/t2) p.CFrame=O*C(V(o.X/S+v.X*far_,.5+math.max(0,y),o.Z/S+v.Z*far_)*S)*turn:Lerp(flat,w) end end
 local field=Instance.new("ForceField")
+do
+-- THE FIGHT: two R15 players with Roblox's ice gears. Every key is written by hand: feet that step, hips that give, a head that follows the rival.
+-- u: along the line between them (the rival on the left looks to +u, the noob to -u). Grips: {second, forward, up, right, blade forward, up, right} seen from him
 local ice,puff,sparkles=set:WaitForChild("Ice"),set.Ice:WaitForChild("Puff"),set.Ice:WaitForChild("Sparkles") local shard={} for i=1,8 do shard[i]=set:WaitForChild("Shard"..i) end
-local COLD={[noob]=noob.M["Left Arm"].Cold,[rival]=rival.M["Left Arm"].Cold} for _,e in {puff,sparkles,COLD[noob],COLD[rival]} do e.TimeScale=ts end
-local function hold(q,tool) local h=set[tool] h.CFrame=q.M["Right Arm"].CFrame*C(0,-S,0)*A(-pi/2,0,0)*h:GetAttribute("Grip"):Inverse() end
--- frozen(q, u): the block of the gear's own script grows around him; u goes from 0 to 1
-local iceMesh,iceSize=ice:WaitForChild("Mesh"),ice.Size local iceScale=iceMesh.Scale
-local function frozen(q,u) if u<=0 then return end local w=.1+.9*math.min(1,u) ice.CFrame=q.M.Torso.CFrame*A(-pi/2,0,0) iceMesh.Scale=iceScale*w end
--- the ice bursts: pieces of glass and the gear's sparkles
-local boom_=nil local function burst(q,T,x,z,push) broken(q,T,push) local rg=Random.new(9) for i,p in shard do local v=V(push*rg:NextNumber(-1,5),rg:NextNumber(7,14),rg:NextNumber(-3,3)) local y0=1+i%4 local g=40 local t1=(v.Y+math.sqrt(v.Y^2+2*g*(y0-.5)))/g local u=math.min(T,t1) local fade=math.clamp((T-1)/.6,0,1)
-  p.CFrame=O*C(V(x+rg:NextNumber(-1,1)+v.X*u,y0+v.Y*u-g*u*u/2,z+v.Z*u)*S)*A(rg:NextNumber(-9,9)*u,rg:NextNumber(-9,9)*u,i) p.Transparency=.3+.7*fade end
- if T<.1 and not boom_ then boom_=true ice.CFrame=O*C(V(x,3,z)*S) sparkles:Emit(100) elseif T<.1 then ice.CFrame=O*C(V(x,3,z)*S) ice.Transparency=1 end end
-local FX,FZ=-.5,-32 -- where the rival fights; the noob is 3.6 to his right
--- a swing of the gear at second a, w faster than the original
-local function swing_(T,name,a,w) local u=(T-a)*(w or 1) return {name,math.clamp(u,0,1),(u>0 and u<1) and math.min(1,u/.12,(1-u)/.15) or 0,false} end
-local HOLD={"toolnone",0,1,false,ARM}
-back[4]=function(T) -- the noob attacks, the rival steps back, freezes him with the Ice Breaker and he stays inside the block
- local e=k(T,{1.25,0,1.4,1}) local rx=FX+k(T,{0,0,.35,0,.6,-1.1,1.1,-1.0,3.0,-1.0,3.5,0}) local nx=FX+3.6+k(T,{0,2.6,.45,-.1,1.0,-.35})
- pose(noob,nx,FZ,pi/2,T<.4 and {{"run",T*1.3,1,true},HOLD,swing_(T,"right",.2,1.6)} or {{"idle",math.min(T,1.5),1,true},HOLD,swing_(math.min(T,1.5),"right",.2,1.6)}) hold(noob,"IceSword")
- pose(rival,rx,FZ,-pi/2,{((T>.35 and T<.6) or (T>3 and T<3.5)) and {"run",T*1.1,1,true} or {"idle",T,1,true},HOLD,{"freeze",k(T,{1.0,.3,2.6,2.2}),k(T,{1.0,0,1.25,1,2.5,1,2.8,0}),false}}) hold(rival,"IceBreaker")
- COLD[rival].Enabled=T>1.2 and T<2.3 frozen(noob,k(T,{1.5,0,1.95,1})) puff.Enabled=T>1.6 and T<3 end
-back[5]=function(T) -- the hammer comes down and the ice bursts with him inside
- local hit=.5 pose(noob,FX+3.25,FZ,pi/2,{{"idle",1.5,1,true},HOLD}) hold(noob,"IceSword") if T<hit then frozen(noob,1) else burst(noob,T-hit,FX+3.25,FZ,1) end
- local up=(T>1.35 and T<1.9) and (T-1.35)/.55 or nil pose(rival,FX,FZ,-pi/2-k(T,{1.05,0,1.3,pi/2}),{up and {"jump",up*.3,1,false} or {"idle",T,1,true},HOLD,swing_(T,"over",.02,1.15)},up and 5*up*(1-up) or 0) hold(rival,"IceBreaker") if T>=hit then set.IceSword.CFrame=O*C(V(FX+4.6,.25,FZ+1.6)*S)*A(0,.7,pi/2) end end
-back[12]=function(T) -- the noob is back with the force field of the respawns and does the same to him
- local hit=1.75 local x=FX+3.5+k(T,{0,5.5,.65,0}) local up=(T>2.25 and T<2.8) and (T-2.25)/.55 or nil
- pose(noob,x,FZ,pi/2+k(T,{2.05,0,2.25,pi/2}),{T<.62 and {"run",T*1.3,1,true} or up and {"jump",up*.3,1,false} or {"idle",T,1,true},HOLD,swing_(T,"left",.5,1.7),swing_(T,"over",1.28,1.15)},up and 5*up*(1-up) or 0) hold(noob,"IceSword")
- local f_=.85 pose(rival,FX,FZ,-pi/2-k(math.min(T,f_),{.3,pi/2,.6,0}),{{"idle",math.min(T,f_),1,true},HOLD}) hold(rival,"IceBreaker") if T<hit then frozen(rival,k(T,{f_,0,1.2,1})) puff.Enabled=T>.9 else burst(rival,T-hit,FX,FZ,-1) set.IceBreaker.CFrame=O*C(V(FX-1.4,.2,FZ+1.8)*S)*A(0,-.5,0)*A(0,0,pi/2) end end
-back[7]=function(T) pose(noob,33,-94.35,0,{{"climb",T*1.1,1,true}},11.3+2.1*T) end
-local function backstage(sc,T) field.Parent=(sc==12 and T<1.6) and noob.M or nil for _,p in shard do p.CFrame=away end for _,n_ in {"IceBreaker","IceSword","Ice"} do set[n_].CFrame=away end ice.Transparency=.4 puff.Enabled=false COLD[rival].Enabled=false COLD[noob].Enabled=false if T<.02 then boom_=nil end if sc~=12 then pal2.CFrame=away end off_(noob) off_(rival) if back[sc] then back[sc](T) end end
+local N,R_=set:WaitForChild("Noob15"),set:WaitForChild("Rival15") local COLD={[N]=set.ColdN,[R_]=set.ColdR} for q,e in COLD do e.Parent=q.LeftHand e.EmissionDirection=Enum.NormalId.Right end
+local hitp=Instance.new("Part") hitp.Anchored=true hitp.CanCollide=false hitp.Transparency=1 hitp.Size=V(.2,.2,.2) hitp.CFrame=away hitp.Parent=workspace local spark=sparkles:Clone() spark.Parent=hitp
+for _,e in {puff,sparkles,spark,COLD[N],COLD[R_]} do e.TimeScale=ts e.Enabled=false end
+local FX,FZ=.3,-26 local PARTS={"Head","UpperTorso","LowerTorso","LeftUpperArm","LeftLowerArm","LeftHand","RightUpperArm","RightLowerArm","RightHand","LeftUpperLeg","LeftLowerLeg","LeftFoot","RightUpperLeg","RightLowerLeg","RightFoot"}
+local iceMesh=ice:WaitForChild("Mesh") local iceScale=iceMesh.Scale
+local cols={} local function col(list,i) local c=cols[list] if not c then c={} cols[list]=c end if not c[i] then local o={} for _,r in list do table.insert(o,r[1]) table.insert(o,r[i]) end c[i]=o end return c[i] end
+local function vec(T,list,i) return V(k(T,col(list,i)),k(T,col(list,i+1)),k(T,col(list,i+2))) end
+local BLADE={}
+local function fighter(M_,d,T,e,tool) local function v(c,z) return c and k(T,c) or z or 0 end local base=d==1 and -pi/2 or pi/2 local x=FX+v(e.u)
+ local keep=LIFE LIFE=e.life or LIFE body(M_,{x=x,y=v(e.h),z=FZ,yaw=base+v(e.yaw),tip=v(e.tip),lean=v(e.lean),twist=v(e.twist),roll=v(e.roll),pitch=v(e.pitch),turn=v(e.turn),tilt=v(e.tilt),feet={[1]={x=FX+v(e.fr),y=v(e.yr),yaw=base+v(e.yaw)*(e.spin and 1 or .4)-.3},[-1]={x=FX+v(e.fl),y=v(e.yl),yaw=base+v(e.yaw)*(e.spin and 1 or .4)+.45}}}) LIFE=keep
+ local F=O*C(V(x,0,FZ)*S)*A(0,base+v(e.yaw),0) local hop=math.max(0,v(e.h)) local function pt(p) return F*(V(p.Z,p.Y+hop,-p.X)*S) end local function dr(p) return F:VectorToWorldSpace(V(p.Z,p.Y,-p.X)).Unit end
+ local function reach(s,pos,b) local a=M_[s==1 and "RightUpperArm" or "LeftUpperArm"][(s==1 and "Right" or "Left").."ShoulderRigAttachment"] local sh=M_.UpperTorso.CFrame*M_.UpperTorso[(s==1 and "Right" or "Left").."ShoulderRigAttachment"].Position local g=pos-sh g-=b*g:Dot(b) return g.Magnitude>.05 and g.Unit or F.LookVector end
+ if tool then local p,b=pt(vec(T,e.g,2)),dr(vec(T,e.g,5)) local g=reach(1,p,b) arm(M_,1,p-g*.16*S,g,b:Cross(g),1.1) local h=set[tool] h.CFrame=M_.RightHand.CFrame*C(M_.RightHand.RightGripAttachment.Position)*A(-pi/2,0,0)*h:GetAttribute("Grip"):Inverse()
+  local real=M_.RightHand.CFrame.LookVector local hold_=M_.RightHand.CFrame*M_.RightHand.RightGripAttachment.Position BLADE[tool]={hold_,real}
+  local w=v(col(e.l,2)) local q=vec(T,e.l,3) local free={pt(q),dr(vec(T,e.l,6)),dr(vec(T,e.l,9)),1} if w>0 then local lp=hold_-real*.92*S local lg=reach(-1,lp,real) local on_={lp-lg*.16*S,lg,lg:Cross(real),1.1} free=mix(free,on_,w) end put(M_,-1,free)
+ else for _,s in {1,-1} do local L_=s==1 and e.g or e.l local i=s==1 and 2 or 3 put(M_,s,{pt(vec(T,L_,i)),dr(vec(T,L_,i+3)),dr(vec(T,L_,i+6)),1}) end end
+ local f_=M_.Head:FindFirstChildOfClass("FaceControls") if f_ then for _,s in {"Left","Right"} do f_[s.."BrowLowerer"]=v(e.brow,.7) f_[s.."LipCornerPuller"]=v(e.smile) f_[s.."OuterBrowRaiser"]=v(e.up) f_[s.."EyeUpperLidRaiser"]=v(e.up) end f_.JawDrop=v(e.jaw) end end
+local function frozen(M_,u) if u<=0 then return end ice.CFrame=C(M_.LowerTorso.Position+V(0,.35*S,0))*(O*A(0,M_==N and pi/2 or -pi/2,0)).Rotation*A(-pi/2,0,0) iceMesh.Scale=iceScale*(.1+.92*math.min(1,u)) end
+-- broken the old way: the parts fly from the pose they had, bounce once and stay on the floor. The ice becomes pieces of glass
+local flown={} local function flying(p,o,i,T,push,power,size) local rg=Random.new(40+i) local v=V(push*rg:NextNumber(-.5,5)+rg:NextNumber(-1.5,1.5),rg:NextNumber(4,11)*power,rg:NextNumber(-2,3.5)) local g=40 local fl=size
+ local y0=math.max(0,o.Y/S-fl) local t1=(v.Y+math.sqrt(v.Y*v.Y+2*g*y0))/g local vb=(g*t1-v.Y)*.3 local t2=t1+2*vb/g local u=math.min(T,t2) local y=u<t1 and y0+v.Y*u-g*u*u/2 or vb*(u-t1)-g*(u-t1)^2/2 local far_=T<t2 and u or t2+.12*(1-math.exp(-(T-t2)/.12))
+ local flat=A(0,rg:NextNumber(-pi,pi),0)*A(pi/2,0,0) p.CFrame=O*C(V(o.X/S+v.X*far_,fl+math.max(0,y),o.Z/S+v.Z*far_)*S)*o.Rotation:Lerp(flat,math.min(1,T/t2)) end
+local burst_=nil local function burst(M_,T,push) local c=O:PointToObjectSpace(M_.LowerTorso.Position) for i,n_ in PARTS do local p=M_[n_] local z=p.Size/S flying(p,O:ToObjectSpace(p.CFrame),i,T,push,1,math.max(.15,z.Z/2)) end
+ for i,p in shard do local z=p.Size/S flying(p,C(c+V((i%3-1)*1.1,(i%4-1)*1.2,(i%2)*1.2-.3)*S),i+20,T,push,1.35,z.Z/2) p.Transparency=.3+.7*math.clamp((T-1)/.6,0,1) end
+ if T<.12 then ice.CFrame=O*C(c) ice.Transparency=1 if not burst_ then burst_=true sparkles:Emit(90) end end end
+local lastspark=nil local function clash(T,at_,key,n) if T>=at_ and T<at_+.1 then local a,b=BLADE.IceSword,BLADE.IceBreaker if a and b then -- where the two blades are closest
+  local w=a[1]-b[1] local A_,B_=a[2],b[2] local bb=A_:Dot(B_) local d_,e_=A_:Dot(w),B_:Dot(w) local den=math.max(.02,1-bb*bb) local s_=math.clamp((bb*e_-d_)/den,0,3.6*S) local p_=b[1]+B_*math.clamp((b[2]:Dot(a[1]+A_*s_-b[1])),0,3.6*S) hitp.CFrame=C((a[1]+A_*s_+p_)/2) RS:SetAttribute("gap",((a[1]+A_*s_)-p_).Magnitude/S) end if lastspark~=key then lastspark=key spark:Emit(n or 14) end end end
+local GUARD={.95,3.3,.3,.45,.9,-.1}
+local function keys(l) for _,r in l do if #r==1 then for _,x in GUARD do table.insert(r,x) end end end return l end
+-- scene 4: they measure each other; he cuts from above and is blocked; cuts to the side and the rival ducks; the rival answers, blades lock, he kicks him away and freezes him
+local n4={u={0,3.5,.35,3.1,.58,3.35,.92,1.7,1.12,1.95,1.28,1.8,1.46,1.2,1.7,1.45,1.95,1.75,2.12,1.75,2.32,2.7,2.6,3.3,2.8,3.4},
+ fr={0,2.7,.12,2.7,.3,2.35,.66,2.35,.9,.85,1.3,.85,1.44,.35,1.72,.35,1.9,.95,2.14,.95,2.34,2.35,2.5,2.35,2.66,2.7},yr={0,0,.12,0,.2,.15,.3,0,.66,0,.78,.45,.9,0,1.3,0,1.37,.2,1.44,0,1.72,0,1.81,.2,1.9,0,2.14,0,2.22,.7,2.34,0,2.5,0,2.58,.2,2.66,0},
+ fl={0,4.2,.24,4.2,.44,3.85,.84,3.85,1.04,2.55,1.4,2.55,1.56,2.1,1.84,2.1,2.0,2.55,2.2,2.55,2.42,4.2},yl={0,0,.24,0,.34,.12,.44,0,.84,0,.94,.25,1.04,0,1.4,0,1.48,.15,1.56,0,1.84,0,1.92,.12,2.0,0,2.2,0,2.3,.4,2.42,0},
+ h={0,-.25,.3,-.18,.58,-.42,.76,.0,.95,-.5,1.15,-.25,1.3,-.35,1.46,-.5,1.7,-.35,1.95,-.4,2.12,-.3,2.32,-.15,2.55,-.75,2.85,-.35},
+ yaw={0,-.35,.58,-.65,.92,.1,1.15,-.1,1.28,-.7,1.48,.55,1.68,.75,1.95,-.1,2.12,-.1,2.3,.35,2.7,-.3},tip={0,0,.92,.12,1.2,.0,2.1,.0,2.24,-.42,2.45,-.2,2.65,.1,2.85,-.05},
+ lean={0,.15,.5,-.15,.62,-.2,.92,.45,1.15,.1,1.46,.35,1.7,.2,1.95,.1,2.12,.0,2.24,.3,2.42,-.2,2.62,.4,2.85,-.18},twist={0,-.15,.58,-.35,.92,.2,1.28,-.5,1.48,.35,1.7,.5,1.95,.0,2.24,-.2,2.7,.0},roll={0,.04,.58,.1,.92,-.05,1.3,-.1,1.55,.12,1.9,0,2.3,.12,2.6,-.08,2.85,0},
+ pitch={0,-.05,.58,.15,.92,-.1,1.46,-.3,1.8,0,2.12,-.05,2.24,.3,2.45,-.3,2.65,-.1,2.85,.1},turn={0,.35,.58,.6,.92,-.1,1.28,.7,1.48,-.6,1.7,-.7,1.95,.1,2.3,-.2,2.7,.35},
+ brow={0,.8,2.1,.8,2.2,0,2.6,.5,2.75,0},up={2.1,0,2.2,1,2.5,.2,2.75,.3,2.9,1},jaw={0,0,.6,0,.85,.7,1.05,.1,1.3,.1,1.45,.6,1.7,.2,2.1,.1,2.2,.9,2.5,.3,2.8,.4,2.95,.9},
+ g=keys{{0},{.25,1.0,3.5,.2,.3,.95,-.15},{.58,-.05,5.0,.45,-.6,.8,.1},{.72,.35,5.4,.35,-.1,1,.05},{.92,1.35,4.15,.2,.95,.22,.0},{1.0,1.3,4.2,.2,.93,.32,.0},{1.12,1.0,4.3,.35,.6,.8,.1},{1.28,.15,4.05,1.25,-.35,.35,.9},{1.38,.95,4.05,.95,.6,.05,.8},{1.46,1.35,4.05,.25,1,.0,.05},{1.55,1.0,3.95,-.55,.45,-.05,-.9},{1.68,.6,3.8,-.75,-.2,.15,-.95},{1.82,.75,3.4,-.3,.2,.75,-.6},{1.95,1.05,3.35,.1,.12,1,.05},{2.12,.9,3.45,.1,.0,1,.05},{2.24,.55,4.5,1.0,-.35,.85,.45},{2.45,.35,4.2,1.25,.0,.8,.6},{2.65,.9,3.0,.6,.6,.6,.4},{2.85,.95,3.9,.35,.1,.9,-.5}},
+ l={{0,1,.7,3,-.3,1,0,0,0,1,0},{1.0,1,.7,3,-.3,1,0,0,0,1,0},{1.2,0,.6,3.4,-1.2,.6,.3,-.5,.3,0,1},{1.46,0,-.2,3.4,-1.35,-.2,-.2,-1,0,-1,0},{1.7,0,.2,3.0,-1.3,.2,-.5,-.8,0,-.5,1},{1.95,1,.7,3,-.5,1,0,0,0,1,0},{2.12,1,.7,3,-.5,1,0,0,0,1,0},{2.24,0,.9,4.4,-1.2,.7,.5,-.5,.4,.2,1},{2.45,0,.4,4.2,-1.6,.2,.5,-.9,.5,-.6,0},{2.62,0,.7,2.6,-1.1,.7,-.5,-.2,0,-.6,1},{2.85,0,1.05,4.5,-.35,.25,.85,.4,.9,0,-.2}}}
+local r4={u={0,-2.5,.4,-2.2,.7,-2.35,.92,-2.4,1.02,-2.75,1.2,-2.6,1.46,-2.95,1.72,-2.6,1.95,-1.0,2.04,-.75,2.16,-.05,2.26,-.05,2.5,-.8,2.8,-1.0,3.35,-1.0,3.85,.35},
+ fr={0,-1.65,.1,-1.65,.28,-1.4,.93,-1.4,1.05,-1.85,1.32,-1.85,1.44,-2.25,1.74,-2.25,1.92,-.25,2.5,-.25,2.68,-.35,3.4,-.35,3.6,1.15},yr={0,0,.1,0,.19,.12,.28,0,.93,0,.99,.1,1.05,0,1.32,0,1.38,.12,1.44,0,1.74,0,1.83,.4,1.92,0,2.5,0,2.59,.1,2.68,0,3.4,0,3.5,.35,3.6,0},
+ fl={0,-3.3,.96,-3.3,1.08,-3.6,1.9,-3.6,2.02,-1.4,2.16,1.2,2.25,1.15,2.46,-1.9,3.56,-1.9,3.78,-.55},yl={0,0,.96,0,1.02,.1,1.08,0,1.9,0,2.02,1.1,2.16,2.3,2.25,2.2,2.46,0,3.56,0,3.67,.25,3.78,0},
+ h={0,-.3,.4,-.2,.85,-.35,1.02,-.7,1.2,-.4,1.3,-.55,1.44,-1.5,1.6,-1.35,1.78,-.7,1.95,-.3,2.16,-.05,2.5,-.45,2.8,-.35,3.35,-.35,3.6,-.3,3.85,-.02},
+ yaw={0,.35,.85,.15,1.02,.1,1.44,.4,1.72,.7,1.95,-.15,2.16,-.5,2.5,.1,2.8,.35,3.4,.35,3.85,.1},tip={0,0,1.02,-.08,1.25,0,2.05,-.05,2.16,-.32,2.5,.05,3.5,0,3.85,-.06},
+ lean={0,.15,.85,.05,1.02,-.1,1.25,.05,1.44,.6,1.6,.55,1.95,.25,2.16,-.05,2.5,.15,2.75,.18,3.3,.15,3.6,.1,3.85,-.25},twist={0,.15,.9,-.1,1.44,-.25,1.72,-.5,1.95,.3,2.16,.2,2.5,0,2.75,.35,3.3,.35,3.85,-.1},roll={0,-.04,1.02,.06,1.44,-.1,1.9,.05,2.16,.12,2.5,0},
+ pitch={0,.0,.75,.15,.92,.2,1.05,-.05,1.44,.25,1.65,.3,1.95,0,2.16,-.2,2.6,0,3.85,.12},turn={0,-.35,.9,-.05,1.44,-.1,1.72,-.2,1.95,-.1,2.16,.3,2.8,-.6,3.4,-.6,3.85,0},
+ brow={0,.6,.8,0,1.1,.6,1.35,0,1.6,.9},up={.7,0,.88,1,1.1,.1,1.3,.8,1.6,0},jaw={0,0,.85,.1,1.0,.6,1.2,.1,1.75,.2,1.95,.7,2.05,.3,2.16,.8,2.5,.1,2.75,.5,3.3,.4,3.5,.1},smile={2.2,0,2.6,.8,3.9,.9},
+ g=keys{{0},{.3,1.0,3.2,.35,.55,.8,-.1},{.7,.75,3.8,.6,.35,.8,-.4},{.88,.95,4.5,.8,.12,.2,-1},{.96,.85,4.4,.8,.1,.12,-1},{1.04,.65,4.0,.8,.05,.1,-1},{1.22,.8,3.5,.6,.3,.8,-.4},{1.44,.75,1.9,.8,-.1,.75,.5},{1.6,.35,1.95,1.05,-.6,.5,.6},{1.74,.15,2.5,1.15,-.75,.0,.65},{1.86,.9,3.0,.8,.5,-.05,.8},{1.95,1.3,3.75,.2,.6,.75,.0},{2.06,1.2,3.95,.25,.45,.88,.0},{2.16,.5,3.8,1.0,-.1,.9,.4},{2.45,.2,2.9,1.2,-.3,.6,.7},{2.75,-.15,2.65,1.2,-.8,-.2,.5},{3.3,-.15,2.65,1.2,-.8,-.2,.5},{3.55,.4,3.6,.7,-.2,.9,.2},{3.85,-.1,5.2,.3,-.7,.7,.05}},
+ l={{0,1,.7,3,-.3,1,0,0,0,1,0},{.7,1,.7,3,-.3,1,0,0,0,1,0},{.86,0,1.0,4.35,-.95,.3,.9,.0,1,-.2,0},{1.05,0,.9,3.9,-.95,.3,.9,.0,1,-.2,0},{1.25,.6,.7,3.2,-.5,.8,.2,.4,0,1,0},{1.44,0,.9,1.7,-1.1,.6,-.7,-.2,0,-.5,1},{1.72,0,1.0,2.7,-1.0,.8,0,.2,0,-1,.3},{1.95,0,-.1,3.0,-1.35,-.3,-.6,-.6,0,0,1},{2.16,0,-.3,3.5,-1.5,-.2,.2,-.9,0,-.8,.2},{2.5,0,.5,3.2,-1.2,.6,.1,-.4,.2,-.8,.6},{2.75,0,1.6,4.0,-.55,.25,.95,.0,1,-.2,0},{3.3,0,1.62,4.0,-.55,.25,.95,.0,1,-.2,0},{3.55,.3,1.0,3.6,-.4,.7,.5,.4,.3,.4,1},{3.85,1,.7,4.6,-.2,.4,.8,.2,.4,0,1}}}
+back[4]=function(T) local tf=math.min(T,3.12) n4.life=tf fighter(N,-1,tf,n4,"IceSword") fighter(R_,1,T,r4,"IceBreaker") clash(T,.92,"4a",18) clash(T,1.95,"4b",18)
+ COLD[R_].Enabled=T>2.72 and T<3.3 frozen(N,k(T,{2.98,0,3.4,1})) puff.Enabled=T>3.05 and T<3.8 end
+-- scene 5: the blow with the whole body, the ice bursts, and he shows off until he hears something
+local r5={u={0,.35,.3,.2,.43,1.05,.7,1.1,1.1,.9,2.4,.9},fr={0,1.15,.26,1.15,.41,2.0,.95,2.0,1.15,1.5},yr={0,0,.26,0,.33,.4,.41,0,.95,0,1.05,.15,1.15,0},fl={0,-.55,.4,-.55,.56,.0,1.15,.0,1.35,.3},yl={0,0,.4,0,.48,.15,.56,0,1.15,0,1.25,.1,1.35,0},
+ h={0,-.05,.24,.0,.43,-.6,.55,-.75,.8,-.65,1.15,-.05,1.4,.0,1.55,-.12,1.72,.0,2.4,-.04},yaw={0,.1,.3,.2,.43,-.1,.8,-.1,1.2,-.75,1.95,-.75,2.2,-.5},tip={0,-.06,.28,-.14,.43,.14,.8,.08,1.15,0},
+ lean={0,-.25,.28,-.4,.43,.5,.56,.62,.8,.5,1.15,.0,1.5,-.1,2.0,.0,2.4,.05},twist={0,-.1,.28,-.15,.43,.1,.8,.05,1.2,-.15,2.4,-.1},roll={1.2,0,1.5,.06,1.9,-.04,2.4,0},pitch={0,.12,.28,.3,.43,-.15,.7,-.05,1.15,.05,1.5,.15,1.7,.05,2.4,.05},turn={0,0,.8,.0,1.2,-.4,1.9,-.45,2.08,.55,2.4,.65},tilt={1.2,0,1.5,.14,1.9,-.05,2.4,.05},
+ brow={0,.9,.8,.6,1.1,0,2.05,0},smile={0,.8,.9,.6,1.2,1,1.95,1,2.1,0},up={1.95,0,2.1,1},jaw={0,.1,.3,.2,.43,.9,.7,.4,1.0,.1,1.3,.5,1.8,.4,2.0,.1,2.15,.4},
+ g={{0,-.1,5.2,.3,-.7,.7,.05},{.27,-.25,5.35,.25,-.92,.4,.05},{.35,.4,5.3,.2,.3,.95,.0},{.43,1.35,4.0,.1,.95,.3,.0},{.52,1.2,2.9,.05,.95,-.12,.0},{.8,1.15,2.75,.05,.95,-.1,.0},{1.0,.95,3.0,.5,.4,.85,.2},{1.25,.55,3.3,.8,-.75,.65,.12},{2.4,.55,3.3,.8,-.75,.65,.12}},
+ l={{0,1,.7,4.6,-.2,.4,.8,.2,.4,0,1},{.85,1,.7,3,-.3,1,0,0,0,1,0},{1.05,0,.5,2.8,-1.2,.4,-.7,-.2,0,0,1},{1.35,0,.35,3.6,-1.4,.2,.8,-.2,.3,0,1},{1.52,0,.3,5.3,-1.15,-.05,1,-.1,.2,0,1},{1.62,0,.35,4.9,-1.2,.0,1,-.1,.2,0,1},{1.74,0,.3,5.35,-1.15,-.05,1,-.1,.2,0,1},{1.95,0,.35,4.8,-1.2,.1,1,-.1,.2,0,1},{2.2,0,.45,2.9,-1.2,.3,-.8,-.2,0,0,1}}}
+back[5]=function(T) n4.life=3.12 fighter(N,-1,3.12,n4,"IceSword") fighter(R_,1,T,r5,"IceBreaker") local hit=.45 if T<hit then frozen(N,1) else burst(N,T-hit,1) local u=math.min(T-hit,.62) set.IceSword.CFrame=O*C(V(FX+3.6+3.2*u,math.max(.25,3.4+6*u-20*u*u),FZ-1.6*u)*S)*A(0,2+u*3,0)*A(0,0,u<.62 and u*14 or .62*14)*A(u>=.62 and 0 or 0,0,0) end end
+-- scene 12: the noob comes back with the force field of the respawns, jumps on him, spins, takes the gear off his hands, freezes him and touches the ice with the tip
+local function run(T,u,s) local a=T*2*pi*2.7+(s==1 and 0 or pi) return u-.95*math.sin(a)*-1,math.max(0,.85*math.cos(a)) end
+local n12={u={0,9.2,.42,3.9,.66,1.75,.85,1.95,1.05,1.7,1.22,1.35,1.5,1.7,1.9,1.7,2.05,1.95,2.16,1.1,2.4,1.5,2.9,1.5},
+ fr={.4,3.2,.62,.95,.84,.95,1.0,1.9,1.18,.55,1.36,.55,1.5,1.0,2.04,1.0,2.15,.3,2.3,.3,2.45,1.1},yr={.4,.3,.5,.9,.62,0,.84,0,1.0,.3,1.18,0,1.36,0,1.43,.12,1.5,0,2.04,0,2.1,.25,2.15,0,2.3,0,2.38,.15,2.45,0},
+ fl={.4,4.6,.68,2.6,.92,2.6,1.08,.9,1.26,2.2,1.42,2.2,1.56,2.6,2.14,2.6,2.28,2.0,2.45,2.0},yl={.4,.1,.52,1.1,.68,0,.92,0,1.08,.3,1.26,0,1.42,0,1.49,.12,1.56,0,2.14,0,2.2,.1,2.28,0},
+ h={0,-.2,.36,-.45,.52,1.0,.64,.1,.7,-.75,.86,-.4,1.05,-.25,1.22,-.45,1.5,-.25,2.05,-.4,2.16,-.45,2.42,-.05,2.9,.0},yaw={0,0,.36,-.3,.66,.05,.86,-.3,1.22,2*pi+.15,1.5,2*pi-.35,2.05,2*pi-.6,2.16,2*pi+.1,2.42,2*pi+1.0,2.9,2*pi+1.05},spin=true,
+ tip={0,.22,.36,.05,.52,-.1,.68,.15,.9,0},lean={0,.25,.36,.2,.5,-.35,.68,.55,.88,.05,1.22,.25,1.5,.05,1.85,.1,2.05,-.05,2.16,.4,2.42,-.05,2.6,-.12},twist={0,0,.5,-.2,.66,.15,.86,-.4,1.22,.35,1.5,.3,1.9,.3,2.05,-.4,2.16,.25,2.42,0},roll={.8,0,1.0,.1,1.3,-.05,1.5,0},
+ pitch={0,.1,.5,-.15,.68,-.1,1.22,0,2.05,0,2.42,.15,2.9,.1},turn={0,0,.86,.3,.98,.9,1.08,-.8,1.22,-.1,1.5,.0,2.05,.7,2.16,-.1,2.42,-.2,2.9,.0},tilt={1.5,0,1.9,.12,2.1,0},
+ brow={0,.9,1.4,.7,2.2,.3,2.4,0},smile={1.3,0,1.6,.9,2.9,1},up={2.1,0,2.4,.6},jaw={0,.4,.5,.6,.64,1,.85,.2,1.1,.3,1.22,.9,1.45,.1,2.0,.1,2.4,.8,2.9,.6},
+ g={{0,.7,3.1,.9,-.3,.9,.3},{.34,.2,4.4,.7,-.5,.85,.1},{.5,-.05,5.4,.35,-.6,.8,.0},{.66,1.35,4.0,.15,.95,.25,.0},{.74,1.25,3.95,.15,.9,.35,.0},{.88,.9,3.7,.8,.1,.7,.7},{1.0,.8,3.4,1.1,.1,.15,1},{1.14,1.2,3.4,.7,.7,.05,.7},{1.22,1.35,3.4,.1,.95,.05,.1},{1.34,.9,3.2,-.55,.5,-.1,-.85},{1.55,.55,2.6,.95,.2,-.35,.9},{1.9,.3,2.8,1.1,.5,-.1,.8},{2.04,.15,3.3,.95,.98,.05,.1},{2.16,1.55,3.5,.35,1,.0,-.05},{2.26,1.3,3.5,.4,.95,.2,.0},{2.45,.35,4.9,.95,.05,1,.1},{2.9,.35,5.1,.95,.0,1,.1}},
+ l={{0,0,.2,3.2,-1.2,.3,-.7,-.2,0,0,1},{.17,0,1.0,3.6,-.9,.7,.4,0,0,0,1},{.34,0,.3,3.4,-1.2,.4,-.4,-.3,0,0,1},{.48,1,.7,4.6,-.2,.4,.8,.2,.4,0,1},{.74,1,.7,3,-.3,1,0,0,0,1,0},{.9,0,.5,3.4,-1.2,.4,0,-.7,0,-1,0},{1.22,0,-.2,3.3,-1.4,-.2,-.2,-1,0,-1,0},{1.4,0,1.55,4.0,-.55,.25,.95,.0,1,-.2,0},{1.85,0,1.6,4.0,-.55,.25,.95,.0,1,-.2,0},{2.05,0,.8,3.4,-1.1,.7,.1,-.4,0,-.8,.6},{2.2,0,-.2,3.0,-1.4,-.2,-.4,-.8,0,-.8,.4},{2.45,0,.4,2.6,-1.15,-.1,-.6,.8,-.4,0,.9},{2.9,0,.4,2.6,-1.15,-.1,-.6,.8,-.4,0,.9}}}
+local r12={u={0,.9,.2,.9,.5,-1.3,.66,-1.65,.78,-2.0,1.1,-1.9,1.24,-2.2,1.45,-2.75,1.6,-2.8},fr={0,1.5,.2,1.5,.44,-.75,.68,-.75,.8,-1.1,1.26,-1.1,1.4,-2.2},yr={0,0,.2,0,.32,.3,.44,0,.68,0,.74,.08,.8,0,1.26,0,1.33,.25,1.4,0},fl={0,.3,.14,.3,.36,-2.4,.7,-2.4,.84,-2.9,1.36,-2.9,1.5,-3.4},yl={0,0,.14,0,.25,.3,.36,0,.7,0,.77,.1,.84,0,1.36,0,1.43,.15,1.5,0},
+ h={0,-.05,.2,.05,.45,-.3,.64,-.4,.76,-1.35,1.0,-.8,1.22,-.6,1.32,-.75,1.6,-.2},yaw={0,-.4,.2,-.1,.5,.15,.78,.1,1.1,.1,1.26,.55,1.6,.05},tip={0,0,.76,-.15,1.0,-.03,1.26,-.1,1.6,-.12},lean={0,.0,.2,-.1,.6,.1,.76,-.2,1.0,.1,1.26,-.15,1.6,-.12},twist={0,0,.6,-.1,1.1,-.1,1.26,.5,1.6,0},roll={1.1,0,1.28,.16,1.6,0},
+ pitch={0,.05,.2,.15,.6,.25,.78,.05,1.2,0,1.4,.1,1.6,.12},turn={0,.5,.2,.1,1.2,0,1.28,.6,1.45,.25,1.55,-.2,1.68,.2},tilt={1.3,0,1.5,.12},brow={0,0,.4,.5,1.2,.4,1.3,0},up={0,.6,.2,1,.6,.7,1.1,.2,1.26,1},jaw={0,.3,.2,.7,.6,.3,.76,.7,1.1,.2,1.26,.8,1.6,.9},
+ g={{0,.55,3.3,.8,-.75,.65,.12},{.18,.6,3.4,.8,-.6,.75,.1},{.4,.8,3.9,.7,.3,.8,-.3},{.6,.95,4.5,.8,.12,.2,-1},{.68,.8,4.3,.8,.1,.12,-1},{.78,.6,3.7,.8,.05,.08,-1},{1.05,1.0,3.5,.5,.5,.8,-.2},{1.22,1.15,3.4,.35,.6,.75,-.1},{1.3,.7,3.3,-.6,.4,.4,-.8}},
+ l={{0,0,.45,2.9,-1.2,.3,-.8,-.2,0,0,1},{.3,0,.8,3.4,-1.1,.7,.2,-.2,0,-.8,.5},{.58,0,1.0,4.35,-.95,.3,.9,.0,1,-.2,0},{.8,0,.85,3.6,-.95,.3,.9,.0,1,-.2,0},{1.0,.8,.7,3,-.3,1,0,0,0,1,0},{1.22,.8,.7,3,-.3,1,0,0,0,1,0},{1.3,0,.5,3.6,-1.4,.3,.3,-.8,.4,-.6,.4}}}
+-- after he loses the gear both hands are open in front of him: wait!
+local r12b={} for a,b in r12 do r12b[a]=b end r12b.g={{1.22,1.15,3.4,.35,.8,.3,0,0,0,-1},{1.32,.6,3.4,-.5,.5,.1,-.7,0,-.6,-.5},{1.48,1.15,4.0,.85,.2,.95,.15,1,-.1,0},{1.58,1.35,4.1,.8,.2,.95,.1,1,-.1,0},{1.68,1.2,4.0,.85,.2,.95,.15,1,-.1,0}} r12b.l={{1.22,0,.9,3.2,-.5,.8,.3,0,0,0,1},{1.32,0,.5,3.6,-1.4,.3,.3,-.8,.4,-.6,.4},{1.48,0,1.15,4.0,-.85,.2,.95,-.15,1,-.1,0},{1.58,0,1.35,4.1,-.8,.2,.95,-.1,1,-.1,0},{1.68,0,1.2,4.0,-.85,.2,.95,-.15,1,-.1,0}}
+back[12]=function(T) local e=n12 if T<.4 then e={} for a,b in n12 do e[a]=b end local u=k(T,n12.u) local a,ya=run(T,u,1) local b,yb=run(T,u,-1) local w=math.clamp((T-.3)/.1,0,1) e.fr={0,a+(3.2-a)*w} e.yr={0,ya+(.3-ya)*w} e.fl={0,b+(4.6-b)*w} e.yl={0,yb+(.1-yb)*w} for _,q in {"fr","yr","fl","yl"} do table.insert(e[q],1) table.insert(e[q],e[q][2]) end end
+ fighter(N,-1,T,e,"IceSword") local tf=math.min(T,1.7) r12.life=tf r12b.life=tf local off=1.22 if T<off then fighter(R_,1,tf,r12,"IceBreaker") else fighter(R_,1,tf,r12b,nil) local u=math.min(T-off,.72) local w=u/.72 set.IceBreaker.CFrame=O*C(V(FX-1.0-4.2*u,math.max(.2,3.5+9*u-18.5*u*u),FZ+1.3*u)*S)*A(0,-.6,0)*A(0,0,pi/2+4*pi*w) end
+ clash(T,.66,"12a",18) clash(T,1.2,"12b",18) COLD[N].Enabled=T>1.42 and T<1.85 local hit=2.17 if T<hit then frozen(R_,k(T,{1.6,0,1.95,1})) puff.Enabled=T>1.65 else burst(R_,T-hit,-1) end end
+
+ fightReset=function(sc,T) fightReset(sc,T) if sc~=12 then pal2.CFrame=away end off_(noob) off_(rival) if back[sc] then back[sc](T) end end
 -- snow: soft flakes that fall slowly, the same ones for the same second
 local flakes={} for i=1,170 do local p=Instance.new("Part") p.Shape=Enum.PartType.Ball p.Anchored=true p.CanCollide=false p.CastShadow=false local s=rnd:NextNumber(.05,.12)*S p.Size=V(s,s,s) p.Color=Color3.new(1,1,1) p.Material=Enum.Material.Neon p.Parent=workspace
  flakes[i]={p=p,x=rnd:NextNumber(-11,11),z=rnd:NextNumber(-26,-1.6),y=rnd:NextNumber(0,20),v=rnd:NextNumber(1.1,1.9),a=rnd:NextNumber(0,6),w=rnd:NextNumber(.1,.35)} end
@@ -336,7 +394,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  cam.CameraType=Enum.CameraType.Scriptable
  local sc=RS:GetAttribute("scene") or 1 local still=RS:GetAttribute("still") local i=still or 0
  if RS:GetAttribute("go") then i=math.min(math.floor(n/(RS:GetAttribute("K") or K)),(VOZ and VOZ[sc].n or math.floor(LEN[sc]*FPS+.5))) n+=1 elseif not still then n=0 end
- if last~=sc then last=sc for _,e in {puff,sparkles,COLD[noob],COLD[rival]} do e:Clear() end for _,q in many do q.p.CFrame=away end gone(girl) pal2.CFrame=away for _,e in mint do e:Clear() e.ZOffset=WHERE[sc]=="desk" and -1.5 or -7 end
+ if last~=sc then last=sc fightClear() for _,q in many do q.p.CFrame=away end gone(girl) pal2.CFrame=away for _,e in mint do e:Clear() e.ZOffset=WHERE[sc]=="desk" and -1.5 or -7 end
   local warm=WHERE[sc]=="desk" L.Ambient=warm and Color3.fromRGB(240,222,198) or Color3.fromRGB(176,174,172) L.OutdoorAmbient=warm and L.Ambient or Color3.fromRGB(190,190,194) end
  look(PLACE[WHERE[sc]],WHERE[sc]=="desk") for b=0,8 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
  local t=i/FPS if VOZ then t=warp(sc,i) end O=PLACE[WHERE[sc]] SC,TT,LIFE=sc,t,i/FPS
@@ -344,7 +402,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  for _,e in mint do e.Enabled=(sc==6 or sc==7 or sc==8 or sc==9 or sc==10) and e:IsDescendantOf(pal) end
  local ahead={} clearFace() scene[sc](t+.09) for _,n_ in {"EyesLookRight","EyesLookLeft","EyesLookDown","EyesLookUp"} do ahead[n_]=face[n_] end -- the eyes arrive before the head
  clearFace() scene[sc](t) for n_,v in ahead do face[n_]=v end backstage(sc,i/FPS) paper.CFrame=tag.CFrame*C(V(0,.343,.176)*S) snow(sc,i/FPS) heap(sc==6 and i/FPS or nil) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace()
- m.Head.Transparency=0 hairs(m,hair) if sc==12 then hairs(girl,ghair) end
+ if RS:GetAttribute("near") then shot(V(1,5.5,-9),V(1,3.3,-26),11) end m.Head.Transparency=0 hairs(m,hair) if sc==12 then hairs(girl,ghair) end
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
 end)
 
