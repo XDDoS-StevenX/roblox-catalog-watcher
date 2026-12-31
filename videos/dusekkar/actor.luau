@@ -124,7 +124,7 @@ end
 scene[1]=function(t)
  body(m,{x=k(t,{0,1.16,1.3,1.2,2.7,1.12,2.95,1.3,3.7,1.28}),yaw=k(t,{0,2.84,3,2.8}),lean=k(t,{0,.2,.45,.02,1.4,.04,2.2,.12,2.75,.2,2.92,-.18,3.3,-.04}),roll=k(t,{0,.04,.7,-.03,1.9,.03,3,-.02}),
   pitch=k(t,{0,.04,.5,-.06,2.1,-.02,2.7,.04,2.9,.14,3.3,-.08}),turn=k(t,{0,.0,.4,.22,1.7,.2,2.1,-.1,2.7,-.14,3.0,-.12,3.4,.2}),tilt=k(t,{0,.08,.6,-.1,1.5,.1,2.4,-.04,3.3,.12})})
- local up=k(t,{.15,0,.45,1,1.45,1,1.8,0}) local one=at(m,1,.72,.42,.95,.05,1,.15,-1,0,0) one[1]+=V(0,k(t,{.45,0,.6,.2,.78,0}),0)
+ local up=k(t,{.15,0,.45,1,1.45,1,1.8,0}) local one=at(m,1,.72,.42,.95,.05,1,.15,-.35,0,1) one[1]+=V(0,k(t,{.45,0,.6,.2,.78,0}),0)
  local show=k(t,{1.85,0,2.2,1,2.75,1,2.95,0}) local oh=k(t,{2.8,0,2.95,1,3.35,1,3.65,.4})
  put(m,1,mix(mix(rest(.62,1.1),one,up),at(m,1,.66,.05,1.1,.35,.3,1,0,1,-.2),show)) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.05,.45,1.0,.2,1,.1,-.3,0,1),oh))
  clearFace() face.LipCornerPuller=k(t,{0,.7,2.7,.6,2.85,0}) face.LipCornerDown=k(t,{3,0,3.3,.6}) face.OuterBrowRaiser=k(t,{0,.9,.7,.4,2,.7,2.8,.5,2.92,1,3.4,.4})
@@ -155,7 +155,7 @@ end
 scene[3]=function(t)
  hat.CFrame=table_(.95) ember.Brightness=1.2*flick(t)
  body(m,{x=1.3,yaw=2.8,lean=k(t,{0,.1,.3,-.12,1.95,-.05}),roll=.03*math.sin(t*3),pitch=k(t,{0,.05,.3,.24,1.95,.2}),turn=k(t,{0,.1,.3,-.12,1.95,-.05}),tilt=k(t,{0,0,.4,-.12,1.3,.08})})
- put(m,1,mix(rest(.62,1.1),at(m,1,.75,1.0,.75,-.15,1,.2,-1,0,0),k(t,{0,.2,.3,1,1.95,.9}))) put(m,-1,rest(2.12,1.0))
+ put(m,1,mix(rest(.62,1.1),at(m,1,.75,1.0,.75,-.15,1,.2,-.3,0,1),k(t,{0,.2,.3,1,1.95,.9}))) put(m,-1,rest(2.12,1.0))
  clearFace() face.OuterBrowRaiser=.9 face.EyeUpperLidRaiser=k(t,{0,0,.3,.9,1.2,.3}) face.LipCornerPuller=.45 face.EyesLookUp=.5 face.JawDrop=talk(t,.1,1.8) blinks(t,{1.25})
  local z=k(t,{0,0,1.95,1}) shot(V(.3,5.0,10),V(.12,4.75,.9),5.4-.25*z)
 end
@@ -216,7 +216,7 @@ scene[6]=function(t)
  local beg=k(t,{.8,0,1.2,1,2.7,1,3.1,0}) local wow=k(t,{4.8,0,4.98,1,5.5,1,5.9,0}) local sh=k(t,{6,0,6.3,1,6.8,1,7.1,.3})
  for _,s in {1,-1} do local r=s==1 and rest(1.0,1.1) or rest(2.3,1.0)
   local b=at(m,s,.3,.3+.05*math.sin(t*14),1.15,-.12,1,.3,-1,0,0)
-  put(m,s,mix(mix(mix(r,b,beg),at(m,s,.78,.95,.62,-.1,1,.0,-1,0,0),wow),at(m,s,1.25,.05,.95,.7,.25,.6,0,1,-.2),sh)) end
+  put(m,s,mix(mix(mix(r,b,beg),at(m,s,.86,.9,.62,-.1,1,.0,-.25,0,1),wow),at(m,s,1.25,.05,.95,.7,.25,.6,0,1,-.2),sh)) end
  clearFace() face.JawDrop=math.max(talk(t,.1,2.95),talk(t,3.25,4.1),k(t,{4.8,0,4.95,.85,5.4,.7,5.7,0}),talk(t,5.75,6.9)*.8)
  face.OuterBrowRaiser=k(t,{0,.2,1,.8,2.6,.6,3.2,.2,4.8,.3,4.95,1,5.6,.8,6,.2}) face.LipCornerPuller=k(t,{0,.35,3,.35,3.6,.8,4.7,.8,4.85,0}) face.LipCornerDown=k(t,{5.3,0,5.8,.6,7.2,.7}) face.EyeUpperLidRaiser=k(t,{4.8,0,4.95,1,5.5,.7,5.8,0})
  face.EyesLookRight=k(t,{3.2,0,3.5,.4,5.4,.4,5.7,0}) blinks(t,{1.5,3.3,5.66,6.5})
@@ -238,7 +238,7 @@ scene[10]=function(u) local t=u+4.45
    pitch=k(t,{2.5,.0,4,-.06,6.35,-.05,6.55,.22,7.2,.02}),turn=k(t,{2.5,.1,5,.2,8,.24}),tilt=k(t,{2.5,.1,3.8,-.08,5,.1,6.3,-.03,7.5,.1})})
   local pt=k(t,{2.7,0,3.05,1,4.4,1,4.8,0}) local oh=k(t,{6.38,0,6.56,1,7.6,1,7.95,.4})
   for _,s in {1,-1} do local r=s==1 and rest(.62,1.1) or rest(2.12,1.0) local q=s==1 and mix(r,at(m,s,.95,.2,1.15,.35,.2,1,0,1,-.2),pt) or r
-   put(m,s,mix(mix(q,at(m,s,.78,.95,.62,-.1,1,.0,-1,0,0),oh),mix(at(m,s,.95,-.4,.35,.1,-1,.2,-1,0,0),r,k(t,{7.95,0,8.25,1})),k(t,{7.1,0,7.35,1}))) end -- faints behind the counter and peeks
+   put(m,s,mix(mix(q,at(m,s,.86,.9,.62,-.1,1,.0,-.25,0,1),oh),mix(at(m,s,.95,-.4,.35,.1,-1,.2,-1,0,0),r,k(t,{7.95,0,8.25,1})),k(t,{7.1,0,7.35,1}))) end -- faints behind the counter and peeks
   clearFace() face.JawDrop=math.max(talk(t,2.7,6.3),k(t,{6.38,0,6.55,.9,7.5,.7,8,.3})) face.LipCornerPuller=k(t,{2.5,.4,6.2,.4,6.4,0}) face.OuterBrowRaiser=k(t,{2.5,.3,3,.8,4,.3,6.38,.3,6.55,1}) face.EyeUpperLidRaiser=k(t,{6.38,0,6.55,1,7.8,.6}) blinks(t,{3.2,4.9,7.3})
   local z=k(t,{2.55,0,6.3,1,6.6,2}) if t<6.42 then shot(V(.3,5.0,10),V(.1+.06*z,4.5,.9),5.45-.22*z) else shot(V(.5,4.95,8),V(1.2,4.75,.5),4.0-.35*k(t,{6.42,0,8.2,1})) end
 end
@@ -254,7 +254,7 @@ scene[9]=function(t)
   pitch=k(t,{0,.02,1.2,.1,1.4,.3,1.9,.14,2.5,-.05}),turn=k(t,{0,-.12,2.1,-.12,2.5,.2,3.3,.1,3.6,-.1,4.0,.2}),tilt=k(t,{0,.1,.6,-.12,1.1,.1,1.5,0,3,.1,4.6,-.08})})
  local wow=k(t,{pop,0,pop+.14,1,1.95,1,2.35,0}) local raise=k(t,{2.95,0,3.25,1,3.42,1,3.55,0}) local open=k(t,{4.1,0,4.4,1,5.1,1,5.4,.3})
  for _,s in {1,-1} do local r=s==1 and rest(.72,1.12) or rest(2.2,1.0)
-  local q=mix(r,at(m,s,.8,.9,.7,-.1,1,.0,-1,0,0),wow) if s==1 then q=mix(q,at(m,s,.8,1.15,.75,0,1,.1,-1,0,0),raise) end
+  local q=mix(r,at(m,s,.86,.9,.7,-.1,1,.0,-.25,0,1),wow) if s==1 then q=mix(q,at(m,s,.8,1.15,.75,0,1,.1,-.3,0,1),raise) end
   put(m,s,mix(q,at(m,s,1.2,.1,1.0,.6,.25,.6,0,1,-.2),open)) end
  local sh=k(t,{.25,0,.5,1,1.2,1.8})*(t<pop and 1 or 0)
  local g=k(t,{1.0,1,pop,1.16}) local bh=bs.Y*g
@@ -273,7 +273,7 @@ end
 scene[8]=function(t)
  body(m,{x=1.3,yaw=k(t,{0,2.85,3.4,2.85,4.4,2.86}),lean=k(t,{0,0,.6,.1,1.6,.0,3.5,.03,3.8,-.2,4.3,.02,6.3,.04}),roll=.03*math.sin(t*2),pitch=k(t,{0,-.08,3.4,-.04,3.8,.1,4.2,.0,4.6,.12,5.2,-.02}),turn=k(t,{0,.22,3.4,.22,4.2,.0}),tilt=k(t,{0,.08,1.3,-.12,2.6,.12,4.4,.06})})
  local a=k(t,{.9,0,1.2,1,2.0,1,2.4,.0}) local b=k(t,{2.1,0,2.45,1,3.2,1,3.6,0})
- put(m,1,mix(mix(rest(.62,1.1),at(m,1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),b),at(m,1,.75,1.1+k(t,{4.5,0,4.62,.09,4.78,0,4.9,.07,5.06,0}),.8,-.1,1,.1,-1,0,0),k(t,{4.1,0,4.45,1}))) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),a))
+ put(m,1,mix(mix(rest(.62,1.1),at(m,1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),b),at(m,1,.75,1.1+k(t,{4.5,0,4.62,.09,4.78,0,4.9,.07,5.06,0}),.8,-.1,1,.1,-.3,0,1),k(t,{4.1,0,4.45,1}))) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),a))
  clearFace() face.JawDrop=math.max(talk(t,.1,3.3),k(t,{3.7,0,4.0,.45,4.6,.3})) face.LipCornerPuller=k(t,{0,.45,3.5,.5,4,.75}) face.OuterBrowRaiser=k(t,{0,.3,1,.8,1.8,.3,2.5,.8,3.4,.4,4,.9}) face.EyesLookRight=k(t,{3.4,0,3.8,.45,4.2,0}) face.EyesLookUp=k(t,{4.3,0,4.5,.6,5.1,0}) face.EyeUpperLidRaiser=k(t,{3.6,0,3.95,.7}) blinks(t,{.8,2.2,3.5,5.3})
  hat.CFrame=table_(.95) ember.Brightness=1.3*flick(t)
  local z=k(t,{0,0,3.4,1}) local y=k(t,{3.4,0,4.3,1}) shot(V(.1,5.0,10),V(.2-.1*y,4.4+.4*y,.9),5.3-.3*z+.4*y)
@@ -289,8 +289,8 @@ scene[13]=function(t)
   pitch=k(t,{0,-.1,.5,-.02,1.35,-.08,1.65,.16,2.2,.12,2.5,.0,5.8,.03,6.1,.12,6.7,.0}),turn=k(t,{0,0,.3,.2,.6,-.2,.9,.14,1.2,0,2.5,0,2.8,.22,3.2,-.2,3.5,.0,4.1,.12,4.7,-.14,5.4,.0}),tilt=k(t,{0,.1,1,-.08,2.6,.04,3.5,-.06,4.1,.07,4.8,-.06,5.8,.03,7.2,0})})
  local no=k(t,{0,.6,.3,1,1.15,1,1.5,0}) local ad=k(t,{2.25,0,2.5,1,5.2,1,5.55,0}) local pt=k(t,{5.6,0,5.95,1})
  for _,s in {1,-1} do local r=rest(s==1 and -.85 or 1.0,1.05) local q=mix(r,at(m,s,1.2,.1,1.0,.6,.25,.6,0,1,-.2),no)
-  q=mix(q,at(m,s,1.42,.7-.06*hop,.6,.15,1,.15,-1,0,0),ad)
-  if s==1 then q=mix(q,at(m,1,1.2,1.0+k(t,{6.1,0,6.22,.09,6.37,0,6.49,.07,6.65,0}),.85,-.1,1,.1,-1,0,0),pt) end put(m,s,q) end
+  q=mix(q,at(m,s,1.42,.7-.06*hop,.6,.15,1,.15,-.5,0,1),ad)
+  if s==1 then q=mix(q,at(m,1,1.2,1.0+k(t,{6.1,0,6.22,.09,6.37,0,6.49,.07,6.65,0}),.85,-.1,1,.1,-.3,0,1),pt) end put(m,s,q) end
  hat.CFrame=away for _,h in hats do h.CFrame=away end if which==1 then wear(m,hat) elseif which>1 then wear(m,hats[which-1]) end covered=which==1 bare=covered or which>1 and hats[which-1]:GetAttribute("Bare")
  clearFace() face.JawDrop=talk(t,.05,6.9) face.LipCornerDown=k(t,{0,.5,1.1,.5,1.4,0}) face.LipCornerPuller=k(t,{1.4,0,1.7,.7,7.2,.7})
  face.OuterBrowRaiser=math.max(k(t,{0,.6,1.2,.4,1.6,.8,2.2,.3}),.9*hop) face.EyeUpperLidRaiser=.8*hop face.EyesLookUp=k(t,{1.5,0,1.65,.5,2.2,.4,2.4,0}) blinks(t,{1.42,3.85,5.5,6.7}) ember.Brightness=0
@@ -326,19 +326,19 @@ local function broken(q,R,t) for i,v in PARTS do local s1,s2=math.sin(i*2.3),mat
  local h=v[1]=="Head" and .6 or .52 local y=v[3]+vy*t-24*t*t local b=t if y<h then y=h b=(vy+math.sqrt(vy*vy+96*(v[3]-h)))/48 end local e=k(t,{0,0,b+.001,1}) local lay=pi/2*math.round(s1*2)
  q.M[v[1]].CFrame=R*C((v[2]+vx*b)*S,y*S,vz*b*S)*A(0,b*s2*5,0)*A(e*pi/2,0,0)*A(0,e*lay,0) end end
 local function brick(w,h,d,col) local p=Instance.new("Part") p.Anchored=true p.CanCollide=false p.Size=V(w,h,d)*S p.BrickColor=BrickColor.new(col) p.Material=Enum.Material.Plastic p.TopSurface=0 p.BottomSurface=0 p.CFrame=away p.Parent=BS return p end
-local steps,tower={},{} for i,c in {"Dark stone grey","Medium stone grey","Dark stone grey"} do steps[i]=brick(3,1,3,c) end for i,c in {"Bright blue","Bright yellow","Bright red","Bright blue","Bright yellow"} do tower[i]=brick(4,1.2,2,c) end
-local rocket=brick(1,1,4,"Bright red") local boomed=false
+local steps,tower={},{} for i,c in {"Dark stone grey","Medium stone grey","Dark stone grey"} do steps[i]=brick(2.4,1,2.4,c) end for i,c in {"Sand blue","Sand red","Sand green","Sand blue","Sand red"} do tower[i]=brick(4,1.2,2,c) end
+local rocket=brick(.6,.6,2.4,"Bright red") local boomed=false
 local shield=Instance.new("ForceField")
 local back={}
 back[3]=function(T) -- far behind, the noob runs and his friend comes after him with the sword
  local Z=-58 local d=line(T,-.4,2.4,-22,16) pose(noob,d,Z,-pi/2,{{"run",T*1.25,1,true}})
  local e=d-6.5 pose(rival,e,Z+.6,-pi/2,{{"run",T*1.25+.2,1,true},{"toolnone",0,1,false,ARM},{"slash",T-.9,(T>.9 and T<1.4) and 1 or 0,false,ARM}}) hold(rival,sword) end
 back[6]=function(T) -- a tiny obby: two good jumps, the third is short, and he comes back with the shield
- local X,Z={-15,-9.5,-4},-52 for i=1,3 do steps[i].CFrame=O*C(X[i]*S,(.5+1.2*(i-1))*S,Z*S) end
- local J={.7,1.75,2.8} local x,y,an=X[1],1,{{"idle",T,1,true}}
- for i=1,3 do local u=math.clamp((T-J[i])/.7,0,1) if T>=J[i] then x=X[i]+5.5*u*(i==3 and .8 or 1) y=1+1.2*(i-1)+(i<3 and 1.2*u or 0)+4*3.2*u*(1-u) if u<1 then an={{"idle",T,1,true},{u<.55 and "jump" or "fall",T-J[i],1,u>=.55}} end end end
- local dead=3.5+math.sqrt(3.4/40) if T>3.5 then y=math.max(0,3.4-40*(T-3.5)^2) an={{"fall",T,1,true}} end
- shield.Parent=nil if T<dead then pose(noob,x,Z,-pi/2,an,y) elseif T<dead+1.1 then broken(noob,O*C(x*S,0,Z*S)*A(0,-pi/2,0),T-dead) else pose(noob,X[1],Z,-pi/2,{{"idle",T,1,true}},1) shield.Parent=noob.M end end
+ local X,Z={-11.6,-7.6,-3.6},-41 for i=1,3 do steps[i].CFrame=O*C(X[i]*S,(.1+.5*(i-1))*S,Z*S) end
+ local J={.7,1.75,2.8} local x,y,an=X[1],.6,{{"idle",T,1,true}}
+ for i=1,3 do local u=math.clamp((T-J[i])/.7,0,1) if T>=J[i] then x=X[i]+4*u*(i==3 and .75 or 1) y=.6+.5*(i-1)+(i<3 and .5*u or 0)+4*2.2*u*(1-u) if u<1 then an={{"idle",T,1,true},{u<.55 and "jump" or "fall",T-J[i],1,u>=.55}} end end end
+ local dead=3.5+math.sqrt(1.6/40) if T>3.5 then y=math.max(0,1.6-40*(T-3.5)^2) an={{"fall",T,1,true}} end
+ shield.Parent=nil if T<dead then pose(noob,x,Z,-pi/2,an,y) elseif T<dead+1.1 then broken(noob,O*C(x*S,0,Z*S)*A(0,-pi/2,0),T-dead) else pose(noob,X[1],Z,-pi/2,{{"idle",T,1,true}},.6) shield.Parent=noob.M end end
 back[9]=function(T) -- the rocket launcher against a tower, like in the old days
  local bx,Z,go,hit=-3,-72,2.3,2.85 local d=line(T,0,1.3,-21,-14.5)
  pose(noob,d,Z,-pi/2,{T<1.3 and {"run",T*1.1,1,true} or {"idle",T,1,true},{"toolnone",0,1,false,ARM}}) hold(noob,tube)
@@ -347,9 +347,9 @@ back[9]=function(T) -- the rocket launcher against a tower, like in the old days
  if T>=go and T<hit then rocket.CFrame=O*C(line(T,go,hit,-12,bx-2)*S,line(T,go,hit,3.3,3)*S,Z*S)*A(0,-pi/2,0) end
  if T>=hit and not boomed then boomed=true local x=Instance.new("Explosion") x.BlastPressure=0 x.BlastRadius=3 x.DestroyJointRadiusPercent=0 x.TimeScale=ts*1.5 x.Position=(O*C((bx-1.5)*S,3*S,Z*S)).Position x.Parent=workspace end end
 back[10]=function(T) -- John Doe looks from behind the tree and hides again when the host stands up from the floor
- local u=k(T,{.6,0,1.6,1,3.35,1,3.6,0}) doe:PivotTo(O*C((-5.9+1.35*u)*S,0,-46.5*S)*A(0,pi+.12,-.1*u)*doeBase) end
+ local u=k(T,{.6,0,1.6,1,3.35,1,3.6,0}) doe:PivotTo(O*C((-5.9+1.05*u)*S,0,-46.5*S)*A(0,pi+.12,-.1*u)*doeBase) end
 back[13]=function(T,t) -- the two friends sit on the grass, far away; one waves at the end
- pose(noob,-9.5,-46,pi-.5,{{"sit",0,1}},-1.5) pose(rival,-5.6,-47,pi+.35,{{"sit",0,1},{"wave",T-7.2,(T>7.2 and T<8.7) and 1 or 0,false,{["Right Arm"]=true,["Left Arm"]=true,Head=true}}},-1.5) end
+ pose(noob,-13.2,-62,pi-.5,{{"sit",0,1}},-1.5) pose(rival,-9.8,-63,pi+.35,{{"sit",0,1},{"wave",T-7.2,(T>7.2 and T<8.7) and 1 or 0,false,{["Right Arm"]=true,["Left Arm"]=true,Head=true}}},-1.5) end
 local function backstage(sc,T,t) off_(noob) off_(rival) sword.CFrame=away tube.CFrame=away rocket.CFrame=away cone.CFrame=away for _,b in steps do b.CFrame=away end for _,b in tower do b.CFrame=away end if sc~=6 then shield.Parent=nil end doe:PivotTo(away)
  if T<=0 then boomed=false end if back[sc] then back[sc](T,t) end
  if rival.M.Head.Position.Y>0 then cone.CFrame=rival.M.Head.CFrame*C(0,.6*S,0)*cone.HatAttachment.CFrame:Inverse() end end
