@@ -29,12 +29,14 @@ return function()
  -- one present of the map, without its ball, as a model called Gift
  local one for _,v in map:GetDescendants() do if v.Name=="Present" and v:IsA("Model") then one=v:Clone() break end end one:ScaleTo(1) one.Name="Gift" local b=one:GetBoundingBox() one.WorldPivot=C(b.Position-V(0,2.1,0)) one:PivotTo(C()) one.Parent=set
  local two=one:Clone() two.Name="Gift2" two.Parent=set for _,p in two:GetDescendants() do if p:IsA("BasePart") and p.Shape==Enum.PartType.Ball then p:Destroy() end end
- -- the same present, open: he digs in it
- local box=Instance.new("Model") box.Name="Open" local function brick(x,y,z,w,h,d,col) local p=Instance.new("Part") p.Anchored=true p.CanCollide=false p.Material=Enum.Material.Plastic p.BrickColor=BrickColor.new(col) p.TopSurface=0 p.BottomSurface=0 p.Size=V(w,h,d) p.CFrame=C(x,y,z) p.Parent=box return p end
- brick(0,.12,0,3.3,.22,2.1,"Bright red") for _,s in {1,-1} do brick(0,1.2,s*1.1,3.6,2.4,.24,"Bright red") brick(s*1.68,1.21,0,.24,2.38,1.96,"Bright red") brick(s*1.86,1.2,0,.12,2.44,.7,"Dark green") end
- brick(0,1.2,1.28,.8,2.46,.12,"Dark green") brick(0,.62,1.27,3.66,.3,.1,"Dark green")
- local lid=Instance.new("Model",box) lid.Name="Lid" for _,q in {{0,0,0,3.9,.5,2.7,"Bright red"},{0,.02,0,.8,.56,2.78,"Dark green"},{0,.03,0,3.98,.55,.7,"Dark green"}} do brick(table.unpack(q)).Parent=lid end local ball=brick(0,.65,0,.9,.9,.9,"Bright yellow") ball.Shape=Enum.PartType.Ball ball.Parent=lid
- lid.WorldPivot=C() box.WorldPivot=C() lid:PivotTo(C(-3.1,.27,.4)*A(0,.35,0)) box.Parent=set
+ -- props made by people, never home-made: a cardboard box (KnightStudio 249271009), a paper sign (F1R3CPU Studio 14425476166), a clipboard (casual_developer 2524042766), Roblox's own Snowball gear (19328185)
+ local function prop(id,name) local x=Instance.new("Model") for _,o in game:GetObjects("rbxassetid://"..id) do o.Parent=x end for _,d in x:GetDescendants() do if d:IsA("LuaSourceContainer") then d:Destroy() elseif d:IsA("BasePart") then d.Anchored=true d.CanCollide=false end end x.Name=name return x end
+ local box=prop(249271009,"Open") do local c,z=box:GetBoundingBox() box.WorldPivot=C(c.Position) box:PivotTo(C()) local f=.85*6/math.max(z.X,z.Y,z.Z) box:ScaleTo(f)
+  -- the flap on his side hangs down, outside the box; the floor of the box goes to y=0
+  local lo_,back,wall=1e9,nil,nil for _,p in box:GetDescendants() do if p:IsA("BasePart") then local e=p.CFrame lo_=math.min(lo_,p.Position.Y-(math.abs(e.RightVector.Y)*p.Size.X+math.abs(e.UpVector.Y)*p.Size.Y+math.abs(e.LookVector.Y)*p.Size.Z)/2) if p.Size.Y<p.Size.X*.7 and p.Size.Y>.5 and (not back or p.Position.Z<back.Position.Z) then back=p end if p.Size.Y>p.Size.X*.8 and (not wall or p.Position.Z<wall.Position.Z) then wall=p end end end
+  back.CFrame=C(wall.Position+V(0,wall.Size.Y/2-back.Size.Y/2,-back.Size.Z-.01)) box.WorldPivot=C(wall.Position.X,lo_,wall.Position.Z+wall.Size.X/2) box:PivotTo(C()) box.Parent=set end
+ local clip=prop(2524042766,"Clip") for _,p in clip:GetDescendants() do if p:IsA("BasePart") and p.Color==Color3.fromHex("1b2a35") then p:Destroy() end end do local c,z=clip:GetBoundingBox() clip.WorldPivot=C(c.Position-V(0,z.Y/2,0)) clip:PivotTo(C()) clip:ScaleTo(4.3/z.X) for _,p in clip:GetDescendants() do if p:IsA("BasePart") then p.Size*=V(1,.35,1) p.Position*=V(1,.35,1) end end clip.Parent=set end
+ do local x=IS:LoadAsset(19328185) local h=x:FindFirstChild("Handle",true) for _,v in h:GetDescendants() do if v:IsA("JointInstance") or v:IsA("LuaSourceContainer") or v:IsA("Sound") then v:Destroy() end end h.Name="Ball" h.Anchored=true h.CanCollide=false local q=Instance.new("Model") h.Parent=q q:ScaleTo(.5) h.Parent=set q:Destroy() x:Destroy() end
  -- two old R6 players: the joints become data, the official animations move them
  for name,c in {Noob={"F5CD30","0D69AC","A4BD47"},Rival={"EAB892","1B2A35","635F62"}} do local e=Instance.new("HumanoidDescription")
   e.HeadColor=Color3.fromHex(c[1]) e.LeftArmColor=e.HeadColor e.RightArmColor=e.HeadColor e.TorsoColor=Color3.fromHex(c[2]) e.LeftLegColor=Color3.fromHex(c[3]) e.RightLegColor=e.LeftLegColor
@@ -43,9 +45,10 @@ return function()
   for _,v in r:GetDescendants() do if v:IsA("BasePart") then v.Anchored=true v.CanCollide=false if v.Name:find("Arm") or v.Name:find("Leg") then v.Size*=.985 end elseif v:IsA("JointInstance") or v:IsA("BaseScript") then v:Destroy() end end r.Parent=set end
  local an=Instance.new("Folder",set) an.Name="Anims" for n,id in {idle=180435571,run=180426354,jump=125750702,fall=180436148,toolnone=182393478,slash=129967390,sit=178130996,wave=128777973} do local q=game:GetService("KeyframeSequenceProvider"):GetKeyframeSequenceAsync("rbxassetid://"..id) q.Name=n q.Parent=an end
  set.WorldPivot=C() set:ScaleTo(S)
- -- the green sign: its text is changed by actor.luau
- local tag=Instance.new("Part") tag.Name="Tag" tag.Anchored=true tag.CanCollide=false tag.Size=V(2.5,.78,.14)*S tag.Color=Color3.fromHex("0c8a3e") tag.Material=Enum.Material.SmoothPlastic tag.Parent=set
- for _,f in {"Back","Front"} do local u=Instance.new("SurfaceGui",tag) u.Name=f u.Face=Enum.NormalId[f] u.CanvasSize=Vector2.new(400,125) u.LightInfluence=.2 local l=Instance.new("TextLabel",u) l.Name="T" l.BackgroundTransparency=1 l.Size=UDim2.fromScale(1,1) l.Font=Enum.Font.BuilderSansExtraBold l.TextScaled=true l.TextColor3=Color3.new(1,1,1) end
+ -- the sign: its paper is written by actor.luau
+ local tag=prop(14425476166,"x"):FindFirstChildWhichIsA("MeshPart",true) tag.Name="Tag" tag.Size*=2.1*S/tag.Size.X tag.Parent=set
+ local pp=Instance.new("Part") pp.Name="Paper" pp.Anchored=true pp.CanCollide=false pp.CastShadow=false pp.Transparency=1 pp.Size=V(1.56,.86,.01)*S pp.Parent=set
+ local u=Instance.new("SurfaceGui",pp) u.Face=Enum.NormalId.Back u.CanvasSize=Vector2.new(468,258) u.LightInfluence=1 local l=Instance.new("TextLabel",u) l.Name="T" l.BackgroundTransparency=1 l.Size=UDim2.fromScale(1,1) l.Font=Enum.Font.BuilderSansExtraBold l.TextScaled=true
  for _,v in L:GetChildren() do if v:IsA("Atmosphere") or v:IsA("Sky") or v:IsA("SunRaysEffect") then v:Destroy() elseif v:IsA("PostEffect") then v.Enabled=false end end
  local sky=Instance.new("Sky") for _,f in {"Bk","Dn","Ft","Lf","Rt","Up"} do sky["Skybox"..f]="rbxasset://textures/sky/sky512_"..f:lower()..".tex" end sky.SunAngularSize=0 sky.MoonAngularSize=0 sky.Parent=L
  L.FogEnd=1e6 L.ClockTime=10 L.GeographicLatitude=60

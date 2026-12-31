@@ -84,9 +84,9 @@ local H=pal.Size.Y/2/S local mint={} for _,p in {pal,pal2} do for _,e in p:GetDe
 local function stand(p,x,y,z,yaw,lean) p.CFrame=O*C(V(x,y+H,z)*S)*A(0,pi+(yaw or 0),0)*A(0,0,lean or 0) end
 local function shoulder(q) return q.UpperTorso.CFrame*q.UpperTorso.LeftCollarAttachment.CFrame*pal.LeftCollarAttachment.CFrame:Inverse() end
 local function wear(h,at_) h.CFrame=m.Head.CFrame*m.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
-local box,gift,step,tag=set:WaitForChild("Open"),set:WaitForChild("Gift"),set:WaitForChild("Gift2"),set:WaitForChild("Tag") for i,q in {gift,step} do q:ScaleTo((i==1 and .42 or .6)*S) q.PrimaryPart=nil q:PivotTo(C()) local b,s=q:GetBoundingBox() q.WorldPivot=C(b.Position-V(0,s.Y/2,0)) end tag.Size*=.84
+local box,gift,step,tag=set:WaitForChild("Open"),set:WaitForChild("Gift"),set:WaitForChild("Gift2"),set:WaitForChild("Tag") for i,q in {gift,step} do q:ScaleTo((i==1 and .42 or .6)*S) q.PrimaryPart=nil q:PivotTo(C()) local b,s=q:GetBoundingBox() q.WorldPivot=C(b.Position-V(0,s.Y/2,0)) end
 local old,new={},{} for i=1,4 do old[i]=set:WaitForChild("Old"..i) end for i=1,2 do new[i]=set:WaitForChild("New"..i) for _,e in new[i]:GetDescendants() do if e:IsA("ParticleEmitter") then e.TimeScale=ts end end end
-local function sign(txt) for _,u in tag:GetChildren() do if u:IsA("SurfaceGui") then u.T.Text=txt end end end
+local paper=set:WaitForChild("Paper") local clip=set:WaitForChild("Clip") local function sign(txt) local l=paper.SurfaceGui.T l.Text=txt l.TextColor3=Color3.fromHex(txt=="LIMITED" and "0c8a3e" or "2b2118") end
 -- nine million of them: a courtyard full
 local rnd=Random.new(7) local many={} do local F=Instance.new("Folder",workspace) F.Name="Many"
  for r=-3,17 do for c=-8,8 do local x,z=c*1.78+(r%2)*.89+rnd:NextNumber(-.42,.42),4.2-r*1.5+rnd:NextNumber(-.5,.5)
@@ -94,9 +94,9 @@ local rnd=Random.new(7) local many={} do local F=Instance.new("Folder",workspace
 local function crowd(T) for _,q in many do local u=T-q.t local y=u<0 and 20+(-u)*20 or 0 local lean=0 if u<0 then y=-u*26 lean=q.spin*math.min(1,-u) else y=.28*math.abs(math.sin(math.min(u/.3,1)*pi))*(u<.3 and 1 or 0) end
  q.p.CFrame=(y>40 or T==99 and q.z>4.6) and away or O*C(V(q.x,y+H,q.z)*S)*A(0,q.yaw,0)*A(0,0,lean) end end
 
-local page=Instance.new("Part") page.Anchored=true page.CanCollide=false page.Size=V(2.7,.03,3.7)*S page.Color=Color3.fromHex("f4f4f2") page.Material=Enum.Material.SmoothPlastic page.CFrame=PLACE.desk*C(V(.5,3.215,3.35)*S)*A(0,-pi/2,0) page.Parent=workspace
-do local u=Instance.new("SurfaceGui",page) u.Face=Enum.NormalId.Top u.CanvasSize=Vector2.new(740,540) u.LightInfluence=1 for i,id in {48474313,1029025,1073690,63690008,607702162,11459567378,1082932,1235488,1028606,376548738,42211573,62720797} do
- local c,r=(i-1)%4,(i-1)//4 local b=Instance.new("ImageLabel",u) b.Size=UDim2.fromOffset(166,162) b.Position=UDim2.fromOffset(16+c*181,14+r*176) b.BackgroundColor3=Color3.fromHex("dcdde0") b.BorderSizePixel=0 b.Image=`rbxthumb://type=Asset&id={id}&w=150&h=150` if id==11459567378 then local k_=Instance.new("UIStroke",b) k_.Color=Color3.fromHex("e0201c") k_.Thickness=9 end end end
+local page=Instance.new("Part") page.Anchored=true page.CanCollide=false page.CastShadow=false page.Transparency=1 page.Size=V(2.44,.01,3.8)*S page.CFrame=PLACE.desk*C(V(.39,3.322,3.35)*S)*A(0,-pi/2,0) clip:PivotTo(PLACE.desk*C(V(.5,3.2,3.35)*S)) page.Parent=workspace
+do local u=Instance.new("SurfaceGui",page) u.Face=Enum.NormalId.Top u.CanvasSize=Vector2.new(840,540) u.LightInfluence=1 for i,id in {48474313,1029025,1073690,63690008,607702162,11459567378,1082932,1235488,1028606,376548738,42211573,62720797} do
+ local c,r=(i-1)%4,(i-1)//4 local b=Instance.new("ImageLabel",u) b.Size=UDim2.fromOffset(166,162) b.Position=UDim2.fromOffset(24+c*206,14+r*176) b.BackgroundColor3=Color3.fromHex("dcdde0") b.BorderSizePixel=0 b.Image=`rbxthumb://type=Asset&id={id}&w=150&h=150` if id==11459567378 then local k_=Instance.new("UIStroke",b) k_.Color=Color3.fromHex("e0201c") k_.Thickness=9 end end end
 
 local scene={}
 -- 1. "Quizas tienes un limited... y no lo sabes." He digs in his box, old hats fly out, and he finds a pal he had forgotten.
@@ -105,11 +105,11 @@ scene[1]=function(t)
  body(m,{z=-.5,y=k(t,{0,-.1,.3,.0,.5,-.16,.82,.0,1.0,-.16,1.24,0,1.4,-.12,1.62,0,2.6,0}),lean=k(t,{0,.72,.28,.5,.5,.76,.8,.52,1.02,.76,1.22,.55,1.42,.72,1.62,.5,1.85,.42,2.3,.34,2.75,.08}),
   twist=k(t,{0,-.2,.28,.25,.5,.15,.8,-.28,1.02,-.1,1.22,.25,1.42,.1,1.62,-.25,1.85,0}),pitch=k(t,{0,-.25,1.62,-.2,1.8,-.25,2.0,.42,2.3,.36,2.8,.02}),turn=k(t,{0,.15,.5,-.12,1.0,.15,1.6,0,2.4,0,2.8,.3,3.1,.28,3.35,.02}),tilt=k(t,{1.8,0,2.8,.07})})
  local function dig(s,list) local w=0 local q=on(-s*.55,1.75,1.15,0,-1,.25,s,0,0,.9) for _,a in list do w=math.max(w,k(t,{a-.2,0,a,1,a+.12,1,a+.32,0})) end return mix(q,on(-s*1.15,4.7,.7,-s*.3,1,-.1,0,.2,1,.9),w) end
- local r,l=dig(1,{.8,1.6}),dig(-1,{.28,1.22}) local y=k(t,{0,-.5,2.0,-.5,2.8,2.95,3.0,2.8})
- put(m,1,mix(r,on(-1.0,2.56,1.0,.3,-.1,1,0,-1,0,1.2),k(t,{1.75,0,2.1,1})))
- put(m,-1,mix(l,tray(.78,y-.1,1.55),k(t,{1.7,0,2.1,1}))) stand(pal,.78,y,1.62,k(t,{2.2,.5,2.9,-.12}))
+ local r,l=dig(1,{.8,1.6}),dig(-1,{.28,1.22}) local y=k(t,{0,-.5,2.0,-.5,2.8,2.95,3.0,2.8}) local X=k(t,{2.3,.5,2.8,.78})
+ put(m,1,mix(r,on(-1.0,2.67,.82,.3,-.1,1,0,-1,0,1.2),k(t,{1.75,0,2.1,1})))
+ put(m,-1,mix(l,tray(X,y-.1,1.55),k(t,{1.7,0,2.1,1}))) stand(pal,X,y,1.62,k(t,{2.2,.5,2.9,-.12}))
  for i,q in fly do local u=t-q[1] local h=old[i] local half=h.Size.Y/2/S if u<-.12 then h.CFrame=away else local a=math.max(0,u) local vy=11 local y0=4.6 local lnd=(vy+math.sqrt(vy*vy+4*13*(y0-half)))/26 a=math.min(a,lnd) h.CFrame=O*C(V(q[2]*1.6+q[3]*a,y0+vy*a-13*a*a,.8+q[4]*a)*S)*A(-a/lnd*2*pi,a*2+i,0) end end
- box:PivotTo(O*C(0,0,1.75*S))
+ box:PivotTo(O*C(0,0,1.85*S))
  face.JawDrop=math.max(talk(t,.1,2.9),k(t,{1.8,0,2.0,.5,2.3,.1})) face.LipCornerPuller=k(t,{2.4,0,2.8,.7}) face.OuterBrowRaiser=k(t,{0,.1,1.75,.1,1.95,1,3.4,.6}) face.EyeUpperLidRaiser=k(t,{1.8,0,1.95,1,2.5,.2}) face.EyesLookLeft=k(t,{2.6,0,2.8,.4,3.1,.4,3.3,0}) blinks(t,{.55,2.45})
  local z=k(t,{0,0,1.8,.3,2.6,1}) shot(V(.2,5.6-.3*z,12),V(.1,4.35+.05*z,.3),6.7-1.7*z)
 end
@@ -139,7 +139,7 @@ local PX=1.05 local TOP_=select(2,step:GetBoundingBox()).Y/S
 local function shop(t) step:PivotTo(O*C(V(PX,0,.5)*S)*A(0,-.12,0)) end
 scene[4]=function(t) shop(t)
  local y=t<.35 and TOP_+(1-(t/.35)^2)*5 or TOP_+k(t,{.35,0,.47,.3,.6,0}) stand(pal,PX,y,.5,k(t,{0,2.5,.5,-.12}))
- local d=k(t,{2.0,6,2.2,0,2.28,.14,2.38,0}) tag.CFrame=t<2.0 and away or O*C(V(PX,.95+d,2.05)*S)*A(-.08,-.1,k(t,{2.0,.2,2.2,-.06,2.4,.0})) sign("200 Robux")
+ local d=k(t,{2.0,6,2.2,0,2.28,.14,2.38,0}) tag.CFrame=t<2.0 and away or O*C(V(PX,1.03+d,2.05)*S)*A(-.08,-.1,k(t,{2.0,.2,2.2,-.06,2.4,.0})) sign("200 Robux")
  body(m,{x=k(t,{0,-1.45,.5,-1.3,1.3,-1.12,2.2,-1.12,2.4,-1.4}),yaw=pi+k(t,{0,.55,1.4,.7,2.2,.7,2.6,.35,3.2,.15}),lean=k(t,{0,-.05,.4,-.14,.9,.12,2.15,.2,2.32,-.2,2.7,-.02,3.1,.12,3.5,.0}),pitch=k(t,{0,.3,.5,-.05,2.1,-.1,2.3,.15,2.7,-.2,3.1,-.32,3.4,.04}),turn=k(t,{0,.1,2.3,.05,2.7,.28,3.1,.3,3.4,-.05}),tilt=k(t,{0,0,1.2,.06,2.4,0,3.5,-.12})})
  local reach=k(t,{.8,0,1.3,1,2.18,1,2.34,0}) local wow=k(t,{2.18,0,2.34,1,2.8,.9,3.2,0}) 
  for _,s in {1,-1} do put(m,s,mix(mix(lo(m,s),at(m,s,.42,.28,1.45,-.1,.15,1,0,.9,-.3),reach),at(m,s,1.05,.35,.8,.1,1,.1,-.2,0,1),wow)) end
@@ -147,7 +147,7 @@ scene[4]=function(t) shop(t)
  local z=k(t,{0,0,1.9,1}) shot(V(.1,4.9,12),V(.12,3.75,.3),6.5-.2*z-.2*k(t,{2.2,0,3.9,1}))
 end
 scene[5]=function(t) shop(t) stand(pal,PX,TOP_,.5,-.12)
- local a=k(t,{.95,0,1.55,4*pi}) sign(t<1.25 and "200 Robux" or "LIMITED") tag.CFrame=O*C(V(PX,.95+.5*math.sin(math.clamp((t-.95)/.6,0,1)*pi),2.15)*S)*A(-.08,-.1+a,0)
+ local a=k(t,{.95,0,1.55,4*pi}) sign(a<pi and "200 Robux" or "LIMITED") tag.CFrame=O*C(V(PX,1.03+.5*math.sin(math.clamp((t-.95)/.6,0,1)*pi),2.15)*S)*A(-.08,-.1+a,0)
  body(m,{x=-1.4,y=k(t,{1.45,0,1.55,.12,1.7,0}),yaw=pi+k(t,{0,.2,.8,.45,2.4,.4}),lean=k(t,{0,.0,.9,.16,1.45,.2,1.62,-.14,2.4,-.04}),pitch=k(t,{0,.0,.7,-.22,1.45,-.26,1.65,-.06,2.4,-.1}),turn=k(t,{0,-.1,.6,.3,2.4,.24}),tilt=k(t,{0,-.08,.8,.05,1.6,0,2.4,.1})})
  local chin=k(t,{.1,0,.5,1,1.42,1,1.6,0}) local up=k(t,{1.42,0,1.6,1}) for _,s in {1,-1} do put(m,s,mix(mix(lo(m,s),s==1 and at(m,1,.2,.66,.8,-.3,1,.1,-.1,.2,-1) or at(m,-1,.05,-.35,.72,-1,.1,.1,0,0,-1),chin),at(m,s,1.05,.35,.8,.1,1,.1,-.2,0,1),up)) end
  face.JawDrop=math.max(talk(t,.1,2.2),k(t,{1.5,0,1.65,.45,2.4,.3})) face.BrowLowerer=k(t,{0,.4,1.4,.5,1.55,0}) face.OuterBrowRaiser=k(t,{1.45,0,1.6,1}) face.EyeUpperLidRaiser=k(t,{1.45,0,1.6,.9}) face.EyesLookDown=k(t,{.4,0,.7,.3,2.4,.3}) blinks(t,{.4,1.5})
@@ -183,12 +183,12 @@ scene[8]=function(t) crowd(99) pal.CFrame=shoulder(m)
  local z=k(t,{0,0,2.3,1}) shot(V(2.4,5.3,11),V(.2,5.0,.2),4.1-.25*z)
 end
 -- 9. "Busca en tu inventario. Para venderlo necesitas Plus o Premium." At Santa's desk, with his list.
-scene[9]=function(t) stand(pal,1.42,3.24,2.5,-.15)
+scene[9]=function(t) stand(pal,1.42,3.335,2.5,-.15)
  body(m,{z=.0,yaw=pi+k(t,{0,-.05,1.2,.0,5.2,.03}),lean=k(t,{0,.34,.9,.36,1.35,.1,2.0,.1,2.5,.12,5.2,.03}),twist=k(t,{0,.05,1.3,0,2.4,.12,3.0,0}),pitch=k(t,{0,-.42,.85,-.4,1.2,.02,2.3,.0,2.6,-.1,3.1,.02,5.2,.02}),turn=k(t,{0,.06,.5,-.12,.85,.06,1.2,0,2.3,.0,2.6,.35,3.0,.05,3.7,-.12,4.3,.16,4.8,0}),tilt=k(t,{0,0,1.3,.08,2.4,0,3.7,-.05,4.8,.08})})
  local yo=k(t,{1.05,0,1.35,1,2.1,1,2.45,0}) local fx=k(t,{0,-.9,.45,-.3,.55,-.8,1.0,-.35}) local fz=k(t,{0,2.15,.45,2.15,.6,2.45,1.0,2.45})
- local q=on(fx,3.4,fz,0,-.12,1,0,-1,0,1.2) q=mix(q,at(m,1,.55,.3,1.3,-.05,.12,1,-.5,.6,0),yo) q=mix(q,on(-.75,3.4,2.1,.1,-.1,1,0,-1,0,1.2),k(t,{2.1,0,2.45,1})) q=mix(q,at(m,1,1.05,.4,.95,.3,.4,.8,0,1,-.2),k(t,{3.2,0,3.55,1,4.9,1,5.2,.7})) put(m,1,q)
- local p=on(.75,3.4,2.1,-.1,-.1,1,0,-1,0,1.2) p=mix(p,on(.68,4.2,2.3,.6,.2,.4,.9,0,.2,1),k(t,{2.25,0,2.6,1,2.95,1,3.25,0})) p=mix(p,at(m,-1,1.05,.4,.95,.3,.4,.8,0,1,-.2),k(t,{3.9,0,4.25,1,4.9,1,5.2,.7})) put(m,-1,p)
- face.JawDrop=talk(t,.1,4.8) face.EyesLookDown=k(t,{0,.6,.9,.5,1.1,0}) face.BrowLowerer=k(t,{0,.35,1.0,.3,1.2,0}) face.OuterBrowRaiser=k(t,{1.1,0,1.4,.9,2.2,.3,3.4,.7,4.8,.3}) face.LipCornerPuller=k(t,{1.1,0,1.5,.5,5.2,.4}) blinks(t,{.95,2.3,3.1,4.6})
+ local q=on(fx,3.49,fz,0,-.12,1,0,-1,0,1.2) q=mix(q,at(m,1,.55,.3,1.3,-.05,.12,1,-.5,.6,0),yo) q=mix(q,on(-.75,3.49,2.1,.1,-.1,1,0,-1,0,1.2),k(t,{2.1,0,2.45,1})) q=mix(q,at(m,1,1.05,.4,.95,.3,.4,.8,0,1,-.2),k(t,{3.2,0,3.55,1,4.9,1,5.2,.7})) put(m,1,q)
+ local p=on(.75,3.49,2.1,-.1,-.1,1,0,-1,0,1.2) p=mix(p,on(.68,4.2,2.3,.6,.2,.4,.9,0,.2,1),k(t,{2.25,0,2.6,1,2.95,1,3.25,0})) p=mix(p,at(m,-1,1.05,.4,.95,.3,.4,.8,0,1,-.2),k(t,{3.9,0,4.25,1,4.9,1,5.2,.7})) put(m,-1,p)
+ face.JawDrop=talk(t,.1,4.8) face.EyesLookDown=k(t,{0,.6,.9,.5,1.1,0}) face.BrowLowerer=k(t,{0,.35,1.0,.3,1.2,0}) face.OuterBrowRaiser=k(t,{1.1,0,1.4,.9,2.2,.3,3.49,.7,4.8,.3}) face.LipCornerPuller=k(t,{1.1,0,1.5,.5,5.2,.4}) blinks(t,{.95,2.3,3.1,4.6})
  local z=k(t,{0,0,1.3,1}) shot(V(.1,7.4-1.2*z,11),V(.12,4.1+.4*z,.6),5.6-.2*z-.2*k(t,{2.2,0,5.2,1}))
 end
 -- 10. "Si lo tienes, lo vendes o te lo quedas?" He pushes it away and cannot let it go.
@@ -228,7 +228,7 @@ local function pose(q,x,z,yaw,list,y) local M_=q.M M_.HumanoidRootPart.CFrame=O*
  for _,d in q.j do local m_=C() for _,e in list do if not e[5] or e[5][d.b] then local v=moved(e[1],d.b,e[2],e[4]) if v then m_=m_:Lerp(v,e[3]) end end end
   M_[d.b].CFrame=M_[d.a].CFrame*d.c0*(m_.Rotation+m_.Position*S)*d.c1 end end
 local function off_(q) for _,v in q.M:GetChildren() do if v:IsA("BasePart") then v.CFrame=away end end end
-local balls={} for i=1,3 do local b=Instance.new("Part") b.Shape=Enum.PartType.Ball b.Anchored=true b.CanCollide=false b.Size=V(.5,.5,.5)*S b.Color=Color3.new(1,1,1) b.Material=Enum.Material.SmoothPlastic b.CFrame=away b.Parent=workspace balls[i]=b end
+local balls={} for i=1,3 do local b=set.Ball:Clone() b.CFrame=away b.Parent=workspace balls[i]=b end
 local ARM={["Right Arm"]=true}
 local back={}
 back[3]=function(T) local x=math.max(5.4,15-8*T) local run=x>5.4 pose(noob,x,-26.5,pi/2,run and {{"run",T*1.2,1,true}} or {{"idle",T,1,true}}) end
@@ -258,7 +258,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  local t=i/FPS if VOZ then t=warp(sc,i) end O=PLACE[WHERE[sc]]
  for _,h in old do h.CFrame=away end for _,h in new do h.CFrame=away end pal.CFrame=away tag.CFrame=away box:PivotTo(away) gift:PivotTo(away) step:PivotTo(away)
  for _,e in mint do e.Enabled=(sc==6 or sc==7 or sc==8 or sc==9 or sc==10) and e:IsDescendantOf(pal) end
- clearFace() scene[sc](t) backstage(sc,i/FPS) snow(sc,i/FPS) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace()
+ clearFace() scene[sc](t) backstage(sc,i/FPS) paper.CFrame=tag.CFrame*C(V(0,.343,.176)*S) snow(sc,i/FPS) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace()
  m.Head.Transparency=0 hairs(m,hair) if sc==12 then hairs(girl,ghair) end
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
 end)
