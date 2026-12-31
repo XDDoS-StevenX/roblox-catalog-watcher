@@ -244,7 +244,7 @@ scene[7]=function(t)
  body(m,{x=k(t,{0,.35,.6,.12,2.5,.05}),z=-.55,y=k(t,{0,-.5,.5,.18,2.5,.2}),yaw=pi,lean=.42,pitch=.1,tilt=k(t,{0,.2,.8,-.1,2.5,.08})})
   for _,s in {1,-1} do put(m,s,rest(s==1 and -1.1 or 1.2,.95)) end
   clearFace() face.EyesLookDown=.8 face.EyeUpperLidRaiser=.5 face.OuterBrowRaiser=.8 face.LipCornerPuller=.3 face.JawDrop=talk(t,.1,2.2) blinks(t,{1.3})
-  local z=k(t,{.2,0,2.5,1}) shot(V(.1,4.5,9),V(0,4.55-.65*z,1.7),4.9-2.3*z)
+  local z=k(t,{.2,0,2.5,.7}) shot(V(.1,4.5,9),V(0,4.55-.65*z,1.7),4.9-2.3*z)
 end
 -- 10. "Hoy, la mas barata pasa de 7 millones de Robux." (its clock starts at 4.6 of the old scene 7)
 scene[10]=function(u) local t=u+4.45
