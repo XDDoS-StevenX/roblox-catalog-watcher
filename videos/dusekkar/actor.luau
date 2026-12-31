@@ -12,12 +12,12 @@ local function k(t,q) if t<=q[1] then return q[2] end for i=3,#q,2 do if t<q[i] 
 local cam=workspace.CurrentCamera
 local ts=60/K/24
 -- light: bright and warm
-local skin=Color3.fromHex("e1dcd2")
+local skin=Color3.fromHex("cbc4b8") L.Bloom.Intensity=.3 L.Bloom.Threshold=1.6
 L.ExposureCompensation=.12 L.Ambient=Color3.fromRGB(112,104,100) L.OutdoorAmbient=Color3.fromRGB(120,118,120)
 local bc=m:FindFirstChildOfClass("BodyColors") if bc then bc:Destroy() end
 for _,p in m:GetChildren() do if p:IsA("BasePart") then p.Color=skin end end
 for _,v in set.Decor:GetChildren() do if v.Name=="Lamp" then local l=v.PointLight
- if l.Brightness>1.2 then l.Brightness=.5 l.Color=Color3.fromRGB(255,190,130) elseif l.Brightness<.6 then l.Brightness=.95 l.Shadows=true v.Position=P(-2.2,8.2,7) l.Range=60 end end end
+ if l.Brightness>1.2 then l.Brightness=.5 l.Color=Color3.fromRGB(255,190,130) elseif l.Brightness<.6 then l.Brightness=.72 l.Shadows=true v.Position=P(-2.2,8.2,7) l.Range=60 end end end
 set.Decor.Mat.CFrame+=V(0,.02*S,0)
 
 local function effects(h)
@@ -111,8 +111,8 @@ local flick=function(t) return 1+.22*math.sin(t*37)*math.sin(t*23) end
 local scene={}
 -- 1. "Esta calabaza esconde un fuego. Y solo una persona en todo Roblox podia encenderlo."
 scene[1]=function(t)
- body(m,{x=k(t,{0,1.12,1.2,1.12,1.9,1.3,5,1.3}),yaw=k(t,{0,2.45,1.7,2.45,2.2,2.8,5,2.85}),lean=k(t,{0,.24,1.0,.3,1.35,.34,1.9,.02,2.6,.0,3.0,.1,3.6,.02}),roll=.03*math.sin(t*2),
-  pitch=k(t,{0,.06,1.3,.1,1.9,-.04,3,-.1,5,-.02}),turn=k(t,{0,-.2,1.6,-.2,2.1,.2,2.9,.25,3.3,.1,5,.22}),tilt=k(t,{0,.06,1.2,-.1,2,.05,3.1,.14,4.2,-.05})})
+ body(m,{x=k(t,{0,1.12,1.2,1.12,1.9,1.3,5,1.3}),yaw=k(t,{0,2.72,1.7,2.72,2.2,2.8,5,2.85}),lean=k(t,{0,.24,1.0,.3,1.35,.34,1.9,.02,2.6,.0,3.0,.1,3.6,.02}),roll=.03*math.sin(t*2),
+  pitch=k(t,{0,.06,1.3,.1,1.9,-.04,3,-.1,5,-.02}),turn=k(t,{0,-.12,1.6,-.12,2.1,.2,2.9,.25,3.3,.1,5,.22}),tilt=k(t,{0,.06,1.2,-.1,2,.05,3.1,.14,4.2,-.05})})
  local up=k(t,{2.35,0,2.7,1,4.5,1,4.9,.6}) local one=at(m,1,.72,.42,.95,.05,1,.15,-1,0,0) one[1]+=V(0,k(t,{2.9,0,3.0,.25,3.12,0,3.55,0,3.65,.25,3.8,0}),0)
  put(m,1,mix(rest(.62,1.1),one,up)) put(m,-1,rest(2.12,1.0))
  clearFace() face.LipCornerPuller=k(t,{0,.75,1.2,.75,1.5,.25,3.6,.3,5,.4}) face.OuterBrowRaiser=k(t,{0,.9,1.3,.9,1.7,.2,2.7,.8,4,.4})
@@ -120,7 +120,7 @@ scene[1]=function(t)
  face.JawDrop=math.max(k(t,{0,.3,.3,.1,.4,0}),talk(t,.15,1.9),talk(t,2.3,4.75)) blinks(t,{1.62,3.35,4.6})
  hat.CFrame=table_(.55) fire.Enabled=t<1.15
  ember.Brightness=k(t,{0,3.4,1.0,3.4,1.5,2.2,2.6,1.5,5,1.3})*flick(t)
- if t<2.0 then local z=k(t,{0,0,2,1}) shot(V(.1,5.0,9),V(-.25-.05*z,4.62,1),4.55-.45*z) else local z=k(t,{2,0,5,1}) shot(V(.1,5.0,10),V(.12+.1*z,4.35,.9),5.1-.5*z) end
+ if t<2.0 then local z=k(t,{0,0,2,1}) shot(V(.2,5.0,9),V(.0,4.72,1),5.0-.35*z) else local z=k(t,{2,0,5,1}) shot(V(.1,5.0,10),V(.12+.1*z,4.35,.9),5.1-.5*z) end
 end
 -- 2. "Es la Dusekkar. La hicieron para Matt Dusek, uno de los primeros empleados de Roblox."
 scene[2]=function(t)
