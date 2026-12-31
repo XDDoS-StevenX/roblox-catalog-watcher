@@ -52,7 +52,7 @@ local function arm(M,s,pos,dir,palm,lim)
  far=math.max(far,(goal-a).Magnitude/(r+q))
 end
 -- feet stay where they are: STEP[scene] = {second, x, yaw}..., one foot after the other goes to the next mark. The hips follow the weight
-local STEP={[2]={{0,-.1,-.05},{1.95,-.1,-.32}},[3]={{0,0,0}},[4]={{0,-1.45,.55},{.2,-1.3,.6},{.95,-1.12,.66},{2.24,-1.42,.4},{2.75,-1.4,.2}},[5]={{0,-1.4,.22},{.5,-1.4,.42}},[7]={{0,-.1,-.1}},[8]={{0,-.25,-.3}},[11]={{0,0,0},{2.5,0,-.28}},[12]={{0,-1.35,.68},{1.72,-1.35,.42}}}
+local STEP={[2]={{0,-.1,.1},{2.75,-.1,-.32}},[3]={{0,0,0}},[4]={{0,-1.45,.55},{.2,-1.3,.6},{.95,-1.12,.66},{2.24,-1.42,.4},{2.75,-1.4,.2}},[5]={{0,-1.4,.22},{.5,-1.4,.42}},[7]={{0,-.1,.1}},[8]={{0,-.25,-.3}},[11]={{0,0,0},{2.5,0,-.28}},[12]={{0,-1.35,.68},{1.72,-1.35,.42}}}
 local SC,TT,LIFE=1,0,0 local REST={}
 local function planted(M,s,q) local g=M==m and STEP[SC] if not g then return C(V(q.x or 0,3.183,q.z or 0)*S)*A(0,q.yaw or pi,0) end
  local x,w,up=g[1][2],g[1][3],0 for i=2,#g do local t0=g[i][1]+((g[i][2]-g[i-1][2])*s>.02 and .17 or (g[i][2]-g[i-1][2])*s<-.02 and 0 or s==1 and 0 or .17) local u=math.clamp((TT-t0)/.27,0,1) local e=u*u*(3-2*u) x+=(g[i][2]-x)*e w+=(g[i][3]-w)*e if u>0 and u<1 then up=.2*math.sin(u*pi) end end
@@ -134,16 +134,16 @@ scene[1]=function(t)
  local z=k(t,{0,0,1.8,.3,2.6,1}) shot(V(.2,5.6-.3*z,12),V(.1,4.35+.05*z,.3),6.7-1.7*z)
 end
 -- 2. "Es el Gingerbread Pal, una galleta que va en tu hombro y suelta caramelos."
-scene[2]=function(t)
- local w=k(t,{1.7,0,2.45,1})
- body(m,{x=-.1,yaw=pi+k(t,{0,-.1,1.6,.0,2.5,-.25,5.6,-.38}),twist=k(t,{0,.34,1.6,.34,2.1,.7,2.45,.62,3.1,0}),lean=k(t,{0,.04,1.5,.02,2.0,-.05,2.6,.0,3.9,.02,4.4,.1,5.4,.04}),roll=k(t,{0,0,1.8,-.05,2.4,.05,3.0,0}),pitch=k(t,{0,-.32,.7,-.28,1.0,.02,1.6,-.12,2.6,.02,3.8,0,4.3,-.3,5.0,-.22,5.4,.03}),
-  turn=-.8*k(t,{0,.34,1.6,.34,2.1,.7,2.45,.62,3.1,0})+k(t,{0,.0,1.7,.05,2.2,.5,3.0,.52,3.4,.3,3.8,.25,4.3,.0,5.0,.05,5.4,.32}),tilt=k(t,{0,.05,.9,-.06,2.2,.0,3.4,-.08,5.4,.05})})
- local y=2.95+k(t,{0,-.45,.4,.06,.7,0}) local a=O*C(V(.2,y+H,1.16)*S)*A(0,pi+k(t,{0,-.25,1.5,.2}),0) local b=shoulder(m) local c=a:Lerp(b,w)+V(0,math.sin(w*pi)*.35*S,math.sin(w*pi)*0)+D(math.sin(w*pi)*.55*S,0,math.sin(w*pi)*.5*S) pal.CFrame=c for _,e in {pal:FindFirstChildWhichIsA("ParticleEmitter",true)} do e.Enabled=true end
- local under=c*V(0,-(H+.08)*S,0) local function hold(dx) return {under+D(dx*S,-.24*S,-.06*S),D(-dx*.8,0,1),D(0,1,0),.9} end
- put(m,-1,mix(hold(.3),lo(m,-1),k(t,{1.7,0,2.15,1})))
- local front=at(m,1,.6,-.05,1.05,.0,.2,1,0,1,-.1) local catch=at(m,1,.72,.02,1.2,-.1,.1,1,0,1,-.1) put(m,1,mix(mix(mix(hold(-.3),front,k(t,{2.36,0,2.6,1})),lo(m,1),k(t,{2.62,0,3.05,1})),catch,k(t,{3.75,0,4.2,1})))
- face.JawDrop=talk(t,.1,5.2) face.LipCornerPuller=k(t,{0,.5,2.6,.6,3.2,.8,5.6,.8}) face.OuterBrowRaiser=k(t,{0,.5,1.2,.2,2.4,.7,3.4,.2,4.3,.8,5.2,.4}) face.EyesLookDown=k(t,{0,.4,.8,.3,1,0,4.0,0,4.3,.5,5.1,.4,5.3,0}) face.EyesLookLeft=k(t,{2.1,0,2.4,.5,3.0,.5,3.3,0}) face.EyesLookRight=k(t,{4.0,0,4.3,.3,5.0,.3,5.2,0}) blinks(t,{.85,2.05,3.4,5.25})
- local z=k(t,{0,0,1.6,.5,2.6,1}) shot(V(.1+2.3*z,5.2,11),V(.05+.2*z,4.1+.75*z,.3),4.9-.35*z-.2*k(t,{3.6,0,5.6,1}))
+scene[2]=function(t) -- he tosses it: it turns once in the air and lands on his shoulder
+ body(m,{x=-.1,y=k(t,{1.5,0,1.72,-.13,1.9,.0,2.44,.0,2.53,-.1,2.8,0}),yaw=pi+k(t,{0,.2,1.7,.2,2.5,.02,3.2,-.25,5.6,-.38}),twist=k(t,{0,.12,1.7,.12,2.3,0}),lean=k(t,{0,.02,1.5,.0,1.72,.1,1.95,-.1,2.44,-.03,2.55,.05,2.9,.0,3.9,.02,4.4,.1,5.4,.04}),roll=k(t,{0,0,1.9,.0,2.42,-.02,2.54,.07,2.9,0}),
+  pitch=k(t,{0,-.12,.7,-.12,1.0,.02,1.5,-.05,1.72,-.12,2.05,.3,2.3,.22,2.52,.0,3.8,0,4.3,-.3,5.0,-.22,5.4,.03}),turn=k(t,{0,-.25,1.5,-.2,2.0,.0,2.45,.45,3.0,.5,3.4,.28,3.8,.25,4.3,.0,5.0,.05,5.4,.32}),tilt=k(t,{0,.05,.9,-.06,1.5,.05,2.44,-.04,2.56,.1,3.4,-.08,5.4,.05})})
+ local toss=k(t,{1.5,0,1.72,-.22,1.92,.3,2.1,.25}) local y=2.8+k(t,{0,-.4,.4,.06,.7,0}) local a=O*C(V(.42,y+toss+H,1.2)*S)*A(0,pi+k(t,{0,-.2,1.5,.15}),0) local b=shoulder(m)
+ local u=math.clamp((t-1.92)/.53,0,1) local c=a:Lerp(b,u) pal.CFrame=C(c.Position+V(0,4*1.15*S*u*(1-u),0)+D(0,0,2.2*S*u*(1-u)))*c.Rotation*A(0,0,2*pi*u)
+ for _,e in {pal:FindFirstChildWhichIsA("ParticleEmitter",true)} do e.Enabled=true end
+ local under=a*V(0,-(H+.08)*S,0) local function hold(dx) return {under+D(dx*S,-.24*S,-.06*S),D(-dx*.8,0,1),D(0,1,0),.9} end
+ local catch=at(m,1,.72,.02,1.2,-.1,.1,1,0,1,-.1) put(m,-1,mix(hold(.3),lo(m,-1),k(t,{2.05,0,2.6,1}))) put(m,1,mix(mix(hold(-.3),lo(m,1),k(t,{2.12,0,2.75,1})),catch,k(t,{3.75,0,4.2,1})))
+ face.JawDrop=math.max(talk(t,.1,1.5),k(t,{1.8,0,2.0,.5,2.4,.4,2.6,0}),talk(t,1.75,5.2)) face.LipCornerPuller=k(t,{0,.5,2.5,.4,2.8,.85,5.6,.8}) face.OuterBrowRaiser=k(t,{0,.5,1.2,.2,1.95,.9,2.45,.8,2.7,.4,3.4,.2,4.3,.8,5.2,.4}) face.EyesLookDown=k(t,{0,.4,.8,.3,1,0,1.55,.4,1.8,0,4.0,0,4.3,.5,5.1,.4,5.3,0}) face.EyesLookUp=k(t,{1.85,0,1.98,.8,2.25,.6,2.45,0}) face.EyesLookLeft=k(t,{0,.3,.9,0,2.0,0,2.3,.5,3.0,.6,3.3,0}) face.EyesLookRight=k(t,{4.0,0,4.3,.3,5.0,.3,5.2,0}) blinks(t,{.85,2.5,3.4,5.25})
+ local z=k(t,{0,0,1.7,.1,2.9,1}) shot(V(-1.3+3.7*z,5.2,11.2),V(.1+.15*z,4.2+.65*z,.3),4.9-.35*z-.2*k(t,{3.6,0,5.6,1})+.5*k(t,{1.7,0,2.1,1,2.5,1,3.0,0}))
 end
 -- 3. "En 2022, Roblox lo regalaba." A present falls from the sky into his hands.
 scene[3]=function(t)
@@ -183,8 +183,8 @@ scene[12]=function(t)
  local z=k(t,{0,0,2.9,1}) shot(V(.1,5.0,13),V(.15,4.3,.2),6.7-.4*z)
 end
 -- 6. "Hay nueve millones. Es el limited con mas copias de Roblox." It rains pals until only his head is out. The rain is Roblox's own physics, recorded once before filming.
-local HEAP={n=480,T=4.7} do local rng=Random.new(11) HEAP.p={} for i=1,HEAP.n do local x,z repeat x,z=rng:NextNumber(-1,1),rng:NextNumber(-1,1) until x*x+z*z<1 local w=1 if i>3 then local q=math.sqrt(x*x+z*z) if i%2==0 then w=1.75 else w=(2.1+1.0*q)/math.max(q,.05) end end
-  HEAP.p[i]={t=i==1 and .12 or i==2 and .55 or i==3 and .8 or 1.0+2.0*((i-3)/(HEAP.n-3))^.85,x=i==1 and 1.5 or i==2 and -1.6 or x*w*1.5,z=i==1 and 1.2 or i==2 and .9 or z*w*1.4+.15,r=A(rng:NextNumber(-.6,.6),rng:NextNumber(-pi,pi),rng:NextNumber(-.6,.6)),v=V(rng:NextNumber(-3,3),0,rng:NextNumber(-3,3))} end end
+local HEAP={n=560,T=4.7} do local rng=Random.new(11) HEAP.p={} for i=1,HEAP.n do local x,z repeat x,z=rng:NextNumber(-1,1),rng:NextNumber(-1,1) until x*x+z*z<1 local w=1 if i>3 then local q=math.sqrt(x*x+z*z) if i%2==0 then w=1.75 else w=(2.1+1.0*q)/math.max(q,.05) end end
+  HEAP.p[i]={t=i==1 and .12 or i==2 and .55 or i==3 and .8 or 1.0+2.0*((i-3)/(HEAP.n-3))^.85,x=i==1 and 1.5 or i==2 and -1.6 or x*w*1.5,z=i==1 and 1.2 or i==2 and .9 or z*w*1.4+.7,r=A(rng:NextNumber(-.6,.6),rng:NextNumber(-pi,pi),rng:NextNumber(-.6,.6)),v=V(rng:NextNumber(-3,3),0,rng:NextNumber(-3,3))} end end
 function _G.rain() local o=PLACE.tree local F=Instance.new("Folder",workspace) F.Name="Heap" local src=set:WaitForChild("PalFis") local solid={}
  local function wall(x,y,z,w,h,d,ball) local p=Instance.new("Part") p.Anchored=true p.Transparency=1 p.Size=V(w,h,d)*S if ball then p.Shape=Enum.PartType.Ball end p.CFrame=o*C(V(x,y,z)*S) p.CustomPhysicalProperties=PhysicalProperties.new(1,.6,0) p.Parent=workspace table.insert(solid,p) end
  wall(0,-1,0,60,2,60) wall(0,2.25,0,2.75,4.5,1.5) wall(0,5,0,1.5,1.5,1.5,true) for i=0,7 do local w_=pi/4*i wall(math.sin(w_)*3,1.4,math.cos(w_)*3,2.6,2.8,.3) solid[#solid].CFrame=o*A(0,w_,0)*C(V(0,1.4,3)*S)*A(.2,0,0) end
@@ -197,7 +197,7 @@ scene[6]=function(t) crowd(t)
  body(m,{y=k(t,{0,0,1.0,0,1.25,-.1,3.0,-.12,3.5,0}),yaw=pi+k(t,{0,-.1,.4,-.12,1.2,.0,4.6,.0}),lean=k(t,{0,.0,.35,.06,.8,.02,1.1,-.05,1.4,.06,3.0,.05,3.5,.0}),
   pitch=k(t,{0,.05,.25,.28,.42,-.12,.68,-.15,.95,.42,1.15,.45,1.35,-.25,2.9,-.22,3.25,.04,4.0,.02,4.16,-.12,4.32,.12,4.6,.1}),turn=k(t,{0,-.1,.15,-.1,.42,.42,.6,.42,.78,-.36,.9,-.3,1.05,.0,3.05,.0,3.4,.5,3.6,.48,3.95,-.42,4.05,-.38,4.2,.0}),tilt=k(t,{1.2,0,1.5,.08,2.2,-.06,3.0,.02,3.4,0,4.16,.06,4.5,-.05})})
  for _,s in {1,-1} do put(m,s,lo(m,s)) end
- if t>=3.75 then local u=math.clamp((t-3.75)/.4,0,1) local top=m.Head.CFrame*C(0,m.Head.Size.Y*.5+(H+.2)*S,0) pal.CFrame=top*C(0,(1-u*u)*9*S,0)*A(0,pi+.15,0)*A(0,0,k(t,{3.75,.5,4.15,.12,4.35,-.06,4.6,.03})) end
+ if t>=3.75 then local u=math.clamp((t-3.75)/.4,0,1) local top=m.Head.CFrame*C(0,m.Head.Size.Y*.5+(H+.2)*S,0) pal.CFrame=top*C(0,(1-u*u)*9*S,0)*A(0,.15,0)*A(0,0,k(t,{3.75,.5,4.15,.12,4.35,-.06,4.6,.03})) end
  face.JawDrop=math.max(talk(t,.1,.95),k(t,{.85,0,1.05,.8,1.3,.2,1.5,0}),talk(t,2.9,4.0)) face.EyeClosed=k(t,{1.2,0,1.35,1,2.95,1,3.12,0}) face.BrowLowerer=k(t,{1.15,0,1.35,1,2.9,1,3.1,0}) face.OuterBrowRaiser=k(t,{0,.3,.3,.8,1.0,1,1.2,0,3.05,0,3.2,.9,4.6,.8}) face.EyeUpperLidRaiser=k(t,{.8,0,.98,1,1.15,0,3.1,0,3.2,.7,4.6,.6}) face.LipCornerDown=k(t,{1.2,0,1.4,.6,3.3,.5,4.6,.5}) face.CheekPuff=k(t,{1.3,0,1.5,.8,2.9,.8,3.1,0})
  face.EyesLookLeft=k(t,{.2,0,.35,.8,.6,.6,.7,0,3.1,0,3.25,.8,3.6,.7,3.75,0}) face.EyesLookRight=k(t,{.6,0,.72,.8,.88,.5,1,0,3.65,0,3.8,.8,4.0,.6,4.1,0}) face.EyesLookDown=k(t,{.3,0,.42,.5,.85,.5,.92,0}) face.EyesLookUp=k(t,{0,.4,.25,.5,.35,0,.9,0,1.0,.8,1.2,.4,4.14,0,4.25,1,4.6,.9}) blinks(t,{.66,3.55,4.45})
  local z=k(t,{0,0,.9,.1,3.1,1,4.6,.86}) shot(V(.1,5.2+2.6*z,12+2*z),V(0,4.5-.9*z,.3-.6*z),5.6+4.0*z)
@@ -205,7 +205,7 @@ end
 -- 7. "Con tantos, sera barato? Hoy piden cientos de Robux." He is about to bite it, sees the price and hugs it.
 scene[7]=function(t) crowd(99)
  local b=k(t,{0,0,.35,.15,1.5,1,1.98,1.12,2.12,.75}) local h=k(t,{2.5,0,2.95,1})
- body(m,{x=-.1,yaw=pi+k(t,{0,-.12,2.4,-.12,3.0,.0,3.6,-.16}),lean=k(t,{0,.0,.5,-.04,1.6,.1,1.98,.14,2.14,-.16,2.5,-.12,3.0,-.02,4.4,.0}),twist=k(t,{0,.42,2.5,.42,3.1,.25}),roll=k(t,{2.9,0,3.3,.05,3.9,-.03,4.4,0}),
+ body(m,{x=-.1,yaw=pi+k(t,{0,.2,2.4,.2,3.0,.22,3.6,.04}),lean=k(t,{0,.0,.5,-.04,1.6,.1,1.98,.14,2.14,-.16,2.5,-.12,3.0,-.02,4.4,.0}),twist=k(t,{0,.12,2.5,.12,3.1,.1}),roll=k(t,{2.9,0,3.3,.05,3.9,-.03,4.4,0}),
   pitch=k(t,{0,-.12,.5,.04,1.5,-.06,1.98,-.1,2.14,.1,2.6,.06,3.0,-.1,4.4,-.02}),turn=-.34+k(t,{0,.1,.5,.3,1.2,.36,2.0,.4,2.2,.0,2.9,.05,3.4,-.12,4.0,.12,4.4,.08}),tilt=k(t,{0,.08,.7,-.08,1.5,.06,2.0,.06,2.2,0,3.0,-.2,4.4,-.14})})
  local y,z_=2.85+.2*b,1.35-.12*b stand(pal,.5*1,y+(3.05-y)*h,z_+(1.02-z_)*h,k(t,{0,.0,2.5,.1,3,0})) pal.CFrame*=A(.36*b*(1-h),0,0)
  local under=pal.CFrame*V(0,-(H+.08)*S,0) local X,Y=.5,3.05
