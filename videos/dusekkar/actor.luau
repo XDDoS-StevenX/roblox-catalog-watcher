@@ -168,7 +168,8 @@ scene[11]=function(t)
 end
 -- 4. "Por que? Llevaba un codigo que apagaba el fuego a todos, menos a Matt."
 -- Nobody bounces or loops: each one stands, breathes and has one own reason to move; at the end the four look at Matt.
-local off={1.66,1.95,99,2.24,2.53} local soon={.04,.2,0,.36,.52} -- all dark when he says "menos a Matt" local px={-2.35,-1.2,0,1.2,2.35}
+-- all dark when the voice says "menos a Matt"
+local off={1.66,1.95,99,2.24,2.53} local soon={.04,.2,0,.36,.52} local px={-2.35,-1.2,0,1.2,2.35}
 local who={
  {turn={0,.1,.5,.32,1.5,.28,1.78,0,2.7,0,3.05,.5},pitch={0,.0,.4,.03,1.72,.03,1.9,.3,2.5,.28,2.85,-.02},lean={0,.0,1.72,.0,1.85,-.12,2.3,-.03,3,.03}}, -- chats with the next one, then looks up
  {turn={0,-.1,.6,-.2,1.3,-.16,1.7,-.12,1.86,-.28,2.12,-.26,2.3,.0,2.9,.0,3.2,.45},pitch={0,.02,2.15,.02,2.35,.28,2.8,.26,3.1,-.02},lean={0,.02,2.2,.04,2.35,-.08,2.9,.02}}, -- sees the first one go out
