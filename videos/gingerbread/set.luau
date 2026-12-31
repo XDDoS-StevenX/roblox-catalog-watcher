@@ -26,9 +26,11 @@ return function()
  local function item(name,id) local x=IS:LoadAsset(id) local h=x:FindFirstChildWhichIsA("Accoutrement",true).Handle for _,v in h:GetDescendants() do if v:IsA("Weld") or v:IsA("LuaSourceContainer") then v:Destroy() end end h.Name=name h.Anchored=true h.CanCollide=false h.Parent=set x:Destroy() end
  for i,id in {48474313,1029025,1073690,1028606} do item("Old"..i,id) end -- thrown out of the box: Roblox's own old hats
  for i,id in {113717396025516,76479271580913} do item("New"..i,id) end -- the ending: Frostfall Valkyrie, Stormbreak Horns
- -- one present of the map, without its ball, as a model called Gift
- local one for _,v in map:GetDescendants() do if v.Name=="Present" and v:IsA("Model") then one=v:Clone() break end end one:ScaleTo(1) one.Name="Gift" local b=one:GetBoundingBox() one.WorldPivot=C(b.Position-V(0,2.1,0)) one:PivotTo(C()) one.Parent=set
- local two=one:Clone() two.Name="Gift2" two.Parent=set for _,p in two:GetDescendants() do if p:IsA("BasePart") and p.Shape==Enum.PartType.Ball then p:Destroy() end end
+ -- presents: Roblox's own gifts, never the ones of the map. Gift falls into his hands, Gift2 is the pedestal, the others take the place of the map's
+ local GIFT={136172718,99850499,1237428,6203087,67316216,1459048} local function box_(i) local x=IS:LoadAsset(GIFT[i]) local h=x:FindFirstChild("Handle",true) for _,v in h:GetDescendants() do if not v:IsA("SpecialMesh") then v:Destroy() end end h.Anchored=true h.CanCollide=false local q=Instance.new("Model") h.Parent=q h.CFrame=C() q.WorldPivot=C(0,-h.Size.Y/2,0) q:PivotTo(C()) x:Destroy() return q end
+ for i=1,2 do local q=box_(i) q.Name=i==1 and "Gift" or "Gift2" q.Parent=set end
+ local kind={} for i=1,#GIFT do kind[i]=box_(i) end local old={} for _,v in map:GetDescendants() do if v.Name=="Present" and v:IsA("Model") then table.insert(old,v) end end
+ for i,v in old do local b,z=v:GetBoundingBox() local n=(i*7)%#GIFT+1 local q=kind[n]:Clone() local w=q:GetExtentsSize() q:ScaleTo(.92*math.max(z.X,z.Z)/math.max(w.X,w.Z)) q:PivotTo(C(b.Position-V(0,z.Y/2,0))*A(0,(i%5-2)*.22,0)) q.Name="Present" q.Parent=v.Parent v:Destroy() end
  -- props made by people, never home-made: a cardboard box (KnightStudio 249271009), a paper sign (F1R3CPU Studio 14425476166), a clipboard (casual_developer 2524042766), Roblox's own Snowball gear (19328185)
  local function prop(id,name) local x=Instance.new("Model") for _,o in game:GetObjects("rbxassetid://"..id) do o.Parent=x end for _,d in x:GetDescendants() do if d:IsA("LuaSourceContainer") then d:Destroy() elseif d:IsA("BasePart") then d.Anchored=true d.CanCollide=false end end x.Name=name return x end
  local box=prop(249271009,"Open") do local c,z=box:GetBoundingBox() box.WorldPivot=C(c.Position) box:PivotTo(C()) local f=.85*6/math.max(z.X,z.Y,z.Z) box:ScaleTo(f)
