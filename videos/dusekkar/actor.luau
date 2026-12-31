@@ -29,7 +29,8 @@ local fire,smoke=effects(hat)
 local function hidden(size) local j=Instance.new("Part") j.Transparency=1 j.Anchored=true j.CanCollide=false j.CastShadow=false j.Size=V(size,size,size) j.Parent=set return j end
 local function puff(parent,size,rise,op) local s=smoke:Clone() s.Size=size s.RiseVelocity=rise s.Opacity=op s.TimeScale=ts s.Enabled=false s.Parent=parent return s end
 local jet,mouth=hidden(.6),hidden(.3)
-local pj,pm=puff(jet,1.1,12,1),puff(mouth,.25,5,.5)
+local pj,pm={},{} for i=1,3 do pj[i]=puff(jet,.7+.25*i,25,1) pm[i]=puff(mouth,.12+.08*i,7,.9) end
+local function blow(list,on) for _,s in list do s.Enabled=on s.TimeScale=.95 end end
 local function glow(p) local e=Instance.new("PointLight",p) e.Color=Color3.fromRGB(255,140,40) e.Range=10 e.Brightness=0 e.Shadows=false return e end
 local core=hidden(.6) local ember=glow(core) ember.Range=8
 local spark=hidden(.6) local ember2=glow(spark) ember2.Range=16
@@ -199,7 +200,7 @@ scene[5]=function(t)
  local mo=(m.Head.CFrame*C(0,-.1*S,-.6*S)).Position local from=hat.CFrame*V(0,-.35*S,0) jet.CFrame=C(from)*swing(V(0,1,0),mo-from)
  mouth.CFrame=m.Head.CFrame*C(0,-.27*S,-.62*S)*A(-pi/2+.35,0,0)
  ember.Brightness=k(t,{0,.9,1.3,.9,1.8,3.2,2.1,2.4,2.3,3.2,2.5,1,2.62,1.8,2.8,.2})*flick(t)
- pj.Enabled=t>=3.88 and t<4.12 pm.Enabled=t>=5.54 and t<5.72 smoke.Enabled=t>=3.88
+ blow(pj,t>=3.83 and t<4.1) blow(pm,t>=5.5 and t<5.7) smoke.Enabled=t>=3.83
  local sh=.05*k(t,{3.86,0,3.9,1,4.3,0}) local j=V(math.sin(t*80)*sh,math.sin(t*67)*sh,0)
  if t<1.98 then local z=k(t,{0,0,1.98,1}) shot(V(-.1+.3*z,5.1,10),V(.0,4.45,1.0),5.4-.6*z)
  elseif t<3.14 then local z=k(t,{1.98,0,3.1,1}) shot(V(.1,5.0,8),V(.86+.06*z,4.55,.6),3.9-.35*z)
@@ -256,7 +257,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  cam.CameraType=Enum.CameraType.Scriptable
  local sc=RS:GetAttribute("scene") or 1 local still=RS:GetAttribute("still") local i=still or 0
  if RS:GetAttribute("go") then i=math.min(math.floor(n/K),math.floor(LEN[sc]*24+.5)) n+=1 elseif not still then n=0 end
- if last~=sc then last=sc for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end photo:PivotTo(away) phFire.Enabled=false fire.Enabled=false smoke.Enabled=false pj.Enabled=false pm.Enabled=false ember2.Brightness=0 end
+ if last~=sc then last=sc for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end photo:PivotTo(away) phFire.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
  for b=0,7 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
  clearFace() scene[sc](i/24) setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
  local wearing=sc==4 or (sc==3 and i/24>=1.95) m.Head.Transparency=wearing and 1 or 0
