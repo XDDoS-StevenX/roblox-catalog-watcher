@@ -119,9 +119,9 @@ scene[2]=function(t)
  if t<1.6 then -- held up high, like a trophy
   local r=k(t,{0,-.5,.28,.1,.42,0})
   body(m,{x=0,y=k(t,{0,-.25,.25,.14,.42,0}),yaw=pi+.1*math.sin(t*2),lean=k(t,{0,.12,.3,-.08}),roll=.05*math.sin(t*5),pitch=k(t,{0,.1,.4,.04}),turn=0,tilt=.06*math.sin(t*5+1)})
-  local uc=m.UpperTorso.CFrame local c=uc*V(0,(3.62+r)*S,-.28*S)
+  local uc=m.UpperTorso.CFrame local c=uc*V(0,(3.88+r)*S,-.75*S)
   hat.CFrame=C(c)*A(0,pi+.16*math.sin(t*3.2),.05*math.sin(t*5))
-  for _,s in {1,-1} do arm(m,s,c+uc.RightVector*(s*.92*S)-V(0,1.28*S,0),V(-s*.2,1,0),V(0,1,-.2)) end
+  for _,s in {1,-1} do arm(m,s,c+uc.RightVector*(s*.92*S)-V(0,1.4*S,0)+uc.LookVector*(-.35*S),V(-s*.2,1,0),V(0,1,-.2)) end
  else
   local u=t-1.6
   body(m,{x=1.3,yaw=2.85+.05*math.sin(t),lean=k(u,{0,.06,.5,.02,1.2,.1,2,.0,3.4,.05}),roll=.035*math.sin(t*2.1),twist=k(u,{0,-.05,1.4,.1,3.2,-.05}),pitch=k(u,{0,-.02,1.2,-.1,3.4,-.05}),turn=k(u,{0,-.1,.6,.2,3.4,.22}),tilt=k(u,{0,.08,.9,-.08,2,.12,3.2,-.04})})
