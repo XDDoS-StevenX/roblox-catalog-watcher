@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       que:
-        description: "muestras (graba las candidatas), populares (solo lista las más usadas) o narrar (la narración completa de un objeto)"
+        description: "muestras (graba las candidatas), populares (solo lista las más usadas) narrar (la narración completa de un objeto) o voz (solo la grabación, rápido)"
         default: "muestras"
       video_id:
         description: "Solo para narrar: número del objeto"
@@ -32,7 +32,16 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -q numpy==2.5.5 soundfile==0.14.0
-      - if: inputs.que != 'narrar'
+      # Solo la grabación, sin instalar nada más; la revisa después otra máquina.
+      - if: inputs.que == 'voz'
+        run: |
+          pip install -q scipy
+          for l in $IDIOMAS; do python3 grabar.py "$ID" "$l" "trabajo/$l"; done
+        env:
+          ID: ${{ inputs.video_id }}
+          IDIOMAS: ${{ inputs.idiomas }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      - if: inputs.que != 'narrar' && inputs.que != 'voz'
         run: python3 eleven.py "$QUE" muestras
         env:
           QUE: ${{ inputs.que }}
@@ -74,7 +83,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
       # También si el revisor la rechaza: esa grabación ya se pagó y se puede escuchar.
       - uses: actions/upload-artifact@v4
-        if: always() && inputs.que == 'narrar'
+        if: always() && (inputs.que == 'narrar' || inputs.que == 'voz')
         with:
           name: narracion
           path: videos/trabajo

@@ -94,8 +94,9 @@ local face={}
 local function clearFace() for _,n in pairsOf do face[n]=0 end for _,n in {"JawDrop","Pucker","Funneler","EyesLookRight","EyesLookLeft","EyesLookDown","EyesLookUp"} do face[n]=0 end end
 local function setFace() for n,v in face do v=math.clamp(v,0,1) if table.find(pairsOf,n) then if n=="InnerBrowRaiser" then else f["Left"..n]=v f["Right"..n]=v end else f[n]=v end end end
 local function blinks(t,list) for _,b in list do face.EyeClosed=math.max(face.EyeClosed,k(t,{b-.07,0,b-.01,1,b+.03,1,b+.11,0})) end end
--- talking, until the recorded voice sets the pace: a = start, b = end
-local function talk(t,a,b) if t<a or t>b then return 0 end local w=math.min(1,(t-a)/.08,(b-t)/.1) return w*math.clamp(.24+.2*math.sin(t*31)+.16*math.sin(t*19+1)+.1*math.sin(t*47),0,.62) end
+-- with the recorded voice (ReplicatedStorage.Voz, made by voz_a_escena.py) it sets the pace and the mouth; without it, talk(t,start,end) guesses
+local VOZ=RS:FindFirstChild("Voz") and require(RS.Voz) local M,O_,ON=0,0,0
+local function talk(t,a,b) if VOZ then return M end if t<a or t>b then return 0 end local w=math.min(1,(t-a)/.08,(b-t)/.1) return w*math.clamp(.24+.2*math.sin(t*31)+.16*math.sin(t*19+1)+.1*math.sin(t*47),0,.62) end
 
 local hs0=hat.Size local HOME=C(P(-1.12,2.585,1.72)) local HY=hat.Size.Y/2
 local function table_(yaw,x,z) return C(P(x or -1.3,2.585,z or 1.72)+V(0,HY,0))*A(0,pi+(yaw or .8),0) end
@@ -109,6 +110,11 @@ local function gone(M) for _,p in M:GetDescendants() do if p:IsA("BasePart") the
 local flick=function(t) return .55+.12*math.sin(t*37)*math.sin(t*23) end
 
 local scene={}
+local function warp(sc,i) -- frame 1 is the first one that is used
+ local v=VOZ[sc] local T=math.max(0,i-1)/24 local n=math.clamp(i,1,v.n) M,O_,ON=v.jaw[n],v.lips[n],v.on[n]
+ local w=v.warp local a=w[1] for _,b in w do if b[1]<=T+1e-6 then a=b else return a[2]+(b[2]-a[2])*(T-a[1])/(b[1]-a[1]) end end
+ return a[2]
+end
 -- 1. "Esta calabaza esconde un fuego. Y solo una persona en todo Roblox podia encenderlo."
 scene[1]=function(t)
  body(m,{x=k(t,{0,1.12,1.2,1.12,1.9,1.3,5,1.3}),yaw=k(t,{0,2.86,1.7,2.84,2.2,2.84,5,2.88}),lean=k(t,{0,.24,1.0,.3,1.35,.34,1.9,.02,2.6,.0,3.0,.1,3.6,.02}),roll=.03*math.sin(t*2),
@@ -201,7 +207,7 @@ scene[5]=function(t)
  clearFace() blinks(t,{.38,2.82,4.93,5.11,5.6})
  face.EyeClosed=math.max(face.EyeClosed,k(t,{3.9,0,3.94,1,4.62,1,4.72,0}),.32*k(t,{1.2,0,1.4,1,1.85,1,1.95,0}),.36*k(t,{3.3,0,3.5,1,3.84,1,3.88,0}),.3*k(t,{4.95,0,5.2,1}))
  face.LipCornerPuller=k(t,{0,.55,.6,.55,.95,0,1.95,0,2.15,1,2.6,1,2.85,0}) face.LipCornerDown=k(t,{2.7,0,2.9,.7,3.2,.5,3.5,.0,4.7,0,5.15,.55,6,.6})
- face.JawDrop=k(t,{.65,0,1.05,.55,1.2,.2,1.35,.12,1.95,.1,2.15,.45,2.6,.4,2.8,0,3.86,0,3.94,.75,4.25,.3,4.6,0,5.45,0,5.55,.5,5.75,.0})
+ face.JawDrop=k(t,{.65,0,1.05,.55,1.2,.2,1.35,.12,1.95,.1,2.15,.45,2.6,.4,2.8,0,3.86,0,3.94,.75,4.25,.3,4.6,0,5.45,0,5.55,.5,5.75,.0}) if VOZ and t>4 then face.JawDrop=math.max(face.JawDrop,M) end
  face.Pucker=k(t,{1.1,0,1.3,1,1.9,1,2.0,0,5.48,0,5.55,.6,5.7,0}) face.Funneler=k(t,{1.1,0,1.3,.5,1.9,.5,2.0,0}) face.CheekPuff=k(t,{.95,0,1.15,1,1.85,.5,1.95,0})
  face.OuterBrowRaiser=k(t,{0,.6,.6,.6,1.1,1,1.3,0,1.95,0,2.15,1,2.6,1,2.85,0,3.88,0,3.95,1,4.4,0}) face.BrowLowerer=k(t,{1.2,0,1.4,.7,1.9,.7,2,0,3.2,0,3.5,.6,3.85,.6,3.9,0,4.9,0,5.2,.45})
  face.EyeUpperLidRaiser=k(t,{2,0,2.15,.8,2.6,.8,2.8,0}) face.EyesLookRight=k(t,{0,.35,1.95,.35,2.7,.4,2.9,0,3.1,0,3.4,.4,3.9,0}) face.EyesLookDown=k(t,{0,.35,1.95,.35,2.2,.25,2.7,.25,2.9,0,3.15,0,3.5,.3,3.88,.1,4.6,0})
@@ -295,12 +301,12 @@ local n,last=0,nil
 Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  cam.CameraType=Enum.CameraType.Scriptable
  local sc=RS:GetAttribute("scene") or 1 local still=RS:GetAttribute("still") local i=still or 0
- if RS:GetAttribute("go") then i=math.min(math.floor(n/K),math.floor(LEN[sc]*24+.5)) n+=1 elseif not still then n=0 end
+ if RS:GetAttribute("go") then i=math.min(math.floor(n/K),(VOZ and VOZ[sc].n or math.floor(LEN[sc]*24+.5))) n+=1 elseif not still then n=0 end
  if last~=sc then last=sc spot(sc) gone(matt) for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end box.CFrame=away tag.CFrame=away hat.Size=hs0 hat.CFrame=away stars.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
  for b=0,7 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
- O=(sc==4 or sc==11) and game_ or office clearFace() scene[sc](i/24) setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
+ O=(sc==4 or sc==11) and game_ or office local t=i/24 if VOZ then t=warp(sc,i) end clearFace() scene[sc](t) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
  local wearing=sc==4 or sc==11 m.Head.Transparency=wearing and 1 or 0
  for _,c in crowd do c.b.Head.Transparency=1 end
- hair.CFrame=wearing and away or m.Head.CFrame*(sc==5 and A(k(i/24,{3.88,0,3.98,.12,4.2,-.03,4.4,0}),0,0) or C())*m.Head.HairAttachment.CFrame*hair.HairAttachment.CFrame:Inverse()
+ hair.CFrame=wearing and away or m.Head.CFrame*(sc==5 and A(k(t,{3.88,0,3.98,.12,4.2,-.03,4.4,0}),0,0) or C())*m.Head.HairAttachment.CFrame*hair.HairAttachment.CFrame:Inverse()
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
 end)

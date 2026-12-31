@@ -1,13 +1,13 @@
 """Frames of every scene -> finished video with Spanish texts and computed sounds (no voice).
 python montar.py FRAMES_DIR OUT_DIR IMAGES_DIR [frame ...]   (with frame numbers: only those stills, for checking)"""
-import re, subprocess, sys
+import json, re, subprocess, sys
 from functools import lru_cache
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
 import soundfile as sf
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
-from scipy.signal import butter, sosfilt
+from scipy.signal import butter, resample_poly, sosfilt
 
 SRC, OUT, PICS = map(Path, sys.argv[1:4])
 FPS, SR = 24, 48000
@@ -16,10 +16,32 @@ W, H = 1080, 1920
 CUTS = [(1, 0, 4.6), (2, 0, 1.4), (2, 1.6, 4.7), (3, 0, 1.96), (11, 0, 2.6), (4, 0, 5.0), (5, 0.9, 1.98), (5, 3.15, 6.0),
         (6, 0, 2.95), (6, 4.72, 6.75), (7, 0, 2.3), (9, 0.75, 2.1), (9, 3.2, 5.55), (10, 0, 4.6), (8, 0, 6.1)]
 LIST = [(s, i) for s, a, b in CUTS for i in range(max(1, round(a * FPS)), round(b * FPS))]
+VOICE = OUT / "voz.wav"  # made by voz_a_escena.py, with sync.json; without them, the silent version
+SYNC = {x["scene"]: x for x in json.loads((OUT / "sync.json").read_text())} if VOICE.exists() else {}
+if SYNC:
+    LIST = [(s, i) for s, x in SYNC.items() for i in range(1, x["frames"] + 1)]
+
+
+def acting(scene, i):
+    """Second of the acting for a frame of a take."""
+    if not SYNC:
+        return i / FPS
+    T, a = (i - 1) / FPS, None
+    for b in SYNC[scene]["warp"]:
+        if b[0] > T + 1e-6:
+            return a[1] + (b[1] - a[1]) * (T - a[0]) / (b[0] - a[0])
+        a = b
+    return a[1]
 
 
 def when(scene, at):
     """Second of the finished video for a second of a take; None if that part was cut."""
+    if SYNC:
+        w = SYNC[scene]["warp"]
+        for (T, a), (U, b) in zip(w, w[1:]):
+            if U > T and a - 1e-6 <= at <= b + 1e-6:
+                return SYNC[scene]["offset"] / FPS + T + (U - T) * (at - a) / (b - a)
+        return None
     i = max(1, round(at * FPS))
     return LIST.index((scene, i)) / FPS if (scene, i) in LIST else None
 
@@ -56,6 +78,13 @@ TEXTS = [
     (8, 2.4, 4.1, TOP, "o *solo para Matt*?", ""),
     (8, 4.2, 6.3, 1600, "Busca *Sale Place*/en Roblox", "un juego sobre sombreros raros"),
 ]
+if SYNC:  # what is written follows what is said
+    TEXTS = [x for x in TEXTS if x[:2] not in ((6, 4.72), (9, 0.75), (9, 3.2), (10, 0.0))] + [
+        (6, 3.25, 4.7, 1600, "¿Y qué *pasó*?", ""),
+        (6, 4.72, 7.21, 1600, "Quitaron el fuego/*de la foto también*", ""),
+        (9, 2.4, 5.59, TOP, "El *28 de diciembre*/se volvió *limited*", "ya solo la venden otros jugadores"),
+        (10, 0.0, 1.7, 1600, "Y la más barata/pasa de", ""),
+    ]
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
     (2, 1.6, 5.0, "f1.png", (0, 0, 1017, 510), 860, 310, -1.5, "la tienda de Roblox en 2024", None),
@@ -129,7 +158,7 @@ def picture(k, marked):
 def frame(n):
     scene, i = LIST[n]
     im = Image.open(SRC / f"s{scene}" / f"{i:04d}.jpg").convert("RGB")
-    t = i / FPS
+    t = acting(scene, i)
     for j, (s, a, b, *_, y, _, _, marker) in enumerate(CARDS):
         if s != scene or not a <= t + 1e-6 < b:
             continue
@@ -281,13 +310,15 @@ def sound():
     level = curve(x, 0, 0.9, a - 0.05, 0.9, a + 0.15, 0, b, 0, b + 0.05, 0.9, c - 0.05, 0.9, c, 0, d, 0, d + 0.1, 0.8, LENGTH - 0.4, 0.9, LENGTH, 0.4)
     mix[: int(LENGTH * SR)] += tune(LENGTH) * level[: int(LENGTH * SR)] * 0.17
 
-    f = fire(2.4)
-    add(1, 0, f * curve(np.arange(len(f)) / SR, 0, 1, 1.6, 1, 2.4, 0), 0.34)
+    z = when(1, 1.62)
+    f = fire(z + 0.8)
+    add(1, 0, f * curve(np.arange(len(f)) / SR, 0, 1, z, 1, z + 0.8, 0), 0.34)
     add(1, 1.62, out_(), 0.35)
     add(11, 1.45, notes((196, 155.56), 0.16, 0.5), 0.2)
-    f = fire(5.2)
+    z = when(4, 0)
+    f = fire((when(5, 0.9) or when(4, 4.95)) - z)
     t = np.arange(len(f)) / SR
-    add(4, 0, f * curve(t, 0, 1, 1.7, 1, 3.05, 0.45, 5.2, 0.45), 0.36)
+    add(4, 0, f * curve(t, 0, 1, when(4, 1.7) - z, 1, when(4, 3.05) - z, 0.45, len(f) / SR, 0.45), 0.36)
     for at in (1.7, 2.15, 2.6, 3.05):
         add(4, at, out_(), 0.4)
     add(4, 3.2, notes((659.25, 880), 0.1), 0.16)
@@ -322,6 +353,12 @@ def sound():
         if when(s, at):
             add(s, at, pop(), 0.07)
     mix = mix[: int(LENGTH * SR)]
+    if SYNC:
+        said, rate = sf.read(VOICE)
+        said = resample_poly(said, SR // rate, 1)[: len(mix)]
+        said = np.pad(said, (0, len(mix) - len(said))) / np.abs(said).max() * 0.9
+        loud = sosfilt(butter(1, 5, fs=SR, output="sos"), np.abs(said))  # music and effects step back while he talks
+        mix = mix * (0.8 - 0.45 * np.clip(loud / 0.06, 0, 1)) + said
     sf.write(OUT / "efectos.wav", mix / max(1, np.abs(mix).max() / 0.95), SR)
 
 
@@ -332,7 +369,7 @@ if __name__ == "__main__":
             frame(n).save(OUT / f"p{n:04d}.jpg")
         sys.exit()
     sound()
-    full = OUT / "Dusekkar-fuego-SIN-VOZ.mp4"
+    full = OUT / ("Dusekkar-fuego-CON-VOZ.mp4" if SYNC else "Dusekkar-fuego-SIN-VOZ.mp4")
     p = subprocess.Popen(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(OUT / "efectos.wav"), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(full)], stdin=subprocess.PIPE)
     with Pool() as pool:
         for data in pool.imap(raw, range(len(LIST)), 8):
