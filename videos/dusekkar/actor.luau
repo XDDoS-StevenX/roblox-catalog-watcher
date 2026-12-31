@@ -334,13 +334,13 @@ back[11]=function(T) -- Crossroads: the noob answers with a rocket
  local hit=1.25 if T<hit then local d=line(T,0,1.2,8.5,5.2) runs(rival,d,-13.4,pi/2,d) else broken(rival,rival.R or C(),T-hit,-5) end
  if T>=.62 and T<hit then rocket.CFrame=O*C(line(T,.62,hit,-3,5)*S,4.0*S,-13.2*S)*A(0,-pi/2,0) flame.Enabled=true end
  if T>=hit and not boomed then boomed=true local x=Instance.new("Explosion") x.BlastPressure=0 x.BlastRadius=9 x.DestroyJointRadiusPercent=0 x.TimeScale=ts*1.5 x.Position=(O*C(5*S,3*S,-13.2*S)).Position x.Parent=workspace end end
-back[6]=function(T) -- a small obby: two good jumps, the third is short, and he comes back with the shield
- local X={-7.6,-4.4,-1.2,2.0} local Z,H=-19,1.7 for i=1,4 do bricks[i].CFrame=O*C(X[i]*S,(H*i*.55)*S,Z*S) end
- local J={.5,1.4,2.45} local x,y=X[1],H*.55+.6 for i=1,3 do local u=math.clamp((T-J[i])/.55,0,1) if T>=J[i] then local short=i==3 and .55 or 1 x=X[i]+3.2*u*short y=(i+(i<3 and u or 0))*H*.55+.6+4*2.3*u*(1-u) end end
+back[6]=function(T) -- a small obby: two good jumps, the third is short, and he comes back with the shield. Low and far: it stays under the forum card
+ local X={-9.6,-5.7,-1.8,2.1} local Z,H=-28,.65 for i=1,4 do bricks[i].CFrame=O*C(X[i]*S,(H*i*.55)*S,Z*S) end
+ local J={.5,1.4,2.45} local x,y=X[1],H*.55+.6 for i=1,3 do local u=math.clamp((T-J[i])/.55,0,1) if T>=J[i] then local short=i==3 and .55 or 1 x=X[i]+3.9*u*short y=(i+(i<3 and u or 0))*H*.55+.6+4*1.3*u*(1-u) end end
  local fall=T-3.0 if fall>0 then y=math.max(0,3*H*.55+.6-24*fall*fall) end local dead=3.0+math.sqrt((3*H*.55+.6)/24)
  local air=hop(T,.5,.55,1)+hop(T,1.4,.55,1)+(T>2.45 and 1 or 0)
  if T<dead then pose(noob,x,Z,-pi/2,{y=y,ra=.2+2.7*math.min(1,air),la=2.9*math.min(1,air),rl=.5*math.min(1,air),ll=-.5*math.min(1,air)}) elseif T<dead+1.15 then broken(noob,O*C(x*S,0,Z*S)*A(0,-pi/2,0),T-dead)
- else pose(noob,.2,Z+1,pi+k(T,{dead+1.4,0,dead+1.8,.75}),{turn=k(T,{dead+1.3,0,dead+1.6,-.4,dead+2.3,.5})}) shield.Parent=noob.M end end
+ else pose(noob,.1,Z+3,pi+k(T,{dead+1.4,0,dead+1.8,.75}),{turn=k(T,{dead+1.3,0,dead+1.6,-.4,dead+2.3,.5})}) shield.Parent=noob.M end end
 back[9]=function(T) -- the rival builds a tower; the noob goes through it
  local bx,Z,hit=-5.6,-21,2.35 local born={0,0,0,.35,.95,1.55}
  for i=1,6 do if T>=born[i] then local u=T-hit-.02*i if u<=0 then bricks[i].CFrame=O*C(bx*S,(.6+1.2*(i-1)+k(T,{born[i],.8,born[i]+.12,0}))*S,Z*S)*A(0,.12*math.sin(i*2),0)
