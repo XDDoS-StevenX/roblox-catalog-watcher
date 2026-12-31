@@ -381,6 +381,10 @@ def sound():
     for n, at in enumerate((2.5, 3.5, 4.1, 4.7)):  # a new hat on
         add(13, at, pop(), 0.1)
         add(13, at, bell((659.25, 783.99, 987.77, 1174.66)[n]), 0.07)  # soft: he is talking
+    # the small lives behind the host (actor.luau, back[]), far away and in real seconds
+    for s, sec, y, gain in ((11, 0.62, blow(0.35), 0.12), (11, 1.25, boom(), 0.22), (6, 3.45, boom(), 0.1), (9, 2.4, stamp(), 0.12), (9, 2.75, boom(), 0.08)):
+        i = int((when(s, 0) + sec) * SR)
+        mix[i : i + len(y)] += y / np.abs(y).max() * gain
     for s, at, *_ in TEXTS:
         if when(s, at):
             add(s, at, pop(), 0.07)
