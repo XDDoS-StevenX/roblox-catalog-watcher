@@ -44,6 +44,7 @@ return function()
   local js=Instance.new("Folder",r) js.Name="Joints" for _,v in r:GetDescendants() do if v:IsA("Motor6D") then local x=Instance.new("Folder",js) x.Name=v.Name x:SetAttribute("A",v.Part0.Name) x:SetAttribute("B",v.Part1.Name) x:SetAttribute("C0",v.C0.Rotation+v.C0.Position*S) x:SetAttribute("C1",v.C1.Rotation+v.C1.Position*S) end end
   for _,v in r:GetDescendants() do if v:IsA("BasePart") then v.Anchored=true v.CanCollide=false if v.Name:find("Arm") or v.Name:find("Leg") then v.Size*=.985 end elseif v:IsA("JointInstance") or v:IsA("BaseScript") then v:Destroy() end end r.Parent=set end
  local an=Instance.new("Folder",set) an.Name="Anims" for n,id in {idle=180435571,run=180426354,jump=125750702,fall=180436148,toolnone=182393478,slash=129967390,sit=178130996,wave=128777973} do local q=game:GetService("KeyframeSequenceProvider"):GetKeyframeSequenceAsync("rbxassetid://"..id):Clone() q.Name=n q.Parent=an end
+ do local q=set.Pal2:Clone() q.Name="PalFis" for _,d in q:GetDescendants() do d:Destroy() end if q:IsA("MeshPart") then q.CollisionFidelity=Enum.CollisionFidelity.Default end q.Parent=set end
  set.WorldPivot=C() set:ScaleTo(S)
  -- the sign: its paper is written by actor.luau
  local tag=prop(14425476166,"x"):FindFirstChildWhichIsA("MeshPart",true) tag.Name="Tag" tag.Size*=2.1*S/tag.Size.X tag.Parent=set
