@@ -113,14 +113,14 @@ local flick=function(t) return .55+.12*math.sin(t*37)*math.sin(t*23) end
 local scene={}
 -- 1. "Esta calabaza esconde un fuego. Y solo una persona en todo Roblox podia encenderlo."
 scene[1]=function(t)
- body(m,{x=k(t,{0,1.12,1.2,1.12,1.9,1.3,5,1.3}),yaw=k(t,{0,2.72,1.7,2.72,2.2,2.8,5,2.85}),lean=k(t,{0,.24,1.0,.3,1.35,.34,1.9,.02,2.6,.0,3.0,.1,3.6,.02}),roll=.03*math.sin(t*2),
-  pitch=k(t,{0,.06,1.3,.1,1.9,-.04,3,-.1,5,-.02}),turn=k(t,{0,-.12,1.6,-.12,2.1,.2,2.9,.25,3.3,.1,5,.22}),tilt=k(t,{0,.06,1.2,-.1,2,.05,3.1,.14,4.2,-.05})})
+ body(m,{x=k(t,{0,1.12,1.2,1.12,1.9,1.3,5,1.3}),yaw=k(t,{0,2.86,1.7,2.84,2.2,2.84,5,2.88}),lean=k(t,{0,.24,1.0,.3,1.35,.34,1.9,.02,2.6,.0,3.0,.1,3.6,.02}),roll=.03*math.sin(t*2),
+  pitch=k(t,{0,.02,1.3,.05,1.9,-.04,3,-.1,5,-.02}),turn=k(t,{0,.0,1.6,-.03,2.1,.2,2.9,.25,3.3,.1,5,.22}),tilt=k(t,{0,.06,1.2,-.1,2,.05,3.1,.14,4.2,-.05})})
  local up=k(t,{2.35,0,2.7,1,4.5,1,4.9,.6}) local one=at(m,1,.72,.42,.95,.05,1,.15,-1,0,0) one[1]+=V(0,k(t,{2.9,0,3.0,.25,3.12,0,3.55,0,3.65,.25,3.8,0}),0)
  put(m,1,mix(rest(.62,1.1),one,up)) put(m,-1,rest(2.12,1.0))
  clearFace() face.LipCornerPuller=k(t,{0,.75,1.2,.75,1.5,.25,3.6,.3,5,.4}) face.OuterBrowRaiser=k(t,{0,.9,1.3,.9,1.7,.2,2.7,.8,4,.4})
  face.EyeUpperLidRaiser=k(t,{0,.7,1.2,.7,1.6,0}) face.EyesLookRight=k(t,{0,.45,1.6,.45,1.95,0}) face.EyesLookDown=k(t,{0,.2,1.6,.2,1.95,0})
  face.JawDrop=math.max(k(t,{0,.3,.3,.1,.4,0}),talk(t,.15,1.9),talk(t,2.3,4.75)) blinks(t,{1.62,3.35,4.6})
- hat.CFrame=table_(.55) fire.Enabled=t<1.15
+ hat.CFrame=table_(.88) fire.Enabled=t<1.15
  ember.Brightness=k(t,{0,3.4,1.0,3.4,1.5,2.2,2.6,1.5,5,1.3})*flick(t)
  if t<2.0 then local z=k(t,{0,0,2,1}) shot(V(.2,5.0,9),V(.0,4.72,1),5.0-.35*z) elseif t<3.6 then local z=k(t,{2,0,3.6,1}) shot(V(.1,5.0,10),V(.12+.06*z,4.45,.9),5.3-.2*z) else local z=k(t,{3.6,0,5,1}) shot(V(.3,5.0,8),V(1.0,4.55,.6),3.7-.2*z) end
 end
@@ -135,7 +135,7 @@ scene[2]=function(t)
  else
   local u=t-1.6
   body(m,{x=1.3,yaw=2.85+.05*math.sin(t),lean=k(u,{0,.06,.5,.02,1.2,.1,2,.0,3.4,.05}),roll=.035*math.sin(t*2.1),twist=k(u,{0,-.05,1.4,.1,3.2,-.05}),pitch=k(u,{0,-.02,1.2,-.1,3.4,-.05}),turn=k(u,{0,-.1,.6,.2,3.4,.22}),tilt=k(u,{0,.08,.9,-.08,2,.12,3.2,-.04})})
-  hat.CFrame=table_(.55)
+  hat.CFrame=table_(.88)
   local w=k(u,{.1,0,.45,1,1.7,1,2.1,0}) local b=k(u,{1.7,0,2.05,1,2.9,1,3.3,.2})
   put(m,1,mix(rest(.62,1.1),{P(.3,3.75+.05*math.sin(t*6),1.95),V(-1,.12,.15),V(0,-1,.2)},w))
   put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.15,.12,1.0,.6,.3,.6,0,1,-.2),b))
@@ -231,7 +231,7 @@ scene[7]=function(t)
 end
 -- 10. "Hoy, la mas barata pasa de 7 millones de Robux." (its clock starts at 4.6 of the old scene 7)
 scene[10]=function(u) local t=u+4.45
-  hat.CFrame=table_(.55) ember.Brightness=1.2*flick(t)
+  hat.CFrame=table_(.88) ember.Brightness=1.2*flick(t)
   body(m,{x=k(t,{2.5,1.2,6.4,1.25,6.6,1.45,8,1.4}),y=k(t,{6.4,0,6.52,.14,6.7,0}),yaw=k(t,{2.5,2.7,8,2.85}),lean=k(t,{2.5,.1,3.2,.0,4.6,.06,6.35,.05,6.55,-.26,7,-.14,8,-.02}),roll=.035*math.sin(t*2.3),
    pitch=k(t,{2.5,.0,4,-.06,6.35,-.05,6.55,.22,7.2,.02}),turn=k(t,{2.5,.1,5,.2,8,.24}),tilt=k(t,{2.5,.1,3.8,-.08,5,.1,6.3,-.03,7.5,.1})})
   local pt=k(t,{2.7,0,3.05,1,4.4,1,4.8,0}) local oh=k(t,{6.38,0,6.56,1,7.6,1,7.95,.4})
@@ -258,7 +258,7 @@ scene[9]=function(t)
  local g=k(t,{1.0,1,pop,1.16}) local bh=bs.Y*g
  box.Size=bs*g box.CFrame=t<pop and C(P(X,2.585,Z)+V(0,bh/2+math.abs(math.sin(t*22))*.16*sh,0))*A(0,pi+.25+.05*sh*math.sin(t*41),.06*sh*math.sin(t*34)) or away
  local z=k(t,{pop,.25,pop+.22,1.12,pop+.36,1}) hat.Size=hs0*z
- hat.CFrame=t<pop and away or C(P(X-.12,2.585+k(t,{pop,.55,pop+.24,1.25,pop+.5,0,pop+.58,.12,pop+.68,0}),Z+.17)+V(0,HY*z,0))*A(0,pi+.55+k(t,{pop,-3.2,pop+.5,0}),0)
+ hat.CFrame=t<pop and away or C(P(X-.12,2.585+k(t,{pop,.55,pop+.24,1.25,pop+.5,0,pop+.58,.12,pop+.68,0}),Z+.17)+V(0,HY*z,0))*A(0,pi+.88+k(t,{pop,-3.2,pop+.5,0}),0)
  spark.CFrame=C(P(X,3.9,Z)) stars.Enabled=t>=pop and t<pop+.35 ember2.Brightness=k(t,{pop-.01,0,pop,1.3,pop+.5,0})
  ember.Brightness=t<pop and 0 or 1.6*flick(t)
  local d=k(t,{3.42,3.2,3.56,0,3.62,.1,3.7,0}) tag.CFrame=t<3.42 and away or C(P(.25,2.95+d,3.06))*A(-.12,-.03,k(t,{3.42,.25,3.56,-.05,3.7,.02}))
@@ -269,11 +269,11 @@ scene[9]=function(t)
 end
 -- 8. "Si fuera tuya, querrias fuego para todos, o solo para Matt?" It ends as scene 1 begins.
 scene[8]=function(t)
- body(m,{x=k(t,{0,1.3,3.6,1.3,4.4,1.12}),yaw=k(t,{0,2.85,3.4,2.85,4.4,2.72}),lean=k(t,{0,0,.6,.1,1.6,.0,3.5,.03,4.4,.24}),roll=.03*math.sin(t*2),pitch=k(t,{0,-.08,3.4,-.04,4.4,.06}),turn=k(t,{0,.22,3.4,.22,4.2,-.12}),tilt=k(t,{0,.08,1.3,-.12,2.6,.12,4.4,.06})})
+ body(m,{x=k(t,{0,1.3,3.6,1.3,4.4,1.12}),yaw=k(t,{0,2.85,3.4,2.85,4.4,2.86}),lean=k(t,{0,0,.6,.1,1.6,.0,3.5,.03,4.4,.24}),roll=.03*math.sin(t*2),pitch=k(t,{0,-.08,3.4,-.04,4.4,.02}),turn=k(t,{0,.22,3.4,.22,4.2,.0}),tilt=k(t,{0,.08,1.3,-.12,2.6,.12,4.4,.06})})
  local a=k(t,{.9,0,1.2,1,2.0,1,2.4,.0}) local b=k(t,{2.1,0,2.45,1,3.2,1,3.6,0})
  put(m,1,mix(rest(.62,1.1),at(m,1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),b)) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),a))
  clearFace() face.JawDrop=math.max(talk(t,.1,3.3),k(t,{3.7,0,4.0,.45,4.6,.3})) face.LipCornerPuller=k(t,{0,.45,3.5,.5,4,.75}) face.OuterBrowRaiser=k(t,{0,.3,1,.8,1.8,.3,2.5,.8,3.4,.4,4,.9}) face.EyesLookRight=k(t,{3.4,0,3.8,.45}) face.EyesLookDown=k(t,{3.4,0,3.8,.2}) face.EyeUpperLidRaiser=k(t,{3.6,0,3.95,.7}) blinks(t,{.8,2.2,3.5})
- hat.CFrame=table_(.55) ember.Brightness=k(t,{0,1.3,3.4,1.5,3.8,3.4})*flick(t) fire.Enabled=t>=3.65
+ hat.CFrame=table_(.88) ember.Brightness=k(t,{0,1.3,3.4,1.5,3.8,3.4})*flick(t) fire.Enabled=t>=3.65
  local z=k(t,{0,0,3.4,1}) local y=k(t,{3.4,0,4.5,1}) shot(V(.1,5.0,10-y),V(.2-.2*y,4.4+.32*y,.9+.1*y),5.3-.3*z)
 end
 
