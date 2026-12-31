@@ -29,7 +29,7 @@ local fire,smoke=effects(hat)
 local function hidden(size) local j=Instance.new("Part") j.Transparency=1 j.Anchored=true j.CanCollide=false j.CastShadow=false j.Size=V(size,size,size) j.Parent=set return j end
 local function puff(parent,size,rise,op) local s=smoke:Clone() s.Size=size s.RiseVelocity=rise s.Opacity=op s.TimeScale=ts s.Enabled=false s.Parent=parent return s end
 local jet,mouth=hidden(.6),hidden(.3)
-local pj,pm={},{} for i=1,3 do pj[i]=puff(jet,1.3+.45*i,13+3*i,1) end pm[1]=puff(mouth,.1,6,.6)
+local pj,pm={},{} for i=1,3 do pj[i]=puff(jet,1.3+.45*i,13+3*i,1) end pm[1]=puff(mouth,.3,7,1)
 local function blow(list,on) for _,s in list do s.Enabled=on s.TimeScale=.95 end end
 local function glow(p) local e=Instance.new("PointLight",p) e.Color=Color3.fromRGB(255,140,40) e.Range=10 e.Brightness=0 e.Shadows=false return e end
 local core=hidden(.6) local ember=glow(core) ember.Range=8
@@ -196,10 +196,10 @@ scene[5]=function(t)
  face.EyeUpperLidRaiser=k(t,{2,0,2.15,.8,2.6,.8,2.8,0}) face.EyesLookRight=k(t,{0,.35,1.95,.35,2.7,.4,2.9,0,3.1,0,3.4,.4,3.9,0}) face.EyesLookDown=k(t,{0,.35,1.95,.35,2.2,.25,2.7,.25,2.9,0,3.15,0,3.5,.3,3.88,.1,4.6,0})
  local shake=.03*math.sin(t*95)*k(t,{3.62,0,3.82,1,3.9,1,4.1,0})
  hat.CFrame=table_(.8)*A(0,0,shake)+V(shake,k(t,{3.8,0,3.86,-.04,3.95,.16,4.08,0,4.15,.04,4.22,0}),0)*S
- local mo=(m.Head.CFrame*C(0,-.1*S,-.6*S)).Position local from=hat.CFrame*V(0,-.35*S,0) jet.CFrame=C(from)*swing(V(0,1,0),mo-from)
+ local mo=(m.Head.CFrame*C(0,-.1*S,-.6*S)).Position local from=hat.Position+V(.75,.1,.75)*S jet.CFrame=C(from)*swing(V(0,1,0),mo-from)
  mouth.CFrame=m.Head.CFrame*C(0,-.27*S,-.62*S)*A(-pi/2+.35,0,0)
  ember.Brightness=k(t,{0,.9,1.3,.9,1.8,3.2,2.1,2.4,2.3,3.2,2.5,1,2.62,1.8,2.8,.2})*flick(t)
- blow(pj,t>=3.8 and t<4.25) blow(pm,t>=5.5 and t<5.6) for _,s in pm do s.TimeScale=.5 end smoke.Enabled=t>=3.83
+ blow(pj,t>=3.8 and t<4.25) blow(pm,t>=5.5 and t<5.66) for _,s in pm do s.TimeScale=.6 end smoke.Enabled=t>=3.83
  local sh=.05*k(t,{3.86,0,3.9,1,4.3,0}) local j=V(math.sin(t*80)*sh,math.sin(t*67)*sh,0)
  if t<1.98 then local z=k(t,{0,0,1.98,1}) shot(V(-.1+.3*z,5.1,10),V(.0,4.45,1.0),5.4-.6*z)
  elseif t<3.14 then local z=k(t,{1.98,0,3.1,1}) shot(V(.1,5.0,8),V(.86+.06*z,4.55,.6),3.9-.35*z)
@@ -245,7 +245,7 @@ local box=set:WaitForChild("Box") local bs=box.Size*4 box.CFrame=away
 local stars=Instance.new("Sparkles",spark) stars.Enabled=false stars.SparkleColor=Color3.fromRGB(255,214,120) stars.TimeScale=.7
 local tag=Instance.new("Part") tag.Anchored=true tag.CanCollide=false tag.Size=V(2.5,.72,.14)*S tag.Color=Color3.fromHex("0c8a3e") tag.Material=Enum.Material.SmoothPlastic tag.CFrame=away tag.Parent=set
 do local g=Instance.new("SurfaceGui",tag) g.Face=Enum.NormalId.Back g.CanvasSize=Vector2.new(1000,288) g.LightInfluence=.2
- local l=Instance.new("TextLabel",g) l.BackgroundTransparency=1 l.Size=UDim2.fromScale(1,1) l.Font=Enum.Font.BuilderSansExtraBold l.TextSize=210 l.TextColor3=Color3.new(1,1,1) l.Text="LIMITED" end
+ local l=Instance.new("TextLabel",g) l.BackgroundTransparency=1 l.Size=UDim2.fromScale(1,1) l.Font=Enum.Font.BuilderSansExtraBold l.TextScaled=true l.TextColor3=Color3.new(1,1,1) l.Text="LIMITED" end
 scene[9]=function(t)
  local pop=1.25 local X,Z=-1.0,1.55
  body(m,{x=k(t,{0,1.42,.8,1.3,1.2,1.25,1.4,1.62,2.4,1.4}),y=k(t,{pop,0,pop+.12,.16,pop+.3,0,3.55,0,3.66,.1,3.8,0}),yaw=k(t,{0,2.7,1.9,2.7,2.5,2.86}),lean=k(t,{0,.12,.9,.28,pop,.3,pop+.14,-.3,pop+.5,-.12,2.3,.02,3.3,-.08,3.52,.22,3.9,.02}),roll=.03*math.sin(t*2.2),
@@ -259,9 +259,9 @@ scene[9]=function(t)
  box.Size=bs*g box.CFrame=t<pop and C(P(X,2.585,Z)+V(0,bh/2+math.abs(math.sin(t*22))*.16*sh,0))*A(0,pi+.25+.05*sh*math.sin(t*41),.06*sh*math.sin(t*34)) or away
  local z=k(t,{pop,.25,pop+.22,1.12,pop+.36,1}) hat.Size=hs0*z
  hat.CFrame=t<pop and away or C(P(X-.12,2.585+k(t,{pop,.55,pop+.24,1.25,pop+.5,0,pop+.58,.12,pop+.68,0}),Z+.17)+V(0,HY*z,0))*A(0,pi+.55+k(t,{pop,-3.2,pop+.5,0}),0)
- spark.CFrame=C(P(X,3.9,Z)) stars.Enabled=t>=pop and t<pop+.35 ember2.Brightness=k(t,{pop-.01,0,pop,4,pop+.5,0})
+ spark.CFrame=C(P(X,3.9,Z)) stars.Enabled=t>=pop and t<pop+.35 ember2.Brightness=k(t,{pop-.01,0,pop,1.3,pop+.5,0})
  ember.Brightness=t<pop and 0 or 1.6*flick(t)
- local d=k(t,{3.42,3.2,3.56,0,3.62,.1,3.7,0}) tag.CFrame=t<3.42 and away or C(P(.0,2.96+d,2.62))*A(-.12,-.03,k(t,{3.42,.25,3.56,-.05,3.7,.02}))
+ local d=k(t,{3.42,3.2,3.56,0,3.62,.1,3.7,0}) tag.CFrame=t<3.42 and away or C(P(.25,2.95+d,3.06))*A(-.12,-.03,k(t,{3.42,.25,3.56,-.05,3.7,.02}))
  clearFace() face.JawDrop=math.max(talk(t,.1,1.15),k(t,{pop,0,pop+.1,.85,1.8,.4,2.0,0}),talk(t,2.05,3.3),talk(t,3.75,5.3)) face.LipCornerPuller=k(t,{0,.4,1.1,.6,1.3,0,1.9,.7,3.3,.4,3.7,.8,5.6,.5}) face.OuterBrowRaiser=k(t,{0,.6,1.1,.8,1.3,1,2,.5,3,.2,3.6,.9,4.4,.3})
  face.EyeUpperLidRaiser=k(t,{pop,0,pop+.1,1,1.9,0}) face.EyesLookRight=k(t,{0,.4,1.9,.4,2.3,0}) face.EyesLookDown=k(t,{0,.3,1.1,.3,1.3,0,3.4,0,3.55,.5,3.9,0}) blinks(t,{.6,2.2,3.95,5.0})
  local j=.05*k(t,{3.54,0,3.57,1,3.85,0})*math.sin(t*75)
