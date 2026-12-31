@@ -82,8 +82,8 @@ CARDS = [
     (4, 0.8, 3.15, "f2.png", (0, 98, 754, 420), 960, 340, -1, "el código que venía dentro", None),
     (6, 0.0, 4.7, "foro.png", (0, 0, 994, 400), 960, 350, -1.5, "foro de Roblox, enero de 2025 (traducido)", None),
     (6, 4.72, 7.21, "ba.png", None, 940, 350, 1.5, "la foto de la tienda", None),
-    (10, 0.0, 4.71, "now.png", (486, 10, 1085, 322), 930, 330, -1.5, "la tienda de Roblox hoy", ((178, 110, 312, 146), 1.7)),
-    (13, 1.5, 6.0, "icono.png", None, 470, 370, -2, "Sale Place", None),
+    (10, 0.0, 4.71, "now.png", (486, 10, 906, 183), 930, 330, -1.5, "la tienda de Roblox hoy", ((178, 110, 312, 146), 1.7)),
+    (13, 1.5, 6.0, "icono.png", None, 440, 330, -2, "", None),
 ]
 FONTS = Path(__file__).parent.parent / "recursos"
 
@@ -140,7 +140,7 @@ def picture(k, marked):
     sheet.paste(im, (40, 40))
     sheet.putalpha(mask)
     big = Image.alpha_composite(big, sheet)
-    g = ImageFont.truetype(str(FONTS / "Inter-SemiBold.otf"), 60 if file == "icono.png" else 42)
+    g = ImageFont.truetype(str(FONTS / "Inter-SemiBold.otf"), 42)
     ImageDraw.Draw(big).text((big.width / 2, 40 + im.height + 42), label, font=g, fill="white", stroke_width=5, stroke_fill="#0b1020", anchor="mm")
     return big.rotate(tilt, Image.BICUBIC, expand=True)
 
@@ -306,6 +306,7 @@ def sound():
     f = fire(z + 0.5)
     add(1, 0, f * curve(np.arange(len(f)) / SR, 0, 1, z, 1, z + 0.25, 0), 0.34)
     add(1, 2.82, out_(), 0.5)
+    add(1, 3.02, notes((311.13, 233.08), 0.16, 0.5), 0.16)
     add(2, 2.12, ignite(), 0.5)  # Matt lights it
     z = when(2, 2.12)
     f = fire(when(3, 0) - z)
