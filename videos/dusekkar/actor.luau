@@ -19,6 +19,14 @@ for _,p in m:GetChildren() do if p:IsA("BasePart") then p.Color=skin end end
 for _,v in set.Decor:GetChildren() do if v.Name=="Lamp" then local l=v.PointLight
  if l.Brightness>1.2 then l.Brightness=.3 l.Color=Color3.fromRGB(255,190,130) elseif l.Brightness<.6 then l.Brightness=.4 l.Shadows=false v.Position=P(-2.2,8.2,7) l.Range=60 end end end
 
+-- the old look: flat fill light, hard shadows, no glow and no blur
+L.EnvironmentDiffuseScale=0 L.EnvironmentSpecularScale=0 L.ShadowSoftness=.05 L.Ambient=Color3.fromRGB(176,174,172) L.OutdoorAmbient=Color3.fromRGB(196,194,192) L.Brightness=2.5
+L.Bloom.Enabled=false L.Optic04.Enabled=false for _,v in set.Decor:GetChildren() do if v.Name=="Lamp" then v.PointLight.Enabled=false end end
+-- corners of Happy Home: the map turns around the host {x, z, degrees}
+local SPOT={house={4,105,0},slide={-80,5,0},trees={100,40,-40}} local WHERE={"house","house","slide",nil,"slide","trees","house","house","house","trees"}
+local home=workspace:WaitForChild("Home")
+local function spot(sc) local q=SPOT[WHERE[sc] or "house"] home:PivotTo(office*A(0,math.rad(q[3]),0)*C((4-q[1])*S,0,(105-q[2])*S)) end
+
 local function effects(h)
  local fi,sm=h:FindFirstChildWhichIsA("Fire",true),h:FindFirstChildWhichIsA("Smoke",true)
  fi.Enabled=false sm.Enabled=false fi.TimeScale=ts sm.TimeScale=ts
@@ -277,7 +285,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  cam.CameraType=Enum.CameraType.Scriptable
  local sc=RS:GetAttribute("scene") or 1 local still=RS:GetAttribute("still") local i=still or 0
  if RS:GetAttribute("go") then i=math.min(math.floor(n/K),math.floor(LEN[sc]*24+.5)) n+=1 elseif not still then n=0 end
- if last~=sc then last=sc gone(matt) for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end box.CFrame=away tag.CFrame=away hat.Size=hs0 hat.CFrame=away stars.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
+ if last~=sc then last=sc spot(sc) gone(matt) for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end box.CFrame=away tag.CFrame=away hat.Size=hs0 hat.CFrame=away stars.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
  for b=0,7 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
  O=(sc==4 or sc==11) and game_ or office clearFace() scene[sc](i/24) setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
  local wearing=sc==4 or sc==11 m.Head.Transparency=wearing and 1 or 0
