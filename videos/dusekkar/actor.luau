@@ -12,12 +12,12 @@ local function k(t,q) if t<=q[1] then return q[2] end for i=3,#q,2 do if t<q[i] 
 local cam=workspace.CurrentCamera
 local ts=60/K/24
 -- light: bright and warm
-local skin=Color3.fromHex("d3ccc0") L.Bloom.Intensity=.3 L.Bloom.Threshold=1.6
-L.Brightness=2.3 L.ExposureCompensation=0 L.Ambient=Color3.fromRGB(112,104,100) L.OutdoorAmbient=Color3.fromRGB(120,118,120)
+local skin=Color3.fromHex("bdb5a9") L.Bloom.Intensity=.3 L.Bloom.Threshold=1.6
+L.Brightness=2.1 L.ExposureCompensation=0 L.Ambient=Color3.fromRGB(112,104,100) L.OutdoorAmbient=Color3.fromRGB(120,118,120)
 local bc=m:FindFirstChildOfClass("BodyColors") if bc then bc:Destroy() end
 for _,p in m:GetChildren() do if p:IsA("BasePart") then p.Color=skin end end
 for _,v in set.Decor:GetChildren() do if v.Name=="Lamp" then local l=v.PointLight
- if l.Brightness>1.2 then l.Brightness=.5 l.Color=Color3.fromRGB(255,190,130) elseif l.Brightness<.6 then l.Brightness=.72 l.Shadows=true v.Position=P(-2.2,8.2,7) l.Range=60 end end end
+ if l.Brightness>1.2 then l.Brightness=.3 l.Color=Color3.fromRGB(255,190,130) elseif l.Brightness<.6 then l.Brightness=.4 l.Shadows=false v.Position=P(-2.2,8.2,7) l.Range=60 end end end
 
 local function effects(h)
  local fi,sm=h:FindFirstChildWhichIsA("Fire",true),h:FindFirstChildWhichIsA("Smoke",true)
@@ -76,7 +76,7 @@ end
 -- a hand between places: each place is {position, fingers, palm}
 local function rest(x,z) if x>.5 then x+=.15 end return {P(x,3.05,z+.17),V(0,-.35,1),V(0,-1,0)} end
 local function at(M,s,x,y,z,fx,fy,fz,px,py,pz) local c=M.UpperTorso.CFrame return {c*V(s*x*S,y*S,-z*S),c:VectorToWorldSpace(V(s*fx,fy,-fz)),c:VectorToWorldSpace(V(s*px,py,-pz))} end
-local function mix(a,b,w) if w<=0 then return a end if w>=1 then return b end return {a[1]:Lerp(b[1],w)+V(0,math.sin(w*pi)*.35,0),a[2].Unit:Lerp(b[2].Unit,w),a[3].Unit:Lerp(b[3].Unit,w)} end
+local function mix(a,b,w) if w<=0 then return a end if w>=1 then return b end return {a[1]:Lerp(b[1],w)+V(0,math.sin(w*pi)*(O==office and .9 or .35),0),a[2].Unit:Lerp(b[2].Unit,w),a[3].Unit:Lerp(b[3].Unit,w)} end
 local function put(M,s,h) arm(M,s,h[1],h[2],h[3]) end
 
 local f=m.Head:WaitForChild("FaceControls")
@@ -162,7 +162,7 @@ scene[4]=function(t)
   local g=main and k(t,{3.3,0,3.65,1}) or 0
   body(M,{x=px[n]*1.5,y=.05*math.abs(math.sin(t*5+n*1.3))*(1-d)+g*.12*math.abs(math.sin(t*7)),z=main and .1 or -.9-.5*math.abs(n-3),yaw=pi-px[n]*.05,lean=k(t,{o,0,o+.12,-.12,o+.4,.16}),roll=.04*math.sin(t*3+n)*(1-d),
    pitch=k(t,{o,0,o+.15,.3,o+.5,-.24}),turn=d*.12*math.sin(t*3+n)+(main and k(t,{3.2,0,3.5,.3,3.9,-.3,4.3,0}) or 0)})
-  for _,s in {1,-1} do local lo=at(M,s,.95,-.62,.35,.1,-1,.2,-1,0,0) put(M,s,mix(lo,at(M,s,1.05,.9,.7,.2,1,.1,-.3,0,1),main and g or k(t,{o,0,o+.12,.75,o+.45,0}))) end
+  for _,s in {1,-1} do local lo=at(M,s,.95,-.62,.35,.1,-1,.2,-1,0,0) put(M,s,mix(lo,main and at(M,s,1.55,.75,.5,.4,1,.1,-.3,0,1) or at(M,s,1.05,.9,.7,.2,1,.1,-.3,0,1),main and g or k(t,{o,0,o+.12,.75,o+.45,0}))) end
   if main then wear(matt,hat) else h.CFrame=M.Head.CFrame*M.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
   c[3].Enabled=lit c[4].Brightness=(lit and 2 or 0)*flick(t+n) end
  clearFace() local z=k(t,{0,0,1.3,1}) local y=k(t,{3.2,0,3.75,1}) shot(V(0,4.6,15),V(0,6.3-.6*y,.2),8.9-.6*z-2.3*y)
