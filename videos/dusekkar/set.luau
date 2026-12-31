@@ -25,6 +25,10 @@ local hat=ac.Handle hat.Name="Duse" hat.Anchored=true hat.CanCollide=false hat.P
 -- new hats for the last scene (Null Star, Stormbreak Horns, Dowager); Bare: it covers the hair
 for i,v in {{74457178768653,false},{76479271580913,false},{123100016173083,false}} do local g=game:GetService("InsertService"):LoadAsset(v[1]) local h=g:FindFirstChildWhichIsA("Accessory").Handle
 h.Name="Hat"..i h.Anchored=true h.CanCollide=false h:SetAttribute("Bare",v[2]) h.Parent=set g:Destroy() end
+-- backstage: the traffic cone and the avatar of John Doe (user 2, Roblox's own account)
+do local g=game:GetService("InsertService"):LoadAsset(1082932) local h=g:FindFirstChildWhichIsA("Accoutrement",true).Handle h.Name="Cone" h.Anchored=true h.CanCollide=false h.Parent=set g:Destroy()
+local j=game.Players:CreateHumanoidModelFromUserIdAsync(2) for _,v in j:GetDescendants() do if v:IsA("BasePart") then v.Anchored=true v.CanCollide=false elseif v:IsA("BaseScript") then v:Destroy() end end
+j.Humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None j.Name="JohnDoe" j.Parent=set end
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local O=C(0,1050,0)
 local function color(s) return Color3.fromHex(s) end
 for _,p in m:GetChildren() do if p:IsA("BasePart") then p.Color=color("e1dcd2") end end

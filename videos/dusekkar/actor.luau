@@ -295,6 +295,73 @@ scene[13]=function(t)
  local z=k(t,{0,0,2.2,1}) shot(V(.1,5.0,10),V(.05,4.75,.9),5.5-.25*z-.1*k(t,{5.6,0,7.2,1}))
 end
 
+-- BACKSTAGE: small lives of their own behind the host, in real seconds (T). A classic noob and his rival with the traffic cone:
+-- chase (1), search (3), rocket at Crossroads (11), obby fall and respawn (6), the tower knocked down (9), John Doe at the tree (10), the chase turned around (8), friends (13).
+local BS=Instance.new("Folder",workspace) BS.Name="Backstage"
+local function piece(M,w,h,d,col) local p=Instance.new("Part") p.Anchored=true p.CanCollide=false p.Size=V(w,h,d)*S p.BrickColor=BrickColor.new(col) p.Material=Enum.Material.Plastic p.TopSurface=0 p.BottomSurface=0 p.CFrame=away p.Parent=M return p end
+local function person(name,skinc,shirt,pants)
+ local M_=Instance.new("Model") M_.Name=name local q={M=M_} q.torso=piece(M_,2,2,1,shirt) q.torso.Name="Torso" q.head=piece(M_,2,1,1,skinc) q.head.Name="Head"
+ local e=Instance.new("SpecialMesh",q.head) e.MeshType=Enum.MeshType.Head e.Scale=V(1.25,1.25,1.25) local d=Instance.new("Decal",q.head) d.Texture="rbxasset://textures/face.png" d.Face=Enum.NormalId.Front
+ q.ra=piece(M_,1,2,1,skinc) q.la=piece(M_,1,2,1,skinc) q.rl=piece(M_,1,2,1,pants) q.ll=piece(M_,1,2,1,pants) M_.Parent=BS return q end
+local noob=person("Noob","Bright yellow","Bright blue","Br. yellowish green") local rival=person("Rival","Light orange","Black","Dark stone grey")
+local cone=set:WaitForChild("Cone") local doe=set:WaitForChild("JohnDoe") local doeAt=doe:GetPivot()
+local sword=piece(BS,1,.8,4,"Medium stone grey") do local e=Instance.new("SpecialMesh",sword) e.MeshId="rbxasset://fonts/sword.mesh" e.TextureId="rbxasset://textures/SwordTexture.png" e.Scale=V(S,S,S) end
+local tube=piece(BS,.8,.8,3.2,"Dark green") local rocket=piece(BS,.6,.6,2,"Bright red") local flame=Instance.new("Fire",rocket) flame.Size=5 flame.Heat=0 flame.TimeScale=ts flame.Enabled=false
+local COL={"Bright red","Bright yellow","Bright blue","Bright green","Bright orange","Bright violet"} local bricks={} for i=1,6 do bricks[i]=piece(BS,2.6,1.2,2.6,COL[i]) end
+local shield=Instance.new("ForceField") local boomed=false
+local PARTS={{"torso",0,3,0},{"head",0,4.5,0},{"ra",1.5,3,0},{"la",-1.5,3,0},{"rl",.5,1,0},{"ll",-.5,1,0}}
+local function pose(q,x,z,yaw,o) o=o or {} local R=O*C(x*S,(o.y or 0)*S,z*S)*A(o.lean or 0,yaw,0)*A(o.tip or 0,0,0) q.R=R
+ q.torso.CFrame=R*C(0,3*S,0) q.head.CFrame=R*C(0,4.5*S,0)*A(0,o.turn or 0,0)
+ for _,l in {{"ra",1.5,3.5,.5,o.ra},{"la",-1.5,3.5,.5,o.la},{"rl",.5,2,1,o.rl},{"ll",-.5,2,1,o.ll}} do q[l[1]].CFrame=R*C(l[2]*S,l[3]*S,0)*A(l[5] or 0,0,0)*C(0,-l[4]*S,0) end end
+local function run(d) local w=math.sin(d*.85) return w end -- the step follows the distance walked
+local function runs(q,x,z,yaw,d,o) o=o or {} local w=run(d)*.95 o.rl=w o.ll=-w o.ra=o.ra or -w o.la=o.la or w pose(q,x,z,yaw,o) end
+-- the old way to lose: the six pieces fall apart on their own
+local function broken(q,R,t,push) for i,v in PARTS do local s1,s2=math.sin(i*2.3),math.cos(i*4.1) local vx,vy,vz=s1*5+(push or 0),9+4*s2,s2*4
+ local y=v[3]+vy*t-24*t*t local b=t if y<.5 then y=.5 b=(vy+math.sqrt(vy*vy+96*(v[3]-.5)))/48 end
+ q[v[1]].CFrame=R*C((v[2]+vx*b)*S,y*S,(v[4]+vz*b)*S)*A(b*s1*7,b*s2*5,b*4*s1) end end
+local function hold(q,g,c) g.CFrame=q.ra.CFrame*C(0,-1*S,0)*(c or A(-pi/2,0,0)*C(0,0,-1.5*S)) end
+local function line(T,a,b,x0,x1) return x0+(x1-x0)*math.clamp((T-a)/(b-a),0,1) end
+local function hop(T,at,len,h) local u=(T-at)/len return (u>0 and u<1) and 4*h*u*(1-u) or 0 end
+local function off_(q) for _,v in PARTS do q[v[1]].CFrame=away end end
+local back={}
+back[1]=function(T) -- the noob runs for his life, the rival comes behind with the sword
+ local d=line(T,.25,1.85,-12,13) runs(noob,d,-15,-pi/2,d,{y=hop(T,.95,.5,1.6),ra=2.7,la=2.9})
+ local e=line(T,.7,2.35,-12,13) runs(rival,e,-15.6,-pi/2,e,{ra=pi/2+k(T,{1.2,0,1.35,.9,1.5,-.3,1.7,0})}) hold(rival,sword) end
+back[3]=function(T) -- he lost him: walks in, looks to one side and to the other
+ local d=line(T,0,.8,-8,-4.6) local yaw=k(T,{.75,-pi/2,1.0,pi*.85}) if T<.8 then runs(rival,d,-17,yaw,d,{ra=.5}) else pose(rival,d,-17,yaw,{turn=k(T,{1.0,0,1.25,.8,1.6,.8,1.9,-.8}),ra=.4}) end hold(rival,sword) end
+back[11]=function(T) -- Crossroads: the noob answers with a rocket
+ pose(noob,-4.6,-13,-pi/2,{ra=pi/2+k(T,{.62,0,.68,.35,.95,0}),la=pi/2,lean=0}) tube.CFrame=noob.ra.CFrame*A(-pi/2,0,0)*C(0,.4*S,.6*S)
+ local hit=1.25 if T<hit then local d=line(T,0,1.2,8.5,5.2) runs(rival,d,-13.4,pi/2,d) else broken(rival,rival.R or C(),T-hit,-5) end
+ if T>=.62 and T<hit then rocket.CFrame=O*C(line(T,.62,hit,-3,5)*S,4.0*S,-13.2*S)*A(0,-pi/2,0) flame.Enabled=true end
+ if T>=hit and not boomed then boomed=true local x=Instance.new("Explosion") x.BlastPressure=0 x.BlastRadius=9 x.DestroyJointRadiusPercent=0 x.TimeScale=ts*1.5 x.Position=(O*C(5*S,3*S,-13.2*S)).Position x.Parent=workspace end end
+back[6]=function(T) -- a small obby: two good jumps, the third is short, and he comes back with the shield
+ local X={-8.4,-5.2,-2.0,1.2} local Z,H=-17,1.2 for i=1,4 do bricks[i].CFrame=O*C(X[i]*S,(H*i*.55)*S,Z*S) end
+ local J={.5,1.4,2.45} local x,y=X[1],H*.55+.6 for i=1,3 do local u=math.clamp((T-J[i])/.55,0,1) if T>=J[i] then local short=i==3 and .55 or 1 x=X[i]+3.2*u*short y=(i+(i<3 and u or 0))*H*.55+.6+4*2.3*u*(1-u) end end
+ local fall=T-3.0 if fall>0 then y=math.max(0,3*H*.55+.6-24*fall*fall) end local dead=3.0+math.sqrt((3*H*.55+.6)/24)
+ local air=hop(T,.5,.55,1)+hop(T,1.4,.55,1)+(T>2.45 and 1 or 0)
+ if T<dead then pose(noob,x,Z,-pi/2,{y=y,ra=.2+2.7*math.min(1,air),la=2.9*math.min(1,air),rl=.5*math.min(1,air),ll=-.5*math.min(1,air)}) elseif T<dead+1.15 then broken(noob,O*C(x*S,0,Z*S)*A(0,-pi/2,0),T-dead)
+ else pose(noob,X[1]+.2,Z+3.5,pi+k(T,{dead+1.4,0,dead+1.8,.75}),{turn=k(T,{dead+1.3,0,dead+1.6,-.4,dead+2.3,.5})}) shield.Parent=noob.M end end
+back[9]=function(T) -- the rival builds a tower; the noob goes through it
+ local bx,Z,hit=-4.6,-15,2.35 local born={0,0,0,.35,.95,1.55}
+ for i=1,6 do if T>=born[i] then local u=T-hit-.02*i if u<=0 then bricks[i].CFrame=O*C(bx*S,(.6+1.2*(i-1)+k(T,{born[i],.8,born[i]+.12,0}))*S,Z*S)*A(0,.12*math.sin(i*2),0)
+   else local y0=.6+1.2*(i-1) local vy=5+i local y=y0+vy*u-24*u*u local b=u if y<.6 then y=.6 b=(vy+math.sqrt(vy*vy+96*(y0-.6)))/48 end bricks[i].CFrame=O*C((bx+(5+1.3*i)*b)*S,y*S,(Z+3*math.sin(i*2.4)*b)*S)*A(b*4*math.sin(i),b*3,-b*5) end end end
+ local put_=0 for _,b in {.35,.95,1.55} do put_=math.max(put_,k(T,{b-.25,0,b,1,b+.25,0})) end
+ if T<hit+.9 then pose(rival,-1.6,Z+.3,pi/2+k(T,{2.45,0,2.75,.0}),{ra=2.3*put_+k(T,{2.45,0,2.6,2.8}),la=2.1*put_+k(T,{2.45,0,2.6,2.8}),y=hop(T,2.7,.4,1.1)}) else local d=line(T,hit+.9,hit+2.1,-1.6,12) runs(rival,d,Z+.3,-pi/2,d,{ra=1.5,la=1.5}) end
+ local n=line(T,1.45,3.35,-15,13) runs(noob,n,Z-1.6*k(n,{-5,0,-2.5,1.4}),-pi/2,n) end
+back[10]=function(T,t) -- John Doe looks from behind the tree; when the host faints he is in the open, closer
+ local function put_(x,z,yaw,roll) doe:PivotTo(O*C(x*S,0,z*S)*A(0,yaw,roll or 0)*(doe:GetAttribute("Base"))) end
+ if t<2.0 then local u=k(T,{.5,0,1.5,1}) put_(-5.9+1.7*u,-46.5,pi+.12,-.12*u) else put_(-1.7,-22,pi+.05) end end
+back[8]=function(T) -- now the noob has the sword
+ local d=line(T,.05,1.4,9,-12) runs(rival,d,-15,pi/2,-d,{ra=2.7,la=2.9,y=hop(T,.8,.45,1.4)}) local e=line(T,.45,1.8,9,-12) runs(noob,e,-15.6,pi/2,-e,{ra=pi/2+k(T,{.9,0,1.05,.9,1.2,-.2})}) hold(noob,sword) end
+back[13]=function(T,t) -- friends: they come to see the hats
+ local a=line(T,.5,2.3,-9,-3.0) local z=line(T,.5,2.3,-30,-8.5) local yaw=math.atan2(-6,-21.5) local go=T<2.3
+ local up=k(t,{HT[2],0,HT[2]+.18,1,HT[2]+.6,1,HT[2]+.8,0}) if go then runs(noob,a,z,yaw,z) else pose(noob,a,z,k(T,{2.3,yaw+2*pi,2.6,pi-.15}),{turn=k(T,{2.5,0,2.8,-.35}),ra=2.8*up,la=2.8*up,y=hop(t,HT[2]+.05,.4,1.1)}) end
+ local b=line(T,1.2,3.1,10,3.5) local zb=line(T,1.2,3.1,-32,-9.5) local yb=math.atan2(6.5,-22.5) local cl=k(t,{HT[4],0,HT[4]+.2,1,6.4,1,6.7,0})
+ if T<3.1 then runs(rival,b,zb,yb,zb) else pose(rival,b,zb,k(T,{3.1,yb+2*pi>pi*1.5 and yb or yb+2*pi,3.4,pi+.2}),{turn=k(T,{3.3,0,3.6,.3}),ra=2.7*cl}) end end
+local function backstage(sc,T,t) off_(noob) off_(rival) sword.CFrame=away tube.CFrame=away rocket.CFrame=away cone.CFrame=away for _,b in bricks do b.CFrame=away end shield.Parent=nil flame.Enabled=false doe:PivotTo(away)
+ if T<=0 then boomed=false end if back[sc] then back[sc](T,t) end
+ if rival.head.Position.Y>0 then cone.CFrame=rival.head.CFrame*C(0,.6*S,0)*cone.HatAttachment.CFrame:Inverse() end end
+
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
 local bits={} for i=0,8 do local b=Instance.new("Frame") b.BorderSizePixel=0 b.Size=UDim2.fromOffset(20,20) b.AnchorPoint=Vector2.new(1,0) b.Position=UDim2.new(1,-4,0,4+i*28) b.Parent=gui bits[i]=b end
 bits[8].BackgroundColor3=Color3.new(1,0,0)
@@ -306,7 +373,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  if RS:GetAttribute("go") then i=math.min(math.floor(n/K),(VOZ and VOZ[sc].n or math.floor(LEN[sc]*24+.5))) n+=1 elseif not still then n=0 end
  if last~=sc then last=sc spot(sc) gone(matt) for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end box.CFrame=away tag.CFrame=away hat.Size=hs0 hat.CFrame=away stars.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
  for b=0,7 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
- local t=i/24 if VOZ then t=warp(sc,i) end O=(sc==4 or sc==11 or sc==2 and t>=1.65) and game_ or (sc==5 or sc==12) and yard or office bare=false covered=false if sc~=13 then for _,h in hats do h.CFrame=away end end clearFace() scene[sc](t) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
+ local t=i/24 if VOZ then t=warp(sc,i) end O=(sc==4 or sc==11 or sc==2 and t>=1.65) and game_ or (sc==5 or sc==12) and yard or office bare=false covered=false if sc~=13 then for _,h in hats do h.CFrame=away end end clearFace() scene[sc](t) backstage(sc,i/24,t) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
  local wearing=O~=office or covered m.Head.Transparency=wearing and 1 or 0
  for _,c in crowd do c.b.Head.Transparency=1 end
  for _,v in mattHead do v.Transparency=1 end -- like the others: the head under the pumpkin came out through the eyes
