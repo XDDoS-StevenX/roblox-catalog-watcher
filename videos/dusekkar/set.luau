@@ -22,8 +22,8 @@ matt.Name="Matt" matt.Parent=set
 local got=game:GetService("InsertService"):LoadAsset(1474657)
 local ac=got:FindFirstChildWhichIsA("Accessory")
 local hat=ac.Handle hat.Name="Duse" hat.Anchored=true hat.CanCollide=false hat.Parent=set got:Destroy()
--- new hats for the last scene (Frostfall Valkyrie, Stormbreak Horns, Dowager); Bare: it covers the hair
-for i,v in {{113717396025516,false},{76479271580913,false},{123100016173083,false}} do local g=game:GetService("InsertService"):LoadAsset(v[1]) local h=g:FindFirstChildWhichIsA("Accessory").Handle
+-- new hats for the last scene (Frostfall Valkyrie, Dowager, Stormbreak Horns); Bare: it covers the hair
+for i,v in {{113717396025516,false},{123100016173083,true},{76479271580913,false}} do local g=game:GetService("InsertService"):LoadAsset(v[1]) local h=g:FindFirstChildWhichIsA("Accessory").Handle
 h.Name="Hat"..i h.Anchored=true h.CanCollide=false h:SetAttribute("Bare",v[2]) h.Parent=set g:Destroy() end
 -- backstage: the traffic cone and the avatar of John Doe (user 2, Roblox's own account)
 do local g=game:GetService("InsertService"):LoadAsset(1082932) local h=g:FindFirstChildWhichIsA("Accoutrement",true).Handle h.Name="Cone" h.Anchored=true h.CanCollide=false h.Parent=set g:Destroy()

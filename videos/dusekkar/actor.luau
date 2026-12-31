@@ -354,7 +354,7 @@ back[10]=function(T,t) -- John Doe looks from behind the tree; when the host fai
 back[8]=function(T) -- now the noob has the sword
  local d=line(T,.05,1.4,9,-12) runs(rival,d,-15,pi/2,-d,{ra=2.7,la=2.9,y=hop(T,.8,.45,1.4)}) local e=line(T,.45,1.8,9,-12) runs(noob,e,-15.6,pi/2,-e,{ra=pi/2+k(T,{.9,0,1.05,.9,1.2,-.2})}) hold(noob,sword) end
 back[13]=function(T,t) -- friends: they come to see the hats
- local a=line(T,.5,2.3,-11,-4.7) local z=line(T,.5,2.3,-34,-14) local yaw=math.atan2(-6.3,-20) local go=T<2.3
+ local a=line(T,.5,2.3,-11.4,-5.1) local z=line(T,.5,2.3,-34,-14) local yaw=math.atan2(-6.3,-20) local go=T<2.3
  local up=k(t,{HT[2],0,HT[2]+.18,1,HT[2]+.6,1,HT[2]+.8,0}) if go then runs(noob,a,z,yaw,z) else pose(noob,a,z,k(T,{2.3,yaw+2*pi,2.6,pi-.15}),{turn=k(T,{2.5,0,2.8,-.35}),ra=2.8*up,la=2.8*up,y=hop(t,HT[2]+.05,.4,1.1)}) end
  local b=line(T,1.2,3.1,5.5,4.6) local zb=line(T,1.2,3.1,-31,-15) local yb=math.atan2(.9,-16) local cl=k(t,{HT[4],0,HT[4]+.2,1,6.4,1,6.7,0})
  if T<3.1 then runs(rival,b,zb,yb,zb) else pose(rival,b,zb,k(T,{3.1,yb+2*pi>pi*1.5 and yb or yb+2*pi,3.4,pi+.2}),{turn=k(T,{3.3,0,3.6,.3}),ra=2.7*cl}) end end
