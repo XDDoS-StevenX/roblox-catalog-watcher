@@ -139,7 +139,7 @@ scene[2]=function(t)
   body(m,{x=0,y=k(t,{0,-.25,.25,.14,.42,0}),yaw=pi+.08*math.sin(t*1.6),lean=k(t,{0,.12,.3,-.08}),roll=k(t,{0,.04,.5,0,1.6,-.03}),pitch=k(t,{0,.1,.4,.04}),turn=0,tilt=k(t,{0,-.05,.5,.04,1.6,.06})})
   local uc=m.UpperTorso.CFrame local c=uc*V(0,(3.88+r)*S,-.75*S)
   hat.CFrame=C(c)*A(0,pi+k(t,{0,-.25,.5,.0,1.6,.18}),k(t,{0,.04,.5,0,1.6,-.03}))
-  for _,s in {1,-1} do arm(m,s,c+uc.RightVector*(s*.92*S)-V(0,1.4*S,0)+uc.LookVector*(-.35*S),V(-s*.2,1,0),V(0,1,-.2)) end
+  for _,s in {1,-1} do arm(m,s,c+uc.RightVector*(s*1.12*S)-V(0,1.4*S,0)+uc.LookVector*(-.35*S),V(-s*.2,1,0),V(0,1,-.2)) end
   clearFace() face.LipCornerPuller=.5 face.OuterBrowRaiser=k(t,{0,.8,.8,.3,1.6,.5}) face.EyesLookDown=k(t,{.1,.5,.6,.5,.9,0}) blinks(t,{.75}) face.JawDrop=talk(t,.1,1.6)
   ember.Brightness=1.3*flick(t) shot(V(.2,5.2,12),V(0,5.15,.4),6.1-.3*k(t,{0,0,1.6,1})) return
  end
@@ -349,7 +349,7 @@ back[9]=function(T) -- the rocket launcher against a tower, like in the old days
 back[10]=function(T) -- John Doe looks from behind the tree and hides again when the host stands up from the floor
  local u=k(T,{.6,0,1.6,1,3.35,1,3.6,0}) doe:PivotTo(O*C((-5.9+1.05*u)*S,0,-46.5*S)*A(0,pi+.12,-.1*u)*doeBase) end
 back[13]=function(T,t) -- the two friends sit on the grass, far away; one waves at the end
- pose(noob,-13.2,-62,pi-.5,{{"sit",0,1}},-1.5) pose(rival,-9.8,-63,pi+.35,{{"sit",0,1},{"wave",T-7.2,(T>7.2 and T<8.7) and 1 or 0,false,{["Right Arm"]=true,["Left Arm"]=true,Head=true}}},-1.5) end
+ local arms={["Right Arm"]=true,["Left Arm"]=true} pose(noob,-13.7,-62,pi-.5,{{"sit",0,1},{"idle",T,1,true,arms}},-1.5) pose(rival,-9.6,-63,pi+.35,{{"sit",0,1},{"idle",T,1,true,arms},{"wave",T-7.2,(T>7.2 and T<8.7) and 1 or 0,false,{["Right Arm"]=true,["Left Arm"]=true,Head=true}}},-1.5) end
 local function backstage(sc,T,t) off_(noob) off_(rival) sword.CFrame=away tube.CFrame=away rocket.CFrame=away cone.CFrame=away for _,b in steps do b.CFrame=away end for _,b in tower do b.CFrame=away end if sc~=6 then shield.Parent=nil end doe:PivotTo(away)
  if T<=0 then boomed=false end if back[sc] then back[sc](T,t) end
  if rival.M.Head.Position.Y>0 then cone.CFrame=rival.M.Head.CFrame*C(0,.6*S,0)*cone.HatAttachment.CFrame:Inverse() end end
