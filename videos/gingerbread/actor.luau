@@ -304,7 +304,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
 end)
 
--- _G.rain(): once, before filming. _G.film({1,2}): films these scenes one after the other.
+-- rain: once, before filming. film({1,2}): films these scenes one after the other.
 function _G.film(list) local out={} RS:SetAttribute("still",nil) for _,s in list do RS:SetAttribute("go",false) RS:SetAttribute("scene",s) task.wait(.25) RS:SetAttribute("go",true) local N=VOZ and VOZ[s].n or math.floor(LEN[s]*FPS+.5) local t0=os.clock() repeat task.wait() until (RS:GetAttribute("at") or 0)>=N or os.clock()-t0>60 table.insert(out,s..":"..RS:GetAttribute("at")) end RS:SetAttribute("go",false) return table.concat(out," ") end
 -- _G.check({1,2}): goes through every frame and tells what touches what, broken wrists, sudden jumps and arms that do not reach
 function _G.check(list) local out={} RS:SetAttribute("go",false) for _,s in list do RS:SetAttribute("scene",s) local hit,last,vel={}, {}, {} far=0 local function note(w,i) hit[w]=hit[w] or {} table.insert(hit[w],i) end
@@ -314,3 +314,5 @@ function _G.check(list) local out={} RS:SetAttribute("go",false) for _,s in list
     local e=(l[p.."WristRigAttachment"].WorldPosition-l[p.."ElbowRigAttachment"].WorldPosition).Unit if e:Dot(-h.CFrame.UpVector)<.35 then note(p.."Wrist",i) end end
    for _,n in {"LeftHand","RightHand","Head","LeftFoot","RightFoot"} do local x=O:PointToObjectSpace(m[n].Position)/S if last[n] then local v=x-last[n] if vel[n] and (v-vel[n]).Magnitude>.16 then note("jump "..n,i) end vel[n]=v end last[n]=x end end
   for w,q in hit do local r_,a_,b_={},q[1],q[1] for j=2,#q+1 do if q[j]==b_+1 then b_=q[j] else table.insert(r_,a_==b_ and tostring(a_) or a_.."-"..b_) a_,b_=q[j],q[j] end end table.insert(out,s.." "..w..": "..table.concat(r_,",")) end table.insert(out,string.format("%d reach %.2f",s,far)) end RS:SetAttribute("still",nil) table.sort(out) return table.concat(out,"\n") end
+-- From outside: ReplicatedStorage.Do:Invoke("rain"), :Invoke("film",{1,2}), :Invoke("check",{1,2})
+local do_=Instance.new("BindableFunction") do_.Name="Do" do_.OnInvoke=function(what,list) return _G[what](list) end do_.Parent=RS
