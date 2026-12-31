@@ -335,9 +335,9 @@ back[3]=function(T) -- far behind, the noob runs and his friend comes after him 
  local e=d-6.5 pose(rival,e,Z+.6,-pi/2,{{"run",T*1.25+.2,1,true},{"toolnone",0,1,false,ARM},{"slash",T-.9,(T>.9 and T<1.4) and 1 or 0,false,ARM}}) hold(rival,sword) end
 back[6]=function(T) -- a tiny obby: two good jumps, the third is short, and he comes back with the shield
  local X,Z={-11.6,-7.6,-3.6},-41 for i=1,3 do steps[i].CFrame=O*C(X[i]*S,(.1+.5*(i-1))*S,Z*S) end
- local J={.7,1.75,2.8} local x,y,an=X[1],.6,{{"idle",T,1,true}}
+ local J={.35,1.2,2.05} local x,y,an=X[1],.6,{{"idle",T,1,true}}
  for i=1,3 do local u=math.clamp((T-J[i])/.7,0,1) if T>=J[i] then x=X[i]+4*u*(i==3 and .75 or 1) y=.6+.5*(i-1)+(i<3 and .5*u or 0)+4*2.2*u*(1-u) if u<1 then an={{"idle",T,1,true},{u<.55 and "jump" or "fall",T-J[i],1,u>=.55}} end end end
- local dead=3.5+math.sqrt(1.6/40) if T>3.5 then y=math.max(0,1.6-40*(T-3.5)^2) an={{"fall",T,1,true}} end
+ local dead=2.95 if T>2.75 then y=math.max(0,1.6-40*(T-2.75)^2) an={{"fall",T,1,true}} end
  shield.Parent=nil if T<dead then pose(noob,x,Z,-pi/2,an,y) elseif T<dead+1.1 then broken(noob,O*C(x*S,0,Z*S)*A(0,-pi/2,0),T-dead) else pose(noob,X[1],Z,-pi/2,{{"idle",T,1,true}},.6) shield.Parent=noob.M end end
 back[9]=function(T) -- the rocket launcher against a tower, like in the old days
  local bx,Z,go,hit=-3,-72,2.3,2.85 local d=line(T,0,1.3,-21,-14.5)
