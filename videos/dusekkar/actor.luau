@@ -1,11 +1,11 @@
 -- "The hidden fire" (Dusekkar, 1474657): the bacon host acted frame by frame. LocalScript for Play in a Baseplate with
--- workspace.Take (bacon "B" and hat "Duse"), HQ3 (office) and Cross (Crossroads), everything x3 (set.luau, places.luau). Attributes of ReplicatedStorage: scene (1-11, see LEN; 11 follows 3, 9 and 10 follow 7), still (a
+-- workspace.Take (bacon "B" and hat "Duse"), Home (Happy Home in Robloxia) with Bar (counter) and Cross (Crossroads), everything x3 (set.luau, places.luau). Attributes of ReplicatedStorage: scene (1-11, see LEN; 11 follows 3, 9 and 10 follow 7), still (a
 -- frame, to look at it) or go = true (films from frame 0). Each frame of video lasts K frames of screen; the squares on the
 -- side write its number. The camera lies on its side. Fire and Smoke are the hat's own, only slowed down with TimeScale.
 local set=workspace:WaitForChild("Take") local m=set:WaitForChild("B") local matt=set:WaitForChild("Matt") local hat=set:WaitForChild("Duse")
 local L=game:GetService("Lighting") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
-local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local office,game_=C(0,1050,0),C(4000,1050,0) local O=office local S=3 local K=8 local pi=math.pi
+local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local office,game_=C(0,1050,0),C(8000,1050,0) local O=office local S=3 local K=8 local pi=math.pi
 local LEN={5.0,5.0,1.95,5.2,6.25,7.2,2.6,4.6,5.6,3.7,2.85}
 local function P(x,y,z) return O*V(x*S,y*S,z*S) end
 local function k(t,q) if t<=q[1] then return q[2] end for i=3,#q,2 do if t<q[i] then local u=(t-q[i-2])/(q[i]-q[i-2]) u=u*u*(3-2*u) return q[i-1]+(q[i+1]-q[i-1])*u end end return q[#q] end
@@ -73,7 +73,7 @@ local function body(M,q)
  for _,p in {"Left","Right"} do joint(M,"LowerTorso",p.."UpperLeg",p.."Hip",C()) joint(M,p.."UpperLeg",p.."LowerLeg",p.."Knee",C()) joint(M,p.."LowerLeg",p.."Foot",p.."Ankle",C()) end
 end
 -- a hand between places: each place is {position, fingers, palm}
-local function rest(x,z) return {P(x,2.93,z),V(0,-.35,1),V(0,-1,0)} end
+local function rest(x,z) return {P(x,3.05,z+.17),V(0,-.35,1),V(0,-1,0)} end
 local function at(M,s,x,y,z,fx,fy,fz,px,py,pz) local c=M.UpperTorso.CFrame return {c*V(s*x*S,y*S,-z*S),c:VectorToWorldSpace(V(s*fx,fy,-fz)),c:VectorToWorldSpace(V(s*px,py,-pz))} end
 local function mix(a,b,w) if w<=0 then return a end if w>=1 then return b end return {a[1]:Lerp(b[1],w)+V(0,math.sin(w*pi)*.35,0),a[2].Unit:Lerp(b[2].Unit,w),a[3].Unit:Lerp(b[3].Unit,w)} end
 local function put(M,s,h) arm(M,s,h[1],h[2],h[3]) end
@@ -92,7 +92,7 @@ local hs0=hat.Size local HOME=C(P(-1.12,2.585,1.72)) local HY=hat.Size.Y/2
 local function table_(yaw,x,z) return C(P(x or -1.12,2.585,z or 1.72)+V(0,HY,0))*A(0,pi+(yaw or .8),0) end
 local away=C(0,-400,0)
 local function wear(M,h) h.CFrame=M.Head.CFrame*M.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
-local function shot(e,g,w) if O==office then e+=V(0,2.4,0) end local eye,to=P(e.X,e.Y,e.Z),P(g.X,g.Y,g.Z)
+local function shot(e,g,w) if O==office then e+=V(0,RS:GetAttribute("up") or 1.1,0) end local eye,to=P(e.X,e.Y,e.Z),P(g.X,g.Y,g.Z)
  cam.FieldOfView=2*math.deg(math.atan(w*S/2/(eye-to).Magnitude))
  cam.CFrame=CFrame.lookAt(eye,to)*A(0,0,-pi/2) cam.Focus=C(to)
  L.Optic04.FocusDistance=(eye-to).Magnitude L.Optic04.InFocusRadius=3.4*S end
