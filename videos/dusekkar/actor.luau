@@ -6,7 +6,7 @@ local set=workspace:WaitForChild("Take") local m=set:WaitForChild("B") local mat
 local L=game:GetService("Lighting") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local office,game_=C(0,1050,0),C(8000,1050,0) local O=office local S=3 local K=8 local pi=math.pi
-local LEN={5.0,5.0,1.95,5.2,6.25,7.2,2.6,6.3,5.6,3.7,2.85}
+local LEN={5.0,5.0,1.95,5.2,6.25,7.2,2.6,6.3,5.6,4.7,2.85}
 local function P(x,y,z) return O*V(x*S,y*S,z*S) end
 local function k(t,q) if t<=q[1] then return q[2] end for i=3,#q,2 do if t<q[i] then local u=(t-q[i-2])/(q[i]-q[i-2]) u=u*u*(3-2*u) return q[i-1]+(q[i+1]-q[i-1])*u end end return q[#q] end
 local cam=workspace.CurrentCamera
@@ -232,11 +232,11 @@ end
 -- 10. "Hoy, la mas barata pasa de 7 millones de Robux." (its clock starts at 4.6 of the old scene 7)
 scene[10]=function(u) local t=u+4.45
   hat.CFrame=table_(.95) ember.Brightness=1.2*flick(t)
-  body(m,{x=k(t,{2.5,1.2,6.4,1.25,6.6,1.45,8,1.4}),y=k(t,{6.4,0,6.52,.14,6.7,0}),yaw=k(t,{2.5,2.7,8,2.85}),lean=k(t,{2.5,.1,3.2,.0,4.6,.06,6.35,.05,6.55,-.26,7,-.14,8,-.02}),roll=.035*math.sin(t*2.3),
+  body(m,{x=k(t,{2.5,1.2,6.4,1.25,6.6,1.45,8,1.4}),y=k(t,{6.4,0,6.52,.26,6.72,0,7.1,0,7.42,-2.3,7.95,-2.3,8.25,-1.0,9.2,-.95}),z=k(t,{7.0,.02,7.3,-.45}),yaw=k(t,{2.5,2.7,8,2.85}),lean=k(t,{2.5,.1,3.2,.0,4.6,.06,6.35,.05,6.55,-.26,7,-.14,8,-.02}),roll=.035*math.sin(t*2.3),
    pitch=k(t,{2.5,.0,4,-.06,6.35,-.05,6.55,.22,7.2,.02}),turn=k(t,{2.5,.1,5,.2,8,.24}),tilt=k(t,{2.5,.1,3.8,-.08,5,.1,6.3,-.03,7.5,.1})})
   local pt=k(t,{2.7,0,3.05,1,4.4,1,4.8,0}) local oh=k(t,{6.38,0,6.56,1,7.6,1,7.95,.4})
   for _,s in {1,-1} do local r=s==1 and rest(.62,1.1) or rest(2.12,1.0) local q=s==1 and mix(r,at(m,s,.95,.2,1.15,.35,.2,1,0,1,-.2),pt) or r
-   put(m,s,mix(q,at(m,s,.78,.95,.62,-.1,1,.0,-1,0,0),oh)) end
+   put(m,s,mix(mix(q,at(m,s,.78,.95,.62,-.1,1,.0,-1,0,0),oh),mix(at(m,s,.95,-.4,.35,.1,-1,.2,-1,0,0),r,k(t,{7.95,0,8.25,1})),k(t,{7.1,0,7.35,1}))) end -- faints behind the counter and peeks
   clearFace() face.JawDrop=math.max(talk(t,2.7,6.3),k(t,{6.38,0,6.55,.9,7.5,.7,8,.3})) face.LipCornerPuller=k(t,{2.5,.4,6.2,.4,6.4,0}) face.OuterBrowRaiser=k(t,{2.5,.3,3,.8,4,.3,6.38,.3,6.55,1}) face.EyeUpperLidRaiser=k(t,{6.38,0,6.55,1,7.8,.6}) blinks(t,{3.2,4.9,7.3})
   local z=k(t,{2.55,0,6.3,1,6.6,2}) if t<6.42 then shot(V(.3,5.0,10),V(.1+.06*z,4.5,.9),5.45-.22*z) else shot(V(.5,4.95,8),V(1.2,4.75,.5),4.0-.35*k(t,{6.42,0,8.2,1})) end
 end

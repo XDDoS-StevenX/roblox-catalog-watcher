@@ -14,7 +14,7 @@ FPS, SR = 24, 48000
 W, H = 1080, 1920
 # scene, from, to (seconds of the take that stay; frame 0 of a take is never used)
 CUTS = [(1, 0, 4.6), (2, 0, 1.4), (2, 1.6, 4.7), (3, 0, 1.96), (11, 0, 2.6), (4, 0, 5.0), (5, 0.9, 1.98), (5, 3.15, 6.0),
-        (6, 0, 2.95), (6, 4.72, 6.75), (7, 0, 2.3), (9, 0.75, 2.1), (9, 3.2, 5.55), (10, 0, 3.4), (8, 0, 6.1)]
+        (6, 0, 2.95), (6, 4.72, 6.75), (7, 0, 2.3), (9, 0.75, 2.1), (9, 3.2, 5.55), (10, 0, 4.6), (8, 0, 6.1)]
 LIST = [(s, i) for s, a, b in CUTS for i in range(max(1, round(a * FPS)), round(b * FPS))]
 
 
@@ -41,15 +41,15 @@ TEXTS = [
     (4, 0.8, 3.15, LOW, "Llevaba un código que/*apagaba el fuego* a todos", ""),
     (4, 3.15, 5.21, LOW, "menos a *Matt*", ""),
     (5, 0.9, 2.0, 1600, "¿Y si la enciendo *yo*?", ""),
-    (5, 3.95, 6.25, 1600, "También escondía/*humo azul*", "y el código lo apagaba igual"),
+    (5, 3.95, 6.25, 1600, "También escondía/*humo azul*", "así se vería sin el código"),
     (6, 0.0, 3.1, 1600, "En 2025, los jugadores/pidieron que *lo arreglaran*", "en el foro de Roblox"),
     (6, 4.72, 7.21, 1600, "Y quitaron el fuego/*de la foto también*", ""),
     (7, 0.0, 1.3, TOP, "El fuego sigue/*ahí dentro*", ""),
-    (7, 1.3, 2.59, 215, "apagado", ""),
+    (7, 1.3, 2.59, 180, "apagado", ""),
     (9, 0.75, 2.2, 1600, "Salió en un *regalo*/de 2010", ""),
     (9, 3.2, 5.59, TOP, "El *28 de diciembre*/se volvió *limited*", "ya solo la venden otros jugadores"),
     (10, 0.0, 1.7, 1600, "Hoy, la más barata/pasa de", ""),
-    (10, 1.7, 3.71, 1600, "*7 millones*/de Robux", "la moneda de Roblox"),
+    (10, 1.7, 4.71, 1600, "*7 millones*/de Robux", "la moneda de Roblox"),
     (8, 0.0, 1.05, TOP, "Si fuera tuya", ""),
     (8, 1.05, 2.4, TOP, "¿querrías fuego/*para todos*", ""),
     (8, 2.4, 4.1, TOP, "o *solo para Matt*?", ""),
@@ -62,7 +62,7 @@ CARDS = [
     (4, 0.8, 3.15, "f2.png", (0, 98, 754, 420), 960, 340, -1, "el código que venía dentro", None),
     (6, 0.0, 4.7, "f6.png", (30, 50, 516, 330), 860, 345, -2, "un perfil en enero de 2025", None),
     (6, 4.72, 7.21, "cat.png", None, 560, 390, 2, "la foto de hoy", None),
-    (10, 0.0, 3.71, "now.png", (486, 10, 1085, 322), 930, 330, -1.5, "la tienda de Roblox hoy", ((178, 110, 312, 146), 1.7)),
+    (10, 0.0, 4.71, "now.png", (486, 10, 1085, 322), 930, 330, -1.5, "la tienda de Roblox hoy", ((178, 110, 312, 146), 1.7)),
     (8, 4.2, 6.3, "icono.png", None, 440, 370, -2, "", None),
 ]
 FONTS = Path(__file__).parent.parent / "recursos"
