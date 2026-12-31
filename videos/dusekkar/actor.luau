@@ -7,7 +7,7 @@ local L=game:GetService("Lighting") local Run=game:GetService("RunService") loca
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
 -- yard: the same garden without the counter, close to the pale wall (blue smoke shows there)
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local office,game_=C(0,1050,0),C(8000,1050,0) local yard=C(0,1050.01,0) local O=office local S=3 local K=8 local pi=math.pi
-local LEN={3.7,4.9,1.95,5.2,2.3,7.2,2.6,3.35,5.6,4.7,2.85,2.4,6.2}
+local LEN={3.7,4.9,1.95,5.2,2.3,7.2,2.6,3.35,5.6,4.7,2.85,2.4,7.2}
 local function P(x,y,z) return O*V(x*S,y*S,z*S) end
 local function k(t,q) if t<=q[1] then return q[2] end for i=3,#q,2 do if t<q[i] then local u=(t-q[i-2])/(q[i]-q[i-2]) u=u*u*(3-2*u) return q[i-1]+(q[i+1]-q[i-1])*u end end return q[#q] end
 local cam=workspace.CurrentCamera
@@ -277,21 +277,22 @@ scene[8]=function(t)
  local z=k(t,{0,0,3.4,1}) local y=k(t,{3.4,0,4.3,1}) shot(V(.1,5.0,10),V(.2-.1*y,4.4+.4*y,.9),5.3-.3*z+.4*y)
 end
 
--- 13. "¿No tienes siete millones? Busca Sale Place en Roblox: ahi ves los sombreros nuevos y te los pruebas gratis." He has nothing, points at the icon, tries three new hats on.
-local hats={} for i=1,3 do hats[i]=set:WaitForChild("Hat"..i) hats[i].CFrame=away for _,e in hats[i]:GetDescendants() do if e:IsA("ParticleEmitter") or e:IsA("Fire") or e:IsA("Smoke") then e.TimeScale=ts end end end
-local HT={3.3,4.1,4.9} local bare=false
+-- 13. "¿No tienes siete millones? En Sale Place te pruebas la Dusekkar gratis. Ahi ves los sombreros nuevos y tambien te los pruebas gratis. Buscalo en Roblox."
+-- He has nothing, puts the Dusekkar on (no fire, as the story says), then three new hats, and points at the icon.
+local hats={} for i=1,3 do hats[i]=set:WaitForChild("Hat"..i) hats[i].CFrame=away for _,e in hats[i]:GetDescendants() do if e:IsA("ParticleEmitter") then e.TimeScale=ts end end end
+local HT={2.5,3.5,4.1,4.7} local bare,covered=false,false
 scene[13]=function(t)
- local which=0 for i=1,3 do if t>=HT[i] then which=i end end local since=which>0 and t-HT[which] or 9 local hop=since<.3 and math.sin(since/.3*pi) or 0
- body(m,{x=.1,y=.05*hop,yaw=pi+k(t,{0,-.12,1.4,.05,3.1,0,3.7,-.2,4.5,.2,5.2,-.05,6.2,.05}),lean=k(t,{0,.1,.5,.02,1.4,.05,1.7,-.06,3.1,.0,4.9,.02,5.4,.08,6.2,.04}),roll=k(t,{0,.03,1,-.03,3.2,0,3.9,.05,4.6,-.04,5.4,0}),
-  pitch=k(t,{0,-.1,.5,-.02,1.35,-.08,1.65,.16,2.7,.12,3.2,.0,5.0,.03,5.6,-.03,6.2,.0}),turn=k(t,{0,0,.3,.2,.6,-.2,.9,.14,1.2,0,3.4,.1,4.2,-.16,4.9,.1,5.6,.0}),tilt=k(t,{0,.1,1,-.08,3.2,.06,3.9,-.08,4.6,.08,5.3,-.05,6.2,0})})
- local no=k(t,{0,.6,.3,1,1.15,1,1.5,0}) local pt=k(t,{1.5,0,1.8,1,2.8,1,3.15,0}) local ad=k(t,{3.05,0,3.3,1,5.1,1,5.4,0}) local yes=k(t,{5.2,0,5.5,1})
+ local which=0 for i=1,4 do if t>=HT[i] then which=i end end local since=which>0 and t-HT[which] or 9 local hop=since<.3 and math.sin(since/.3*pi) or 0
+ body(m,{x=.1,y=.05*hop,yaw=pi+k(t,{0,-.12,1.4,.05,2.3,0,3.0,.12,3.5,.0,4.0,-.2,4.5,.2,5.2,-.05,7.2,.03}),lean=k(t,{0,.1,.5,.02,1.4,.05,1.7,-.06,2.3,.02,5.6,.0,6.1,.08,7.2,.04}),roll=k(t,{0,.03,1,-.03,2.4,0,3.0,.04,3.6,0,4.1,.05,4.7,-.04,5.6,0}),
+  pitch=k(t,{0,-.1,.5,-.02,1.35,-.08,1.65,.16,2.2,.12,2.5,.0,5.8,.03,6.1,.12,6.7,.0}),turn=k(t,{0,0,.3,.2,.6,-.2,.9,.14,1.2,0,2.5,0,2.8,.22,3.2,-.2,3.5,.0,4.1,.12,4.7,-.14,5.4,.0}),tilt=k(t,{0,.1,1,-.08,2.6,.04,3.5,-.06,4.1,.07,4.8,-.06,5.8,.03,7.2,0})})
+ local no=k(t,{0,.6,.3,1,1.15,1,1.5,0}) local ad=k(t,{2.25,0,2.5,1,5.2,1,5.55,0}) local pt=k(t,{5.6,0,5.95,1})
  for _,s in {1,-1} do local r=rest(s==1 and -.85 or 1.0,1.05) local q=mix(r,at(m,s,1.2,.1,1.0,.6,.25,.6,0,1,-.2),no)
-  if s==1 then q=mix(q,at(m,1,1.2,1.0+k(t,{2.0,0,2.12,.09,2.27,0,2.39,.07,2.55,0}),.85,-.1,1,.1,-1,0,0),pt) end
-  q=mix(q,at(m,s,1.42,.7-.06*hop,.6,.15,1,.15,-1,0,0),ad) q=mix(q,at(m,s,1.2,.1,1.0,.6,.25,.6,0,1,-.2),yes) put(m,s,q) end
- hat.CFrame=away for i,h in hats do if i==which then wear(m,h) else h.CFrame=away end end bare=which>0 and hats[which]:GetAttribute("Bare")
- clearFace() face.JawDrop=talk(t,.05,5.8) face.LipCornerDown=k(t,{0,.5,1.1,.5,1.4,0}) face.LipCornerPuller=k(t,{1.4,0,1.7,.7,6.2,.7})
- face.OuterBrowRaiser=math.max(k(t,{0,.6,1.2,.4,1.6,.8,2.4,.3}),.9*hop) face.EyeUpperLidRaiser=.8*hop face.EyesLookUp=k(t,{1.5,0,1.65,.5,2.8,.4,3.1,0}) blinks(t,{1.42,2.9,3.8,5.4}) ember.Brightness=0
- local z=k(t,{0,0,3.0,1}) shot(V(.1,5.0,10),V(.05,4.75,.9),5.4-.25*z-.1*k(t,{5,0,6.2,1}))
+  q=mix(q,at(m,s,1.42,.7-.06*hop,.6,.15,1,.15,-1,0,0),ad)
+  if s==1 then q=mix(q,at(m,1,1.2,1.0+k(t,{6.1,0,6.22,.09,6.37,0,6.49,.07,6.65,0}),.85,-.1,1,.1,-1,0,0),pt) end put(m,s,q) end
+ hat.CFrame=away for _,h in hats do h.CFrame=away end if which==1 then wear(m,hat) elseif which>1 then wear(m,hats[which-1]) end covered=which==1 bare=covered or which>1 and hats[which-1]:GetAttribute("Bare")
+ clearFace() face.JawDrop=talk(t,.05,6.9) face.LipCornerDown=k(t,{0,.5,1.1,.5,1.4,0}) face.LipCornerPuller=k(t,{1.4,0,1.7,.7,7.2,.7})
+ face.OuterBrowRaiser=math.max(k(t,{0,.6,1.2,.4,1.6,.8,2.2,.3}),.9*hop) face.EyeUpperLidRaiser=.8*hop face.EyesLookUp=k(t,{1.5,0,1.65,.5,2.2,.4,2.4,0}) blinks(t,{1.42,3.85,5.5,6.7}) ember.Brightness=0
+ local z=k(t,{0,0,2.2,1}) shot(V(.1,5.0,10),V(.05,4.75,.9),5.5-.25*z-.1*k(t,{5.6,0,7.2,1}))
 end
 
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -305,8 +306,8 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  if RS:GetAttribute("go") then i=math.min(math.floor(n/K),(VOZ and VOZ[sc].n or math.floor(LEN[sc]*24+.5))) n+=1 elseif not still then n=0 end
  if last~=sc then last=sc spot(sc) gone(matt) for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end box.CFrame=away tag.CFrame=away hat.Size=hs0 hat.CFrame=away stars.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
  for b=0,7 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
- local t=i/24 if VOZ then t=warp(sc,i) end O=(sc==4 or sc==11 or sc==2 and t>=1.65) and game_ or (sc==5 or sc==12) and yard or office bare=false if sc~=13 then for _,h in hats do h.CFrame=away end end clearFace() scene[sc](t) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
- local wearing=O~=office m.Head.Transparency=wearing and 1 or 0
+ local t=i/24 if VOZ then t=warp(sc,i) end O=(sc==4 or sc==11 or sc==2 and t>=1.65) and game_ or (sc==5 or sc==12) and yard or office bare=false covered=false if sc~=13 then for _,h in hats do h.CFrame=away end end clearFace() scene[sc](t) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
+ local wearing=O~=office or covered m.Head.Transparency=wearing and 1 or 0
  for _,c in crowd do c.b.Head.Transparency=1 end
  for _,v in mattHead do v.Transparency=1 end -- like the others: the head under the pumpkin came out through the eyes
  hair.CFrame=(wearing or bare) and away or m.Head.CFrame*m.Head.HairAttachment.CFrame*hair.HairAttachment.CFrame:Inverse()

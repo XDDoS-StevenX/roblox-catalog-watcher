@@ -72,9 +72,11 @@ TEXTS = [
     (8, 0.0, 2.0, TOP, "¿Fuego *para todos*", ""),
     (8, 2.0, 3.6, TOP, "o *solo para Matt*?", ""),
     (13, 0.0, 1.5, 1600, "¿No tienes/*7 millones*?", ""),
-    (13, 1.5, 3.1, 1600, "Busca *Sale Place*/en Roblox", ""),
-    (13, 3.1, 4.9, 1600, "ahí ves los/*sombreros nuevos*", ""),
-    (13, 4.9, 6.7, 1600, "y te los pruebas/*gratis*", ""),
+    (13, 1.5, 2.3, 1600, "En *Sale Place*", ""),
+    (13, 2.3, 3.4, 1600, "te pruebas la/Dusekkar *gratis*", ""),
+    (13, 3.4, 4.6, 1600, "Ahí ves los/*sombreros nuevos*", ""),
+    (13, 4.6, 5.9, 1600, "y también te los/pruebas *gratis*", ""),
+    (13, 5.9, 7.5, 1600, "Búscalo/en *Roblox*", ""),
 ]
 if LANG == "en":
     TEXTS = [
@@ -108,9 +110,11 @@ if LANG == "en":
         (8, 0.0, 2.0, TOP, "Fire *for everyone*", ""),
         (8, 2.0, 3.6, TOP, "or *only for Matt?*", ""),
         (13, 0.0, 1.5, 1600, "Don't have/*7 million?*", ""),
-        (13, 1.5, 3.1, 1600, "Search for *Sale Place*/on Roblox", ""),
-        (13, 3.1, 4.9, 1600, "see the/*new hats*", ""),
-        (13, 4.9, 6.7, 1600, "and try them on/*for free*", ""),
+        (13, 1.5, 2.3, 1600, "In *Sale Place*", ""),
+        (13, 2.3, 3.4, 1600, "you can try on/The Dusekkar *for free*", ""),
+        (13, 3.4, 4.6, 1600, "See the/*new hats*", ""),
+        (13, 4.6, 5.9, 1600, "and try them on/*for free* too", ""),
+        (13, 5.9, 7.5, 1600, "Search for it/on *Roblox*", ""),
     ]
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
@@ -119,7 +123,7 @@ CARDS = [
     (6, 0.0, 4.7, "foro.png", (0, 0, 994, 400), 960, 350, -1.5, "foro de Roblox, enero de 2025 (traducido)", None),
     (6, 4.72, 7.21, "ba.png", None, 940, 350, 1.5, "la foto de la tienda", None),
     (10, 0.0, 4.71, "now.png", (486, 10, 906, 183), 930, 330, -1.5, "la tienda de Roblox hoy", ((178, 110, 312, 146), 1.7)),
-    (13, 1.5, 6.7, "icono.png", None, 440, 330, -2, "", None),
+    (13, 1.5, 7.5, "icono.png", None, 440, 330, -2, "", None),
 ]
 if LANG == "en":
     NEW = {"f4.png": ("f4.png", None, "the store picture in 2011", None), "f2.png": ("f2.png", (0, 98, 754, 420), "the code it had inside", None),
@@ -374,9 +378,9 @@ def sound():
     add(10, 2.75, notes((587.33, 440, 329.63, 220), 0.07, 0.4), 0.16)  # he faints
     add(10, 3.04, boom(), 0.4)
     add(13, 1.5, notes((783.99, 1046.5, 1318.5), 0.07, 0.8), 0.15)
-    for n, at in enumerate((3.3, 4.1, 4.9)):  # a new hat on
+    for n, at in enumerate((2.5, 3.5, 4.1, 4.7)):  # a new hat on
         add(13, at, pop(), 0.1)
-        add(13, at, bell((783.99, 987.77, 1174.66)[n]), 0.07)  # soft: he is talking
+        add(13, at, bell((659.25, 783.99, 987.77, 1174.66)[n]), 0.07)  # soft: he is talking
     for s, at, *_ in TEXTS:
         if when(s, at):
             add(s, at, pop(), 0.07)
