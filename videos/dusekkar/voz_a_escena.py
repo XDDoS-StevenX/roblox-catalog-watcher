@@ -37,20 +37,31 @@ for line in LINES:
 # where the acting gets to. cut: the acting jumps. In a say, a pair (a, b) means: arrive at a and jump to b.
 PLAN = {
     "es": [
-        (1, 0.0, [("say", 0, {5: 2.0, 12: 3.35}, 4.5)]),
-        (2, 0.0, [("say", 1, {5: (1.45, 1.6), 10: 2.85}, 4.7)]),
-        (3, 0.0, [("say", 2, {}, 1.9)]),
-        (11, 0.0, [("say", 3, {7: 1.45}, 2.0), ("go", 0.45, 2.6)]),
-        (4, 0.0, [("say", 4, {2: 0.8, 6: 1.65, 11: 3.15}, 4.3), ("go", 0.45, 5.0)]),
-        (5, 0.9, [("go", 1.08, 1.98), ("cut", 3.15), ("go", 0.75, 3.9), ("say", 5, {4: 4.75}, 5.4), ("go", 0.5, 6.0)]),
-        (6, 0.0, [("say", 6, {}, 2.95), ("cut", 3.25), ("say", 7, {3: (4.2, 4.72)}, 6.8)]),
-        (7, 0.0, [("say", 8, {5: 1.3}, 2.1), ("go", 0.3, 2.5)]),
+        (1, 0.0, [("say", 0, {1: 0.4, 5: 1.6, 6: 2.0, 8: 2.75}, 3.35), ("go", 0.3, 3.7)]),
+        (2, 0.0, [("say", 1, {3: 0.75, 8: (1.6, 1.7), 10: 2.5}, 4.9)]),
+        (3, 0.0, [("say", 2, {}, 1.95)]),
+        (11, 0.0, [("say", 3, {7: 1.45}, 2.0), ("go", 0.4, 2.6)]),
+        (4, 0.0, [("say", 4, {2: 0.8, 7: 1.65, 12: 3.15}, 4.3), ("go", 0.35, 4.9)]),
+        (5, 0.0, [("say", 5, {3: 0.7, 5: 1.1}, 2.0), ("go", 0.3, 2.3)]),
+        (12, 0.0, [("say", 6, {2: 0.6, 4: 1.1}, 1.75), ("go", 0.55, 2.4)]),
+        (6, 0.0, [("say", 7, {}, 2.95), ("cut", 3.25), ("say", 8, {3: (4.2, 4.72)}, 6.8)]),
         (9, 2.4, [("say", 9, {6: 3.36, 7: 4.0}, 5.55)]),
-        (10, 0.0, [("say", 10, {6: 1.7}, 2.7), ("go", 1.0, 3.72), ("go", 0.6, 4.5)]),
-        (8, 0.0, [("say", 11, {3: 1.05, 7: 2.4}, 3.4), ("go", 0.65, 4.12), ("say", 12, {}, 5.4), ("go", 0.6, 6.1)]),
+        (10, 0.0, [("say", 10, {6: 1.7}, 2.7), ("go", 0.9, 3.72), ("go", 0.45, 4.5)]),
+        (8, 0.0, [("say", 11, {2: 1.05, 4: 2.4}, 3.35)]),
+        (13, 0.0, [("say", 12, {4: 1.5, 7: 2.3, 9: 2.9, 11: 4.0}, 5.1), ("go", 0.35, 5.5)]),
     ]
 }[lang]
-BEFORE, AFTER = 0.07, 0.13  # air around a line
+BEFORE, AFTER = 0.05, 0.17  # air around a line, counted from where it really sounds
+
+
+def heard(n):
+    """Start and end of a line by its sound: the letters of the recording can end a little earlier or later."""
+    a, b = starts[WORDS[n][0][0]], ends[WORDS[n][-1][1] - 1]
+    i = int(a * SR)
+    loud = np.flatnonzero(np.abs(sound[i : int((b + 0.25) * SR)]) > 0.006)
+    return (i + loud[0]) / SR, (i + loud[-1]) / SR
+
+
 OPEN = dict(a=0.62, á=0.62, e=0.42, é=0.42, i=0.24, í=0.24, y=0.24, o=0.48, ó=0.48, u=0.26, ú=0.26, m=0, b=0, p=0, v=0.04, f=0.06)
 ROUND = dict(o=0.55, ó=0.55, u=0.9, ú=0.9)
 
@@ -66,9 +77,8 @@ for scene, begin, steps in PLAN:
             warp.append((T, t))
         else:
             n, pins, last = step
-            a, b = starts[WORDS[n][0][0]], ends[WORDS[n][-1][1] - 1]
-            before = min(BEFORE, (a - ends[WORDS[n - 1][-1][1] - 1]) / 2) if n else min(0.03, a)
-            after = min(AFTER, (starts[WORDS[n + 1][0][0]] - b) / 2) if n + 1 < len(WORDS) else 0.3
+            a, b = heard(n)
+            before, after = min(BEFORE, a), AFTER
             move = T + before - a  # recording -> take
             clip = sound[int((a - before) * SR) : int((b + after) * SR)].copy()
             fade = np.linspace(0, 1, int(0.008 * SR))

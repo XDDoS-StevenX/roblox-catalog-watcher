@@ -22,6 +22,9 @@ matt.Name="Matt" matt.Parent=set
 local got=game:GetService("InsertService"):LoadAsset(1474657)
 local ac=got:FindFirstChildWhichIsA("Accessory")
 local hat=ac.Handle hat.Name="Duse" hat.Anchored=true hat.CanCollide=false hat.Parent=set got:Destroy()
+-- real hats for the last scene; Bare: it covers the hair
+for i,v in {{1365767,false},{1285307,false},{21070012,true}} do local g=game:GetService("InsertService"):LoadAsset(v[1]) local h=g:FindFirstChildWhichIsA("Accessory").Handle
+h.Name="Hat"..i h.Anchored=true h.CanCollide=false h:SetAttribute("Bare",v[2]) h.Parent=set g:Destroy() end
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local O=C(0,1050,0)
 local function color(s) return Color3.fromHex(s) end
 for _,p in m:GetChildren() do if p:IsA("BasePart") then p.Color=color("e1dcd2") end end

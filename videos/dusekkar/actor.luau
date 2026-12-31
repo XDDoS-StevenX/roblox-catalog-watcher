@@ -1,12 +1,12 @@
 -- "The hidden fire" (Dusekkar, 1474657): the bacon host acted frame by frame. LocalScript for Play in a Baseplate with
--- workspace.Take (bacon "B" and hat "Duse"), Home (Happy Home in Robloxia) with Bar (counter) and Cross (Crossroads), everything x3 (set.luau, places.luau). Attributes of ReplicatedStorage: scene (1-11, see LEN; 11 follows 3, 9 and 10 follow 7), still (a
+-- workspace.Take (bacon "B" and hat "Duse"), Home (Happy Home in Robloxia) with Bar (counter) and Cross (Crossroads), everything x3 (set.luau, places.luau). Attributes of ReplicatedStorage: scene (1-13, see LEN; order in voz_a_escena.py), still (a
 -- frame, to look at it) or go = true (films from frame 0). Each frame of video lasts K frames of screen; the squares on the
 -- side write its number. The camera lies on its side. Fire and Smoke are the hat's own, only slowed down with TimeScale.
 local set=workspace:WaitForChild("Take") local m=set:WaitForChild("B") local matt=set:WaitForChild("Matt") local hat=set:WaitForChild("Duse")
 local L=game:GetService("Lighting") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local office,game_=C(0,1050,0),C(8000,1050,0) local O=office local S=3 local K=8 local pi=math.pi
-local LEN={5.0,5.0,1.95,5.2,6.25,7.2,2.6,6.3,5.6,4.7,2.85}
+local LEN={3.7,4.9,1.95,5.2,2.3,7.2,2.6,3.35,5.6,4.7,2.85,2.4,5.5}
 local function P(x,y,z) return O*V(x*S,y*S,z*S) end
 local function k(t,q) if t<=q[1] then return q[2] end for i=3,#q,2 do if t<q[i] then local u=(t-q[i-2])/(q[i]-q[i-2]) u=u*u*(3-2*u) return q[i-1]+(q[i+1]-q[i-1])*u end end return q[#q] end
 local cam=workspace.CurrentCamera
@@ -23,7 +23,7 @@ for _,v in set.Decor:GetChildren() do if v.Name=="Lamp" then local l=v.PointLigh
 L.EnvironmentDiffuseScale=0 L.EnvironmentSpecularScale=0 L.ShadowSoftness=.05 L.Ambient=Color3.fromRGB(176,174,172) L.OutdoorAmbient=Color3.fromRGB(196,194,192) L.Brightness=2.5
 L.Bloom.Enabled=false L.Optic04.Enabled=false for _,v in set.Decor:GetChildren() do if v.Name=="Lamp" then v.PointLight.Enabled=false end end
 -- corners of Happy Home: the map turns around the host {x, z, degrees}
-local SPOT={house={4,105,0},slide={-80,5,0},trees={100,40,-40}} local WHERE={"house","house","slide",nil,"slide","trees","house","house","house","trees"}
+local SPOT={house={4,105,0},slide={-80,5,0},trees={100,40,-40}} local WHERE={"house","house","slide",nil,nil,"trees","house","house","house","trees",nil,nil,"slide"}
 local home=workspace:WaitForChild("Home")
 local function spot(sc) local q=SPOT[WHERE[sc] or "house"] home:PivotTo(office*A(0,math.rad(q[3]),0)*C((4-q[1])*S,0,(105-q[2])*S)) end
 
@@ -115,39 +115,36 @@ local function warp(sc,i) -- frame 1 is the first one that is used
  local w=v.warp local a=w[1] for _,b in w do if b[1]<=T+1e-6 then a=b else return a[2]+(b[2]-a[2])*(T-a[1])/(b[1]-a[1]) end end
  return a[2]
 end
--- 1. "Esta calabaza esconde un fuego. Y solo una persona en todo Roblox podia encenderlo."
+-- 1. "Solo una persona en todo Roblox podia encender esta calabaza." It burns, he shows it off, and it goes out in his face.
 scene[1]=function(t)
- body(m,{x=k(t,{0,1.12,1.2,1.12,1.9,1.3,5,1.3}),yaw=k(t,{0,2.86,1.7,2.84,2.2,2.84,5,2.88}),lean=k(t,{0,.24,1.0,.3,1.35,.34,1.9,.02,2.6,.0,3.0,.1,3.6,.02}),roll=.03*math.sin(t*2),
-  pitch=k(t,{0,.02,1.3,.05,1.9,-.04,3,-.1,5,-.02}),turn=k(t,{0,.0,1.6,-.03,2.1,.2,2.9,.25,3.3,.1,5,.22}),tilt=k(t,{0,.06,1.2,-.1,2,.05,3.1,.14,4.2,-.05})})
- local up=k(t,{2.35,0,2.7,1,4.5,1,4.9,.6}) local one=at(m,1,.72,.42,.95,.05,1,.15,-1,0,0) one[1]+=V(0,k(t,{2.9,0,3.0,.25,3.12,0,3.55,0,3.65,.25,3.8,0}),0)
- put(m,1,mix(rest(.62,1.1),one,up)) put(m,-1,rest(2.12,1.0))
- clearFace() face.LipCornerPuller=k(t,{0,.75,1.2,.75,1.5,.25,3.6,.3,5,.4}) face.OuterBrowRaiser=k(t,{0,.9,1.3,.9,1.7,.2,2.7,.8,4,.4})
- face.EyeUpperLidRaiser=k(t,{0,.7,1.2,.7,1.6,0}) face.EyesLookRight=k(t,{0,.45,1.6,.45,1.95,0}) face.EyesLookDown=k(t,{0,.2,1.6,.2,1.95,0})
- face.JawDrop=math.max(k(t,{0,.3,.3,.1,.4,0}),talk(t,.15,1.9),talk(t,2.3,4.75)) blinks(t,{1.62,3.35,4.6})
- hat.CFrame=table_(.95) fire.Enabled=t<1.15
- ember.Brightness=k(t,{0,3.4,1.0,3.4,1.5,2.2,2.6,1.5,5,1.3})*flick(t)
- if t<2.0 then local z=k(t,{0,0,2,1}) shot(V(.2,5.0,9),V(.0,4.72,1),5.0-.35*z) elseif t<3.6 then local z=k(t,{2,0,3.6,1}) shot(V(.1,5.0,10),V(.12+.06*z,4.45,.9),5.3-.2*z) else local z=k(t,{3.6,0,5,1}) shot(V(.3,5.0,8),V(1.0,4.55,.6),3.7-.2*z) end
+ body(m,{x=k(t,{0,1.16,1.3,1.2,2.7,1.12,2.95,1.3,3.7,1.28}),yaw=k(t,{0,2.84,3,2.8}),lean=k(t,{0,.2,.45,.02,1.4,.04,2.2,.12,2.75,.2,2.92,-.18,3.3,-.04}),roll=k(t,{0,.04,.7,-.03,1.9,.03,3,-.02}),
+  pitch=k(t,{0,.04,.5,-.06,2.1,-.02,2.7,.04,2.9,.14,3.3,-.08}),turn=k(t,{0,.0,.4,.22,1.7,.2,2.1,-.1,2.7,-.14,3.0,-.12,3.4,.2}),tilt=k(t,{0,.08,.6,-.1,1.5,.1,2.4,-.04,3.3,.12})})
+ local up=k(t,{.15,0,.45,1,1.45,1,1.8,0}) local one=at(m,1,.72,.42,.95,.05,1,.15,-1,0,0) one[1]+=V(0,k(t,{.45,0,.6,.2,.78,0}),0)
+ local show=k(t,{1.85,0,2.2,1,2.75,1,2.95,0}) local oh=k(t,{2.8,0,2.95,1,3.35,1,3.65,.4})
+ put(m,1,mix(mix(rest(.62,1.1),one,up),at(m,1,.95,.1,1.05,.35,.3,1,0,1,-.2),show)) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.05,.45,1.0,.2,1,.1,-.3,0,1),oh))
+ clearFace() face.LipCornerPuller=k(t,{0,.7,2.7,.6,2.85,0}) face.LipCornerDown=k(t,{3,0,3.3,.6}) face.OuterBrowRaiser=k(t,{0,.9,.7,.4,2,.7,2.8,.5,2.92,1,3.4,.4})
+ face.EyeUpperLidRaiser=k(t,{0,.5,.5,0,2.82,0,2.92,1,3.4,.2}) face.EyesLookRight=k(t,{0,.4,.35,0,1.9,0,2.1,.45,3.1,.45,3.4,0}) face.JawDrop=math.max(talk(t,.05,2.8),k(t,{2.82,0,2.95,.5,3.3,0})) blinks(t,{.3,1.85,3.35})
+ local o=2.82 hat.CFrame=table_(.95) fire.Enabled=t<o ember.Brightness=k(t,{0,3.4,o-.02,3.4,o+.2,.9,3.7,.9})*flick(t)
+ local z=k(t,{0,0,3.7,1}) shot(V(.1,5.0,10),V(.12,4.62-.1*z,.9),5.35-.35*z)
 end
--- 2. "Es la Dusekkar. La hicieron para Matt Dusek, uno de los primeros empleados de Roblox."
+-- 2. "Es la Dusekkar, un sombrero que hicieron para" (held up like a trophy) "Matt Dusek, uno de los primeros empleados" (Matt lights it)
 scene[2]=function(t)
- if t<1.6 then -- held up high, like a trophy
+ if t<1.65 then
   local r=k(t,{0,-.5,.28,.1,.42,0})
   body(m,{x=0,y=k(t,{0,-.25,.25,.14,.42,0}),yaw=pi+.08*math.sin(t*1.6),lean=k(t,{0,.12,.3,-.08}),roll=k(t,{0,.04,.5,0,1.6,-.03}),pitch=k(t,{0,.1,.4,.04}),turn=0,tilt=k(t,{0,-.05,.5,.04,1.6,.06})})
   local uc=m.UpperTorso.CFrame local c=uc*V(0,(3.88+r)*S,-.75*S)
   hat.CFrame=C(c)*A(0,pi+k(t,{0,-.25,.5,.0,1.6,.18}),k(t,{0,.04,.5,0,1.6,-.03}))
   for _,s in {1,-1} do arm(m,s,c+uc.RightVector*(s*.92*S)-V(0,1.4*S,0)+uc.LookVector*(-.35*S),V(-s*.2,1,0),V(0,1,-.2)) end
- else
-  local u=t-1.6
-  body(m,{x=1.3,yaw=2.85+.05*math.sin(t),lean=k(u,{0,.06,.5,.02,1.2,.1,2,.0,3.4,.05}),roll=.035*math.sin(t*2.1),twist=k(u,{0,-.05,1.4,.1,3.2,-.05}),pitch=k(u,{0,-.02,1.2,-.1,3.4,-.05}),turn=k(u,{0,-.1,.6,.2,3.4,.22}),tilt=k(u,{0,.08,.9,-.08,2,.12,3.2,-.04})})
-  hat.CFrame=table_(.95)
-  local w=k(u,{.1,0,.45,1,1.7,1,2.1,0}) local b=k(u,{1.7,0,2.05,1,2.9,1,3.3,.2})
-  put(m,1,mix(rest(.62,1.1),{P(.3,3.75+.05*math.sin(t*6),1.95),V(-1,.12,.15),V(0,-1,.2)},w))
-  put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.15,.12,1.0,.6,.3,.6,0,1,-.2),b))
+  clearFace() face.LipCornerPuller=.5 face.OuterBrowRaiser=k(t,{0,.8,.8,.3,1.6,.5}) face.EyesLookDown=k(t,{.1,.5,.6,.5,.9,0}) blinks(t,{.75}) face.JawDrop=talk(t,.1,1.6)
+  ember.Brightness=1.3*flick(t) shot(V(.2,5.2,12),V(0,5.15,.4),6.1-.3*k(t,{0,0,1.6,1})) return
  end
- clearFace() face.LipCornerPuller=.5 face.OuterBrowRaiser=k(t,{0,.8,.8,.3,2,.7,3,.2}) face.EyesLookDown=k(t,{.1,.5,.6,.5,.9,0})
- face.JawDrop=math.max(talk(t,.1,1.05),talk(t,1.35,4.7)) blinks(t,{.75,2.5,4.1})
- ember.Brightness=1.3*flick(t)
- if t<1.6 then shot(V(.2,5.2,12),V(0,5.15,.4),6.1-.3*k(t,{0,0,1.6,1})) elseif t<3.5 then local z=k(t,{1.6,0,3.5,1}) shot(V(.1,5.0,10),V(.12+.06*z,4.45,.9),5.35-.25*z) else local z=k(t,{3.5,0,5,1}) shot(V(.5,4.9,8),V(1.05,4.5,.6),3.8-.2*z) end
+ gone(m) local u=t-1.7 local o=.42
+ body(matt,{x=0,z=.1,yaw=pi+k(u,{0,.22,1.2,.08,3.2,-.06}),lean=k(u,{0,.1,.5,-.05,1.1,0,3.2,.02}),pitch=k(u,{0,-.26,.25,-.26,.55,.1,1.3,.0,2.2,.03,2.5,-.06,2.75,.02}),turn=k(u,{0,-.1,.6,0,1.5,.22,2.3,.18,2.8,0}),tilt=k(u,{0,0,1.4,.07,2.9,-.03})})
+ for _,s in {1,-1} do local lo=at(matt,s,.95,-.62,.35,.1,-1,.2,-1,0,0) local q=lo
+  if s==1 then q=mix(lo,at(matt,s,1.1,.8,.8,.1,1,.1,-.3,0,1),k(u,{0,.7,.2,1,.6,1,1.1,0})) end
+  put(matt,s,mix(q,at(matt,s,1.12,-.05,.85,.6,.2,.6,0,1,-.2),k(u,{1.2,0,1.6,1,2.7,.9,3.2,.5}))) end
+ wear(matt,hat) fire.Enabled=u>=o ember.Brightness=k(u,{o-.02,.2,o+.1,3,o+.4,2})*flick(t) clearFace()
+ shot(V(0,4.6,15),V(0,5.75,.2),6.5-.5*k(u,{0,0,3.2,1}))
 end
 -- 3. "En la foto salia con llamas. Te la ponias en un juego y... nada."
 scene[3]=function(t)
@@ -192,36 +189,18 @@ scene[4]=function(t)
   c[3].Enabled=lit c[4].Brightness=(lit and 2 or 0)*flick(t+n) end
  clearFace() local z=k(t,{0,0,1.3,1}) local y=k(t,{3.2,0,3.75,1}) shot(V(0,4.6,15),V(0,6.3-.6*y,.2),8.9-.6*z-2.3*y)
 end
--- 5. The bacon tries to light it. No words.
+-- 5. "La de Matt tambien soltaba humo azul." 12. "La tuya, ni fuego ni humo." Same place and same framing, to compare.
+local function two() shot(V(0,4.6,15),V(0,6.15,.2),6.9) end
 scene[5]=function(t)
- body(m,{x=k(t,{0,1.30,.55,1.18,1.1,1.36,1.5,1.12,1.95,1.10,2.2,1.32,3.1,1.3,3.6,1.02,3.86,1.0,3.99,1.52,4.5,1.42,6,1.38}),y=k(t,{1.95,0,2.1,.07,2.22,0,2.32,.05,2.44,0,3.9,0,3.98,.12,4.2,0}),
-  yaw=k(t,{0,2.72,1.95,2.68,2.2,2.75,3.1,2.72,3.6,2.62,3.9,2.62,4.05,2.7,4.8,2.75,6.2,2.75}),
-  lean=k(t,{0,.05,.55,.22,.75,.22,1.1,-.16,1.25,-.16,1.5,.32,1.95,.36,2.15,.02,2.9,-.02,3.1,.0,3.6,.42,3.86,.44,3.99,-.36,4.3,-.26,4.6,-.02,5.5,0,5.58,.10,5.8,.0})+.012*math.sin(t*4.4),
-  twist=k(t,{1.95,0,2.3,.1,3,-.06,3.4,0}),roll=k(t,{0,.03,.55,-.05,1.1,.04,2,0,3.6,.09,3.95,-.06,4.6,0}),
-  pitch=k(t,{0,-.1,.55,-.02,1.1,.2,1.5,-.06,1.95,-.05,2.2,-.08,2.9,-.1,3.6,.18,3.86,.2,3.98,.42,4.35,.1,4.8,-.05,5.45,-.03,5.58,-.2,5.8,-.04}),
-  turn=k(t,{0,-.08,.6,-.12,1.95,-.12,2.3,-.06,2.7,-.06,2.9,.3,3.12,.3,3.45,-.1,3.86,-.1,4.0,.0,4.9,.0,5.15,.34,6.2,.36}),
-  tilt=k(t,{0,.12,.55,-.1,1.1,.03,1.95,0,2.25,.16,2.7,.05,3.6,-.16,3.95,.1,4.4,-.08,4.9,.03,5.5,0})})
- local fists=k(t,{1.95,0,2.18,1,2.72,1,3.05,0}) local scare=k(t,{3.88,0,4.0,1,4.3,.8,4.75,0}) local jig=math.sin(t*26)*.045*k(t,{2.1,0,2.2,1,2.6,1,2.75,0})
- for _,s in {1,-1} do local r=s==1 and rest(.62,1.12) or rest(2.12,.98)
-  put(m,s,mix(mix(r,at(m,s,.62,.12+jig*s,1.0,0,1,.25,-1,0,0),fists),at(m,s,1.0,.5,1.0,.25,1,.1,-.2,0,1),scare)) end
- clearFace() blinks(t,{.38,2.82,4.93,5.11,5.6})
- face.EyeClosed=math.max(face.EyeClosed,k(t,{3.9,0,3.94,1,4.62,1,4.72,0}),.32*k(t,{1.2,0,1.4,1,1.85,1,1.95,0}),.36*k(t,{3.3,0,3.5,1,3.84,1,3.88,0}),.3*k(t,{4.95,0,5.2,1}))
- face.LipCornerPuller=k(t,{0,.55,.6,.55,.95,0,1.95,0,2.15,1,2.6,1,2.85,0}) face.LipCornerDown=k(t,{2.7,0,2.9,.7,3.2,.5,3.5,.0,4.7,0,5.15,.55,6,.6})
- face.JawDrop=k(t,{.65,0,1.05,.55,1.2,.2,1.35,.12,1.95,.1,2.15,.45,2.6,.4,2.8,0,3.86,0,3.94,.75,4.25,.3,4.6,0,5.45,0,5.55,.5,5.75,.0}) if VOZ and t>4 then face.JawDrop=math.max(face.JawDrop,M) end
- face.Pucker=k(t,{1.1,0,1.3,1,1.9,1,2.0,0,5.48,0,5.55,.6,5.7,0}) face.Funneler=k(t,{1.1,0,1.3,.5,1.9,.5,2.0,0}) face.CheekPuff=k(t,{.95,0,1.15,1,1.85,.5,1.95,0})
- face.OuterBrowRaiser=k(t,{0,.6,.6,.6,1.1,1,1.3,0,1.95,0,2.15,1,2.6,1,2.85,0,3.88,0,3.95,1,4.4,0}) face.BrowLowerer=k(t,{1.2,0,1.4,.7,1.9,.7,2,0,3.2,0,3.5,.6,3.85,.6,3.9,0,4.9,0,5.2,.45})
- face.EyeUpperLidRaiser=k(t,{2,0,2.15,.8,2.6,.8,2.8,0}) face.EyesLookRight=k(t,{0,.35,1.95,.35,2.7,.4,2.9,0,3.1,0,3.4,.4,3.9,0}) face.EyesLookDown=k(t,{0,.35,1.95,.35,2.2,.25,2.7,.25,2.9,0,3.15,0,3.5,.3,3.88,.1,4.6,0})
- local shake=.03*math.sin(t*95)*k(t,{3.62,0,3.82,1,3.9,1,4.1,0})
- hat.CFrame=table_(.95)*A(0,0,shake)+V(shake,k(t,{3.8,0,3.86,-.04,3.95,.16,4.08,0,4.15,.04,4.22,0}),0)*S
- local mo=(m.Head.CFrame*C(0,-.1*S,-.6*S)).Position local from=hat.Position+V(.75,.1,.75)*S jet.CFrame=C(from)*swing(V(0,1,0),mo-from)
- mouth.CFrame=m.Head.CFrame*C(0,-.27*S,-.62*S)*A(-pi/2+.35,0,0)
- ember.Brightness=k(t,{0,.9,1.3,.9,1.8,3.2,2.1,2.4,2.3,3.2,2.5,1,2.62,1.8,2.8,.2})*flick(t)
- blow(pj,t>=3.8 and t<4.25) blow(pm,t>=5.5 and t<5.66) for _,s in pm do s.TimeScale=.6 end smoke.Enabled=t>=3.83
- local sh=.05*k(t,{3.86,0,3.9,1,4.3,0}) local j=V(math.sin(t*80)*sh,math.sin(t*67)*sh,0)
- if t<1.98 then local z=k(t,{0,0,1.98,1}) shot(V(-.1+.3*z,5.1,10),V(.0,4.45,1.0),5.4-.6*z)
- elseif t<3.14 then local z=k(t,{1.98,0,3.1,1}) shot(V(.1,5.0,8),V(.86+.06*z,4.55,.6),3.9-.35*z)
- elseif t<4.55 then local z=k(t,{3.14,0,3.84,1,3.9,1,4.05,.3}) shot(V(.5,4.85,9),V(.1,4.5,1.0)+j,4.7-.7*z)
- else local z=k(t,{4.55,0,6.2,1}) shot(V(.55,5.0,7),V(1.25,4.72,.4),3.15-.65*z) end
+ gone(m)
+ body(matt,{x=0,z=.1,yaw=pi+k(t,{0,-.05,2.3,.05}),lean=k(t,{0,.02,.9,.0,1.2,-.08,2.3,-.05}),pitch=k(t,{0,.0,.8,.02,1.2,.24,1.7,.26,2.3,.02}),turn=k(t,{0,.12,.8,.0,1.3,-.1,2.3,.1})})
+ for _,s in {1,-1} do local lo=at(matt,s,.95,-.62,.35,.1,-1,.2,-1,0,0) put(matt,s,mix(lo,at(matt,s,1.12,-.05,.85,.6,.2,.6,0,1,-.2),k(t,{.6+.1*s,0,1.1+.1*s,1,2.3,.9}))) end
+ wear(matt,hat) fire.Enabled=true smoke.Enabled=t>=.45 ember.Brightness=2*flick(t) clearFace() two()
+end
+scene[12]=function(t)
+ body(m,{x=0,z=.1,y=k(t,{1.6,0,1.9,-.06}),yaw=pi+k(t,{0,-.05,2.4,.05}),lean=k(t,{0,-.1,.5,-.06,1.6,-.02,1.95,.2,2.4,.22}),pitch=k(t,{0,.0,.4,.02,.65,.3,1.5,.28,1.9,-.24,2.4,-.28}),turn=k(t,{0,.0,.6,-.2,1.05,-.16,1.25,.2,1.6,.0}),tilt=k(t,{0,0,1.8,.0,2.2,.1})})
+ for _,s in {1,-1} do local lo=at(m,s,.95,-.62,.35,.1,-1,.2,-1,0,0) local up=at(m,s,1.05,.75,.75,.2,1,.1,-.3,0,1) put(m,s,mix(lo,up,s==1 and k(t,{.35,0,.65,1,1.55,1,1.85,0}) or k(t,{.85,0,1.15,1,1.6,1,1.9,0}))) end
+ wear(m,hat) ember.Brightness=0 clearFace() two()
 end
 -- 6. "En 2025, los jugadores pidieron que lo arreglaran. Y que paso? Quitaron el fuego de la foto tambien."
 scene[6]=function(t)
@@ -284,14 +263,31 @@ scene[9]=function(t)
  local j=.05*k(t,{3.54,0,3.57,1,3.85,0})*math.sin(t*75)
  if t<2.3 then local y=k(t,{0,0,1.2,1}) shot(V(.1,5.0,10),V(.12,4.5+.12*k(t,{pop,0,pop+.3,1}),.9),5.35-.3*y) else local y=k(t,{2.3,0,5.6,1}) shot(V(.0,4.9,10),V(.14,4.35+j,1),5.2-.25*y) end
 end
--- 8. "Si fuera tuya, querrias fuego para todos, o solo para Matt?" Then the fire wakes up and the host points at the card of the game.
+-- 8. "Si fuera tuya, querrias fuego para todos, o solo para Matt?" 
 scene[8]=function(t)
  body(m,{x=1.3,yaw=k(t,{0,2.85,3.4,2.85,4.4,2.86}),lean=k(t,{0,0,.6,.1,1.6,.0,3.5,.03,3.8,-.2,4.3,.02,6.3,.04}),roll=.03*math.sin(t*2),pitch=k(t,{0,-.08,3.4,-.04,3.8,.1,4.2,.0,4.6,.12,5.2,-.02}),turn=k(t,{0,.22,3.4,.22,4.2,.0}),tilt=k(t,{0,.08,1.3,-.12,2.6,.12,4.4,.06})})
  local a=k(t,{.9,0,1.2,1,2.0,1,2.4,.0}) local b=k(t,{2.1,0,2.45,1,3.2,1,3.6,0})
  put(m,1,mix(mix(rest(.62,1.1),at(m,1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),b),at(m,1,.75,1.1+k(t,{4.5,0,4.62,.09,4.78,0,4.9,.07,5.06,0}),.8,-.1,1,.1,-1,0,0),k(t,{4.1,0,4.45,1}))) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),a))
  clearFace() face.JawDrop=math.max(talk(t,.1,3.3),k(t,{3.7,0,4.0,.45,4.6,.3})) face.LipCornerPuller=k(t,{0,.45,3.5,.5,4,.75}) face.OuterBrowRaiser=k(t,{0,.3,1,.8,1.8,.3,2.5,.8,3.4,.4,4,.9}) face.EyesLookRight=k(t,{3.4,0,3.8,.45,4.2,0}) face.EyesLookUp=k(t,{4.3,0,4.5,.6,5.1,0}) face.EyeUpperLidRaiser=k(t,{3.6,0,3.95,.7}) blinks(t,{.8,2.2,3.5,5.3})
- hat.CFrame=table_(.95) ember.Brightness=k(t,{0,1.3,3.4,1.5,3.8,3.4})*flick(t) fire.Enabled=t>=3.5
+ hat.CFrame=table_(.95) ember.Brightness=1.3*flick(t)
  local z=k(t,{0,0,3.4,1}) local y=k(t,{3.4,0,4.3,1}) shot(V(.1,5.0,10),V(.2-.1*y,4.4+.4*y,.9),5.3-.3*z+.4*y)
+end
+
+-- 13. "¿No tienes siete millones? En Sale Place te pruebas sombreros gratis. Buscalo en Roblox." He has nothing, then tries real hats on.
+local hats={} for i=1,3 do hats[i]=set:WaitForChild("Hat"..i) hats[i].CFrame=away end
+local HT={2.35,2.95,3.55} local bare=false
+scene[13]=function(t)
+ local which=0 for i=1,3 do if t>=HT[i] then which=i end end local since=which>0 and t-HT[which] or 9 local hop=since<.3 and math.sin(since/.3*pi) or 0
+ body(m,{x=.1,y=.05*hop,yaw=pi+k(t,{0,-.12,1.4,.05,2.3,0,2.9,-.2,3.5,.2,4.0,0}),lean=k(t,{0,.1,.5,.02,1.4,.05,1.7,-.06,2.3,.0,4.1,.08,5.5,.04}),roll=k(t,{0,.03,1,-.03,2.4,0,3.2,.05,3.8,-.04,4.4,0}),
+  pitch=k(t,{0,-.1,.5,-.02,1.35,-.08,1.65,.16,2.2,.12,2.45,.0,4.0,.03,4.3,.12,4.8,.0}),turn=k(t,{0,0,.3,.2,.6,-.2,.9,.14,1.2,0,2.7,.1,3.3,-.16,3.9,.0}),tilt=k(t,{0,.1,1,-.08,2.5,.06,3.1,-.08,3.7,.08,4.4,0})})
+ local no=k(t,{0,.6,.3,1,1.15,1,1.5,0}) local ad=k(t,{2.1,0,2.35,1,3.75,1,4.0,0}) local pt=k(t,{4.0,0,4.3,1})
+ for _,s in {1,-1} do local r=rest(s==1 and -.85 or 1.0,1.05) local q=mix(r,at(m,s,1.2,.1,1.0,.6,.25,.6,0,1,-.2),no)
+  q=mix(q,at(m,s,1.02,.86-.06*hop,.6,-.15,1,.15,-1,0,0),ad)
+  if s==1 then q=mix(q,at(m,1,.8,1.0+k(t,{4.45,0,4.57,.09,4.72,0,4.84,.07,5.0,0}),.85,-.1,1,.1,-1,0,0),pt) end put(m,s,q) end
+ hat.CFrame=away for i,h in hats do if i==which then wear(m,h) else h.CFrame=away end end bare=which>0 and hats[which]:GetAttribute("Bare")
+ clearFace() face.JawDrop=talk(t,.05,5) face.LipCornerDown=k(t,{0,.5,1.1,.5,1.4,0}) face.LipCornerPuller=k(t,{1.4,0,1.7,.7,5.5,.7}) face.InnerBrowRaiser=0
+ face.OuterBrowRaiser=math.max(k(t,{0,.6,1.2,.4,1.6,.8,2.2,.3}),.9*hop) face.EyeUpperLidRaiser=.8*hop face.EyesLookUp=k(t,{1.5,0,1.65,.5,2.2,.4,2.4,0}) blinks(t,{1.42,2.9,3.95,4.7}) ember.Brightness=0
+ local z=k(t,{0,0,2.2,1}) shot(V(.1,5.0,10),V(.05,4.75,.9),5.4-.25*z-.1*k(t,{4,0,5.5,1}))
 end
 
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -304,9 +300,9 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  if RS:GetAttribute("go") then i=math.min(math.floor(n/K),(VOZ and VOZ[sc].n or math.floor(LEN[sc]*24+.5))) n+=1 elseif not still then n=0 end
  if last~=sc then last=sc spot(sc) gone(matt) for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end box.CFrame=away tag.CFrame=away hat.Size=hs0 hat.CFrame=away stars.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
  for b=0,7 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
- O=(sc==4 or sc==11) and game_ or office local t=i/24 if VOZ then t=warp(sc,i) end clearFace() scene[sc](t) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
- local wearing=sc==4 or sc==11 m.Head.Transparency=wearing and 1 or 0
+ local t=i/24 if VOZ then t=warp(sc,i) end O=(sc==4 or sc==5 or sc==11 or sc==12 or sc==2 and t>=1.65) and game_ or office bare=false if sc~=13 then for _,h in hats do h.CFrame=away end end clearFace() scene[sc](t) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
+ local wearing=O==game_ m.Head.Transparency=wearing and 1 or 0
  for _,c in crowd do c.b.Head.Transparency=1 end
- hair.CFrame=wearing and away or m.Head.CFrame*(sc==5 and A(k(t,{3.88,0,3.98,.12,4.2,-.03,4.4,0}),0,0) or C())*m.Head.HairAttachment.CFrame*hair.HairAttachment.CFrame:Inverse()
+ hair.CFrame=(wearing or bare) and away or m.Head.CFrame*m.Head.HairAttachment.CFrame*hair.HairAttachment.CFrame:Inverse()
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
 end)
