@@ -148,7 +148,7 @@ scene[2]=function(t) -- he tosses it: it turns once in the air and lands on his 
 end
 -- 3. "En 2022, Roblox lo regalaba." A present falls from the sky into his hands.
 scene[3]=function(t)
- local y=t<.95 and 2.85+(1-(t/.95)^2)*8 or 2.85+k(t,{.95,0,1.08,-.35,1.35,.12,1.6,0}) local g=k(t,{.95,0,1.08,1,1.4,0})
+ local y=t<.95 and 2.5+(1-(t/.95)^2)*8 or 2.5+k(t,{.95,0,1.08,-.35,1.35,.12,1.6,0}) local g=k(t,{.95,0,1.08,1,1.4,0})
  body(m,{y=-.18*g+k(t,{1.6,0,1.75,.22,1.92,0}),yaw=pi+k(t,{0,.1,1.2,0,2.6,-.08}),lean=k(t,{0,-.14,.9,-.06,1.08,.2,1.5,.02,2.6,.0}),pitch=k(t,{0,.55,.5,.5,.95,-.1,1.15,-.32,1.6,-.2,1.9,.05}),turn=k(t,{0,-.1,.8,0,1.9,.0,2.4,.12}),tilt=k(t,{0,.0,1.7,0,2.3,.1})})
  for _,s in {1,-1} do put(m,s,mix(at(m,s,.6,.35,1.1,0,.35,1,0,1,-.1),tray(-s*.46,y-.32,1.02),k(t,{.6,0,.95,1}))) end
  gift:PivotTo(O*C(V(0,y,1.32)*S)*A(0,k(t,{0,-1.2,.95,.25,2.6,.12}),0))
@@ -160,7 +160,7 @@ local PX=1.05 local TOP_=select(2,step:GetBoundingBox()).Y/S
 local function shop(t) step:PivotTo(O*C(V(PX,0,.5)*S)*A(0,-.12,0)) end
 scene[4]=function(t) shop(t)
  local y=t<.35 and TOP_+(1-(t/.35)^2)*5 or TOP_+k(t,{.35,0,.47,.3,.6,0}) stand(pal,PX,y,.5,k(t,{0,2.5,.5,-.12}))
- local d=k(t,{2.0,6,2.2,0,2.28,.14,2.38,0}) tag.CFrame=t<2.0 and away or O*C(V(PX,1.03+d,2.05)*S)*A(-.08,-.1,k(t,{2.0,.2,2.2,-.06,2.4,.0})) sign("200 Robux")
+ local d=k(t,{2.0,6,2.2,0,2.28,.14,2.38,0}) tag.CFrame=t<2.0 and O*C(V(PX,-3,2.05)*S) or O*C(V(PX,1.03+d,2.05)*S)*A(-.08,-.1,k(t,{2.0,.2,2.2,-.06,2.4,.0})) sign("200 Robux")
  body(m,{x=k(t,{0,-1.45,.5,-1.3,1.3,-1.12,2.2,-1.12,2.4,-1.4}),yaw=pi+k(t,{0,.55,1.4,.7,2.2,.7,2.6,.35,3.2,.15}),lean=k(t,{0,-.05,.4,-.14,.9,.12,2.15,.2,2.32,-.2,2.7,-.02,3.1,.12,3.5,.0}),pitch=k(t,{0,.3,.5,-.05,2.1,-.1,2.3,.15,2.7,-.2,3.1,-.32,3.4,.04}),turn=k(t,{0,.1,2.3,.05,2.7,.28,3.1,.3,3.4,-.05}),tilt=k(t,{0,0,1.2,.06,2.4,0,3.5,-.12})})
  local reach=k(t,{.8,0,1.3,1,2.18,1,2.34,0}) local wow=k(t,{2.18,0,2.34,1,2.8,.9,3.2,0}) 
  for _,s in {1,-1} do put(m,s,mix(mix(lo(m,s),at(m,s,.62,.24,1.35,.0,.15,1,0,.9,-.3),reach),at(m,s,1.05,.35,.8,.1,1,.1,-.2,0,1),wow)) end
@@ -251,7 +251,8 @@ scene[11]=function(t)
 end
 
 -- BACKSTAGE: small and far away, in real seconds (T). An old R6 noob moves with Roblox's own R6 animations: he throws his pal away while it
--- is free (3) and comes back running for it at the end (11).
+-- is free (3), a rival's snowball breaks him the classic way at the gate (4), he comes back with his force field and throws one too (5), the
+-- rival breaks (12), he climbs the tower's ladder (7) and at the end comes back running for his pal (11). All of it uses what the map has.
 local ANIM={} for _,q in set:WaitForChild("Anims"):GetChildren() do local tr,len={},0 -- each part: {time, movement} in order
  local fs=q:GetKeyframes() table.sort(fs,function(a,b) return a.Time<b.Time end)
  for _,f in fs do len=math.max(len,f.Time) for _,p in f:GetDescendants() do if p:IsA("Pose") and p.Weight>0 then tr[p.Name]=tr[p.Name] or {} table.insert(tr[p.Name],{f.Time,p.CFrame}) end end end ANIM[q.Name]={tr=tr,len=len} end
@@ -277,7 +278,22 @@ back[11]=function(T) -- he comes back running for it
  local Z,X=-26,1.1 local x=math.max(X+.8,16-8*(T-3.9)) local run=x>X+.8 local got=T>5.95
  local up=(T>6.3 and T<6.9) and (T-6.3)/.6 or nil pose(noob,T<3.9 and 60 or x,Z,pi/2+k(T,{5.95,0,6.2,pi/2}),run and {{"run",T*1.2,1,true}} or up and {{"jump",up*.3,1,false}} or {{"idle",T,1,true}},up and 6*up*(1-up) or 0)
  if got then pal2.CFrame=noob.M.Torso.CFrame*C(V(1.25,1+H,0)*S) else lying(X,Z+.6) end end
-local function backstage(sc,T) if sc~=12 then pal2.CFrame=away end off_(noob) off_(rival) for _,b in balls do b.CFrame=away end if back[sc] then back[sc](T) end end
+-- broken the old way: the six parts fly from the pose they had at the hit, bounce once and stay on the floor
+local function broken(q,T,push) local rg=Random.new(5) local i=0 for _,n_ in {"Head","Torso","Left Arm","Right Arm","Left Leg","Right Leg"} do i+=1 local p=q.M[n_] local o=O:ToObjectSpace(p.CFrame) local v=V(push*rg:NextNumber(.6,3)+(i%2==0 and -1 or 1)*rg:NextNumber(.4,1.6),({9,5,7,7,3,3})[i]*rg:NextNumber(.9,1.2),rg:NextNumber(-1.5,2))
+  local g=40 local y0=o.Y/S-.5 local t1=(v.Y+math.sqrt(v.Y*v.Y+2*g*y0))/g local vb=(g*t1-v.Y)*.28 local t2=t1+2*vb/g local u=math.min(T,t2) local y=u<t1 and y0+v.Y*u-g*u*u/2 or vb*(u-t1)-g*(u-t1)^2/2
+  local far_=T<t2 and u or t2+.12*(1-math.exp(-(T-t2)/.12)) local turn=o.Rotation*A(0,0,0) local flat=A(0,rg:NextNumber(-pi,pi),0)*A(pi/2,0,0) local w=math.min(1,T/t2) p.CFrame=O*C(V(o.X/S+v.X*far_,.5+math.max(0,y),o.Z/S+v.Z*far_)*S)*turn:Lerp(flat,w) end end
+local field=Instance.new("ForceField")
+local function throw(b,x0,y0,x1,y1,z,u) if u>0 and u<1 then b.CFrame=O*C(V(x0+(x1-x0)*u,y0+(y1-y0)*u+1.6*u*(1-u),z)*S)*A(u*6,0,u*4) end end
+back[4]=function(T) -- he waves to the camera from the gate and a snowball comes
+ local hit=1.3 pose(noob,1.6,-30,pi,{{"idle",math.min(T,hit),1,true},{"wave",math.min(T,hit)+.35,1,true,ARM}}) throw(balls[1],-9,3.2,1.2,3.4,-30,(T-hit+.42)/.42) if T>hit then broken(noob,T-hit,1) end end
+back[5]=function(T) -- back again, with the force field of the old respawns, and a snowball of his own
+ local a=1.45 pose(noob,1.6,-30,pi/2+k(T,{0,pi/2,.35,pi/2,.6,0}),{{"idle",T,1,true},{"toolnone",0,T<a+.1 and 1 or 0,false,ARM},{"slash",T-a,(T>a and T<a+.42) and 1 or 0,false,ARM}})
+ if T<a+.14 then balls[1].CFrame=noob.M["Right Arm"].CFrame*C(0,-1.25*S,0) else throw(balls[1],.4,4.4,-10,3.2,-30,(T-a-.14)/.42) end end
+back[12]=function(T) -- the rival gets it back; the noob runs in to celebrate
+ local hit=.95 pose(rival,.1,-32,-pi/2,{{"idle",math.min(T,hit),1,true}}) throw(balls[1],10,3.2,.6,3.4,-32,(T-hit+.42)/.42) if T>hit then broken(rival,T-hit,-1) end
+ local x=math.max(1.3,9-7.5*(T-1.2)) local run=x>1.3 local up=(T>2.3 and T<2.85) and (T-2.3)/.55 or nil pose(noob,T<1.2 and 60 or x,-29,run and pi/2 or pi/2+k(T,{2.22,0,2.4,pi/2}),run and {{"run",T*1.2,1,true}} or up and {{"jump",up*.3,1,false}} or {{"idle",T,1,true}},up and 6*up*(1-up) or 0) end
+back[7]=function(T) pose(noob,33,-94.35,0,{{"climb",T*1.1,1,true}},11.3+2.1*T) end
+local function backstage(sc,T) field.Parent=sc==5 and noob.M or nil if sc~=12 then pal2.CFrame=away end off_(noob) off_(rival) for _,b in balls do b.CFrame=away end if back[sc] then back[sc](T) end end
 -- snow: soft flakes that fall slowly, the same ones for the same second
 local flakes={} for i=1,170 do local p=Instance.new("Part") p.Shape=Enum.PartType.Ball p.Anchored=true p.CanCollide=false p.CastShadow=false local s=rnd:NextNumber(.05,.12)*S p.Size=V(s,s,s) p.Color=Color3.new(1,1,1) p.Material=Enum.Material.Neon p.Parent=workspace
  flakes[i]={p=p,x=rnd:NextNumber(-11,11),z=rnd:NextNumber(-26,-1.6),y=rnd:NextNumber(0,20),v=rnd:NextNumber(1.1,1.9),a=rnd:NextNumber(0,6),w=rnd:NextNumber(.1,.35)} end
