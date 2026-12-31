@@ -126,9 +126,9 @@ end
 scene[2]=function(t)
  if t<1.6 then -- held up high, like a trophy
   local r=k(t,{0,-.5,.28,.1,.42,0})
-  body(m,{x=0,y=k(t,{0,-.25,.25,.14,.42,0}),yaw=pi+.1*math.sin(t*2),lean=k(t,{0,.12,.3,-.08}),roll=.05*math.sin(t*5),pitch=k(t,{0,.1,.4,.04}),turn=0,tilt=.06*math.sin(t*5+1)})
+  body(m,{x=0,y=k(t,{0,-.25,.25,.14,.42,0}),yaw=pi+.08*math.sin(t*1.6),lean=k(t,{0,.12,.3,-.08}),roll=k(t,{0,.04,.5,0,1.6,-.03}),pitch=k(t,{0,.1,.4,.04}),turn=0,tilt=k(t,{0,-.05,.5,.04,1.6,.06})})
   local uc=m.UpperTorso.CFrame local c=uc*V(0,(3.88+r)*S,-.75*S)
-  hat.CFrame=C(c)*A(0,pi+.16*math.sin(t*3.2),.05*math.sin(t*5))
+  hat.CFrame=C(c)*A(0,pi+k(t,{0,-.25,.5,.0,1.6,.18}),k(t,{0,.04,.5,0,1.6,-.03}))
   for _,s in {1,-1} do arm(m,s,c+uc.RightVector*(s*.92*S)-V(0,1.4*S,0)+uc.LookVector*(-.35*S),V(-s*.2,1,0),V(0,1,-.2)) end
  else
   local u=t-1.6
@@ -161,16 +161,27 @@ scene[11]=function(t)
   clearFace() shot(V(.35,5.1,11),V(0,4.55+.1*k(u,{0,0,2.8,1}),.5),k(u,{0,5.6,1.3,5.6,1.6,4.9,2.8,4.6}))
 end
 -- 4. "Por que? Llevaba un codigo que apagaba el fuego a todos, menos a Matt."
+-- Nobody bounces or loops: each one stands, breathes and has one own reason to move; at the end the four look at Matt.
 local off={1.7,2.15,99,2.6,3.05} local px={-2.35,-1.2,0,1.2,2.35}
+local who={
+ {turn={0,.1,.5,.32,1.5,.28,1.78,0,2.7,0,3.05,.5},pitch={0,.0,.4,.03,1.72,.03,1.9,.3,2.5,.28,2.85,-.02},lean={0,.0,1.72,.0,1.85,-.12,2.3,-.03,3,.03}}, -- chats with the next one, then looks up
+ {turn={0,-.1,.6,-.28,1.3,-.24,1.7,-.2,1.86,-.5,2.12,-.48,2.3,.0,2.9,.0,3.2,.45},pitch={0,.02,2.15,.02,2.35,.28,2.8,.26,3.1,-.02},lean={0,.02,2.2,.04,2.35,-.08,2.9,.02}}, -- sees the first one go out
+ {turn={0,.0,.9,.1,1.7,.04,2.3,-.12,3.1,-.1,3.4,-.42,3.75,-.4,4.0,.4,4.35,.38,4.62,.0},pitch={0,.0,3.3,.0,4.5,-.02,4.7,.07},lean={0,.0,4.5,.0,4.75,-.05}}, -- Matt: checks both sides, then shrugs
+ {turn={0,.05,.8,.1,1.7,.06,2.0,-.3,2.5,-.28,2.75,.0,3.1,.0,3.4,-.45},pitch={0,.22,.9,.26,1.5,.05,2.6,.0,2.8,.3,3.05,.26,3.35,-.02},lean={0,-.05,1.5,.0,2.7,-.02}}, -- admires the fire
+ {turn={0,-.2,.9,-.05,1.9,-.1,2.2,-.42,3.0,-.4,3.2,-.05,3.5,-.05,3.8,-.5},pitch={0,.0,3.05,.02,3.2,.26,3.45,.2,3.75,-.12},lean={0,.0,3.2,-.05,3.7,.1}}, -- the last one gives up
+}
 scene[4]=function(t)
  gone(m) local list={{matt,hat,fire,ember}} for _,c in crowd do table.insert(list,{c.b,c.h,c.fire,c.e}) end
  local place={3,1,2,4,5}
- for i,c in list do local n=place[i] local M,h=c[1],c[2] local o=off[n] local lit=t<o
-  local d=lit and 0 or k(t,{o,0,o+.18,1}) local main=n==3
-  local g=main and k(t,{3.3,0,3.65,1}) or 0
-  body(M,{x=px[n]*1.5,y=.05*math.abs(math.sin(t*5+n*1.3))*(1-d)+g*.12*math.abs(math.sin(t*7)),z=main and .1 or -.9-.5*math.abs(n-3),yaw=pi-px[n]*.05,lean=k(t,{o,0,o+.12,-.12,o+.4,.16}),roll=.04*math.sin(t*3+n)*(1-d),
-   pitch=k(t,{o,0,o+.15,.3,o+.5,-.24}),turn=d*.12*math.sin(t*3+n)+(main and k(t,{3.2,0,3.5,.3,3.9,-.3,4.3,0}) or 0)})
-  for _,s in {1,-1} do local lo=at(M,s,.95,-.62,.35,.1,-1,.2,-1,0,0) put(M,s,mix(lo,main and at(M,s,1.55,.75,.5,.4,1,.1,-.3,0,1) or at(M,s,1.05,.9,.7,.2,1,.1,-.3,0,1),main and g or k(t,{o,0,o+.12,.75,o+.45,0}))) end
+ for i,c in list do local n=place[i] local M,h=c[1],c[2] local o=off[n] local lit=t<o local main=n==3 local w=who[n]
+  body(M,{x=px[n]*1.5,z=main and .1 or -.9-.5*math.abs(n-3),yaw=pi-px[n]*.05,lean=k(t,w.lean)+.012*math.sin(t*(1.5+.13*n)+n*2.1),twist=.35*k(t,w.turn),roll=.012*math.sin(t*(.9+.1*n)+n*1.7),
+   pitch=k(t,w.pitch),turn=.65*k(t,w.turn)})
+  for _,s in {1,-1} do local lo=at(M,s,.95,-.62,.35,.1,-1,.2,-1,0,0) local palms=at(M,s,1.12,-.05,.85,.6,.2,.6,0,1,-.2) local up=at(M,s,1.05,.75,.75,.2,1,.1,-.3,0,1) local q=lo
+   if n==1 then q=mix(lo,s==1 and palms or lo,k(t,{.1,0,.45,.8,1.2,.7,1.6,0})) q=mix(q,up,k(t,{o+.05,0,o+.22,1,o+.7,.9,o+1.1,0}))
+   elseif n==2 then q=mix(lo,s==-1 and up or lo,k(t,{o+.1,0,o+.4,1,o+.85,.9,o+1.2,0}))
+   elseif n==4 then q=mix(lo,palms,k(t,{o+.3,0,o+.6,1,o+1.5,1,o+1.9,.2}))
+   elseif main then q=mix(lo,palms,k(t,{4.3,0,4.6,1})) end
+   put(M,s,q) end
   if main then wear(matt,hat) else h.CFrame=M.Head.CFrame*M.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
   c[3].Enabled=lit c[4].Brightness=(lit and 2 or 0)*flick(t+n) end
  clearFace() local z=k(t,{0,0,1.3,1}) local y=k(t,{3.2,0,3.75,1}) shot(V(0,4.6,15),V(0,6.3-.6*y,.2),8.9-.6*z-2.3*y)
@@ -271,7 +282,7 @@ end
 scene[8]=function(t)
  body(m,{x=1.3,yaw=k(t,{0,2.85,3.4,2.85,4.4,2.86}),lean=k(t,{0,0,.6,.1,1.6,.0,3.5,.03,3.8,-.2,4.3,.02,6.3,.04}),roll=.03*math.sin(t*2),pitch=k(t,{0,-.08,3.4,-.04,3.8,.1,4.2,.0,4.6,.12,5.2,-.02}),turn=k(t,{0,.22,3.4,.22,4.2,.0}),tilt=k(t,{0,.08,1.3,-.12,2.6,.12,4.4,.06})})
  local a=k(t,{.9,0,1.2,1,2.0,1,2.4,.0}) local b=k(t,{2.1,0,2.45,1,3.2,1,3.6,0})
- put(m,1,mix(mix(rest(.62,1.1),at(m,1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),b),at(m,1,.75,1.1+.05*math.sin(t*9),.8,-.1,1,.1,-1,0,0),k(t,{4.1,0,4.45,1}))) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),a))
+ put(m,1,mix(mix(rest(.62,1.1),at(m,1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),b),at(m,1,.75,1.1+k(t,{4.5,0,4.62,.09,4.78,0,4.9,.07,5.06,0}),.8,-.1,1,.1,-1,0,0),k(t,{4.1,0,4.45,1}))) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),a))
  clearFace() face.JawDrop=math.max(talk(t,.1,3.3),k(t,{3.7,0,4.0,.45,4.6,.3})) face.LipCornerPuller=k(t,{0,.45,3.5,.5,4,.75}) face.OuterBrowRaiser=k(t,{0,.3,1,.8,1.8,.3,2.5,.8,3.4,.4,4,.9}) face.EyesLookRight=k(t,{3.4,0,3.8,.45,4.2,0}) face.EyesLookUp=k(t,{4.3,0,4.5,.6,5.1,0}) face.EyeUpperLidRaiser=k(t,{3.6,0,3.95,.7}) blinks(t,{.8,2.2,3.5,5.3})
  hat.CFrame=table_(.95) ember.Brightness=k(t,{0,1.3,3.4,1.5,3.8,3.4})*flick(t) fire.Enabled=t>=3.5
  local z=k(t,{0,0,3.4,1}) local y=k(t,{3.4,0,4.3,1}) shot(V(.1,5.0,10),V(.2-.1*y,4.4+.4*y,.9),5.3-.3*z+.4*y)
