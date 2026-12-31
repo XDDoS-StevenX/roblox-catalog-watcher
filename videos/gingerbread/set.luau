@@ -14,7 +14,7 @@ return function()
   for _,v in M:GetDescendants() do if v:IsA("JointInstance") or v:IsA("Constraint") then v:Destroy() end end
   M.Humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None M.Humanoid.EvaluateStateMachine=false end
  local skin=Color3.fromHex("bdb5a9")
- local function actor(name,hair,shirt,pants) local d=Instance.new("HumanoidDescription") d.HairAccessory=hair if shirt then d.Shirt=shirt end d.Pants=pants d.ShoulderAccessory="11459567378"
+ local function actor(name,hair,shirt,pants) local d=Instance.new("HumanoidDescription") d.HairAccessory=hair if shirt then d.Shirt=shirt end d.Pants=pants d.ShouldersAccessory="11459567378"
   d.Torso=86500008 d.LeftArm=86500054 d.RightArm=86500036 d.LeftLeg=86500064 d.RightLeg=86500078
   local m=game.Players:CreateHumanoidModelFromDescriptionAsync(d,Enum.HumanoidRigType.R15) still(m)
   local bc=m:FindFirstChildOfClass("BodyColors") if bc then bc:Destroy() end
