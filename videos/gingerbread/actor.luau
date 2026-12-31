@@ -173,12 +173,12 @@ end
 scene[7]=function(t) crowd(99)
  local b=k(t,{0,0,.35,.15,1.5,1,1.98,1.12,2.12,.75}) local h=k(t,{2.5,0,2.95,1})
  body(m,{x=-.1,yaw=pi+k(t,{0,-.12,2.4,-.12,3.0,.0,3.6,-.16}),lean=k(t,{0,.0,.5,-.04,1.6,.1,1.98,.14,2.14,-.16,2.5,-.12,3.0,-.02,4.4,.0}),roll=k(t,{2.9,0,3.3,.05,3.9,-.03,4.4,0}),
-  pitch=k(t,{0,-.12,.5,.04,1.5,-.06,1.98,-.1,2.14,.1,2.6,.06,3.0,-.1,4.4,-.02}),turn=k(t,{0,.08,.5,-.1,1.2,.0,2.0,.0,2.2,.16,2.9,.1,3.4,-.12,4.0,.12,4.4,.08}),tilt=k(t,{0,.08,.7,-.08,1.5,.06,2.0,.06,2.2,0,3.0,-.2,4.4,-.14})})
- local y,z_=2.35+.55*b,1.75-.42*b stand(pal,0+.5*h,y+(3.05-y)*h,z_+(1.02-z_)*h,k(t,{0,-.15,2.5,.1,3,0})) pal.CFrame*=A(.36*b*(1-h),0,0)
+  pitch=k(t,{0,-.12,.5,.04,1.5,-.06,1.98,-.1,2.14,.1,2.6,.06,3.0,-.1,4.4,-.02}),turn=k(t,{0,.1,.5,.3,1.2,.36,2.0,.4,2.2,.0,2.9,.05,3.4,-.12,4.0,.12,4.4,.08}),tilt=k(t,{0,.08,.7,-.08,1.5,.06,2.0,.06,2.2,0,3.0,-.2,4.4,-.14})})
+ local y,z_=2.35+.55*b,1.75-.42*b stand(pal,.58-.08*h,y+(3.05-y)*h,z_+(1.02-z_)*h,k(t,{0,.0,2.5,.1,3,0})) pal.CFrame*=A(.36*b*(1-h),0,0)
  local under=pal.CFrame*V(0,-(H+.08)*S,0) local X,Y=.5,3.05
  for _,s in {1,-1} do local hold={under+D(-s*.32*S,0,.02*S),D(s*.8,0,1),D(0,1,0),.9} local g=on(X-s*.36,Y+(s==1 and .45 or .95),1.44,s,.05,.1,0,0,-1,1.2) put(m,s,mix(hold,g,h)) end
  face.JawDrop=math.max(talk(t,.1,1.35)*(1-b*.4),k(t,{1.2,0,1.75,.95,2.0,1,2.2,.75,2.6,.3,3.2,0}),talk(t,2.7,4.0)*.8) face.EyesLookDown=k(t,{0,.3,1.9,.5,2.08,0}) face.EyesLookRight=k(t,{2.0,0,2.12,.4,2.9,.3,3.1,0}) face.LipCornerPuller=k(t,{0,.5,1.4,.6,2.0,0,3.2,0,3.7,.7}) face.OuterBrowRaiser=k(t,{0,.3,1.5,.4,2.0,.4,2.14,1,3.4,.5}) face.EyeUpperLidRaiser=k(t,{2.0,0,2.12,1,3.0,.2}) face.EyeClosed=k(t,{3.5,0,3.65,1,4.0,1,4.15,0}) blinks(t,{.6,2.75})
- local z=k(t,{0,0,1.9,.7,4.4,1}) shot(V(1.9,5.3,12),V(.12,4.3,.4),5.4-.45*z)
+ local z=k(t,{0,0,1.9,.7,4.4,1}) shot(V(-1.5,5.3,12),V(.12,4.3,.4),5.4-.45*z)
 end
 -- 8. "Por algo que fue gratis." He and the pal look at each other.
 scene[8]=function(t) crowd(99) pal.CFrame=shoulder(m)
@@ -237,11 +237,11 @@ local ARM={["Right Arm"]=true}
 local back={}
 local function lying(x,z) pal2.CFrame=O*C(V(x,.25,z)*S)*A(-pi/2,0,.5) end
 back[3]=function(T) -- the noob throws his pal away and leaves
- local Z=-26.5 if T<1.15 then pose(noob,3.7,Z,-pi/2,{{"idle",T,1,true},{"toolnone",0,1,false,ARM},{"slash",T-.45,(T>.45 and T<.85) and 1 or 0,false,ARM}}) else pose(noob,3.7-8*(T-1.15),Z,pi/2,{{"run",T*1.2,1,true}}) end
- local u=math.clamp((T-.62)/.5,0,1) local hand=noob.M["Right Arm"].CFrame*V(0,-S,0) if u==0 then pal2.CFrame=C(hand)*O.Rotation*A(0,pi,0)*C(0,H*S*.6,0) else local a,b=P(4.9,3.2,Z),P(5.1,.25,Z+1) pal2.CFrame=C(a:Lerp(b,u)+V(0,2*S*u*(1-u),0))*O.Rotation*A(-pi/2*u-2*pi*u*(1-u),0,.5*u) end end
+ local Z=-26.5 if T<1.15 then pose(noob,4.2,Z,-pi/2,{{"idle",T,1,true},{"toolnone",0,1,false,ARM},{"slash",T-.45,(T>.45 and T<.85) and 1 or 0,false,ARM}}) else pose(noob,4.2-8*(T-1.15),Z,pi/2,{{"run",T*1.2,1,true}}) end
+ local u=math.clamp((T-.62)/.5,0,1) local hand=noob.M["Right Arm"].CFrame*V(0,-S,0) if u==0 then pal2.CFrame=C(hand)*O.Rotation*A(0,pi,0)*C(0,H*S*.6,0) else local a,b=P(5.2,3.2,Z),P(5.4,.25,Z+1) pal2.CFrame=C(a:Lerp(b,u)+V(0,2*S*u*(1-u),0))*O.Rotation*A(-pi/2*u-2*pi*u*(1-u),0,.5*u) end end
 back[11]=function(T) -- he comes back running for it
- local Z,X=-26,-8.3 local x=math.max(X-.9,-16+8*(T-4.4)) local run=x<X-.9 local got=T>5.75
- local up=(T>6.0 and T<6.6) and (T-6.0)/.6 or nil pose(noob,T<4.3 and -40 or x,Z,-pi/2+k(T,{5.8,0,6.0,pi/2}),run and {{"run",T*1.2,1,true}} or up and {{"jump",up*.3,1,false}} or {{"idle",T,1,true}},up and 6*up*(1-up) or 0)
+ local Z,X=-26,1.1 local x=math.max(X+.8,16-8*(T-3.9)) local run=x>X+.8 local got=T>5.95
+ local up=(T>6.3 and T<6.9) and (T-6.3)/.6 or nil pose(noob,T<3.9 and 60 or x,Z,pi/2+k(T,{5.95,0,6.2,pi/2}),run and {{"run",T*1.2,1,true}} or up and {{"jump",up*.3,1,false}} or {{"idle",T,1,true}},up and 6*up*(1-up) or 0)
  if got then pal2.CFrame=noob.M.Torso.CFrame*C(V(1.25,1+H,0)*S) else lying(X,Z+.6) end end
 local function backstage(sc,T) if sc~=12 then pal2.CFrame=away end off_(noob) off_(rival) for _,b in balls do b.CFrame=away end if back[sc] then back[sc](T) end end
 -- snow: soft flakes that fall slowly, the same ones for the same second
