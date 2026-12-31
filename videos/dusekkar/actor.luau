@@ -238,13 +238,13 @@ scene[10]=function(u) local t=u+4.45
   for _,s in {1,-1} do local r=s==1 and rest(.62,1.1) or rest(2.12,1.0) local q=s==1 and mix(r,at(m,s,.95,.2,1.15,.35,.2,1,0,1,-.2),pt) or r
    put(m,s,mix(q,at(m,s,.78,.95,.62,-.1,1,.0,-1,0,0),oh)) end
   clearFace() face.JawDrop=math.max(talk(t,2.7,6.3),k(t,{6.38,0,6.55,.9,7.5,.7,8,.3})) face.LipCornerPuller=k(t,{2.5,.4,6.2,.4,6.4,0}) face.OuterBrowRaiser=k(t,{2.5,.3,3,.8,4,.3,6.38,.3,6.55,1}) face.EyeUpperLidRaiser=k(t,{6.38,0,6.55,1,7.8,.6}) blinks(t,{3.2,4.9,7.3})
-  local z=k(t,{2.55,0,6.3,1,6.6,2}) shot(V(.3,5.0,10),V(.1+.06*z,4.5,.9),5.45-.22*z)
+  local z=k(t,{2.55,0,6.3,1,6.6,2}) if t<6.42 then shot(V(.3,5.0,10),V(.1+.06*z,4.5,.9),5.45-.22*z) else shot(V(.5,4.95,8),V(1.2,4.75,.5),4.0-.35*k(t,{6.42,0,8.2,1})) end
 end
 -- 9. "En 2010 salio de un regalo del Giftsplosion. Y el 28 de diciembre, en el nuevo Giftsplosion, Roblox la volvio limited."
 local box=set:WaitForChild("Box") local bs=box.Size*4 box.CFrame=away
 local stars=Instance.new("Sparkles",spark) stars.Enabled=false stars.SparkleColor=Color3.fromRGB(255,214,120) stars.TimeScale=.7
 local tag=Instance.new("Part") tag.Anchored=true tag.CanCollide=false tag.Size=V(2.5,.72,.14)*S tag.Color=Color3.fromHex("0c8a3e") tag.Material=Enum.Material.SmoothPlastic tag.CFrame=away tag.Parent=set
-do local g=Instance.new("SurfaceGui",tag) g.Face=Enum.NormalId.Back g.CanvasSize=Vector2.new(1000,288) g.LightInfluence=.2
+do local g=Instance.new("SurfaceGui",tag) g.Face=Enum.NormalId.Back g.CanvasSize=Vector2.new(400,115) g.LightInfluence=.2
  local l=Instance.new("TextLabel",g) l.BackgroundTransparency=1 l.Size=UDim2.fromScale(1,1) l.Font=Enum.Font.BuilderSansExtraBold l.TextScaled=true l.TextColor3=Color3.new(1,1,1) l.Text="LIMITED" end
 scene[9]=function(t)
  local pop=1.25 local X,Z=-1.0,1.55
