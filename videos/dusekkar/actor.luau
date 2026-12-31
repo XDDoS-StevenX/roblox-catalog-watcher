@@ -2,7 +2,7 @@
 -- workspace.Take (bacon "B" and hat "Duse"), HQ3 (office) and Cross (Crossroads), everything x3 (set.luau, places.luau). Attributes of ReplicatedStorage: scene (1-11, see LEN; 11 follows 3, 9 and 10 follow 7), still (a
 -- frame, to look at it) or go = true (films from frame 0). Each frame of video lasts K frames of screen; the squares on the
 -- side write its number. The camera lies on its side. Fire and Smoke are the hat's own, only slowed down with TimeScale.
-local set=workspace:WaitForChild("Take") local m=set:WaitForChild("B") local hat=set:WaitForChild("Duse")
+local set=workspace:WaitForChild("Take") local m=set:WaitForChild("B") local matt=set:WaitForChild("Matt") local hat=set:WaitForChild("Duse")
 local L=game:GetService("Lighting") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local office,game_=C(0,1050,0),C(4000,1050,0) local O=office local S=3 local K=8 local pi=math.pi
@@ -154,7 +154,7 @@ end
 -- 4. "Por que? Llevaba un codigo que apagaba el fuego a todos, menos a Matt."
 local off={1.7,2.15,99,2.6,3.05} local px={-2.35,-1.2,0,1.2,2.35}
 scene[4]=function(t)
- local list={{m,hat,fire,ember}} for _,c in crowd do table.insert(list,{c.b,c.h,c.fire,c.e}) end
+ gone(m) local list={{matt,hat,fire,ember}} for _,c in crowd do table.insert(list,{c.b,c.h,c.fire,c.e}) end
  local place={3,1,2,4,5}
  for i,c in list do local n=place[i] local M,h=c[1],c[2] local o=off[n] local lit=t<o
   local d=lit and 0 or k(t,{o,0,o+.18,1}) local main=n==3
@@ -162,7 +162,7 @@ scene[4]=function(t)
   body(M,{x=px[n]*1.5,y=.05*math.abs(math.sin(t*5+n*1.3))*(1-d)+g*.12*math.abs(math.sin(t*7)),z=main and .1 or -.9-.5*math.abs(n-3),yaw=pi-px[n]*.05,lean=k(t,{o,0,o+.12,-.12,o+.4,.16}),roll=.04*math.sin(t*3+n)*(1-d),
    pitch=k(t,{o,0,o+.15,.3,o+.5,-.24}),turn=d*.12*math.sin(t*3+n)+(main and k(t,{3.2,0,3.5,.3,3.9,-.3,4.3,0}) or 0)})
   for _,s in {1,-1} do local lo=at(M,s,.95,-.62,.35,.1,-1,.2,-1,0,0) put(M,s,mix(lo,at(M,s,1.05,.9,.7,.2,1,.1,-.3,0,1),main and g or k(t,{o,0,o+.12,.75,o+.45,0}))) end
-  if main then wear(m,hat) else h.CFrame=M.Head.CFrame*M.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
+  if main then wear(matt,hat) else h.CFrame=M.Head.CFrame*M.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
   c[3].Enabled=lit c[4].Brightness=(lit and 2 or 0)*flick(t+n) end
  clearFace() local z=k(t,{0,0,1.3,1}) local y=k(t,{3.2,0,3.75,1}) shot(V(0,4.6,15),V(0,6.3-.6*y,.2),8.9-.6*z-2.3*y)
 end
@@ -252,7 +252,7 @@ scene[9]=function(t)
  hat.CFrame=t<pop and away or C(P(X-.12,2.585+k(t,{pop,.55,pop+.24,1.25,pop+.5,0,pop+.58,.12,pop+.68,0}),Z+.17)+V(0,HY*z,0))*A(0,pi+.72+k(t,{pop,-3.2,pop+.5,0}),0)
  spark.CFrame=C(P(X,3.9,Z)) stars.Enabled=t>=pop and t<pop+.35 ember2.Brightness=k(t,{pop-.01,0,pop,1.3,pop+.5,0})
  ember.Brightness=t<pop and 0 or 1.6*flick(t)
- local d=k(t,{3.42,3.2,3.56,0,3.62,.1,3.7,0}) tag.CFrame=t<3.42 and away or C(P(.25,2.95+d,3.06))*A(-.12,-.03,k(t,{3.42,.25,3.56,-.05,3.7,.02}))
+ local d=k(t,{3.42,3.2,3.56,0,3.62,.1,3.7,0}) tag.CFrame=t<3.42 and away or C(P(.25,2.95+d,3.76))*A(-.12,-.03,k(t,{3.42,.25,3.56,-.05,3.7,.02}))
  clearFace() face.JawDrop=math.max(talk(t,.1,1.15),k(t,{pop,0,pop+.1,.85,1.8,.4,2.0,0}),talk(t,2.05,3.3),talk(t,3.75,5.3)) face.LipCornerPuller=k(t,{0,.4,1.1,.6,1.3,0,1.9,.7,3.3,.4,3.7,.8,5.6,.5}) face.OuterBrowRaiser=k(t,{0,.6,1.1,.8,1.3,1,2,.5,3,.2,3.6,.9,4.4,.3})
  face.EyeUpperLidRaiser=k(t,{pop,0,pop+.1,1,1.9,0}) face.EyesLookRight=k(t,{0,.4,1.9,.4,2.3,0}) face.EyesLookDown=k(t,{0,.3,1.1,.3,1.3,0,3.4,0,3.55,.5,3.9,0}) blinks(t,{.6,2.2,3.95,5.0})
  local j=.05*k(t,{3.54,0,3.57,1,3.85,0})*math.sin(t*75)
@@ -276,7 +276,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  cam.CameraType=Enum.CameraType.Scriptable
  local sc=RS:GetAttribute("scene") or 1 local still=RS:GetAttribute("still") local i=still or 0
  if RS:GetAttribute("go") then i=math.min(math.floor(n/K),math.floor(LEN[sc]*24+.5)) n+=1 elseif not still then n=0 end
- if last~=sc then last=sc for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end box.CFrame=away tag.CFrame=away hat.Size=hs0 hat.CFrame=away stars.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
+ if last~=sc then last=sc gone(matt) for _,c in crowd do c.fire.Enabled=false c.h.CFrame=away gone(c.b) end box.CFrame=away tag.CFrame=away hat.Size=hs0 hat.CFrame=away stars.Enabled=false fire.Enabled=false smoke.Enabled=false blow(pj,false) blow(pm,false) ember2.Brightness=0 end
  for b=0,7 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
  O=(sc==4 or sc==11) and game_ or office clearFace() scene[sc](i/24) setFace() core.CFrame=hat.CFrame*C(0,-.35*S,0)
  local wearing=sc==4 or sc==11 m.Head.Transparency=wearing and 1 or 0

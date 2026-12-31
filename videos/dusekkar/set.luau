@@ -1,6 +1,5 @@
--- Rebuild the filming set in an empty Baseplate: require this module and call it, then add what the first set had too:
--- a third PointLight lamp at (-1.6,7,-2), and the original silver gift (asset 42211573) as Take.Box; delete the monitor and keyboard.
--- Decorado de oficina de Dusekkar 24 (Astra) con el bacon y la calabaza, para la escena del humo azul.
+-- Rebuild the filming set in an empty Baseplate: require this module and call it, then places.luau.
+-- Take: the bacon "B", Matt Dusek's real avatar "Matt" (user 916), the hat "Duse", the silver gift "Box" and the lamps.
 return function()
 local L=game:GetService("Lighting")
 if workspace:FindFirstChild("Take") then workspace.Take:Destroy() end
@@ -14,6 +13,12 @@ for _,v in m:GetDescendants() do if v:IsA("JointInstance") or v:IsA("Constraint"
 m.Humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
 m.Humanoid.EvaluateStateMachine=false
 m.Name="B" m.Parent=set
+-- Matt's own look, as his profile shows it; the hat is put on by actor.luau
+local md=game.Players:GetHumanoidDescriptionFromUserIdAsync(916) md.HatAccessory=""
+local matt=game.Players:CreateHumanoidModelFromDescriptionAsync(md,Enum.HumanoidRigType.R15)
+for _,v in matt:GetDescendants() do if v:IsA("BasePart") then v.Anchored=true v.CanCollide=false elseif v:IsA("BaseScript") or v:IsA("JointInstance") or v:IsA("Constraint") then v:Destroy() end end
+matt.Humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None matt.Humanoid.EvaluateStateMachine=false
+matt.Name="Matt" matt.Parent=set
 local got=game:GetService("InsertService"):LoadAsset(1474657)
 local ac=got:FindFirstChildWhichIsA("Accessory")
 local hat=ac.Handle hat.Name="Duse" hat.Anchored=true hat.CanCollide=false hat.Parent=set got:Destroy()
@@ -125,5 +130,8 @@ set.WorldPivot=O
 local core=Instance.new("Part") core.Name="Core" core.Shape=Enum.PartType.Ball core.Size=V(1.47,1.47,1.47) core.Material=Enum.Material.SmoothPlastic core.Color=color("ffcf26") core.Anchored=true core.CanCollide=false core.CastShadow=false core.Parent=set
 set:SetAttribute("HatSize",hat.Size)
 set:ScaleTo(3)
+do local p=decor.Lamp:Clone() p.Position=O*V(-1.6*3,7*3,-2*3) p.PointLight.Brightness=1.5 p.PointLight.Range=36 p.Parent=decor end
+local g=game:GetService("InsertService"):LoadAsset(42211573) local b=g:FindFirstChildWhichIsA("Accessory").Handle
+b.Name="Box" b.Anchored=true b.CanCollide=false b.Parent=set g:Destroy()
 return set
 end
