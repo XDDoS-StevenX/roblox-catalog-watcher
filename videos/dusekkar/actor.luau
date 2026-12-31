@@ -142,7 +142,7 @@ scene[2]=function(t)
  gone(m) local u=t-1.7 local o=.42
  body(matt,{x=0,z=.1,yaw=pi+k(u,{0,.22,1.2,.08,3.2,-.06}),lean=k(u,{0,.1,.5,-.05,1.1,0,3.2,.02}),pitch=k(u,{0,-.26,.25,-.26,.55,.1,1.3,.0,2.2,.03,2.5,-.06,2.75,.02}),turn=k(u,{0,-.1,.6,0,1.5,.22,2.3,.18,2.8,0}),tilt=k(u,{0,0,1.4,.07,2.9,-.03})})
  for _,s in {1,-1} do local lo=at(matt,s,.95,-.62,.35,.1,-1,.2,-1,0,0) local q=lo
-  if s==1 then q=mix(lo,at(matt,s,1.1,.8,.8,.1,1,.1,-.3,0,1),k(u,{0,.7,.2,1,.6,1,1.1,0})) end
+  if s==1 then q=mix(lo,at(matt,s,1.7,.5,.6,.35,1,.1,-.3,0,1),k(u,{0,.7,.2,1,.6,1,1.1,0})) end
   put(matt,s,mix(q,at(matt,s,1.12,-.05,.85,.6,.2,.6,0,1,-.2),k(u,{1.2,0,1.6,1,2.7,.9,3.2,.5}))) end
  wear(matt,hat) fire.Enabled=u>=o ember.Brightness=k(u,{o-.02,.2,o+.1,3,o+.4,2})*flick(t) clearFace()
  shot(V(0,4.6,15),V(0,5.75,.2),6.5-.5*k(u,{0,0,3.2,1}))

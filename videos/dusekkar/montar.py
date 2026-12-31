@@ -1,4 +1,4 @@
-"""Frames of every scene -> finished video with Spanish texts and computed sounds (no voice).
+"""Frames of every scene -> finished video with Spanish texts, computed sounds and the voice (voz_a_escena.py goes first).
 python montar.py FRAMES_DIR OUT_DIR IMAGES_DIR [frame ...]   (with frame numbers: only those stills, for checking)"""
 import json, re, subprocess, sys
 from functools import lru_cache
@@ -12,20 +12,13 @@ from scipy.signal import butter, resample_poly, sosfilt
 SRC, OUT, PICS = map(Path, sys.argv[1:4])
 FPS, SR = 24, 48000
 W, H = 1080, 1920
-# scene, from, to (seconds of the take that stay; frame 0 of a take is never used)
-CUTS = [(1, 0, 4.6), (2, 0, 1.4), (2, 1.6, 4.7), (3, 0, 1.96), (11, 0, 2.6), (4, 0, 5.0), (5, 0.9, 1.98), (5, 3.15, 6.0),
-        (6, 0, 2.95), (6, 4.72, 6.75), (7, 0, 2.3), (9, 0.75, 2.1), (9, 3.2, 5.55), (10, 0, 4.6), (8, 0, 6.1)]
-LIST = [(s, i) for s, a, b in CUTS for i in range(max(1, round(a * FPS)), round(b * FPS))]
-VOICE = OUT / "voz.wav"  # made by voz_a_escena.py, with sync.json; without them, the silent version
-SYNC = {x["scene"]: x for x in json.loads((OUT / "sync.json").read_text())} if VOICE.exists() else {}
-if SYNC:
-    LIST = [(s, i) for s, x in SYNC.items() for i in range(1, x["frames"] + 1)]
+VOICE = OUT / "voz.wav"  # made by voz_a_escena.py, with sync.json
+SYNC = {x["scene"]: x for x in json.loads((OUT / "sync.json").read_text())}
+LIST = [(s, i) for s, x in SYNC.items() for i in range(1, x["frames"] + 1)]
 
 
 def acting(scene, i):
     """Second of the acting for a frame of a take."""
-    if not SYNC:
-        return i / FPS
     T, a = (i - 1) / FPS, None
     for b in SYNC[scene]["warp"]:
         if b[0] > T + 1e-6:
@@ -36,64 +29,61 @@ def acting(scene, i):
 
 def when(scene, at):
     """Second of the finished video for a second of a take; None if that part was cut."""
-    if SYNC:
-        w = SYNC[scene]["warp"]
-        for (T, a), (U, b) in zip(w, w[1:]):
-            if U > T and a - 1e-6 <= at <= b + 1e-6:
-                return SYNC[scene]["offset"] / FPS + T + (U - T) * (at - a) / (b - a)
-        return None
-    i = max(1, round(at * FPS))
-    return LIST.index((scene, i)) / FPS if (scene, i) in LIST else None
+    w = SYNC[scene]["warp"]
+    for (T, a), (U, b) in zip(w, w[1:]):
+        if U > T and a - 1e-6 <= at <= b + 1e-6:
+            return SYNC[scene]["offset"] / FPS + T + (U - T) * (at - a) / (b - a)
+    return None
 
 
 LENGTH = len(LIST) / FPS
 LOW, TOP = 1530, 300  # 1600 behind the counter, under the pumpkin
 # scene, from, to, centre height, text (*yellow*, / new line), small line under it
+# What is written is what is said, while it is said.
 TEXTS = [
-    (1, 0.0, 2.0, TOP, "Esta calabaza/esconde un *fuego*", ""),
-    (1, 2.0, 3.35, TOP, "Y *solo una persona*/en todo Roblox", ""),
-    (1, 3.35, 5.0, TOP, "podía *encenderlo*", ""),
-    (2, 0.0, 1.45, 1600, "Es la *Dusekkar*", "un sombrero de Roblox"),
-    (2, 1.45, 2.85, 1600, "La hicieron para/*Matt Dusek*", ""),
-    (2, 2.85, 5.0, 1600, "uno de los *primeros*/empleados de Roblox", "según la wiki de Roblox"),
-    (3, 0.0, 1.96, 1600, "En la foto salía/*con llamas*", ""),
+    (1, 0.0, 1.2, TOP, "Solo *una persona*", ""),
+    (1, 1.2, 2.0, TOP, "en todo Roblox", ""),
+    (1, 2.0, 4.0, TOP, "podía *encender*/esta calabaza", ""),
+    (2, 0.0, 0.75, 1600, "Es la *Dusekkar*", ""),
+    (2, 0.75, 1.65, 1600, "un *sombrero* que/hicieron para", ""),
+    (2, 1.7, 2.5, LOW, "*Matt Dusek*", ""),
+    (2, 2.5, 5.0, LOW, "uno de los *primeros*/empleados de Roblox", "según la wiki de Roblox"),
+    (3, 0.0, 1.0, 1600, "En la foto/de la tienda", ""),
+    (3, 1.0, 1.96, 1600, "salía *con llamas*", ""),
     (11, 0.0, 1.45, LOW, "Te la ponías/en un juego y...", ""),
     (11, 1.45, 2.84, LOW, "*nada*", ""),
     (4, 0.0, 0.8, LOW, "*¿Por qué?*", ""),
-    (4, 0.8, 3.15, LOW, "Llevaba un código que/*apagaba el fuego* a todos", ""),
+    (4, 0.8, 1.65, LOW, "Llevaba un/*código escondido*", ""),
+    (4, 1.65, 3.15, LOW, "que *apagaba el fuego*/a todos", ""),
     (4, 3.15, 5.21, LOW, "menos a *Matt*", ""),
-    (5, 0.9, 2.0, 1600, "¿Y si la enciendo *yo*?", ""),
-    (5, 3.95, 6.25, 1600, "También escondía/*humo azul*", "así se vería sin el código"),
-    (6, 0.0, 3.1, 1600, "En 2025, los jugadores/pidieron que *lo arreglaran*", "en el foro de Roblox"),
-    (6, 4.72, 7.21, 1600, "Y quitaron el fuego/*de la foto también*", ""),
-    (7, 0.0, 1.3, TOP, "El fuego sigue/*ahí dentro*", ""),
-    (7, 1.3, 2.59, 180, "apagado", ""),
-    (9, 0.75, 2.2, 1600, "Salió en un *regalo*/de 2010", ""),
-    (9, 3.2, 5.59, TOP, "El *28 de diciembre*/se volvió *limited*", "ya solo la venden otros jugadores"),
-    (10, 0.0, 1.7, 1600, "Hoy, la más barata/pasa de", ""),
-    (10, 1.7, 2.75, 1600, "*7 millones*/de Robux", "la moneda de Roblox"),
-    (10, 3.75, 4.71, 1600, "*7 millones*/de Robux", "la moneda de Roblox"),  # none while the fainted face is down there
-    (8, 0.0, 1.05, TOP, "Si fuera tuya", ""),
-    (8, 1.05, 2.4, TOP, "¿querrías fuego/*para todos*", ""),
-    (8, 2.4, 4.1, TOP, "o *solo para Matt*?", ""),
-    (8, 4.2, 6.3, 1600, "Busca *Sale Place*/en Roblox", "un juego sobre sombreros raros"),
+    (5, 0.0, 0.7, LOW, "La de *Matt*", ""),
+    (5, 0.7, 2.4, LOW, "también soltaba/*humo azul*", ""),
+    (12, 0.0, 0.6, LOW, "La *tuya*", ""),
+    (12, 0.6, 2.5, LOW, "ni fuego/*ni humo*", ""),
+    (6, 0.0, 3.1, 1600, "En 2025, los jugadores/pidieron que *lo arreglaran*", ""),
+    (6, 3.25, 4.7, 1600, "¿Y qué *pasó*?", ""),
+    (6, 4.72, 7.21, 1600, "*Quitaron el fuego*/de la foto", ""),
+    (9, 2.4, 3.36, TOP, "El *28 de diciembre*/se volvió", ""),
+    (9, 3.36, 4.0, TOP, "se volvió *limited*", ""),
+    (9, 4.0, 5.59, TOP, "ya solo la venden/*otros jugadores*", ""),
+    (10, 0.0, 1.7, 1600, "Y la más barata/pasa de", ""),
+    (10, 1.7, 2.75, 1600, "*7 millones*/de Robux", ""),
+    (10, 3.75, 4.71, 1600, "*7 millones*/de Robux", ""),  # none while the fainted face is down there
+    (8, 0.0, 2.0, TOP, "¿Fuego *para todos*", ""),
+    (8, 2.0, 3.6, TOP, "o *solo para Matt*?", ""),
+    (13, 0.0, 1.5, 1600, "¿No tienes/*7 millones*?", ""),
+    (13, 1.5, 2.3, 1600, "En *Sale Place*", ""),
+    (13, 2.3, 4.0, 1600, "te pruebas/sombreros *gratis*", ""),
+    (13, 4.0, 6.0, 1600, "Búscalo/en *Roblox*", ""),
 ]
-if SYNC:  # what is written follows what is said
-    TEXTS = [x for x in TEXTS if x[:2] not in ((6, 4.72), (9, 0.75), (9, 3.2), (10, 0.0))] + [
-        (6, 3.25, 4.7, 1600, "¿Y qué *pasó*?", ""),
-        (6, 4.72, 7.21, 1600, "Quitaron el fuego/*de la foto también*", ""),
-        (9, 2.4, 5.59, TOP, "El *28 de diciembre*/se volvió *limited*", "ya solo la venden otros jugadores"),
-        (10, 0.0, 1.7, 1600, "Y la más barata/pasa de", ""),
-    ]
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
-    (2, 1.6, 5.0, "f1.png", (0, 0, 1017, 510), 860, 310, -1.5, "la tienda de Roblox en 2024", None),
-    (3, 0.0, 1.96, "f4.png", None, 560, 400, 2, "la foto de la tienda en 2011", None),
+    (3, 0.0, 1.96, "f4.png", None, 600, 390, 2, "la foto de la tienda en 2011", None),
     (4, 0.8, 3.15, "f2.png", (0, 98, 754, 420), 960, 340, -1, "el código que venía dentro", None),
-    (6, 0.0, 4.7, "f6.png", (30, 50, 516, 330), 860, 345, -2, "un perfil en enero de 2025", None),
-    (6, 4.72, 7.21, "cat.png", None, 560, 390, 2, "la foto de hoy", None),
+    (6, 0.0, 4.7, "foro.png", (0, 0, 994, 400), 960, 350, -1.5, "foro de Roblox, enero de 2025 (traducido)", None),
+    (6, 4.72, 7.21, "ba.png", None, 940, 350, 1.5, "la foto de la tienda", None),
     (10, 0.0, 4.71, "now.png", (486, 10, 1085, 322), 930, 330, -1.5, "la tienda de Roblox hoy", ((178, 110, 312, 146), 1.7)),
-    (8, 4.2, 6.3, "icono.png", None, 440, 370, -2, "", None),
+    (13, 1.5, 6.0, "icono.png", None, 470, 370, -2, "Sale Place", None),
 ]
 FONTS = Path(__file__).parent.parent / "recursos"
 
@@ -150,7 +140,7 @@ def picture(k, marked):
     sheet.paste(im, (40, 40))
     sheet.putalpha(mask)
     big = Image.alpha_composite(big, sheet)
-    g = ImageFont.truetype(str(FONTS / "Inter-SemiBold.otf"), 42)
+    g = ImageFont.truetype(str(FONTS / "Inter-SemiBold.otf"), 60 if file == "icono.png" else 42)
     ImageDraw.Draw(big).text((big.width / 2, 40 + im.height + 42), label, font=g, fill="white", stroke_width=5, stroke_fill="#0b1020", anchor="mm")
     return big.rotate(tilt, Image.BICUBIC, expand=True)
 
@@ -305,60 +295,55 @@ def sound():
         mix[i : i + len(x)] += x[: len(mix) - i]
 
     x = np.arange(len(mix)) / SR
-    a, b, c, d = when(5, 0.9), when(6, 0), when(6, 4.72), when(7, 0)
-    # the music stops for the joke and comes back; low under the end so that the loop is clean
-    level = curve(x, 0, 0.9, a - 0.05, 0.9, a + 0.15, 0, b, 0, b + 0.05, 0.9, c - 0.05, 0.9, c, 0, d, 0, d + 0.1, 0.8, LENGTH - 0.4, 0.9, LENGTH, 0.4)
+    # the music stops for each bad surprise and comes back; low under the end so that the loop is clean
+    level = np.full(len(x), 0.9)
+    for a, b in ((when(1, 2.8), when(2, 0)), (when(11, 1.4), when(4, 0)), (when(12, 0), when(6, 0)), (when(6, 4.72), when(9, 2.4)), (when(10, 2.7), when(8, 0))):
+        level = np.minimum(level, curve(x, 0, 0.9, a, 0.9, a + 0.08, 0, b, 0, b + 0.05, 0.9))
+    level *= curve(x, LENGTH - 0.4, 1, LENGTH, 0.45)
     mix[: int(LENGTH * SR)] += tune(LENGTH) * level[: int(LENGTH * SR)] * 0.17
 
-    z = when(1, 1.62)
-    f = fire(z + 0.8)
-    add(1, 0, f * curve(np.arange(len(f)) / SR, 0, 1, z, 1, z + 0.8, 0), 0.34)
-    add(1, 1.62, out_(), 0.35)
+    z = when(1, 2.82)
+    f = fire(z + 0.5)
+    add(1, 0, f * curve(np.arange(len(f)) / SR, 0, 1, z, 1, z + 0.25, 0), 0.34)
+    add(1, 2.82, out_(), 0.5)
+    add(2, 2.12, ignite(), 0.5)  # Matt lights it
+    z = when(2, 2.12)
+    f = fire(when(3, 0) - z)
+    add(2, 2.12, f, 0.32)
     add(11, 1.45, notes((196, 155.56), 0.16, 0.5), 0.2)
     z = when(4, 0)
-    f = fire((when(5, 0.9) or when(4, 4.95)) - z)
+    f = fire(when(5, 0) - z)
     t = np.arange(len(f)) / SR
     add(4, 0, f * curve(t, 0, 1, when(4, 1.7) - z, 1, when(4, 3.05) - z, 0.45, len(f) / SR, 0.45), 0.36)
     for at in (1.7, 2.15, 2.6, 3.05):
         add(4, at, out_(), 0.4)
     add(4, 3.2, notes((659.25, 880), 0.1), 0.16)
-    add(5, 0.75, blow(0.35), 0.1)  # breath in
-    add(5, 1.2, blow(0.72), 0.3)
-    add(5, 2.12, notes((659.25, 783.99, 987.77), 0.08, 0.4), 0.13)
-    add(5, 2.6, notes((392, 311.13), 0.14, 0.4), 0.12)
-    r = clock(0.3)
-    add(5, 3.55, np.sin(2 * np.pi * 45 * r) * (0.5 + 0.5 * np.sin(2 * np.pi * 15 * r)) * r, 0.25)
-    add(5, 3.83, boom(), 0.6)
-    add(5, 3.9, blow(1.3), 0.2)
-    add(5, 5.5, cough(), 0.32)
+    add(5, 0, fire(when(12, 0) - when(5, 0)), 0.32)
+    add(5, 0.8, blow(0.9), 0.22)  # smoke
+    add(12, 1.8, notes((233.08, 174.61), 0.18, 0.5), 0.18)
     for s, at, *_ in CARDS:
         add(s, at, blow(0.28), 0.2)
-    add(8, 4.2, notes((783.99, 1046.5, 1318.5), 0.07, 0.8), 0.15)
     add(6, 4.75, out_(), 0.5)
     add(6, 5.45, notes((233.08, 196, 155.56), 0.2, 0.6), 0.14)
-    add(7, 1.3, out_(), 0.2)
-    add(9, 0.9, blow(0.35), 0.12)
-    add(9, 1.25, stamp(), 0.35)
-    add(9, 1.28, notes((1046.5, 1318.5, 1568, 2093), 0.055, 0.7), 0.16)
     add(9, 3.56, stamp(), 0.55)
     add(9, 3.58, bell(880), 0.18)
     add(10, 1.7, stamp(), 0.4)
     add(10, 1.72, notes((2093, 2637), 0.07, 0.8), 0.14)
     add(10, 2.75, notes((587.33, 440, 329.63, 220), 0.07, 0.4), 0.16)  # he faints
     add(10, 3.04, boom(), 0.4)
-    add(8, 3.5, ignite(), 0.5)
-    left = LENGTH - when(8, 3.6)
-    add(8, 3.6, fire(left + 0.06), 0.34)
+    add(13, 1.5, notes((783.99, 1046.5, 1318.5), 0.07, 0.8), 0.15)
+    for n, at in enumerate((2.35, 2.95, 3.55)):  # a new hat on
+        add(13, at, stamp(), 0.25)
+        add(13, at, bell((783.99, 987.77, 1174.66)[n]), 0.16)
     for s, at, *_ in TEXTS:
         if when(s, at):
             add(s, at, pop(), 0.07)
     mix = mix[: int(LENGTH * SR)]
-    if SYNC:
-        said, rate = sf.read(VOICE)
-        said = resample_poly(said, SR // rate, 1)[: len(mix)]
-        said = np.pad(said, (0, len(mix) - len(said))) / np.abs(said).max() * 0.9
-        loud = sosfilt(butter(1, 5, fs=SR, output="sos"), np.abs(said))  # music and effects step back while he talks
-        mix = mix * (0.8 - 0.45 * np.clip(loud / 0.06, 0, 1)) + said
+    said, rate = sf.read(VOICE)
+    said = resample_poly(said, SR // rate, 1)[: len(mix)]
+    said = np.pad(said, (0, len(mix) - len(said))) / np.abs(said).max() * 0.9
+    loud = sosfilt(butter(1, 5, fs=SR, output="sos"), np.abs(said))  # music and effects step back while he talks
+    mix = mix * (0.8 - 0.45 * np.clip(loud / 0.06, 0, 1)) + said
     sf.write(OUT / "efectos.wav", mix / max(1, np.abs(mix).max() / 0.95), SR)
 
 
@@ -369,7 +354,7 @@ if __name__ == "__main__":
             frame(n).save(OUT / f"p{n:04d}.jpg")
         sys.exit()
     sound()
-    full = OUT / ("Dusekkar-fuego-CON-VOZ.mp4" if SYNC else "Dusekkar-fuego-SIN-VOZ.mp4")
+    full = OUT / "Dusekkar-fuego-CON-VOZ.mp4"
     p = subprocess.Popen(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(OUT / "efectos.wav"), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(full)], stdin=subprocess.PIPE)
     with Pool() as pool:
         for data in pool.imap(raw, range(len(LIST)), 8):
