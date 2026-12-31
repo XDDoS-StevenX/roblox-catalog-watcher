@@ -195,7 +195,7 @@ scene[5]=function(t)
  gone(m)
  body(matt,{x=0,z=.1,yaw=pi+k(t,{0,-.05,2.3,.05}),lean=k(t,{0,.02,.9,.0,1.2,-.08,2.3,-.05}),pitch=k(t,{0,.0,.8,.02,1.2,.24,1.7,.26,2.3,.02}),turn=k(t,{0,.12,.8,.0,1.3,-.1,2.3,.1})})
  for _,s in {1,-1} do local lo=at(matt,s,.95,-.62,.35,.1,-1,.2,-1,0,0) put(matt,s,mix(lo,at(matt,s,1.12,-.05,.85,.6,.2,.6,0,1,-.2),k(t,{.6+.1*s,0,1.1+.1*s,1,2.3,.9}))) end
- wear(matt,hat) fire.Enabled=true smoke.Enabled=t>=.45 ember.Brightness=2*flick(t) clearFace() two()
+ wear(matt,hat) fire.Enabled=true smoke.Enabled=true ember.Brightness=2*flick(t) clearFace() two()
 end
 scene[12]=function(t)
  body(m,{x=0,z=.1,y=k(t,{1.6,0,1.9,-.06}),yaw=pi+k(t,{0,-.05,2.4,.05}),lean=k(t,{0,-.1,.5,-.06,1.6,-.02,1.95,.2,2.4,.22}),pitch=k(t,{0,.0,.4,.02,.65,.3,1.5,.28,1.9,-.24,2.4,-.28}),turn=k(t,{0,.0,.6,-.2,1.05,-.16,1.25,.2,1.6,.0}),tilt=k(t,{0,0,1.8,.0,2.2,.1})})
@@ -282,8 +282,8 @@ scene[13]=function(t)
   pitch=k(t,{0,-.1,.5,-.02,1.35,-.08,1.65,.16,2.2,.12,2.45,.0,4.0,.03,4.3,.12,4.8,.0}),turn=k(t,{0,0,.3,.2,.6,-.2,.9,.14,1.2,0,2.7,.1,3.3,-.16,3.9,.0}),tilt=k(t,{0,.1,1,-.08,2.5,.06,3.1,-.08,3.7,.08,4.4,0})})
  local no=k(t,{0,.6,.3,1,1.15,1,1.5,0}) local ad=k(t,{2.1,0,2.35,1,3.75,1,4.0,0}) local pt=k(t,{4.0,0,4.3,1})
  for _,s in {1,-1} do local r=rest(s==1 and -.85 or 1.0,1.05) local q=mix(r,at(m,s,1.2,.1,1.0,.6,.25,.6,0,1,-.2),no)
-  q=mix(q,at(m,s,1.02,.86-.06*hop,.6,-.15,1,.15,-1,0,0),ad)
-  if s==1 then q=mix(q,at(m,1,.8,1.0+k(t,{4.45,0,4.57,.09,4.72,0,4.84,.07,5.0,0}),.85,-.1,1,.1,-1,0,0),pt) end put(m,s,q) end
+  q=mix(q,at(m,s,1.42,.7-.06*hop,.6,.15,1,.15,-1,0,0),ad)
+  if s==1 then q=mix(q,at(m,1,1.2,1.0+k(t,{4.45,0,4.57,.09,4.72,0,4.84,.07,5.0,0}),.85,-.1,1,.1,-1,0,0),pt) end put(m,s,q) end
  hat.CFrame=away for i,h in hats do if i==which then wear(m,h) else h.CFrame=away end end bare=which>0 and hats[which]:GetAttribute("Bare")
  clearFace() face.JawDrop=talk(t,.05,5) face.LipCornerDown=k(t,{0,.5,1.1,.5,1.4,0}) face.LipCornerPuller=k(t,{1.4,0,1.7,.7,5.5,.7}) face.InnerBrowRaiser=0
  face.OuterBrowRaiser=math.max(k(t,{0,.6,1.2,.4,1.6,.8,2.2,.3}),.9*hop) face.EyeUpperLidRaiser=.8*hop face.EyesLookUp=k(t,{1.5,0,1.65,.5,2.2,.4,2.4,0}) blinks(t,{1.42,2.9,3.95,4.7}) ember.Brightness=0
