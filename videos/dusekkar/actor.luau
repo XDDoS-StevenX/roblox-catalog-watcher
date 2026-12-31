@@ -304,7 +304,7 @@ local function person(name,skinc,shirt,pants)
  local e=Instance.new("SpecialMesh",q.head) e.MeshType=Enum.MeshType.Head e.Scale=V(1.25,1.25,1.25) local d=Instance.new("Decal",q.head) d.Texture="rbxasset://textures/face.png" d.Face=Enum.NormalId.Front
  q.ra=piece(M_,1,2,1,skinc) q.la=piece(M_,1,2,1,skinc) q.rl=piece(M_,1,2,1,pants) q.ll=piece(M_,1,2,1,pants) M_.Parent=BS return q end
 local noob=person("Noob","Bright yellow","Bright blue","Br. yellowish green") local rival=person("Rival","Light orange","Black","Dark stone grey")
-local cone=set:WaitForChild("Cone") local doe=set:WaitForChild("JohnDoe") local doeAt=doe:GetPivot()
+local cone=set:WaitForChild("Cone") local doe=set:WaitForChild("JohnDoe") local doeBase do local b,s=doe:GetBoundingBox() doeBase=C(0,doe:GetPivot().Y-b.Y+s.Y/2,0) end
 local sword=piece(BS,1,.8,4,"Medium stone grey") do local e=Instance.new("SpecialMesh",sword) e.MeshId="rbxasset://fonts/sword.mesh" e.TextureId="rbxasset://textures/SwordTexture.png" e.Scale=V(S,S,S) end
 local tube=piece(BS,.8,.8,3.2,"Dark green") local rocket=piece(BS,.6,.6,2,"Bright red") local flame=Instance.new("Fire",rocket) flame.Size=5 flame.Heat=0 flame.TimeScale=ts flame.Enabled=false
 local COL={"Bright red","Bright yellow","Bright blue","Bright green","Bright orange","Bright violet"} local bricks={} for i=1,6 do bricks[i]=piece(BS,2.6,1.2,2.6,COL[i]) end
@@ -349,7 +349,7 @@ back[9]=function(T) -- the rival builds a tower; the noob goes through it
  if T<hit+.9 then pose(rival,-1.6,Z+.3,pi/2+k(T,{2.45,0,2.75,.0}),{ra=2.3*put_+k(T,{2.45,0,2.6,2.8}),la=2.1*put_+k(T,{2.45,0,2.6,2.8}),y=hop(T,2.7,.4,1.1)}) else local d=line(T,hit+.9,hit+2.1,-1.6,12) runs(rival,d,Z+.3,-pi/2,d,{ra=1.5,la=1.5}) end
  local n=line(T,1.45,3.35,-15,13) runs(noob,n,Z-1.6*k(n,{-5,0,-2.5,1.4}),-pi/2,n) end
 back[10]=function(T,t) -- John Doe looks from behind the tree; when the host faints he is in the open, closer
- local function put_(x,z,yaw,roll) doe:PivotTo(O*C(x*S,0,z*S)*A(0,yaw,roll or 0)*(doe:GetAttribute("Base"))) end
+ local function put_(x,z,yaw,roll) doe:PivotTo(O*C(x*S,0,z*S)*A(0,yaw,roll or 0)*doeBase) end
  if t<2.0 then local u=k(T,{.5,0,1.5,1}) put_(-5.9+1.7*u,-46.5,pi+.12,-.12*u) else put_(-1.7,-22,pi+.05) end end
 back[8]=function(T) -- now the noob has the sword
  local d=line(T,.05,1.4,9,-12) runs(rival,d,-15,pi/2,-d,{ra=2.7,la=2.9,y=hop(T,.8,.45,1.4)}) local e=line(T,.45,1.8,9,-12) runs(noob,e,-15.6,pi/2,-e,{ra=pi/2+k(T,{.9,0,1.05,.9,1.2,-.2})}) hold(noob,sword) end
