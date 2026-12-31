@@ -69,7 +69,7 @@ local function body(M,q)
  M.HumanoidRootPart.CFrame=C(P(q.x or 0,3.183+(q.y or 0),q.z or .02))*A(0,q.yaw or pi,0)
  joint(M,"HumanoidRootPart","LowerTorso","Root",C())
  joint(M,"LowerTorso","UpperTorso","Waist",A(-(q.lean or 0),q.twist or 0,q.roll or 0))
- joint(M,"UpperTorso","Head","Neck",A(q.pitch or 0,q.turn or 0,q.tilt or 0))
+ joint(M,"UpperTorso","Head","Neck",A((q.pitch or 0)+(O==office and .17 or 0),q.turn or 0,q.tilt or 0))
  for _,p in {"Left","Right"} do joint(M,"LowerTorso",p.."UpperLeg",p.."Hip",C()) joint(M,p.."UpperLeg",p.."LowerLeg",p.."Knee",C()) joint(M,p.."LowerLeg",p.."Foot",p.."Ankle",C()) end
 end
 -- a hand between places: each place is {position, fingers, palm}
@@ -92,7 +92,7 @@ local hs0=hat.Size local HOME=C(P(-1.12,2.585,1.72)) local HY=hat.Size.Y/2
 local function table_(yaw,x,z) return C(P(x or -1.12,2.585,z or 1.72)+V(0,HY,0))*A(0,pi+(yaw or .8),0) end
 local away=C(0,-400,0)
 local function wear(M,h) h.CFrame=M.Head.CFrame*M.Head.HatAttachment.CFrame*h.HatAttachment.CFrame:Inverse() end
-local function shot(e,g,w) local eye,to=P(e.X,e.Y,e.Z),P(g.X,g.Y,g.Z)
+local function shot(e,g,w) if O==office then e+=V(0,2.4,0) end local eye,to=P(e.X,e.Y,e.Z),P(g.X,g.Y,g.Z)
  cam.FieldOfView=2*math.deg(math.atan(w*S/2/(eye-to).Magnitude))
  cam.CFrame=CFrame.lookAt(eye,to)*A(0,0,-pi/2) cam.Focus=C(to)
  L.Optic04.FocusDistance=(eye-to).Magnitude L.Optic04.InFocusRadius=3.4*S end
