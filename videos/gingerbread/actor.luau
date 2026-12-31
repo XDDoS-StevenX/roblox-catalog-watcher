@@ -25,6 +25,17 @@ for _,M in {m,girl} do for _,n in {"LeftLowerLeg","RightLowerLeg","LowerTorso"} 
 L.EnvironmentDiffuseScale=0 L.EnvironmentSpecularScale=0 L.ShadowSoftness=.05 L.Brightness=2.2 L.ExposureCompensation=0
 for _,v in L:GetChildren() do if v:IsA("PostEffect") then v.Enabled=false end end
 local away=C(0,-900,0)
+-- attribute look: 1 the old light; 2 the old light with a finish (soft shadows, bounced light, a light behind him, a little glow and colour); 3 the showiest
+local sun={} for _,n in {"BloomEffect","ColorCorrectionEffect","SunRaysEffect","DepthOfFieldEffect"} do local e=Instance.new(n) e.Enabled=false e.Parent=L sun[n]=e end local air=Instance.new("Atmosphere") local lamps={}
+for i,q in {{V(-5,9,-7),"dbe9ff"},{V(6,9,9),"ffe2b8"}} do local p=Instance.new("Part") p.Anchored=true p.CanCollide=false p.CastShadow=false p.Transparency=1 p.Size=V(1,1,1) p.Parent=workspace local l=Instance.new("SpotLight",p) l.Face=Enum.NormalId.Front l.Angle=70 l.Range=60 l.Color=Color3.fromHex(q[2]) lamps[i]={p=p,l=l,at=q[1]} end
+local function look(O_,warm) local n=RS:GetAttribute("look") or 1 local two,three=n==2,n==3 for _,e in sun do e.Enabled=n>1 end
+ L.ShadowSoftness=n==1 and .05 or two and .3 or .45 L.EnvironmentDiffuseScale=n==1 and 0 or two and .35 or 1 L.EnvironmentSpecularScale=n==1 and 0 or two and .25 or 1 L.Brightness=n==1 and 2.2 or two and 2.7 or 3.4 L.ExposureCompensation=three and -.12 or 0
+ if n>1 then local a=two and 138 or 78 L.Ambient=warm and Color3.fromRGB(a+62,a+44,a+22) or Color3.fromRGB(a,a,a+8) L.OutdoorAmbient=warm and L.Ambient or Color3.fromRGB(a+8,a+12,a+26) end
+ L.ClockTime=three and 15.6 or 10 L.ColorShift_Top=n==1 and Color3.new() or Color3.fromHex(two and "2a1c08" or "4a2c0c")
+ local b,c,r_,d=sun.BloomEffect,sun.ColorCorrectionEffect,sun.SunRaysEffect,sun.DepthOfFieldEffect b.Intensity=two and .25 or .6 b.Size=two and 18 or 30 b.Threshold=two and 1.6 or 1.15 c.Contrast=two and .06 or .14 c.Saturation=two and .1 or .2 c.TintColor=Color3.fromHex(two and "fffaf2" or "fff3e2") r_.Intensity=two and .02 or .09 r_.Spread=.6
+ d.FocusDistance=(cam.CFrame.Position-O_*V(0,12,0)).Magnitude d.InFocusRadius=two and 45 or 14 d.FarIntensity=two and .14 or .4 d.NearIntensity=0
+ air.Parent=three and L or nil air.Density=.22 air.Haze=1 air.Color=Color3.fromHex("d9e6f5") air.Decay=Color3.fromHex("f0c9a0") air.Glare=.4
+ for i,q in lamps do q.p.CFrame=CFrame.lookAt(O_*(q.at*S),O_*V(0,4.2*S,0)) q.l.Enabled=n>1 q.l.Brightness=(i==1 and 2.2 or .7)*(two and 1 or 1.8) q.l.Shadows=three end end
 local function joint(M,a,b,n,r) local at=n.."RigAttachment" M[b].CFrame=M[a].CFrame*M[a][at].CFrame*r*M[b][at].CFrame:Inverse() end
 local function swing(a,b) a=a.Unit b=b.Unit local c=a:Cross(b) if c.Magnitude<1e-5 then return C() end return CFrame.fromAxisAngle(c.Unit,math.atan2(c.Magnitude,a:Dot(b))) end
 local far=0
@@ -53,7 +64,7 @@ local function arm(M,s,pos,dir,palm,lim)
  far=math.max(far,(goal-a).Magnitude/(r+q))
 end
 -- feet stay where they are: STEP[scene] = {second, x, yaw}..., one foot after the other goes to the next mark. The hips follow the weight
-local STEP={[2]={{0,-.1,.1},{2.75,-.1,-.32}},[3]={{0,0,0}},[4]={{0,-1.45,.55},{.2,-1.3,.6},{.95,-1.12,.66},{2.24,-1.42,.4},{2.75,-1.4,.2}},[5]={{0,-1.4,.22},{.5,-1.4,.42}},[7]={{0,-.1,.1}},[8]={{0,-.25,-.3}},[11]={{0,0,0},{2.5,0,-.28}},[12]={{0,-1.35,.68},{1.72,-1.35,.42}}}
+local STEP={[2]={{0,-.1,.1},{2.75,-.1,-.32}},[3]={{0,0,0}},[4]={{0,-1.45,.55},{.2,-1.3,.6},{.95,-1.12,.66},{2.24,-1.42,.4},{2.75,-1.4,.2}},[5]={{0,-1.4,.22},{.5,-1.4,.42}},[7]={{0,-.1,.1}},[8]={{0,-.25,-.3}},[11]={{0,0,0},{2.5,0,-.28}},[12]={{0,-1.45,.68},{1.72,-1.45,.42}}}
 local SC,TT,LIFE=1,0,0 local REST={}
 local function planted(M,s,q) local g=M==m and STEP[SC] if not g then return C(V(q.x or 0,3.183,q.z or 0)*S)*A(0,q.yaw or pi,0) end
  local x,w,up=g[1][2],g[1][3],0 for i=2,#g do local t0=g[i][1]+((g[i][2]-g[i-1][2])*s>.02 and .17 or (g[i][2]-g[i-1][2])*s<-.02 and 0 or s==1 and 0 or .17) local u=math.clamp((TT-t0)/.27,0,1) local e=u*u*(3-2*u) x+=(g[i][2]-x)*e w+=(g[i][3]-w)*e if u>0 and u<1 then up=.2*math.sin(u*pi) end end
@@ -176,9 +187,9 @@ scene[5]=function(t) shop(t) stand(pal,PX,TOP_,.5,-.12)
 end
 -- 12 (second half of line 5). "Ya solo lo venden otros jugadores." Another player has it and holds out her hand.
 scene[12]=function(t)
- body(m,{x=-1.35,yaw=pi+k(t,{0,.75,1.6,.7,2.2,.35}),lean=k(t,{0,.06,.9,.02,1.5,.12,2.1,-.02}),pitch=k(t,{0,.0,1.0,-.05,1.4,-.35,1.9,-.3,2.3,.03}),turn=k(t,{0,.1,1.3,.1,1.6,-.1,2.0,-.1,2.4,-.15}),tilt=k(t,{1.9,0,2.4,.14})})
+ body(m,{x=-1.45,yaw=pi+k(t,{0,.75,1.6,.7,2.2,.35}),lean=k(t,{0,.06,.9,.02,1.5,.12,2.1,-.02}),pitch=k(t,{0,.0,1.0,-.05,1.4,-.35,1.9,-.3,2.3,.03}),turn=k(t,{0,.1,1.3,.1,1.6,-.1,2.0,-.1,2.4,-.15}),tilt=k(t,{1.9,0,2.4,.14})})
  put(m,1,mix(lo(m,1),at(m,1,.7,-.12,1.0,.25,.1,1,0,1,-.1),k(t,{1.12,0,1.5,1}))) put(m,-1,lo(m,-1))
- body(girl,{x=1.25,yaw=pi-k(t,{0,.35,2.9,.45}),lean=k(t,{0,0,.6,.06,2.9,.04}),pitch=k(t,{0,.0,.7,.05,1.2,-.05,1.4,.04,2.9,.0}),turn=k(t,{0,.0,.3,-.25,2.0,-.25,2.4,.0}),tilt=k(t,{0,-.05,1.5,.05,2.9,-.05})})
+ body(girl,{x=1.4,yaw=pi-k(t,{0,.35,2.9,.45}),lean=k(t,{0,0,.6,.06,2.9,.04}),pitch=k(t,{0,.0,.7,.05,1.2,-.05,1.4,.04,2.9,.0}),turn=k(t,{0,.0,.3,-.25,2.0,-.25,2.4,.0}),tilt=k(t,{0,-.05,1.5,.05,2.9,-.05})})
  put(girl,1,mix(lo(girl,1),at(girl,1,.45,.2,1.2,-.05,.1,1,0,1,-.1),k(t,{.2,0,.65,1}))) put(girl,-1,lo(girl,-1)) pal2.CFrame=shoulder(girl) pal2:FindFirstChildWhichIsA("ParticleEmitter",true).Enabled=true
  face.JawDrop=talk(t,.1,2.5) face.LipCornerPuller=k(t,{0,.3,1.4,.1}) face.LipCornerDown=k(t,{1.4,0,1.8,.7}) face.InnerBrowRaiser=k(t,{1.4,0,1.8,.9}) face.EyesLookDown=k(t,{1.2,0,1.5,.6,1.9,.5,2.2,0}) blinks(t,{.7,2.15})
  local z=k(t,{0,0,2.9,1}) shot(V(.1,5.0,13),V(.15,4.3,.2),6.7-.4*z)
@@ -251,8 +262,8 @@ scene[11]=function(t)
 end
 
 -- BACKSTAGE: small and far away, in real seconds (T). An old R6 noob moves with Roblox's own R6 animations: he throws his pal away while it
--- is free (3), a rival's snowball breaks him the classic way at the gate (4), he comes back with his force field and throws one too (5), the
--- rival breaks (12), he climbs the tower's ladder (7) and at the end comes back running for his pal (11). All of it uses what the map has.
+-- is free (3), at the gate two players fight with Roblox's ice gears: the noob is frozen (4), the ice
+-- bursts (5), he respawns with his force field and does the same to the rival (12), he climbs the tower's ladder (7) and at the end comes back running for his pal (11). All of it uses what the map has.
 local ANIM={} for _,q in set:WaitForChild("Anims"):GetChildren() do local tr,len={},0 -- each part: {time, movement} in order
  local fs=q:GetKeyframes() table.sort(fs,function(a,b) return a.Time<b.Time end)
  for _,f in fs do len=math.max(len,f.Time) for _,p in f:GetDescendants() do if p:IsA("Pose") and p.Weight>0 then tr[p.Name]=tr[p.Name] or {} table.insert(tr[p.Name],{f.Time,p.CFrame}) end end end ANIM[q.Name]={tr=tr,len=len} end
@@ -267,7 +278,6 @@ local function pose(q,x,z,yaw,list,y) local M_=q.M M_.HumanoidRootPart.CFrame=O*
  for _,d in q.j do local m_=C() for _,e in list do if not e[5] or e[5][d.b] then local v=moved(e[1],d.b,e[2],e[4]) if v then m_=m_:Lerp(v,e[3]) end end end
   M_[d.b].CFrame=M_[d.a].CFrame*d.c0*(m_.Rotation+m_.Position*S)*d.c1 end end
 local function off_(q) for _,v in q.M:GetChildren() do if v:IsA("BasePart") then v.CFrame=away end end end
-local balls={} for i=1,3 do local b=set.Ball:Clone() b.CFrame=away b.Parent=workspace balls[i]=b end
 local ARM={["Right Arm"]=true}
 local back={}
 local function lying(x,z) pal2.CFrame=O*C(V(x,.25,z)*S)*A(-pi/2,0,.5) end
@@ -283,17 +293,34 @@ local function broken(q,T,push) local rg=Random.new(5) local i=0 for _,n_ in {"H
   local g=40 local y0=o.Y/S-.5 local t1=(v.Y+math.sqrt(v.Y*v.Y+2*g*y0))/g local vb=(g*t1-v.Y)*.28 local t2=t1+2*vb/g local u=math.min(T,t2) local y=u<t1 and y0+v.Y*u-g*u*u/2 or vb*(u-t1)-g*(u-t1)^2/2
   local far_=T<t2 and u or t2+.12*(1-math.exp(-(T-t2)/.12)) local turn=o.Rotation*A(0,0,0) local flat=A(0,rg:NextNumber(-pi,pi),0)*A(pi/2,0,0) local w=math.min(1,T/t2) p.CFrame=O*C(V(o.X/S+v.X*far_,.5+math.max(0,y),o.Z/S+v.Z*far_)*S)*turn:Lerp(flat,w) end end
 local field=Instance.new("ForceField")
-local function throw(b,x0,y0,x1,y1,z,u) if u>0 and u<1 then b.CFrame=O*C(V(x0+(x1-x0)*u,y0+(y1-y0)*u+1.6*u*(1-u),z)*S)*A(u*6,0,u*4) end end
-back[4]=function(T) -- he waves to the camera from the gate and a snowball comes
- local hit=1.3 pose(noob,1.6,-30,pi,{{"idle",math.min(T,hit),1,true},{"wave",math.min(T,hit)+.35,1,true,ARM}}) throw(balls[1],-9,3.2,1.2,3.4,-30,(T-hit+.42)/.42) if T>hit then broken(noob,T-hit,1) end end
-back[5]=function(T) -- back again, with the force field of the old respawns, and a snowball of his own
- local a=1.45 pose(noob,1.6,-30,pi/2+k(T,{0,pi/2,.35,pi/2,.6,0}),{{"idle",T,1,true},{"toolnone",0,T<a+.1 and 1 or 0,false,ARM},{"slash",T-a,(T>a and T<a+.42) and 1 or 0,false,ARM}})
- if T<a+.14 then balls[1].CFrame=noob.M["Right Arm"].CFrame*C(0,-1.25*S,0) else throw(balls[1],.4,4.4,-10,3.2,-30,(T-a-.14)/.42) end end
-back[12]=function(T) -- the rival gets it back; the noob runs in to celebrate
- local hit=.95 pose(rival,.1,-32,-pi/2,{{"idle",math.min(T,hit),1,true}}) throw(balls[1],10,3.2,.6,3.4,-32,(T-hit+.42)/.42) if T>hit then broken(rival,T-hit,-1) end
- local x=math.max(1.3,9-7.5*(T-1.2)) local run=x>1.3 local up=(T>2.3 and T<2.85) and (T-2.3)/.55 or nil pose(noob,T<1.2 and 60 or x,-29,run and pi/2 or pi/2+k(T,{2.22,0,2.4,pi/2}),run and {{"run",T*1.2,1,true}} or up and {{"jump",up*.3,1,false}} or {{"idle",T,1,true}},up and 6*up*(1-up) or 0) end
+local ice,puff,sparkles=set:WaitForChild("Ice"),set.Ice:WaitForChild("Puff"),set.Ice:WaitForChild("Sparkles") local shard={} for i=1,8 do shard[i]=set:WaitForChild("Shard"..i) end
+local COLD={[noob]=noob.M["Left Arm"].Cold,[rival]=rival.M["Left Arm"].Cold} for _,e in {puff,sparkles,COLD[noob],COLD[rival]} do e.TimeScale=ts end
+local function hold(q,tool) local h=set[tool] h.CFrame=q.M["Right Arm"].CFrame*C(0,-S,0)*A(-pi/2,0,0)*h:GetAttribute("Grip"):Inverse() end
+-- frozen(q, u): the block of the gear's own script grows around him; u goes from 0 to 1
+local iceMesh,iceSize=ice:WaitForChild("Mesh"),ice.Size local iceScale=iceMesh.Scale
+local function frozen(q,u) if u<=0 then return end local w=.1+.9*math.min(1,u) ice.CFrame=q.M.Torso.CFrame*A(-pi/2,0,0) iceMesh.Scale=iceScale*w end
+-- the ice bursts: pieces of glass and the gear's sparkles
+local boom_=nil local function burst(q,T,x,z,push) broken(q,T,push) local rg=Random.new(9) for i,p in shard do local v=V(push*rg:NextNumber(-1,5),rg:NextNumber(7,14),rg:NextNumber(-3,3)) local y0=1+i%4 local g=40 local t1=(v.Y+math.sqrt(v.Y^2+2*g*(y0-.5)))/g local u=math.min(T,t1) local fade=math.clamp((T-1)/.6,0,1)
+  p.CFrame=O*C(V(x+rg:NextNumber(-1,1)+v.X*u,y0+v.Y*u-g*u*u/2,z+v.Z*u)*S)*A(rg:NextNumber(-9,9)*u,rg:NextNumber(-9,9)*u,i) p.Transparency=.3+.7*fade end
+ if T<.1 and not boom_ then boom_=true ice.CFrame=O*C(V(x,3,z)*S) sparkles:Emit(160) elseif T<.1 then ice.CFrame=O*C(V(x,3,z)*S) ice.Transparency=1 end end
+local FX,FZ=-.5,-32 -- where the rival fights; the noob is 3.6 to his right
+-- a swing of the gear at second a, w faster than the original
+local function swing_(T,name,a,w) local u=(T-a)*(w or 1) return {name,math.clamp(u,0,1),(u>0 and u<1) and math.min(1,u/.12,(1-u)/.15) or 0,false} end
+local HOLD={"toolnone",0,1,false,ARM}
+back[4]=function(T) -- the noob attacks, the rival steps back, freezes him with the Ice Breaker and he stays inside the block
+ local e=k(T,{1.25,0,1.4,1}) local rx=FX+k(T,{0,0,.35,0,.6,-1.1,1.1,-1.0,3.0,-1.0,3.5,0}) local nx=FX+3.6+k(T,{0,2.6,.45,-.1,1.0,-.35})
+ pose(noob,nx,FZ,pi/2,T<.4 and {{"run",T*1.3,1,true},HOLD,swing_(T,"right",.2,1.6)} or {{"idle",math.min(T,1.5),1,true},HOLD,swing_(math.min(T,1.5),"right",.2,1.6)}) hold(noob,"IceSword")
+ pose(rival,rx,FZ,-pi/2,{((T>.35 and T<.6) or (T>3 and T<3.5)) and {"run",T*1.1,1,true} or {"idle",T,1,true},HOLD,{"freeze",k(T,{1.0,.3,2.6,2.2}),k(T,{1.0,0,1.25,1,2.5,1,2.8,0}),false}}) hold(rival,"IceBreaker")
+ COLD[rival].Enabled=T>1.2 and T<2.3 frozen(noob,k(T,{1.5,0,1.95,1})) puff.Enabled=T>1.6 and T<3 end
+back[5]=function(T) -- the hammer comes down and the ice bursts with him inside
+ local hit=.5 pose(noob,FX+3.25,FZ,pi/2,{{"idle",1.5,1,true},HOLD}) hold(noob,"IceSword") if T<hit then frozen(noob,1) else burst(noob,T-hit,FX+3.25,FZ,1) end
+ local up=(T>1.35 and T<1.9) and (T-1.35)/.55 or nil pose(rival,FX,FZ,-pi/2-k(T,{1.05,0,1.3,pi/2}),{up and {"jump",up*.3,1,false} or {"idle",T,1,true},HOLD,swing_(T,"over",.02,1.15)},up and 5*up*(1-up) or 0) hold(rival,"IceBreaker") if T>=hit then set.IceSword.CFrame=O*C(V(FX+4.6,.25,FZ+1.6)*S)*A(0,.7,pi/2) end end
+back[12]=function(T) -- the noob is back with the force field of the respawns and does the same to him
+ local hit=1.75 local x=FX+3.5+k(T,{0,5.5,.65,0}) local up=(T>2.25 and T<2.8) and (T-2.25)/.55 or nil
+ pose(noob,x,FZ,pi/2+k(T,{2.05,0,2.25,pi/2}),{T<.62 and {"run",T*1.3,1,true} or up and {"jump",up*.3,1,false} or {"idle",T,1,true},HOLD,swing_(T,"left",.5,1.7),swing_(T,"over",1.28,1.15)},up and 5*up*(1-up) or 0) hold(noob,"IceSword")
+ local f_=.85 pose(rival,FX,FZ,-pi/2-k(math.min(T,f_),{.3,pi/2,.6,0}),{{"idle",math.min(T,f_),1,true},HOLD}) hold(rival,"IceBreaker") if T<hit then frozen(rival,k(T,{f_,0,1.2,1})) puff.Enabled=T>.9 else burst(rival,T-hit,FX,FZ,-1) set.IceBreaker.CFrame=O*C(V(FX-1.4,.2,FZ+1.8)*S)*A(0,-.5,0)*A(0,0,pi/2) end end
 back[7]=function(T) pose(noob,33,-94.35,0,{{"climb",T*1.1,1,true}},11.3+2.1*T) end
-local function backstage(sc,T) field.Parent=sc==5 and noob.M or nil if sc~=12 then pal2.CFrame=away end off_(noob) off_(rival) for _,b in balls do b.CFrame=away end if back[sc] then back[sc](T) end end
+local function backstage(sc,T) field.Parent=(sc==12 and T<1.6) and noob.M or nil for _,p in shard do p.CFrame=away end for _,n_ in {"IceBreaker","IceSword","Ice"} do set[n_].CFrame=away end ice.Transparency=.4 puff.Enabled=false COLD[rival].Enabled=false COLD[noob].Enabled=false if T<.02 then boom_=nil end if sc~=12 then pal2.CFrame=away end off_(noob) off_(rival) if back[sc] then back[sc](T) end end
 -- snow: soft flakes that fall slowly, the same ones for the same second
 local flakes={} for i=1,170 do local p=Instance.new("Part") p.Shape=Enum.PartType.Ball p.Anchored=true p.CanCollide=false p.CastShadow=false local s=rnd:NextNumber(.05,.12)*S p.Size=V(s,s,s) p.Color=Color3.new(1,1,1) p.Material=Enum.Material.Neon p.Parent=workspace
  flakes[i]={p=p,x=rnd:NextNumber(-11,11),z=rnd:NextNumber(-26,-1.6),y=rnd:NextNumber(0,20),v=rnd:NextNumber(1.1,1.9),a=rnd:NextNumber(0,6),w=rnd:NextNumber(.1,.35)} end
@@ -309,9 +336,9 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  cam.CameraType=Enum.CameraType.Scriptable
  local sc=RS:GetAttribute("scene") or 1 local still=RS:GetAttribute("still") local i=still or 0
  if RS:GetAttribute("go") then i=math.min(math.floor(n/(RS:GetAttribute("K") or K)),(VOZ and VOZ[sc].n or math.floor(LEN[sc]*FPS+.5))) n+=1 elseif not still then n=0 end
- if last~=sc then last=sc for _,q in many do q.p.CFrame=away end gone(girl) pal2.CFrame=away for _,e in mint do e:Clear() e.ZOffset=WHERE[sc]=="desk" and -1.5 or -7 end
+ if last~=sc then last=sc for _,e in {puff,sparkles,COLD[noob],COLD[rival]} do e:Clear() end for _,q in many do q.p.CFrame=away end gone(girl) pal2.CFrame=away for _,e in mint do e:Clear() e.ZOffset=WHERE[sc]=="desk" and -1.5 or -7 end
   local warm=WHERE[sc]=="desk" L.Ambient=warm and Color3.fromRGB(240,222,198) or Color3.fromRGB(176,174,172) L.OutdoorAmbient=warm and L.Ambient or Color3.fromRGB(190,190,194) end
- for b=0,8 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
+ look(PLACE[WHERE[sc]],WHERE[sc]=="desk") for b=0,8 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
  local t=i/FPS if VOZ then t=warp(sc,i) end O=PLACE[WHERE[sc]] SC,TT,LIFE=sc,t,i/FPS
  for _,h in old do h.CFrame=away end for _,h in new do h.CFrame=away end pal.CFrame=away tag.CFrame=away box:PivotTo(away) gift:PivotTo(away) step:PivotTo(away)
  for _,e in mint do e.Enabled=(sc==6 or sc==7 or sc==8 or sc==9 or sc==10) and e:IsDescendantOf(pal) end
