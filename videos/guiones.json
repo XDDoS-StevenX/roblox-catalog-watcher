@@ -1264,6 +1264,21 @@
       ["item", "Y la más barata pasa de siete millones de Robux."],
       ["ask", "¿Fuego para todos, o solo para Matt?"],
       ["game", "¿No tienes siete millones? En ^Sale ^Place te pruebas sombreros gratis. Búscalo en Roblox."]
+    ],
+    "en": [
+      ["hook", "Only one person in all of Roblox could light this pumpkin."],
+      ["item", "This is The Dusekkar, a hat made for Matt Dusek, one of Roblox's first employees."],
+      ["item", "In the store picture, it was on fire."],
+      ["item", "You put it on in a game, and... nothing."],
+      ["item", "Why? It had hidden code that turned off the fire for everyone but Matt."],
+      ["item", "Matt's also gave off blue smoke."],
+      ["item", "Yours? No fire, no smoke."],
+      ["item", "In 2025, players asked Roblox to fix it."],
+      ["item", "So what happened? They took the fire out of the picture."],
+      ["item", "On December 28, it went limited: now only other players sell it."],
+      ["item", "And the cheapest one is over seven million Robux."],
+      ["ask", "Fire for everyone, or only for Matt?"],
+      ["game", "Don't have seven million? In Sale Place, you try on hats for free. Search for it on Roblox."]
     ]
   }
 }
