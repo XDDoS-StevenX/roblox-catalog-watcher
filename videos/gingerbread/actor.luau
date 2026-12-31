@@ -169,12 +169,16 @@ scene[6]=function(t) crowd(t)
  face.JawDrop=math.max(talk(t,.1,4.2),k(t,{1.5,0,1.9,.4,4.6,.35})) face.OuterBrowRaiser=.9 face.EyeUpperLidRaiser=k(t,{0,0,.3,.6,4.6,.8}) blinks(t,{.4,2.0,3.25})
  local z=k(t,{0,0,.5,0,3.8,1}) shot(V(.1,5.2+7.5*z,12+4*z),V(0,4.5-1.2*z,.3-2.2*z),5.6+7.6*z)
 end
--- 7. "Con tantos, sera barato? Hoy piden cientos de Robux."
-scene[7]=function(t) crowd(99) pal.CFrame=shoulder(m)
- body(m,{x=-.1,yaw=pi+k(t,{0,-.35,1.7,-.3,2.3,-.36}),lean=k(t,{0,.02,1.8,.05,2.2,.05,2.42,-.2,3.0,-.08,4.4,-.04}),roll=k(t,{0,0,.7,.05,1.7,0}),pitch=k(t,{0,.1,.5,.2,1.4,.12,1.9,.0,2.3,.25,2.6,.3,4.4,.2}),turn=k(t,{0,.1,.5,-.1,1.3,.0,1.8,.28,4.4,.3}),tilt=k(t,{0,0,.6,.12,1.7,.08,2.2,0,3.4,-.05,4.4,-.1})})
- local think=k(t,{0,.6,.3,1,1.75,1,2.1,0}) put(m,1,mix(mix(lo(m,1),at(m,1,.2,.66,.8,-.3,1,.1,-.1,.2,-1),think),open(m,1),k(t,{2.25,0,2.5,1}))) put(m,-1,mix(mix(lo(m,-1),at(m,-1,.05,-.3,.72,-1,.1,.1,0,0,-1),think),open(m,-1),k(t,{2.25,0,2.55,1})))
- face.JawDrop=math.max(talk(t,.1,1.6),k(t,{2.2,0,2.42,.85,3.2,.5,3.8,.1}),talk(t,2.6,4.0)) face.BrowLowerer=k(t,{0,.3,1.6,.3,2.1,0}) face.EyesLookUp=k(t,{0,.2,.4,.5,1.4,.4,1.7,0,2.2,0,2.4,.4,4.4,.3}) face.EyesLookRight=k(t,{.2,0,.5,.4,1.4,.3,1.7,0}) face.OuterBrowRaiser=k(t,{2.15,0,2.4,1,4.4,.6}) face.EyeUpperLidRaiser=k(t,{2.15,0,2.4,1,3.3,.3}) blinks(t,{.9,2.1,3.5})
- local z=k(t,{0,0,4.4,1}) shot(V(2.2,5.4,12),V(.25,4.6,.3),5.2-.35*z)
+-- 7. "Con tantos, sera barato? Hoy piden cientos de Robux." He is about to bite it, sees the price and hugs it.
+scene[7]=function(t) crowd(99)
+ local b=k(t,{0,0,.35,.15,1.5,1,1.98,1.12,2.12,.75}) local h=k(t,{2.5,0,2.95,1})
+ body(m,{x=-.1,yaw=pi+k(t,{0,-.12,2.4,-.12,3.0,.0,3.6,-.16}),lean=k(t,{0,.0,.5,-.04,1.6,.1,1.98,.14,2.14,-.16,2.5,-.12,3.0,-.02,4.4,.0}),roll=k(t,{2.9,0,3.3,.05,3.9,-.03,4.4,0}),
+  pitch=k(t,{0,-.12,.5,.04,1.5,-.06,1.98,-.1,2.14,.1,2.6,.06,3.0,-.1,4.4,-.02}),turn=k(t,{0,.08,.5,-.1,1.2,.0,2.0,.0,2.2,.16,2.9,.1,3.4,-.12,4.0,.12,4.4,.08}),tilt=k(t,{0,.08,.7,-.08,1.5,.06,2.0,.06,2.2,0,3.0,-.2,4.4,-.14})})
+ local y,z_=2.35+.55*b,1.75-.42*b stand(pal,0+.5*h,y+(3.05-y)*h,z_+(1.02-z_)*h,k(t,{0,-.15,2.5,.1,3,0})) pal.CFrame*=A(.36*b*(1-h),0,0)
+ local under=pal.CFrame*V(0,-(H+.08)*S,0) local X,Y=.5,3.05
+ for _,s in {1,-1} do local hold={under+D(-s*.32*S,0,.02*S),D(s*.8,0,1),D(0,1,0),.9} local g=on(X-s*.36,Y+(s==1 and .45 or .95),1.44,s,.05,.1,0,0,-1,1.2) put(m,s,mix(hold,g,h)) end
+ face.JawDrop=math.max(talk(t,.1,1.35)*(1-b*.4),k(t,{1.2,0,1.75,.95,2.0,1,2.2,.75,2.6,.3,3.2,0}),talk(t,2.7,4.0)*.8) face.EyesLookDown=k(t,{0,.3,1.9,.5,2.08,0}) face.EyesLookRight=k(t,{2.0,0,2.12,.4,2.9,.3,3.1,0}) face.LipCornerPuller=k(t,{0,.5,1.4,.6,2.0,0,3.2,0,3.7,.7}) face.OuterBrowRaiser=k(t,{0,.3,1.5,.4,2.0,.4,2.14,1,3.4,.5}) face.EyeUpperLidRaiser=k(t,{2.0,0,2.12,1,3.0,.2}) face.EyeClosed=k(t,{3.5,0,3.65,1,4.0,1,4.15,0}) blinks(t,{.6,2.75})
+ local z=k(t,{0,0,1.9,.7,4.4,1}) shot(V(1.9,5.3,12),V(.12,4.3,.4),5.4-.45*z)
 end
 -- 8. "Por algo que fue gratis." He and the pal look at each other.
 scene[8]=function(t) crowd(99) pal.CFrame=shoulder(m)
@@ -212,8 +216,8 @@ scene[11]=function(t)
  local z=k(t,{0,0,2.2,1}) shot(V(.1+1.8*z,5.2,11),V(.15,4.75,.3),5.6-.3*z)
 end
 
--- BACKSTAGE: small and far away, in real seconds (T). Two old R6 players move with Roblox's own R6 animations: the noob runs for the
--- presents of the tree (3) and both throw snowballs (11).
+-- BACKSTAGE: small and far away, in real seconds (T). An old R6 noob moves with Roblox's own R6 animations: he throws his pal away while it
+-- is free (3) and comes back running for it at the end (11).
 local ANIM={} for _,q in set:WaitForChild("Anims"):GetChildren() do local tr,len={},0 -- each part: {time, movement} in order
  local fs=q:GetKeyframes() table.sort(fs,function(a,b) return a.Time<b.Time end)
  for _,f in fs do len=math.max(len,f.Time) for _,p in f:GetDescendants() do if p:IsA("Pose") and p.Weight>0 then tr[p.Name]=tr[p.Name] or {} table.insert(tr[p.Name],{f.Time,p.CFrame}) end end end ANIM[q.Name]={tr=tr,len=len} end
@@ -231,12 +235,15 @@ local function off_(q) for _,v in q.M:GetChildren() do if v:IsA("BasePart") then
 local balls={} for i=1,3 do local b=set.Ball:Clone() b.CFrame=away b.Parent=workspace balls[i]=b end
 local ARM={["Right Arm"]=true}
 local back={}
-back[3]=function(T) local x=math.max(5.4,15-8*T) local run=x>5.4 pose(noob,x,-26.5,pi/2,run and {{"run",T*1.2,1,true}} or {{"idle",T,1,true}}) end
-back[11]=function(T) -- in turns; the one who is hit falls sitting
- local Z=-27 local hitR=T>3.3 and T<5.2 pose(noob,-4.6,Z,-pi/2,{{"idle",T,1,true},{"slash",T-2.2,(T>2.2 and T<2.8) and 1 or 0,false,ARM},{"slash",T-6.2,(T>6.2 and T<6.8) and 1 or 0,false,ARM}})
- pose(rival,4.6,Z-.5,pi/2,hitR and {{"sit",0,1},{"idle",T,1,true,ARM}} or {{"idle",T,1,true},{"slash",T-.4,(T>.4 and T<1) and 1 or 0,false,ARM}},hitR and -1.5 or 0)
- for i,q in {{.7,3.6,-3.8,0},{2.5,-3.6,4.2,3},{6.5,-3.6,3,0}} do local u=(T-q[1])/.8 balls[i].CFrame=(u<0 or u>1) and away or O*C(V(q[2]+(q[3]-q[2])*u,4+5*u*(1-u)+(i==1 and -3.6*u or 0),Z-.2)*S) end end
-local function backstage(sc,T) off_(noob) off_(rival) for _,b in balls do b.CFrame=away end if back[sc] then back[sc](T) end end
+local function lying(x,z) pal2.CFrame=O*C(V(x,.25,z)*S)*A(-pi/2,0,.5) end
+back[3]=function(T) -- the noob throws his pal away and leaves
+ local Z=-26.5 if T<1.15 then pose(noob,3.7,Z,-pi/2,{{"idle",T,1,true},{"toolnone",0,1,false,ARM},{"slash",T-.45,(T>.45 and T<.85) and 1 or 0,false,ARM}}) else pose(noob,3.7-8*(T-1.15),Z,pi/2,{{"run",T*1.2,1,true}}) end
+ local u=math.clamp((T-.62)/.5,0,1) local hand=noob.M["Right Arm"].CFrame*V(0,-S,0) if u==0 then pal2.CFrame=C(hand)*O.Rotation*A(0,pi,0)*C(0,H*S*.6,0) else local a,b=P(4.9,3.2,Z),P(5.1,.25,Z+1) pal2.CFrame=C(a:Lerp(b,u)+V(0,2*S*u*(1-u),0))*O.Rotation*A(-pi/2*u-2*pi*u*(1-u),0,.5*u) end end
+back[11]=function(T) -- he comes back running for it
+ local Z,X=-26,-8.3 local x=math.max(X-.9,-16+8*(T-4.4)) local run=x<X-.9 local got=T>5.75
+ local up=(T>6.0 and T<6.6) and (T-6.0)/.6 or nil pose(noob,T<4.3 and -40 or x,Z,-pi/2+k(T,{5.8,0,6.0,pi/2}),run and {{"run",T*1.2,1,true}} or up and {{"jump",up*.3,1,false}} or {{"idle",T,1,true}},up and 6*up*(1-up) or 0)
+ if got then pal2.CFrame=noob.M.Torso.CFrame*C(V(1.25,1+H,0)*S) else lying(X,Z+.6) end end
+local function backstage(sc,T) if sc~=12 then pal2.CFrame=away end off_(noob) off_(rival) for _,b in balls do b.CFrame=away end if back[sc] then back[sc](T) end end
 -- snow: soft flakes that fall slowly, the same ones for the same second
 local flakes={} for i=1,170 do local p=Instance.new("Part") p.Shape=Enum.PartType.Ball p.Anchored=true p.CanCollide=false p.CastShadow=false local s=rnd:NextNumber(.05,.12)*S p.Size=V(s,s,s) p.Color=Color3.new(1,1,1) p.Material=Enum.Material.Neon p.Parent=workspace
  flakes[i]={p=p,x=rnd:NextNumber(-11,11),z=rnd:NextNumber(-26,-1.6),y=rnd:NextNumber(0,20),v=rnd:NextNumber(1.1,1.9),a=rnd:NextNumber(0,6),w=rnd:NextNumber(.1,.35)} end
