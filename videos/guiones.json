@@ -1248,5 +1248,22 @@
       ]
     ],
     "source": "Catálogo (30.000, fuera de venta), wiki (fechas y ventas), foro 4690938 y 4990026."
+  },
+  "1474657": {
+    "es": [
+      ["hook", "Esta calabaza esconde un fuego, y solo una persona en todo Roblox podía encenderlo."],
+      ["item", "Es la Dusekkar, un sombrero que hicieron para Matt Dusek, uno de los primeros empleados de Roblox."],
+      ["item", "En la foto de la tienda salía con llamas."],
+      ["item", "Te la ponías en un juego y... nada."],
+      ["item", "¿Por qué? Llevaba un código que apagaba el fuego a todos, menos a Matt."],
+      ["item", "También escondía humo azul. Así se vería sin el código."],
+      ["item", "En 2025, los jugadores pidieron que lo arreglaran."],
+      ["item", "¿Y qué pasó? Quitaron el fuego de la foto también."],
+      ["item", "El fuego sigue ahí dentro, apagado."],
+      ["item", "El 28 de diciembre se volvió ^limited: ya solo la venden otros jugadores."],
+      ["item", "Y la más barata pasa de siete millones de Robux."],
+      ["ask", "Si fuera tuya, ¿querrías fuego para todos, o solo para Matt?"],
+      ["game", "Busca ^Sale ^Place en Roblox."]
+    ]
   }
 }
