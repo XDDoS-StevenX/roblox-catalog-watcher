@@ -6,7 +6,7 @@ local set=workspace:WaitForChild("Take") local m=set:WaitForChild("B") local mat
 local L=game:GetService("Lighting") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local office,game_=C(0,1050,0),C(8000,1050,0) local O=office local S=3 local K=8 local pi=math.pi
-local LEN={5.0,5.0,1.95,5.2,6.25,7.2,2.6,4.6,5.6,3.7,2.85}
+local LEN={5.0,5.0,1.95,5.2,6.25,7.2,2.6,6.3,5.6,3.7,2.85}
 local function P(x,y,z) return O*V(x*S,y*S,z*S) end
 local function k(t,q) if t<=q[1] then return q[2] end for i=3,#q,2 do if t<q[i] then local u=(t-q[i-2])/(q[i]-q[i-2]) u=u*u*(3-2*u) return q[i-1]+(q[i+1]-q[i-1])*u end end return q[#q] end
 local cam=workspace.CurrentCamera
@@ -259,14 +259,14 @@ scene[9]=function(t)
  local j=.05*k(t,{3.54,0,3.57,1,3.85,0})*math.sin(t*75)
  if t<2.3 then local y=k(t,{0,0,1.2,1}) shot(V(.1,5.0,10),V(.12,4.5+.12*k(t,{pop,0,pop+.3,1}),.9),5.35-.3*y) else local y=k(t,{2.3,0,5.6,1}) shot(V(.0,4.9,10),V(.14,4.35+j,1),5.2-.25*y) end
 end
--- 8. "Si fuera tuya, querrias fuego para todos, o solo para Matt?" It ends as scene 1 begins.
+-- 8. "Si fuera tuya, querrias fuego para todos, o solo para Matt?" Then the fire wakes up and the host points at the card of the game.
 scene[8]=function(t)
- body(m,{x=k(t,{0,1.3,3.6,1.3,4.4,1.12}),yaw=k(t,{0,2.85,3.4,2.85,4.4,2.86}),lean=k(t,{0,0,.6,.1,1.6,.0,3.5,.03,4.4,.24}),roll=.03*math.sin(t*2),pitch=k(t,{0,-.08,3.4,-.04,4.4,.02}),turn=k(t,{0,.22,3.4,.22,4.2,.0}),tilt=k(t,{0,.08,1.3,-.12,2.6,.12,4.4,.06})})
+ body(m,{x=1.3,yaw=k(t,{0,2.85,3.4,2.85,4.4,2.86}),lean=k(t,{0,0,.6,.1,1.6,.0,3.5,.03,3.8,-.2,4.3,.02,6.3,.04}),roll=.03*math.sin(t*2),pitch=k(t,{0,-.08,3.4,-.04,3.8,.1,4.2,.0,4.6,.12,5.2,-.02}),turn=k(t,{0,.22,3.4,.22,4.2,.0}),tilt=k(t,{0,.08,1.3,-.12,2.6,.12,4.4,.06})})
  local a=k(t,{.9,0,1.2,1,2.0,1,2.4,.0}) local b=k(t,{2.1,0,2.45,1,3.2,1,3.6,0})
- put(m,1,mix(rest(.62,1.1),at(m,1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),b)) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),a))
- clearFace() face.JawDrop=math.max(talk(t,.1,3.3),k(t,{3.7,0,4.0,.45,4.6,.3})) face.LipCornerPuller=k(t,{0,.45,3.5,.5,4,.75}) face.OuterBrowRaiser=k(t,{0,.3,1,.8,1.8,.3,2.5,.8,3.4,.4,4,.9}) face.EyesLookRight=k(t,{3.4,0,3.8,.45}) face.EyesLookDown=k(t,{3.4,0,3.8,.2}) face.EyeUpperLidRaiser=k(t,{3.6,0,3.95,.7}) blinks(t,{.8,2.2,3.5})
- hat.CFrame=table_(.95) ember.Brightness=k(t,{0,1.3,3.4,1.5,3.8,3.4})*flick(t) fire.Enabled=t>=3.65
- local z=k(t,{0,0,3.4,1}) local y=k(t,{3.4,0,4.5,1}) shot(V(.1,5.0,10-y),V(.2-.2*y,4.4+.32*y,.9+.1*y),5.3-.3*z)
+ put(m,1,mix(mix(rest(.62,1.1),at(m,1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),b),at(m,1,.75,1.1+.05*math.sin(t*9),.8,-.1,1,.1,-1,0,0),k(t,{4.1,0,4.45,1}))) put(m,-1,mix(rest(2.12,1.0),at(m,-1,1.2,.1,1.0,.6,.25,.6,0,1,-.2),a))
+ clearFace() face.JawDrop=math.max(talk(t,.1,3.3),k(t,{3.7,0,4.0,.45,4.6,.3})) face.LipCornerPuller=k(t,{0,.45,3.5,.5,4,.75}) face.OuterBrowRaiser=k(t,{0,.3,1,.8,1.8,.3,2.5,.8,3.4,.4,4,.9}) face.EyesLookRight=k(t,{3.4,0,3.8,.45,4.2,0}) face.EyesLookUp=k(t,{4.3,0,4.5,.6,5.1,0}) face.EyeUpperLidRaiser=k(t,{3.6,0,3.95,.7}) blinks(t,{.8,2.2,3.5,5.3})
+ hat.CFrame=table_(.95) ember.Brightness=k(t,{0,1.3,3.4,1.5,3.8,3.4})*flick(t) fire.Enabled=t>=3.5
+ local z=k(t,{0,0,3.4,1}) local y=k(t,{3.4,0,4.3,1}) shot(V(.1,5.0,10),V(.2-.1*y,4.4+.4*y,.9),5.3-.3*z+.4*y)
 end
 
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
