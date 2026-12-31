@@ -183,15 +183,15 @@ scene[12]=function(t)
  local z=k(t,{0,0,2.9,1}) shot(V(.1,5.0,13),V(.15,4.3,.2),6.7-.4*z)
 end
 -- 6. "Hay nueve millones. Es el limited con mas copias de Roblox." It rains pals until only his head is out. The rain is Roblox's own physics, recorded once before filming.
-local HEAP={n=190,T=4.7} do local rng=Random.new(11) HEAP.p={} for i=1,HEAP.n do local x,z repeat x,z=rng:NextNumber(-1,1),rng:NextNumber(-1,1) until x*x+z*z<1 local w=i<4 and 1 or 1+1.9*(i/HEAP.n)
-  HEAP.p[i]={t=i==1 and .12 or i==2 and .55 or i==3 and .8 or 1.0+2.0*((i-3)/(HEAP.n-3))^.8,x=i==1 and 1.5 or i==2 and -1.6 or x*w*1.5,z=i==1 and 1.2 or i==2 and .9 or z*w*1.4+.15,r=A(rng:NextNumber(-.6,.6),rng:NextNumber(-pi,pi),rng:NextNumber(-.6,.6)),v=V(rng:NextNumber(-3,3),0,rng:NextNumber(-3,3))} end end
+local HEAP={n=340,T=4.7} do local rng=Random.new(11) HEAP.p={} for i=1,HEAP.n do local x,z repeat x,z=rng:NextNumber(-1,1),rng:NextNumber(-1,1) until x*x+z*z<1 local w=i<4 and 1 or .9+1.1*rng:NextNumber()
+  HEAP.p[i]={t=i==1 and .12 or i==2 and .55 or i==3 and .8 or 1.0+2.0*((i-3)/(HEAP.n-3))^.85,x=i==1 and 1.5 or i==2 and -1.6 or x*w*1.5,z=i==1 and 1.2 or i==2 and .9 or z*w*1.4+.15,r=A(rng:NextNumber(-.6,.6),rng:NextNumber(-pi,pi),rng:NextNumber(-.6,.6)),v=V(rng:NextNumber(-3,3),0,rng:NextNumber(-3,3))} end end
 function _G.rain() local o=PLACE.tree local F=Instance.new("Folder",workspace) F.Name="Heap" local src=set:WaitForChild("PalFis") local solid={}
  local function wall(x,y,z,w,h,d,ball) local p=Instance.new("Part") p.Anchored=true p.Transparency=1 p.Size=V(w,h,d)*S if ball then p.Shape=Enum.PartType.Ball end p.CFrame=o*C(V(x,y,z)*S) p.CustomPhysicalProperties=PhysicalProperties.new(1,.6,0) p.Parent=workspace table.insert(solid,p) end
- wall(0,-1,0,60,2,60) wall(0,2.25,0,2.75,4.5,1.5) wall(0,5,0,1.5,1.5,1.5,true)
+ wall(0,-1,0,60,2,60) wall(0,2.25,0,2.75,4.5,1.5) wall(0,5,0,1.5,1.5,1.5,true) for i=0,7 do local w_=pi/4*i wall(math.sin(w_)*3.6,.9,math.cos(w_)*3.6,3,1.8,.3) solid[#solid].CFrame=o*A(0,w_,0)*C(V(0,.9,3.6)*S)*A(.35,0,0) end
  for i,q in HEAP.p do local c=src:Clone() c.Anchored=true c.CanCollide=true c.CFrame=away c.CustomPhysicalProperties=PhysicalProperties.new(1.5,.75,.05) c.Parent=F q.p=c q.f={} end
  local t,f_=0,0 while f_<=HEAP.T*FPS do for _,q in HEAP.p do if not q.on and t>=q.t then q.on=true q.p.CFrame=o*C(V(q.x,13,q.z)*S)*q.r q.p.Anchored=false q.p.AssemblyLinearVelocity=V(q.v.X,-55,q.v.Z) end end
   while f_<=t*FPS do f_+=1 for _,q in HEAP.p do q.f[f_]=q.on and q.p.CFrame or away end end t+=Run.PostSimulation:Wait() end
- local top=0 for _,q in HEAP.p do q.p.Anchored=true local l=o:PointToObjectSpace(q.p.Position)/S if math.abs(l.X)<1.6 and l.Z>.5 and l.Z<2 then top=math.max(top,l.Y) end q.p.CFrame=away end for _,p in solid do p:Destroy() end HEAP.ok=true return top end
+ local top=0 for _,q in HEAP.p do q.p.Anchored=true local l=o:PointToObjectSpace(q.p.Position)/S if math.abs(l.X)<1.6 and l.Z>.5 and l.Z<2 then top=math.max(top,l.Y) end if math.abs(l.X)<1 and l.Z>.2 and l.Y>4.15 then q.f={} end q.p.CFrame=away end for _,p in solid do p:Destroy() end HEAP.ok=true return top end
 local function heap(T) if not HEAP.ok then return end local i=T and math.clamp(math.floor(T*FPS+1.5),1,math.floor(HEAP.T*FPS)) for _,q in HEAP.p do q.p.CFrame=T and q.f[i] or away end end
 scene[6]=function(t) crowd(t)
  body(m,{y=k(t,{0,0,1.0,0,1.25,-.1,3.0,-.12,3.5,0}),yaw=pi+k(t,{0,-.1,.4,-.12,1.2,.0,4.6,.0}),lean=k(t,{0,.0,.35,.06,.8,.02,1.1,-.05,1.4,.06,3.0,.05,3.5,.0}),
@@ -306,13 +306,14 @@ end)
 
 -- rain: once, before filming. film({1,2}): films these scenes one after the other.
 function _G.film(list) local out={} RS:SetAttribute("still",nil) for _,s in list do RS:SetAttribute("go",false) RS:SetAttribute("scene",s) task.wait(.25) RS:SetAttribute("go",true) local N=VOZ and VOZ[s].n or math.floor(LEN[s]*FPS+.5) local t0=os.clock() repeat task.wait() until (RS:GetAttribute("at") or 0)>=N or os.clock()-t0>60 table.insert(out,s..":"..RS:GetAttribute("at")) end RS:SetAttribute("go",false) return table.concat(out," ") end
--- _G.check({1,2}): goes through every frame and tells what touches what, broken wrists, sudden jumps and arms that do not reach
-function _G.check(list) local out={} RS:SetAttribute("go",false) for _,s in list do RS:SetAttribute("scene",s) local hit,last,vel={}, {}, {} far=0 local function note(w,i) hit[w]=hit[w] or {} table.insert(hit[w],i) end
-  for i=0,math.floor(LEN[s]*FPS+.5) do RS:SetAttribute("still",i) repeat Run.RenderStepped:Wait() until RS:GetAttribute("at")==i
-   local op=OverlapParams.new() op.FilterType=Enum.RaycastFilterType.Include local ls={pal,box,gift,step,tag} for _,M in {m,girl} do for _,n in {"Head","UpperTorso","LowerTorso","LeftUpperLeg","RightUpperLeg","LeftHand","RightHand"} do table.insert(ls,M[n]) end end op.FilterDescendantsInstances=ls
-   for _,p in {"Left","Right"} do local h,l=m[p.."Hand"],m[p.."LowerArm"] for _,x in workspace:GetPartsInPart(h,op) do if x~=h then note(p.."Hand>"..(x.Parent==girl and "Girl." or "")..x.Name,i) end end for _,x in workspace:GetPartsInPart(l,op) do if x~=h and x~=l then note(p.."Arm>"..(x.Parent==girl and "Girl." or "")..x.Name,i) end end
-    local e=(l[p.."WristRigAttachment"].WorldPosition-l[p.."ElbowRigAttachment"].WorldPosition).Unit if e:Dot(-h.CFrame.UpVector)<.35 then note(p.."Wrist",i) end end
-   for _,n in {"LeftHand","RightHand","Head","LeftFoot","RightFoot"} do local x=O:PointToObjectSpace(m[n].Position)/S if last[n] then local v=x-last[n] if vel[n] and (v-vel[n]).Magnitude>.16 then note("jump "..n,i) end vel[n]=v end last[n]=x end end
-  for w,q in hit do local r_,a_,b_={},q[1],q[1] for j=2,#q+1 do if q[j]==b_+1 then b_=q[j] else table.insert(r_,a_==b_ and tostring(a_) or a_.."-"..b_) a_,b_=q[j],q[j] end end table.insert(out,s.." "..w..": "..table.concat(r_,",")) end table.insert(out,string.format("%d reach %.2f",s,far)) end RS:SetAttribute("still",nil) table.sort(out) return table.concat(out,"\n") end
+-- check({1,2}): goes through every frame and tells when a hand, a forearm or an elbow is inside the body, a wrist breaks, a hand does not reach or something jumps
+function _G.check(list) local out={} RS:SetAttribute("go",false) for _,s in list do RS:SetAttribute("scene",s) local hit,last,vel={}, {}, {} local function note(w,i) hit[w]=hit[w] or {} table.insert(hit[w],i) end
+  local function inside(x,part) local l=part.CFrame:PointToObjectSpace(x) local z=part.Size*.5*.86 return math.abs(l.X)<z.X and math.abs(l.Y)<z.Y and math.abs(l.Z)<z.Z end
+  for i=0,math.floor(LEN[s]*FPS+.5) do far=0 RS:SetAttribute("still",i) repeat Run.RenderStepped:Wait() until RS:GetAttribute("at")==i if far>1.03 then note(string.format("short of reach"),i) hit.max=math.max(hit.max or 0,far) end
+   for _,M in {m,s==12 and girl or nil} do local w=M==girl and "girl " or "" for _,p in {"Left","Right"} do local h,l=M[p.."Hand"],M[p.."LowerArm"] for n_,x in {hand=h.Position,fingers=h.CFrame*V(0,-h.Size.Y*.4,0),forearm=l.Position,elbow=l[p.."ElbowRigAttachment"].WorldPosition} do for _,B in {m,s==12 and girl or nil} do for _,b in {"UpperTorso","LowerTorso","Head","LeftUpperLeg","RightUpperLeg"} do if inside(x,B[b]) then note(w..p.." "..n_.." in "..(B==girl and "girl " or "")..b,i) end end end end
+    for _,o_ in {"LeftHand","RightHand"} do local q=(M==girl and m or M)[o_] if q~=h and inside(h.Position,q) then note(w..p.." hand in "..o_,i) end end
+    local e=(l[p.."WristRigAttachment"].WorldPosition-l[p.."ElbowRigAttachment"].WorldPosition).Unit if e:Dot(-h.CFrame.UpVector)<.35 then note(w..p.." wrist",i) end end end
+   for _,n in {"LeftHand","RightHand","Head","LeftFoot","RightFoot"} do local x=O:PointToObjectSpace(m[n].Position)/S if last[n] then local v=x-last[n] if vel[n] and (v-vel[n]).Magnitude>.2 then note("jump "..n,i) end vel[n]=v end last[n]=x end end
+  for w,q in hit do if type(q)=="number" then table.insert(out,s..string.format(" farthest %.2f",q)) continue end local r_,a_,b_={},q[1],q[1] for j=2,#q+1 do if q[j]==b_+1 or q[j]==b_ then b_=q[j] else table.insert(r_,a_==b_ and tostring(a_) or a_.."-"..b_) a_,b_=q[j],q[j] end end table.insert(out,s.." "..w..": "..table.concat(r_,",")) end end RS:SetAttribute("still",nil) table.sort(out) return table.concat(out,"\n") end
 -- From outside: ReplicatedStorage.Do:Invoke("rain"), :Invoke("film",{1,2}), :Invoke("check",{1,2})
 local do_=Instance.new("BindableFunction") do_.Name="Do" do_.OnInvoke=function(what,list) return _G[what](list) end do_.Parent=RS
