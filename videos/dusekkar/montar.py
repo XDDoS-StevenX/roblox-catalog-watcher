@@ -12,50 +12,58 @@ from scipy.signal import butter, sosfilt
 SRC, OUT, PICS = map(Path, sys.argv[1:4])
 FPS, SR = 24, 48000
 W, H = 1080, 1920
-# scene, frames
-CUTS = [(1, 120), (2, 120), (3, 47), (11, 68), (4, 125), (5, 150), (6, 173), (7, 62), (9, 134), (10, 89), (8, 110)]
-START, LIST = {}, []
-for s, n in CUTS:
-    START[s] = len(LIST) / FPS
-    LIST += [(s, i) for i in range(n)]
+# scene, from, to (seconds of the take that stay; frame 0 of a take is never used)
+CUTS = [(1, 0, 4.6), (2, 0, 1.4), (2, 1.6, 4.7), (3, 0, 1.96), (11, 0, 2.6), (4, 0, 5.0), (5, 0.9, 1.98), (5, 3.15, 6.0),
+        (6, 0, 2.95), (6, 4.72, 6.75), (7, 0, 2.3), (9, 0.75, 2.1), (9, 3.2, 5.55), (10, 0, 3.4), (8, 0, 6.1)]
+LIST = [(s, i) for s, a, b in CUTS for i in range(max(1, round(a * FPS)), round(b * FPS))]
+
+
+def when(scene, at):
+    """Second of the finished video for a second of a take; None if that part was cut."""
+    i = max(1, round(at * FPS))
+    return LIST.index((scene, i)) / FPS if (scene, i) in LIST else None
+
+
 LENGTH = len(LIST) / FPS
-LOW, TOP = 1530, 300  # 1600 in the office, under the pumpkin
+LOW, TOP = 1530, 300  # 1600 behind the counter, under the pumpkin
 # scene, from, to, centre height, text (*yellow*, / new line), small line under it
 TEXTS = [
-    (1, 0.0, 2.1, TOP, "Esta calabaza/esconde un *fuego*", ""),
-    (1, 2.1, 3.55, TOP, "Y *solo una persona*/en todo Roblox", ""),
-    (1, 3.55, 5.0, TOP, "podía *encenderlo*", ""),
-    (2, 0.0, 1.35, 1600, "Es la *Dusekkar*", ""),
-    (2, 1.35, 2.75, 1600, "La hicieron para/*Matt Dusek*", ""),
-    (2, 2.75, 5.0, 1600, "uno de los *primeros*/empleados de Roblox", "según la wiki de Roblox"),
+    (1, 0.0, 2.0, TOP, "Esta calabaza/esconde un *fuego*", ""),
+    (1, 2.0, 3.35, TOP, "Y *solo una persona*/en todo Roblox", ""),
+    (1, 3.35, 5.0, TOP, "podía *encenderlo*", ""),
+    (2, 0.0, 1.45, 1600, "Es la *Dusekkar*", "un sombrero de Roblox"),
+    (2, 1.45, 2.85, 1600, "La hicieron para/*Matt Dusek*", ""),
+    (2, 2.85, 5.0, 1600, "uno de los *primeros*/empleados de Roblox", "según la wiki de Roblox"),
     (3, 0.0, 1.96, 1600, "En la foto salía/*con llamas*", ""),
-    (11, 0.0, 1.55, LOW, "Te la ponías/en un juego y...", ""),
-    (11, 1.55, 2.84, LOW, "*nada*", ""),
+    (11, 0.0, 1.45, LOW, "Te la ponías/en un juego y...", ""),
+    (11, 1.45, 2.84, LOW, "*nada*", ""),
     (4, 0.0, 0.8, LOW, "*¿Por qué?*", ""),
     (4, 0.8, 3.15, LOW, "Llevaba un código que/*apagaba el fuego* a todos", ""),
     (4, 3.15, 5.21, LOW, "menos a *Matt*", ""),
+    (5, 0.9, 2.0, 1600, "¿Y si la enciendo *yo*?", ""),
+    (5, 3.95, 6.25, 1600, "También escondía/*humo azul*", "y el código lo apagaba igual"),
     (6, 0.0, 3.1, 1600, "En 2025, los jugadores/pidieron que *lo arreglaran*", "en el foro de Roblox"),
-    (6, 3.2, 4.65, 1600, "*¿Y qué pasó?*", ""),
-    (6, 4.75, 7.21, 1600, "Quitaron el fuego/*de la foto también*", ""),
-    (7, 0.0, 1.45, TOP, "El fuego sigue/*ahí dentro*", ""),
-    (7, 1.45, 2.59, TOP, "apagado", ""),
-    (9, 0.0, 2.0, 1600, "En 2010 salió de/un regalo del *Giftsplosion*", "la fiesta de regalos de Roblox"),
-    (9, 2.0, 3.5, TOP, "Y el *28 de diciembre*/en el nuevo Giftsplosion", ""),
-    (9, 3.5, 5.59, TOP, "Roblox la volvió/*limited*", "ya solo la venden otros jugadores"),
+    (6, 4.72, 7.21, 1600, "Y quitaron el fuego/*de la foto también*", ""),
+    (7, 0.0, 1.3, TOP, "El fuego sigue/*ahí dentro*", ""),
+    (7, 1.3, 2.59, 215, "apagado", ""),
+    (9, 0.75, 2.2, 1600, "Salió en un *regalo*/de 2010", ""),
+    (9, 3.2, 5.59, TOP, "El *28 de diciembre*/se volvió *limited*", "ya solo la venden otros jugadores"),
     (10, 0.0, 1.7, 1600, "Hoy, la más barata/pasa de", ""),
-    (10, 1.7, 3.71, 1600, "*7 millones*/de Robux", ""),
-    (8, 0.0, 1.2, TOP, "Si fuera tuya", ""),
-    (8, 1.2, 2.75, TOP, "¿querrías fuego/*para todos*", ""),
-    (8, 2.75, 4.59, TOP, "o *solo para Matt*?", ""),
+    (10, 1.7, 3.71, 1600, "*7 millones*/de Robux", "la moneda de Roblox"),
+    (8, 0.0, 1.05, TOP, "Si fuera tuya", ""),
+    (8, 1.05, 2.4, TOP, "¿querrías fuego/*para todos*", ""),
+    (8, 2.4, 4.1, TOP, "o *solo para Matt*?", ""),
+    (8, 4.2, 6.3, 1600, "Busca *Sale Place*/en Roblox", "un juego sobre sombreros raros"),
 ]
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
-    (2, 1.6, 5.0, "f1.png", (0, 0, 1017, 510), 860, 310, -1.5, "el catálogo de Roblox en 2024", None),
-    (3, 0.0, 1.96, "f4.png", None, 560, 400, 2, "la foto del catálogo en 2011", None),
+    (2, 1.6, 5.0, "f1.png", (0, 0, 1017, 510), 860, 310, -1.5, "la tienda de Roblox en 2024", None),
+    (3, 0.0, 1.96, "f4.png", None, 560, 400, 2, "la foto de la tienda en 2011", None),
     (4, 0.8, 3.15, "f2.png", (0, 98, 754, 420), 960, 340, -1, "el código que venía dentro", None),
-    (6, 0.0, 4.75, "f6.png", (30, 50, 516, 330), 860, 345, -2, "un perfil en enero de 2025", None),
-    (6, 4.75, 7.21, "cat.png", None, 560, 390, 2, "la foto de hoy", None),
-    (10, 0.0, 3.71, "now.png", (486, 10, 1085, 322), 930, 330, -1.5, "el catálogo hoy", ((178, 110, 312, 146), 1.7)),
+    (6, 0.0, 4.7, "f6.png", (30, 50, 516, 330), 860, 345, -2, "un perfil en enero de 2025", None),
+    (6, 4.72, 7.21, "cat.png", None, 560, 390, 2, "la foto de hoy", None),
+    (10, 0.0, 3.71, "now.png", (486, 10, 1085, 322), 930, 330, -1.5, "la tienda de Roblox hoy", ((178, 110, 312, 146), 1.7)),
+    (8, 4.2, 6.3, "icono.png", None, 440, 370, -2, "", None),
 ]
 FONTS = Path(__file__).parent.parent / "recursos"
 
@@ -138,9 +146,6 @@ def frame(n):
         if z != 1:
             c = c.resize((int(c.width * z), int(c.height * z)), Image.LANCZOS)
         im.paste(c, ((W - c.width) // 2, int(y - (30 + tall / 2) * z)), c)
-    if scene == 8 and t >= 2.75:
-        g = ImageFont.truetype(str(FONTS / "Inter-SemiBold.otf"), 40)
-        ImageDraw.Draw(im).text((W / 2, 1600), "Game pick · Sale Place", font=g, fill="white", stroke_width=4, stroke_fill="#0b1020", anchor="mm")
     return im
 
 
@@ -262,20 +267,23 @@ def sound():
     mix = np.zeros(int((LENGTH + 2) * SR))
 
     def add(scene, at, x, gain):
-        i = int((START[scene] + at) * SR)
+        at = when(scene, at)
+        if at is None:
+            return
+        i = int(at * SR)
         x = x / np.abs(x).max() * gain
         mix[i : i + len(x)] += x[: len(mix) - i]
 
     x = np.arange(len(mix)) / SR
-    a, b = START[5], START[6]
+    a, b, c, d = when(5, 0.9), when(6, 0), when(6, 4.72), when(7, 0)
     # the music stops for the joke and comes back; low under the end so that the loop is clean
-    level = curve(x, 0, 0.9, a - 0.05, 0.9, a + 0.15, 0, b, 0, b + 0.05, 0.9, START[6] + 4.65, 0.9, START[6] + 4.75, 0, START[7], 0, START[7] + 0.1, 0.8, LENGTH - 0.4, 0.9, LENGTH, 0.4)
+    level = curve(x, 0, 0.9, a - 0.05, 0.9, a + 0.15, 0, b, 0, b + 0.05, 0.9, c - 0.05, 0.9, c, 0, d, 0, d + 0.1, 0.8, LENGTH - 0.4, 0.9, LENGTH, 0.4)
     mix[: int(LENGTH * SR)] += tune(LENGTH) * level[: int(LENGTH * SR)] * 0.17
 
     f = fire(2.4)
     add(1, 0, f * curve(np.arange(len(f)) / SR, 0, 1, 1.6, 1, 2.4, 0), 0.34)
     add(1, 1.62, out_(), 0.35)
-    add(11, 1.55, notes((196, 155.56), 0.16, 0.5), 0.2)
+    add(11, 1.45, notes((196, 155.56), 0.16, 0.5), 0.2)
     f = fire(5.2)
     t = np.arange(len(f)) / SR
     add(4, 0, f * curve(t, 0, 1, 1.7, 1, 3.05, 0.45, 5.2, 0.45), 0.36)
@@ -283,7 +291,7 @@ def sound():
         add(4, at, out_(), 0.4)
     add(4, 3.2, notes((659.25, 880), 0.1), 0.16)
     add(5, 0.75, blow(0.35), 0.1)  # breath in
-    add(5, 1.2, blow(0.75), 0.3)
+    add(5, 1.2, blow(0.72), 0.3)
     add(5, 2.12, notes((659.25, 783.99, 987.77), 0.08, 0.4), 0.13)
     add(5, 2.6, notes((392, 311.13), 0.14, 0.4), 0.12)
     r = clock(0.3)
@@ -293,9 +301,10 @@ def sound():
     add(5, 5.5, cough(), 0.32)
     for s, at, *_ in CARDS:
         add(s, at, blow(0.28), 0.2)
+    add(8, 4.2, notes((783.99, 1046.5, 1318.5), 0.07, 0.8), 0.15)
     add(6, 4.75, out_(), 0.5)
     add(6, 5.45, notes((233.08, 196, 155.56), 0.2, 0.6), 0.14)
-    add(7, 1.45, out_(), 0.2)
+    add(7, 1.3, out_(), 0.2)
     add(9, 0.9, blow(0.35), 0.12)
     add(9, 1.25, stamp(), 0.35)
     add(9, 1.28, notes((1046.5, 1318.5, 1568, 2093), 0.055, 0.7), 0.16)
@@ -303,11 +312,11 @@ def sound():
     add(9, 3.58, bell(880), 0.18)
     add(10, 1.7, stamp(), 0.4)
     add(10, 1.72, notes((2093, 2637), 0.07, 0.8), 0.14)
-    add(8, 3.65, ignite(), 0.5)
-    left = LENGTH - START[8] - 3.75
-    add(8, 3.75, fire(left + 0.06), 0.34)
+    add(8, 3.5, ignite(), 0.5)
+    left = LENGTH - when(8, 3.6)
+    add(8, 3.6, fire(left + 0.06), 0.34)
     for s, at, *_ in TEXTS:
-        if START[s] + at > 0:
+        if when(s, at):
             add(s, at, pop(), 0.07)
     mix = mix[: int(LENGTH * SR)]
     sf.write(OUT / "efectos.wav", mix / max(1, np.abs(mix).max() / 0.95), SR)
