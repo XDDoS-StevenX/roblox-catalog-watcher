@@ -1,15 +1,15 @@
 """Frames of every scene -> finished video with Spanish texts and computed sounds (no voice).
-python montar.py FRAMES_DIR OUT_DIR [frame ...]   (with frame numbers: only those stills, for checking)"""
+python montar.py FRAMES_DIR OUT_DIR IMAGES_DIR [frame ...]   (with frame numbers: only those stills, for checking)"""
 import re, subprocess, sys
 from functools import lru_cache
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
 import soundfile as sf
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 from scipy.signal import butter, sosfilt
 
-SRC, OUT = Path(sys.argv[1]), Path(sys.argv[2])
+SRC, OUT, PICS = map(Path, sys.argv[1:4])
 FPS, SR = 24, 48000
 W, H = 1080, 1920
 # scene, frames
@@ -19,34 +19,43 @@ for s, n in CUTS:
     START[s] = len(LIST) / FPS
     LIST += [(s, i) for i in range(n)]
 LENGTH = len(LIST) / FPS
-LOW, TOP = 1530, 300
+LOW, TOP = 1530, 300  # 1600 in the office, under the pumpkin
 # scene, from, to, centre height, text (*yellow*, / new line), small line under it
 TEXTS = [
     (1, 0.0, 2.1, TOP, "Esta calabaza/esconde un *fuego*", ""),
     (1, 2.1, 3.55, TOP, "Y *solo una persona*/en todo Roblox", ""),
     (1, 3.55, 5.0, TOP, "podía *encenderlo*", ""),
-    (2, 0.0, 1.35, LOW, "Es la *Dusekkar*", ""),
-    (2, 1.35, 2.75, LOW, "La hicieron para/*Matt Dusek*", ""),
-    (2, 2.75, 5.0, TOP, "uno de los *primeros*/empleados de Roblox", "según la wiki de Roblox"),
-    (3, 0.0, 1.96, LOW, "En la foto salía/*con llamas*", ""),
+    (2, 0.0, 1.35, 1600, "Es la *Dusekkar*", ""),
+    (2, 1.35, 2.75, 1600, "La hicieron para/*Matt Dusek*", ""),
+    (2, 2.75, 5.0, 1600, "uno de los *primeros*/empleados de Roblox", "según la wiki de Roblox"),
+    (3, 0.0, 1.96, 1600, "En la foto salía/*con llamas*", ""),
     (11, 0.0, 1.55, LOW, "Te la ponías/en un juego y...", ""),
     (11, 1.55, 2.84, LOW, "*nada*", ""),
     (4, 0.0, 0.8, LOW, "*¿Por qué?*", ""),
     (4, 0.8, 3.15, LOW, "Llevaba un código que/*apagaba el fuego* a todos", ""),
     (4, 3.15, 5.21, LOW, "menos a *Matt*", ""),
-    (6, 0.0, 3.1, LOW, "En 2025, los jugadores/pidieron que *lo arreglaran*", "foro de Roblox"),
-    (6, 3.2, 4.65, LOW, "*¿Y qué pasó?*", ""),
-    (6, 4.75, 7.21, LOW, "Quitaron el fuego/*de la foto también*", ""),
+    (6, 0.0, 3.1, 1600, "En 2025, los jugadores/pidieron que *lo arreglaran*", "en el foro de Roblox"),
+    (6, 3.2, 4.65, 1600, "*¿Y qué pasó?*", ""),
+    (6, 4.75, 7.21, 1600, "Quitaron el fuego/*de la foto también*", ""),
     (7, 0.0, 1.45, TOP, "El fuego sigue/*ahí dentro*", ""),
     (7, 1.45, 2.59, TOP, "apagado", ""),
-    (9, 0.0, 2.0, LOW, "En 2010 salió de/un regalo del *Giftsplosion*", "la fiesta de regalos de Roblox"),
+    (9, 0.0, 2.0, 1600, "En 2010 salió de/un regalo del *Giftsplosion*", "la fiesta de regalos de Roblox"),
     (9, 2.0, 3.5, TOP, "Y el *28 de diciembre*/en el nuevo Giftsplosion", ""),
     (9, 3.5, 5.59, TOP, "Roblox la volvió/*limited*", "ya solo la venden otros jugadores"),
-    (10, 0.0, 1.7, TOP, "Hoy, la más barata/pasa de", ""),
-    (10, 1.7, 3.71, TOP, "*7 millones*/de Robux", ""),
+    (10, 0.0, 1.7, 1600, "Hoy, la más barata/pasa de", ""),
+    (10, 1.7, 3.71, 1600, "*7 millones*/de Robux", ""),
     (8, 0.0, 1.2, TOP, "Si fuera tuya", ""),
     (8, 1.2, 2.75, TOP, "¿querrías fuego/*para todos*", ""),
     (8, 2.75, 4.59, TOP, "o *solo para Matt*?", ""),
+]
+# Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
+CARDS = [
+    (2, 1.6, 5.0, "f1.png", (0, 0, 1017, 510), 860, 310, -1.5, "el catálogo de Roblox en 2024", None),
+    (3, 0.0, 1.96, "f4.png", None, 560, 400, 2, "la foto del catálogo en 2011", None),
+    (4, 0.8, 3.15, "f2.png", (0, 98, 754, 420), 960, 340, -1, "el código que venía dentro", None),
+    (6, 0.0, 4.75, "f6.png", (30, 50, 516, 330), 860, 345, -2, "un perfil en enero de 2025", None),
+    (6, 4.75, 7.21, "cat.png", None, 560, 390, 2, "la foto de hoy", None),
+    (10, 0.0, 3.71, "now.png", (486, 10, 1085, 322), 930, 330, -1.5, "el catálogo hoy", ((178, 110, 312, 146), 1.7)),
 ]
 FONTS = Path(__file__).parent.parent / "recursos"
 
@@ -80,10 +89,46 @@ def card(text, small):
     return Image.alpha_composite(shade, ink), step * len(lines)
 
 
+@lru_cache(None)
+def picture(k, marked):
+    file, crop, wide, tilt, label, marker = [CARDS[k][i] for i in (3, 4, 5, 7, 8, 9)]
+    im = Image.open(PICS / file).convert("RGBA")
+    if crop:
+        im = im.crop(crop)
+    back = Image.new("RGBA", im.size, "#eceef1" if file == "cat.png" else "#232527")
+    im = Image.alpha_composite(back, im)
+    z = wide / im.width
+    im = im.resize((wide, round(im.height * z)), Image.LANCZOS)
+    if marked:
+        a, b, c, e = [v * z for v in marker[0]]
+        pen = Image.new("RGB", im.size, "white")
+        ImageDraw.Draw(pen).rounded_rectangle((a, b, a + (c - a) * marked / 4, e), 8, fill="#ffe14d")
+        im = ImageChops.multiply(im.convert("RGB"), pen).convert("RGBA")
+    big = Image.new("RGBA", (im.width + 80, im.height + 150))
+    mask = Image.new("L", big.size)
+    ImageDraw.Draw(mask).rounded_rectangle((40, 40, 40 + im.width, 40 + im.height), 28, fill=255)
+    big.putalpha(mask.filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * 0.6)))
+    sheet = Image.new("RGBA", big.size)
+    sheet.paste(im, (40, 40))
+    sheet.putalpha(mask)
+    big = Image.alpha_composite(big, sheet)
+    g = ImageFont.truetype(str(FONTS / "Inter-SemiBold.otf"), 42)
+    ImageDraw.Draw(big).text((big.width / 2, 40 + im.height + 42), label, font=g, fill="white", stroke_width=5, stroke_fill="#0b1020", anchor="mm")
+    return big.rotate(tilt, Image.BICUBIC, expand=True)
+
+
 def frame(n):
     scene, i = LIST[n]
     im = Image.open(SRC / f"s{scene}" / f"{i:04d}.jpg").convert("RGB")
     t = i / FPS
+    for j, (s, a, b, *_, y, _, _, marker) in enumerate(CARDS):
+        if s != scene or not a <= t + 1e-6 < b:
+            continue
+        age = (t - a) * FPS
+        c = picture(j, max(0, min(4, int((t - marker[1]) * FPS) + 1)) if marker else 0)
+        z = (0.8, 1.04, 1.01)[int(age + 1e-6)] if age < 2.9 else 1 + 0.03 * (t - a) / (b - a)
+        c = c.resize((round(c.width * z), round(c.height * z)), Image.BICUBIC)
+        im.paste(c, ((W - c.width) // 2, round(y - c.height / 2 - (60, 0)[age >= 0.9])), c)
     for s, a, b, y, text, small in TEXTS:
         if s != scene or not a <= t + 1e-6 < b:
             continue
@@ -224,14 +269,12 @@ def sound():
     x = np.arange(len(mix)) / SR
     a, b = START[5], START[6]
     # the music stops for the joke and comes back; low under the end so that the loop is clean
-    level = curve(x, 0, 0.9, a - 0.05, 0.9, a + 0.15, 0, b, 0, b + 0.05, 0.9, START[6] + 4.7, 0.9, START[6] + 4.8, 0, START[7], 0, START[7] + 0.1, 0.8, LENGTH - 0.4, 0.9, LENGTH, 0.4)
+    level = curve(x, 0, 0.9, a - 0.05, 0.9, a + 0.15, 0, b, 0, b + 0.05, 0.9, START[6] + 4.65, 0.9, START[6] + 4.75, 0, START[7], 0, START[7] + 0.1, 0.8, LENGTH - 0.4, 0.9, LENGTH, 0.4)
     mix[: int(LENGTH * SR)] += tune(LENGTH) * level[: int(LENGTH * SR)] * 0.17
 
     f = fire(2.4)
     add(1, 0, f * curve(np.arange(len(f)) / SR, 0, 1, 1.6, 1, 2.4, 0), 0.34)
     add(1, 1.62, out_(), 0.35)
-    add(3, 0, fire(1.96), 0.3)
-    add(11, 0, out_(), 0.35)
     add(11, 1.55, notes((196, 155.56), 0.16, 0.5), 0.2)
     f = fire(5.2)
     t = np.arange(len(f)) / SR
@@ -248,8 +291,8 @@ def sound():
     add(5, 3.83, boom(), 0.6)
     add(5, 3.9, blow(1.3), 0.2)
     add(5, 5.5, cough(), 0.32)
-    f = fire(4.75)
-    add(6, 0, f, 0.24)
+    for s, at, *_ in CARDS:
+        add(s, at, blow(0.28), 0.2)
     add(6, 4.75, out_(), 0.5)
     add(6, 5.45, notes((233.08, 196, 155.56), 0.2, 0.6), 0.14)
     add(7, 1.45, out_(), 0.2)
@@ -272,8 +315,8 @@ def sound():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    if len(sys.argv) > 3:
-        for n in map(int, sys.argv[3:]):
+    if len(sys.argv) > 4:
+        for n in map(int, sys.argv[4:]):
             frame(n).save(OUT / f"p{n:04d}.jpg")
         sys.exit()
     sound()
