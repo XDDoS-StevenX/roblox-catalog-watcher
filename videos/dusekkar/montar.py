@@ -1,5 +1,5 @@
 """Frames of every scene -> finished video with Spanish texts, computed sounds and the voice (voz_a_escena.py goes first).
-python montar.py FRAMES_DIR OUT_DIR IMAGES_DIR [frame ...]   (with frame numbers: only those stills, for checking)"""
+python montar.py FRAMES_DIR OUT_DIR IMAGES_DIR es|en [frame ...]   (with frame numbers: only those stills, for checking)"""
 import json, re, subprocess, sys
 from functools import lru_cache
 from multiprocessing import Pool
@@ -10,6 +10,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 from scipy.signal import butter, resample_poly, sosfilt
 
 SRC, OUT, PICS = map(Path, sys.argv[1:4])
+LANG = sys.argv[4]
 FPS, SR = 24, 48000
 W, H = 1080, 1920
 VOICE = OUT / "voz.wav"  # made by voz_a_escena.py, with sync.json
@@ -71,10 +72,46 @@ TEXTS = [
     (8, 0.0, 2.0, TOP, "¿Fuego *para todos*", ""),
     (8, 2.0, 3.6, TOP, "o *solo para Matt*?", ""),
     (13, 0.0, 1.5, 1600, "¿No tienes/*7 millones*?", ""),
-    (13, 1.5, 2.3, 1600, "En *Sale Place*", ""),
-    (13, 2.3, 4.0, 1600, "te pruebas/sombreros *gratis*", ""),
-    (13, 4.0, 6.0, 1600, "Búscalo/en *Roblox*", ""),
+    (13, 1.5, 3.1, 1600, "Busca *Sale Place*/en Roblox", ""),
+    (13, 3.1, 4.9, 1600, "ahí ves los/*sombreros nuevos*", ""),
+    (13, 4.9, 6.7, 1600, "y te los pruebas/*gratis*", ""),
 ]
+if LANG == "en":
+    TEXTS = [
+        (1, 0.0, 1.2, TOP, "Only *one person*", ""),
+        (1, 1.2, 1.6, TOP, "in all of Roblox", ""),
+        (1, 1.6, 4.0, TOP, "could *light*/this pumpkin", ""),
+        (2, 0.0, 0.75, 1600, "This is/*The Dusekkar*", ""),
+        (2, 0.75, 1.65, 1600, "a *hat*/made for", ""),
+        (2, 1.7, 2.5, LOW, "*Matt Dusek*", ""),
+        (2, 2.5, 5.0, LOW, "one of Roblox's/*first employees*", "according to the Roblox wiki"),
+        (3, 0.0, 1.0, 1600, "In the/store picture", ""),
+        (3, 1.0, 1.96, 1600, "it was *on fire*", ""),
+        (11, 0.0, 1.45, LOW, "You put it on/in a game, and...", ""),
+        (11, 1.45, 2.84, LOW, "*nothing*", ""),
+        (4, 0.0, 0.8, LOW, "*Why?*", ""),
+        (4, 0.8, 1.65, LOW, "It had/*hidden code*", ""),
+        (4, 1.65, 3.15, LOW, "that *turned off the fire*/for everyone", ""),
+        (4, 3.15, 5.21, LOW, "but *Matt*", ""),
+        (5, 0.0, 0.7, LOW, "*Matt's*", ""),
+        (5, 0.7, 2.4, LOW, "also gave off/*blue smoke*", ""),
+        (12, 0.0, 0.6, LOW, "*Yours?*", ""),
+        (12, 0.6, 2.5, LOW, "No fire/*no smoke*", ""),
+        (6, 0.0, 3.1, 1600, "In 2025, players asked/Roblox to *fix it*", ""),
+        (6, 3.25, 4.7, 1600, "So what *happened?*", ""),
+        (6, 4.72, 7.21, 1600, "They *took the fire*/out of the picture", ""),
+        (9, 2.4, 3.0, TOP, "On *December 28*", ""),
+        (9, 3.0, 4.0, TOP, "it went/*limited*", ""),
+        (9, 4.0, 5.59, TOP, "now only/*other players* sell it", ""),
+        (10, 0.0, 1.7, 1600, "And the cheapest one/is over", ""),
+        (10, 1.7, 2.75, 1600, "*7 million*/Robux", ""),
+        (8, 0.0, 2.0, TOP, "Fire *for everyone*", ""),
+        (8, 2.0, 3.6, TOP, "or *only for Matt?*", ""),
+        (13, 0.0, 1.5, 1600, "Don't have/*7 million?*", ""),
+        (13, 1.5, 3.1, 1600, "Search for *Sale Place*/on Roblox", ""),
+        (13, 3.1, 4.9, 1600, "see the/*new hats*", ""),
+        (13, 4.9, 6.7, 1600, "and try them on/*for free*", ""),
+    ]
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
     (3, 0.0, 1.96, "f4.png", None, 600, 390, 2, "la foto de la tienda en 2011", None),
@@ -82,8 +119,13 @@ CARDS = [
     (6, 0.0, 4.7, "foro.png", (0, 0, 994, 400), 960, 350, -1.5, "foro de Roblox, enero de 2025 (traducido)", None),
     (6, 4.72, 7.21, "ba.png", None, 940, 350, 1.5, "la foto de la tienda", None),
     (10, 0.0, 4.71, "now.png", (486, 10, 906, 183), 930, 330, -1.5, "la tienda de Roblox hoy", ((178, 110, 312, 146), 1.7)),
-    (13, 1.5, 6.0, "icono.png", None, 440, 330, -2, "", None),
+    (13, 1.5, 6.7, "icono.png", None, 440, 330, -2, "", None),
 ]
+if LANG == "en":
+    NEW = {"f4.png": ("f4.png", None, "the store picture in 2011", None), "f2.png": ("f2.png", (0, 98, 754, 420), "the code it had inside", None),
+           "foro.png": ("foro-en.png", None, "Roblox forum, January 2025", None), "ba.png": ("ba-en.png", None, "the store picture", None),
+           "now.png": ("now-en.png", None, "the Roblox store today", ((188, 112, 336, 150), 1.7)), "icono.png": ("icono.png", None, "", None)}
+    CARDS = [(s, a, b, NEW[f][0], NEW[f][1], w, y, z, *NEW[f][2:]) for s, a, b, f, _, w, y, z, _, _ in CARDS]
 FONTS = Path(__file__).parent.parent / "recursos"
 
 
@@ -332,7 +374,7 @@ def sound():
     add(10, 2.75, notes((587.33, 440, 329.63, 220), 0.07, 0.4), 0.16)  # he faints
     add(10, 3.04, boom(), 0.4)
     add(13, 1.5, notes((783.99, 1046.5, 1318.5), 0.07, 0.8), 0.15)
-    for n, at in enumerate((2.35, 2.95, 3.55)):  # a new hat on
+    for n, at in enumerate((3.3, 4.1, 4.9)):  # a new hat on
         add(13, at, pop(), 0.1)
         add(13, at, bell((783.99, 987.77, 1174.66)[n]), 0.07)  # soft: he is talking
     for s, at, *_ in TEXTS:
@@ -349,16 +391,16 @@ def sound():
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    if len(sys.argv) > 4:
-        for n in map(int, sys.argv[4:]):
+    if len(sys.argv) > 5:
+        for n in map(int, sys.argv[5:]):
             frame(n).save(OUT / f"p{n:04d}.jpg")
         sys.exit()
     sound()
-    full = OUT / "Dusekkar-fuego-CON-VOZ.mp4"
+    full = OUT / f"Dusekkar-fuego-{LANG}-CON-VOZ.mp4"
     p = subprocess.Popen(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", str(OUT / "efectos.wav"), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(full)], stdin=subprocess.PIPE)
     with Pool() as pool:
         for data in pool.imap(raw, range(len(LIST)), 8):
             p.stdin.write(data)
     p.stdin.close()
     p.wait()
-    subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(full), "-vf", "scale=540:-2:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-b:v", "480k", "-maxrate", "900k", "-bufsize", "1800k", "-c:a", "aac", "-b:a", "80k", "-movflags", "+faststart", str(OUT / "Dusekkar-fuego-LIGERA.mp4")], check=True)
+    subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(full), "-vf", "scale=540:-2:flags=lanczos", "-c:v", "libx264", "-preset", "slow", "-b:v", "480k", "-maxrate", "900k", "-bufsize", "1800k", "-c:a", "aac", "-b:a", "80k", "-movflags", "+faststart", str(OUT / f"Dusekkar-fuego-{LANG}-LIGERA.mp4")], check=True)

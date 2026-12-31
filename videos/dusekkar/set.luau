@@ -22,8 +22,8 @@ matt.Name="Matt" matt.Parent=set
 local got=game:GetService("InsertService"):LoadAsset(1474657)
 local ac=got:FindFirstChildWhichIsA("Accessory")
 local hat=ac.Handle hat.Name="Duse" hat.Anchored=true hat.CanCollide=false hat.Parent=set got:Destroy()
--- real hats for the last scene; Bare: it covers the hair
-for i,v in {{21070012,true},{1365767,true},{1285307,false}} do local g=game:GetService("InsertService"):LoadAsset(v[1]) local h=g:FindFirstChildWhichIsA("Accessory").Handle
+-- new hats for the last scene (Null Star, Stormbreak Horns, Dowager); Bare: it covers the hair
+for i,v in {{74457178768653,false},{76479271580913,false},{123100016173083,false}} do local g=game:GetService("InsertService"):LoadAsset(v[1]) local h=g:FindFirstChildWhichIsA("Accessory").Handle
 h.Name="Hat"..i h.Anchored=true h.CanCollide=false h:SetAttribute("Bare",v[2]) h.Parent=set g:Destroy() end
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local O=C(0,1050,0)
 local function color(s) return Color3.fromHex(s) end
@@ -133,7 +133,6 @@ set.WorldPivot=O
 local core=Instance.new("Part") core.Name="Core" core.Shape=Enum.PartType.Ball core.Size=V(1.47,1.47,1.47) core.Material=Enum.Material.SmoothPlastic core.Color=color("ffcf26") core.Anchored=true core.CanCollide=false core.CastShadow=false core.Parent=set
 set:SetAttribute("HatSize",hat.Size)
 set:ScaleTo(3)
-do local h=set.Hat3 h.Size*=1.18 h.HatAttachment.Position=h.HatAttachment.Position*1.18-V(0,1.15,0) end -- the fedora sits on top of the hair
 do local p=decor.Lamp:Clone() p.Position=O*V(-1.6*3,7*3,-2*3) p.PointLight.Brightness=1.5 p.PointLight.Range=36 p.Parent=decor end
 local g=game:GetService("InsertService"):LoadAsset(42211573) local b=g:FindFirstChildWhichIsA("Accessory").Handle
 b.Name="Box" b.Anchored=true b.CanCollide=false b.Parent=set g:Destroy()
