@@ -80,19 +80,19 @@ TEXTS = [
 CARD_EN = "the Roblox store on December 31"
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
-    (7, 2.0, 4.5, "tienda-es.png", None, 1000, 1490, -1.5, "la tienda de Roblox el 31 de diciembre", ((195, 122, 280, 155), 2.3)),
-    (11, 1.4, 6.3, "icono.png", None, 290, 235, -2, "", None),
+    (7, 2.0, 4.5, "tienda.png", None, 1000, 1470, -1.5, "la tienda de Roblox el 31 de diciembre", ((378, 98, 768, 232), 2.3)),
+    (11, 1.4, 6.3, "icono.png", None, 290, 235, -2, "Sale Place", None),
 ]
 if LANG == "en":
     SAY = [("You might own a/{L}", ""), ("and *not even*/*know it*", ""), ("It's the/*Gingerbread Pal*", ""), ("a cookie that sits/on your *shoulder*", ""), ("and drops *candy*", ""),
            ("In *2022*", ""), ("Roblox gave it/away for *free*", ""), ("And this Christmas/it *came back*", ""), ("but for *{R}200*", ""), ("Days later", ""), ("it went *limited*", ""),
-           ("now only *other*/*players* sell it", ""), ("Over *nine million*/were made", "9,047,989, says the Roblox catalog"), ("No other limited has/that *many copies*", ""),
+           ("now only *other*/*players* sell it", ""), ("Over *nine million*/were made", "9,047,989 copies, Roblox catalog"), ("No other limited has/that *many copies*", ""),
            ("With that many,/is it *cheap*?", ""), ("Today, sellers want/*hundreds of Robux {R}*", ""), ("for something/that was *free*", ""), ("Check your/*inventory*", ""),
            ("To resell it,/you need *Roblox Plus*", "Roblox's paid subscription"), ("If you have it,/would you *sell it*", ""), ("or *keep it?*", ""), ("Don't have it?", ""), ("In *Sale Place*", ""),
            ("you can try it on/for *free*", ""), ("Search for it/on *Roblox*", "")]
     assert len(SAY) == len(TEXTS)
     TEXTS = [(*t[:4], *q) for t, q in zip(TEXTS, SAY)]
-    CARDS[0] = (7, 2.0, 4.5, "tienda-en.png", None, 1000, 1490, -1.5, CARD_EN, ((355, 85, 740, 215), 2.3))
+    CARDS[0] = (7, 2.0, 4.5, *CARDS[0][3:8], CARD_EN, CARDS[0][9])
 if VOICE.exists():  # with the voice, each text comes in with its first word: (line, word)
     FIRST = {"es": "0,0 0,4 1,0 1,4 1,11 2,0 2,2 3,0 3,4 4,0 4,2 5,0 6,0 7,0 8,0 9,0 10,0 11,0 12,0 13,0 13,5 14,0 14,3 14,6 14,10",
              "en": "0,0 0,5 1,0 1,4 1,11 2,0 2,2 3,0 3,6 4,0 4,2 5,0 6,0 7,0 8,0 9,0 10,0 11,0 12,0 13,0 13,8 14,0 14,3 14,6 14,13"}[LANG].split()
@@ -411,8 +411,8 @@ def sound():
     add(5, 1.3, stamp(), 0.45)
     add(5, 1.32, bell(880), 0.18)
     for q in rng.uniform(0.35, 3.4, 150):  # it rains cookies: each one knocks
-        add(6, q, pop() if rng.random() < 0.6 else stamp()[: int(0.12 * SR)], 0.05 + 0.13 * rng.random())
-    add(6, 1.0, air(2.6, 200, 2200) * np.sin(np.pi * np.linspace(0, 1, int(2.6 * SR))), 0.16)
+        add(6, q, pop() if rng.random() < 0.6 else stamp()[: int(0.12 * SR)], 0.038 + 0.1 * rng.random())
+    add(6, 1.0, air(2.6, 200, 2200) * np.sin(np.pi * np.linspace(0, 1, int(2.6 * SR))), 0.12)
     add(6, 4.0, pop(), 0.35)
     add(6, 4.05, notes((1046.5, 1318.5), 0.08, 0.6), 0.13)
     add(7, 2.0, blow(0.28), 0.2)
@@ -447,7 +447,7 @@ def sound():
     said = resample_poly(said, SR // rate, 1)[: len(mix)]
     said = np.pad(said, (0, len(mix) - len(said))) / np.abs(said).max() * 0.9
     loud = sosfilt(butter(1, 5, fs=SR, output="sos"), np.abs(said))  # music and effects step back while he talks
-    mix = mix * (0.8 - 0.45 * np.clip(loud / 0.06, 0, 1)) + said
+    mix = mix * (0.8 - 0.5 * np.clip(loud / 0.06, 0, 1)) + said
     sf.write(OUT / "efectos.wav", mix / max(1, np.abs(mix).max() / 0.95), SR)
 
 
