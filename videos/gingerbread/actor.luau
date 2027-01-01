@@ -218,7 +218,7 @@ function _G.rain() local o=PLACE.tree local F=Instance.new("Folder",workspace) F
  local t,f_=0,0 while f_<=HEAP.T*FPS do for _,q in HEAP.p do if not q.on and t>=q.t then q.on=true q.p.CFrame=o*C(V(q.x,13,q.z)*S)*q.r q.p.Anchored=false q.p.AssemblyLinearVelocity=V(q.v.X,-55,q.v.Z) end end
   while f_<=t*FPS do f_+=1 for _,q in HEAP.p do q.f[f_]=q.on and q.p.CFrame or away end end t+=Run.PostSimulation:Wait() end
  local top=0 for _,q in HEAP.p do q.p.Anchored=true local l=o:PointToObjectSpace(q.p.Position)/S if math.abs(l.X)<1.6 and l.Z>.5 and l.Z<2 then top=math.max(top,l.Y) end if math.abs(l.X)<1 and l.Z>.2 and l.Y>4.15 then q.f={} end for _,f in q.f do local v=f~=away and o:PointToObjectSpace(f.Position)/S if v and v.Z>.5 and v.Z<11 and math.abs(v.X)<1.25*(1-v.Z/13)+.35 and v.Y>3.3 and v.Y<7.5 then q.f={} break end end q.p.CFrame=away end for _,p in solid do p:Destroy() end HEAP.ok=true return top end
-local function heap(T) if not HEAP.ok then return end local i=T and math.clamp(math.floor(T*FPS+1.5),1,math.floor(HEAP.T*FPS)) for _,q in HEAP.p do local f=T and q.f[i] or away if T==99 and f~=away then f-=V(0,1.15*S,0) local l=PLACE.tree:PointToObjectSpace(f.Position)/S if l.Y<-.4 or (l.X/2.7)^2+((l.Z-.2)/2.3)^2<1 then f=away end end q.p.CFrame=f end end
+local function heap(T) if not HEAP.ok then return end local i=T and math.clamp(math.floor(T*FPS+1.5),1,math.floor(HEAP.T*FPS)) for _,q in HEAP.p do local f=T and q.f[i] or away if T==99 and f~=away then f-=V(0,1.15*S,0) local l=PLACE.tree:PointToObjectSpace(f.Position)/S if l.Y<-.4 or (l.X/3.1)^2+((l.Z-.2)/3.2)^2<1 then f=away end end q.p.CFrame=f end end
 scene[6]=function(t) crowd(t)
  body(m,{y=k(t,{0,0,1.0,0,1.25,-.1,3.0,-.12,3.5,0}),yaw=pi+k(t,{0,-.1,.4,-.12,1.2,.0,4.6,.0}),lean=k(t,{0,.0,.35,.06,.8,.02,1.1,-.05,1.4,.06,3.0,.05,3.5,.0}),
   pitch=k(t,{0,.05,.25,.28,.42,-.12,.68,-.15,.95,.42,1.15,.45,1.35,-.25,2.9,-.22,3.25,.04,4.0,.02,4.16,-.12,4.32,.12,4.6,.1}),turn=k(t,{0,-.1,.15,-.1,.42,.42,.6,.42,.78,-.36,.9,-.3,1.05,.0,3.05,.0,3.4,.5,3.6,.48,3.95,-.42,4.05,-.38,4.2,.0}),tilt=k(t,{1.2,0,1.5,.08,2.2,-.06,3.0,.02,3.4,0,4.16,.06,4.5,-.05})})
@@ -231,9 +231,9 @@ end
 -- 7. "Con tantos, sera barato? Hoy piden cientos de Robux." He is about to bite it, sees the price and hugs it.
 scene[7]=function(t) crowd(99)
  local b=k(t,{0,0,.35,.15,1.5,1,1.98,1.12,2.12,.75}) local h=k(t,{2.5,0,2.95,1})
- body(m,{x=-.1,y=k(t,{0,-.5,.5,0}),yaw=pi+k(t,{0,.2,2.4,.2,3.0,.22,3.6,.04}),lean=k(t,{0,.24,.5,-.04,1.6,.1,1.98,.14,2.14,-.16,2.5,-.12,3.0,-.02,4.4,.0}),twist=k(t,{0,.12,2.5,.12,3.1,.1}),roll=k(t,{2.9,0,3.3,.05,3.9,-.03,4.4,0}),
+ body(m,{x=-.1,yaw=pi+k(t,{0,.2,2.4,.2,3.0,.22,3.6,.04}),lean=k(t,{0,.0,.5,-.04,1.6,.1,1.98,.14,2.14,-.16,2.5,-.12,3.0,-.02,4.4,.0}),twist=k(t,{0,.12,2.5,.12,3.1,.1}),roll=k(t,{2.9,0,3.3,.05,3.9,-.03,4.4,0}),
   pitch=k(t,{0,-.12,.5,.04,1.5,-.06,1.98,-.1,2.14,.1,2.6,.06,3.0,-.1,4.4,-.02}),turn=-.34+k(t,{0,.1,.5,.3,1.2,.36,2.0,.4,2.2,.0,2.9,.05,3.4,-.12,4.0,.12,4.4,.08}),tilt=k(t,{0,.08,.7,-.08,1.5,.06,2.0,.06,2.2,0,3.0,-.2,4.4,-.14})})
- local y,z_=2.9+.12*b+k(t,{0,-.5,.5,0}),.96-.04*b stand(pal,1.14,y+(2.98-y)*h,z_+(.92-z_)*h,k(t,{0,.0,2.5,.1,3,0})) pal.CFrame=(pal.CFrame+V(0,.42*S*k(t,{3.95,0,4.4,1}),0))*A(.36*b*(1-h),0,0)
+ local y,z_=2.9+.12*b,.96-.04*b stand(pal,1.14,y+(2.98-y)*h,z_+(.92-z_)*h,k(t,{0,.0,2.5,.1,3,0})) pal.CFrame=(pal.CFrame+V(0,.42*S*k(t,{3.95,0,4.4,1}),0))*A(.36*b*(1-h),0,0)
  local under=pal.CFrame*V(0,-(H+.08)*S,0)
  put(m,-1,{under+D(0,-.24*S,-.08*S),D(-.15,0,1),D(0,1,0),.9})
  put(m,1,mix(mix(mix(lo(m,1),at(m,1,1.12,.12+.14*b,.95,.15,.1,1,0,1,-.1),k(t,{.25,0,.75,1})),wide(m,1),k(t,{1.98,0,2.2,1})),at(m,1,.6,.3,1.1,-.75,.55,.25,0,.1,-1),k(t,{2.95,0,3.5,1})))
