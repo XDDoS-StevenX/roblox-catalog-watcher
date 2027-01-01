@@ -152,8 +152,8 @@ end
 scene[2]=function(t) -- he tosses it: it turns once in the air and lands on his shoulder
  body(m,{x=-.1,y=k(t,{1.5,0,1.72,-.13,1.9,.0,2.44,.0,2.53,-.1,2.8,0}),yaw=pi+k(t,{0,.2,1.7,.2,2.5,.02,3.2,-.25,5.6,-.38}),twist=k(t,{0,.12,1.7,.12,2.3,0}),lean=k(t,{0,.02,1.5,.0,1.72,.1,1.95,-.1,2.44,-.03,2.55,.05,2.9,.0,3.9,.02,4.4,.1,5.4,.04}),roll=k(t,{0,0,1.9,.0,2.42,-.02,2.54,.07,2.9,0}),
   pitch=k(t,{0,-.12,.7,-.12,1.0,.02,1.5,-.05,1.72,-.12,2.05,.3,2.3,.22,2.52,.0,3.8,0,4.3,-.3,5.0,-.22,5.4,.03}),turn=k(t,{0,-.25,1.5,-.2,2.0,.0,2.45,.45,3.0,.5,3.4,.28,3.8,.25,4.3,.0,5.0,.05,5.4,.32}),tilt=k(t,{0,.05,.9,-.06,1.5,.05,2.44,-.04,2.56,.1,3.4,-.08,5.4,.05})})
- local toss=k(t,{1.5,0,1.72,-.22,1.92,.3,2.1,.25}) local y=2.8+k(t,{0,-.4,.4,.06,.7,0}) local a=O*C(V(.42,y+toss+H,1.2)*S)*A(0,pi+k(t,{0,-.2,1.5,.15}),0) local b=shoulder(m)
- local u=math.clamp((t-1.92)/.53,0,1) local c=a:Lerp(b,u) pal.CFrame=C(c.Position+V(0,4*1.15*S*u*(1-u),0)+D(2.3*S*u*(1-u),0,1.6*S*u*(1-u)))*c.Rotation*A(0,0,2*pi*u)
+ local toss=k(t,{1.5,0,1.72,-.22,1.92,.3,2.1,.25}) local y=2.8+k(t,{0,-.4,.4,.06,.7,0}) local a=O*C(V(.42+k(t,{1.45,0,1.84,.52}),y+toss+H,1.2)*S)*A(0,pi+k(t,{0,-.2,1.5,.15}),0) local b=shoulder(m)
+ local u=math.clamp((t-1.92)/.53,0,1) local c=a:Lerp(b,u) pal.CFrame=C(c.Position+V(0,4*1.15*S*u*(1-u),0)+D(3.2*S*u*(1-u),0,1.6*S*u*(1-u)))*c.Rotation*A(0,0,2*pi*u)
  for _,e in {pal:FindFirstChildWhichIsA("ParticleEmitter",true)} do e.Enabled=true end
  local under=a*V(0,-(H+.08)*S,0) local function hold(dx) return {under+D(dx*S,-.24*S,-.06*S),D(-dx*.8,0,1),D(0,1,0),.9} end
  local catch=at(m,1,.72,.02,1.2,-.1,.1,1,0,1,-.1) put(m,-1,mix(hold(.3),lo(m,-1),k(t,{2.05,0,2.6,1}))) put(m,1,mix(mix(hold(-.3),lo(m,1),k(t,{2.12,0,2.75,1})),catch,k(t,{3.75,0,4.2,1})))
@@ -285,8 +285,8 @@ local ARM={["Right Arm"]=true}
 local back={} local fightReset,fightClear
 local function lying(x,z) pal2.CFrame=O*C(V(x,.25,z)*S)*A(-pi/2,0,.5) end
 back[3]=function(T) -- the noob throws his pal away and leaves
- local Z=-26.5 if T<1.15 then pose(noob,4.2,Z,-pi/2,{{"idle",T,1,true},{"toolnone",0,1,false,ARM},{"slash",T-.45,(T>.45 and T<.85) and 1 or 0,false,ARM}}) else pose(noob,4.2-8*(T-1.15),Z,pi/2,{{"run",T*1.2,1,true}}) end
- local u=math.clamp((T-.62)/.5,0,1) local hand=noob.M["Right Arm"].CFrame*V(0,-S,0) if u==0 then pal2.CFrame=C(hand)*O.Rotation*A(0,pi,0)*C(0,H*S*.6,0) else local a,b=P(5.2,3.2,Z),P(5.4,.25,Z+1) pal2.CFrame=C(a:Lerp(b,u)+V(0,2*S*u*(1-u),0))*O.Rotation*A(-pi/2*u-2*pi*u*(1-u),0,.5*u) end end
+ local Z=-26.5 if T<1.15 then pose(noob,5.3,Z,-pi/2,{{"idle",T,1,true},{"toolnone",0,1,false,ARM},{"slash",T-.45,(T>.45 and T<.85) and 1 or 0,false,ARM}}) else pose(noob,5.3-8*(T-1.15),Z,pi/2,{{"run",T*1.2,1,true}}) end
+ local u=math.clamp((T-.62)/.5,0,1) local hand=noob.M["Right Arm"].CFrame*V(0,-S,0) if u==0 then pal2.CFrame=C(hand)*O.Rotation*A(0,pi,0)*C(0,H*S*.6,0) else local a,b=P(6.3,3.2,Z),P(6.4,.25,Z+1) pal2.CFrame=C(a:Lerp(b,u)+V(0,2*S*u*(1-u),0))*O.Rotation*A(-pi/2*u-2*pi*u*(1-u),0,.5*u) end end
 back[11]=function(T) -- he comes back running for it
  local Z,X=-26,1.1 local x=math.max(X+.8,16-8*(T-3.9)) local run=x>X+.8 local got=T>5.95
  local up=(T>6.3 and T<6.9) and (T-6.3)/.6 or nil pose(noob,T<3.9 and 60 or x,Z,pi/2+k(T,{5.95,0,6.2,pi/2}),run and {{"run",T*1.2,1,true}} or up and {{"jump",up*.3,1,false}} or {{"idle",T,1,true}},up and 6*up*(1-up) or 0)
