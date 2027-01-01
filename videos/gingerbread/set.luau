@@ -64,7 +64,8 @@ return function()
  local pp=Instance.new("Part") pp.Name="Paper" pp.Anchored=true pp.CanCollide=false pp.CastShadow=false pp.Transparency=1 pp.Size=V(1.56,.86,.01)*S pp.Parent=set
  local u=Instance.new("SurfaceGui",pp) u.Face=Enum.NormalId.Back u.CanvasSize=Vector2.new(468,258) u.LightInfluence=1 local l=Instance.new("TextLabel",u) l.Name="T" l.BackgroundTransparency=1 l.Size=UDim2.fromScale(1,1) l.Font=Enum.Font.BuilderSansExtraBold l.TextScaled=true
  for _,v in L:GetChildren() do if v:IsA("Atmosphere") or v:IsA("Sky") or v:IsA("SunRaysEffect") then v:Destroy() elseif v:IsA("PostEffect") then v.Enabled=false end end
- local sky=Instance.new("Sky") for _,f in {"Bk","Dn","Ft","Lf","Rt","Up"} do sky["Skybox"..f]="rbxasset://textures/sky/sky512_"..f:lower()..".tex" end sky.SunAngularSize=0 sky.MoonAngularSize=0 sky.Parent=L
+ local sky=Instance.new("Sky") -- "Classic Skybox No. 1: Broken Sky" by Gamefreak1109, 64668371: the maker of the skies of Sale Place
+ for f,i in {Bk=1010388,Dn=1010389,Ft=1010386,Lf=1010387,Rt=1010385,Up=1010390} do sky["Skybox"..f]="rbxassetid://"..i end sky.SunAngularSize=0 sky.MoonAngularSize=0 sky.Parent=L
  L.FogEnd=1e6 L.ClockTime=10 L.GeographicLatitude=60
  for _,x in {set,map} do x.ModelStreamingMode=Enum.ModelStreamingMode.Persistent end workspace.StreamingEnabled=false game.Players.CharacterAutoLoads=false
  return `pal {set.Pal.Size} emitter {set.Pal:FindFirstChildWhichIsA("ParticleEmitter",true).Size} noob {set.Noob.Torso.Size}`
