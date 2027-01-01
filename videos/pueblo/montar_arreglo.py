@@ -9,7 +9,7 @@ def cut(s, a, b, new):
     return s[:i] + new + s[s.index(b, i):]
 
 
-g = g.replace("range(1, 17)", "range(23, 44)").replace("Pueblo-", "Lo-que-se-arregla-")
+g = g.replace("list(range(1, 17))", "[*range(23, 33), 44, *range(33, 44)]").replace("Pueblo-", "Lo-que-se-arregla-")
 g = cut(g, "TEXTS = [\n", "TEXTS = [(*t", '''TEXTS = [
     (23, 0.0, 1.25, LOW, "En este pueblo,/si *arreglas* algo", "In this town,/if you *fix* something"),
     (23, 1.25, 3.0, LOW, "vuelve a su/*primer día*", "it goes back to/its *first day*"),
@@ -25,7 +25,8 @@ g = cut(g, "TEXTS = [\n", "TEXTS = [(*t", '''TEXTS = [
     (30, 0.0, 2.5, LOW, "Una noche busqué/*su martillo*", "One night I looked/for *his hammer*"),
     (31, 0.0, 2.0, LOW, "Y encontré/*una foto*", "And I found/*a photo*"),
     (32, 0.0, 1.2, LOW, "Éramos él *y yo*", "It was him *and me*"),
-    (32, 1.2, 2.8, LOW, "Yo era *más grande*/que ahora", "I was *bigger*/than I am now"),
+    (32, 1.2, 2.8, LOW, "Yo era *más grande*", "I was *bigger*"),
+    (44, 0.0, 1.9, LOW, "*que ahora*", "*than I am now*"),
     (34, 0.6, 2.7, LOW, "«Hace ocho años/*te rompiste*»", "“Eight years ago/*you broke*”"),
     (35, 0.3, 2.6, LOW, "«Y yo *te arreglé*»", "“And I *fixed you*”"),
     (36, 0.0, 2.4, LOW, "«Quedaste/*como nuevo*»", "“You were/*like new*”"),
@@ -71,7 +72,7 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     guitar(0.0, when(27, 0.9), (C, a, F, G), ("E5", o, "G5", o, "E5", o, "D5", "C5", o, o, "E5", o, "D5", o, o, o, "A4", o, "C5", o, "D5", "C5", o, o, "B4", o, "D5", o, o, o, o, o))
     guitar(when(28, 0.0), when(29, 1.2), (a, F), (o, o, "E5", o, o, o, "C5", o, o, o, "A4", o, o, o, o, o), 0.38, 0.08)
     # the photo: the music is gone. Only the night and one low note
-    for s in (30, 31, 33, 34, 39):
+    for s in (30, 31, 32, 33, 34, 39):
         for n in range(int(SYNC[s]["frames"] / FPS / 0.45)):
             x = clock(0.16)
             add(s, 0.05 + 0.45 * n, np.sin(2 * np.pi * 4300 * x) * (np.sin(2 * np.pi * 32 * x) > 0) * np.sin(np.pi * x / 0.16), 0.02)
