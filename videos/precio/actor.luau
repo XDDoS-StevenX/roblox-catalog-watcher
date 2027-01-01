@@ -147,8 +147,8 @@ do local x,z=10.1,-31.2 local r=workspace:Raycast(BASE*(V(x,40,z)*S),V(0,-60*S,0
 local G=board.SurfaceGui local function sprite(d,x,y,w,h,tint) local e=game:GetService("AssetService"):CreateEditableImage({Size=Vector2.new(d.w,d.h)}) local b=buffer.create(d.w*d.h*4) local o=0 for a,n in d.run:gmatch("(%x%x)(%x%x)") do local c=tonumber(a,16)*8 local px=tonumber(d.pal:sub(c+7,c+8)..d.pal:sub(c+5,c+6)..d.pal:sub(c+3,c+4)..d.pal:sub(c+1,c+2),16) for _=1,tonumber(n,16) do buffer.writeu32(b,o,px) o+=4 end end e:WritePixelsBuffer(Vector2.zero,Vector2.new(d.w,d.h),b)
  local i=Instance.new("ImageLabel",G) i.BackgroundTransparency=1 i.Position=UDim2.fromOffset(x,y) i.Size=UDim2.fromOffset(w,h) i.ImageColor3=tint or Color3.new(1,1,1) i.ImageContent=Content.fromObject(e) return i end
 local rob=sprite(require(RS:WaitForChild("Sprites")).robux,26,48,78,85) G.CanvasSize=Vector2.new(353,180) G.T.TextColor3=Color3.new(1,1,1) G.T.TextStrokeTransparency=1
-local function sign(h,tx,tz,more) local o=O*C(V(.55,0,-1.25)*S)*A(tx or 0,0,tz or 0) post.CFrame=o*C(V(0,h+.72-post.Size.X/2/S,0)*S)*A(0,0,pi/2) board.CFrame=o*C(V(0,h,.21)*S)*A(0,pi,0)
- rob.Visible=not more G.T.Text=more and "x2.6" or "5,800" G.T.Position=UDim2.fromOffset(more and 20 or 108,more and 15 or 28) G.T.Size=UDim2.fromOffset(more and 313 or 236,more and 150 or 124) end
+local CANVAS local function sign(h,tx,tz,more) local o=O*C(V(.55,0,-1.25)*S)*A(tx or 0,0,tz or 0) post.CFrame=o*C(V(0,h+.72-post.Size.X/2/S,0)*S)*A(0,0,pi/2) board.CFrame=o*C(V(0,h,.21)*S)*A(0,pi,0)
+ rob.Visible=not more G.T.Text=more and "x2.6" or "5,800" CANVAS=CANVAS or G.CanvasSize G.CanvasSize=more and Vector2.new(215,110) or CANVAS G.T.Position=UDim2.fromOffset(more and 5 or 108,more and -4 or 28) G.T.Size=UDim2.fromOffset(more and 205 or 236,more and 112 or 124) end
 local SIGN=5.75
 local function helmAt(x,y,z,a,b,c) helm.CFrame=O*C(V(x,y+HB,z)*S)*A(0,pi+(a or 0),0)*A(b or 0,0,c or 0) end
 local HX,HZ=1.0,.5 local function helmTable() helmAt(HX,TAB,HZ,-.15) end
