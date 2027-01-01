@@ -64,7 +64,7 @@ TEXTS = [
     (5, 1.2, 2.5, TOP, "se volvió *limited*", ""),
     (12, 0.0, 3.0, TOP, "ya solo lo venden/*otros jugadores*", ""),
     (6, 0.0, 2.0, TOP, "Se hicieron más de/*nueve millones*", "9.047.989, según el catálogo de Roblox"),
-    (6, 2.0, 4.7, TOP, "ningún otro limited/tiene *tantas copias*", ""),
+    (6, 2.0, 4.7, TOP, "ningún otro limited/tiene *tantas copias*", "contando las que ya tienen los jugadores"),
     (7, 0.0, 2.0, TOP, "Con tantas,/¿será *barato*?", ""),
     (7, 2.0, 4.5, TOP, "Hoy piden *cientos*/*de Robux {R}*", ""),
     (8, 0.0, 2.4, LOW, "por algo/que fue *gratis*", ""),
@@ -77,16 +77,16 @@ TEXTS = [
     (11, 2.35, 4.2, LOW, "te lo pruebas/*gratis*", ""),
     (11, 4.2, 6.3, LOW, "Búscalo/en *Roblox*", ""),
 ]
-CARD_EN = "the Roblox store on December 31"
+CARD_EN = "the Roblox store on January 1"
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
-    (7, 2.0, 4.5, "tienda.png", None, 1000, 1470, -1.5, "la tienda de Roblox el 31 de diciembre", ((378, 98, 768, 232), 2.3)),
+    (7, 2.0, 4.5, "tienda.png", None, 1000, 1470, -1.5, "la tienda de Roblox el 1 de enero", ((378, 98, 768, 232), 2.3)),
     (11, 1.4, 6.3, "icono.png", None, 290, 235, -2, "Sale Place", None),
 ]
 if LANG == "en":
     SAY = [("You might own a/{L}", ""), ("and *not even*/*know it*", ""), ("It's the/*Gingerbread Pal*", ""), ("a cookie that sits/on your *shoulder*", ""), ("and drops *candy*", ""),
            ("In *2022*", ""), ("Roblox gave it/away for *free*", ""), ("And this Christmas/it *came back*", ""), ("but for *{R}200*", ""), ("Days later", ""), ("it went *limited*", ""),
-           ("now only *other*/*players* sell it", ""), ("Over *nine million*/were made", "9,047,989 copies, Roblox catalog"), ("No other limited has/that *many copies*", ""),
+           ("now only *other*/*players* sell it", ""), ("Over *nine million*/were made", "9,047,989 copies, Roblox catalog"), ("No other limited has/that *many copies*", "counting copies players already own"),
            ("With that many,/is it *cheap*?", ""), ("Today, sellers want/*hundreds of Robux {R}*", ""), ("for something/that was *free*", ""), ("Check your/*inventory*", ""),
            ("To resell it,/you need *Roblox Plus*", "Roblox's paid subscription"), ("If you have it,/would you *sell it*", ""), ("or *keep it?*", ""), ("Don't have it?", ""), ("In *Sale Place*", ""),
            ("you can try it on/for *free*", ""), ("Search for it/on *Roblox*", "")]
