@@ -123,7 +123,7 @@ local function smooth(u) u=math.clamp(u,0,1) return u*u*(3-2*u) end
 local function chin(M_,s) return at(M_,s,.16,.62,.86,-.35,1,.1,-.1,.2,-1) end
 local function feel(M_,q) clearFace() for n,v in q do face[n]=v end setFace(M_) end
 -- THE TOWN. HC the ruin, HF the finished house of the bacon, H2 and H3 the neighbours, Trees. Every part knows its place and where it lies broken
-local town={} local rng_=Random.new(7) local DOORS={}
+local TREE8 local town={} local rng_=Random.new(7) local DOORS={}
 local function low(c,base,ang) return C(base*S)*A(ang,0,0)*C(-base*S)*c end -- falls forward round the foot of the wall
 local WALL=V(0,.4,-39.8) -- foot of the front wall with the door hole
 local function wallPart(p) local q=p.Position/S return math.abs(q.Z+40.3)<.62 and math.abs(q.X)<8.2 end
@@ -135,6 +135,7 @@ do
  roofOff("H2",V(-100,12,-53),C(V(-88,.2,-20)*S)*A(.1,.5,.13)) roofOff("H3",V(-185,23.5,-53),C(V(-160,1,-8)*S)*A(-.1,-.4,-.2))
  local n=0 for _,t in workspace:WaitForChild("Trees"):GetChildren() do local tr for _,p in t:GetChildren() do if p.BrickColor.Name=="Brown" then tr=p end end if tr then local b=V(tr.Position.X,0,tr.Position.Z) n+=1 local q=b/S local down=math.abs(q.Z-35)>24 and math.abs(q.X+70)<110 and n%3==0 and (q-V(0,0,-30)).Magnitude>22 local a=rng_:NextNumber(0,6.28) local d=rng_:NextNumber(0,.6)
    for _,p in t:GetChildren() do table.insert(town,{p=p,g="T",home=p.CFrame,bad=down and C(b)*A(0,a,0)*A(1.42,0,0)*A(0,-a,0)*C(-b)*p.CFrame+V(0,1.2*S,0) or p.CFrame,d=d}) end
+   if not down and (q-V(11,0,-8.5)).Magnitude>4 and (not TREE8 or (q-V(-36,0,-8)).Magnitude<(V(TREE8.X,0,TREE8.Z)-V(-36,0,-8)).Magnitude) then for _,p in t:GetChildren() do if p~=tr then TREE8=p.Position/S end end end
    if (q-V(11,0,-8.5)).Magnitude<4 then for _,p in t:GetChildren() do p.Transparency=1 end end end end -- this one stood between the camera and the porch
 end
 local away=C(0,-900,0)
@@ -226,7 +227,7 @@ scene[7]=function(t) FOC=V(SX,0,SZ) build(0,1,false) signAt(.012*math.sin(t*2+2)
 end
 -- 8. "Lo buscamos en los árboles, en los techos y hasta en el cereal." Three places.
 scene[8]=function(t) build(0,1,false) local a,b=1.35,2.7
- if t<a then FOC=V(-36,0,-2) local tx,tz=-36.2,-10 if TREE8 then tx,tz=TREE8.X,TREE8.Z end -- Leo's legs out of a tree
+ if t<a then FOC=V(-36,0,-2) -- Leo's legs out of a tree
   local tr=TREE8 or V(-36,18,-10) O=C(V(tr.X,0,tr.Z)*S) local sw=.12*math.sin(t*9) body(leo,{x=.3,z=3.1,y=8.6-3.19,yaw=pi+.2,tip=0,lean=.1,pitch=-.2,turn=.6*math.sin(t*6),tilt=sw,feet={[1]={x=.5,z=3.3+.35*math.sin(t*10),y=5.7+.25*math.sin(t*10),yaw=pi},[-1]={x=.1,z=3.3-.35*math.sin(t*10),y=5.8-.25*math.sin(t*10),yaw=pi+.3}}}) both(leo,at(leo,1,1.0,1.35+.1*math.sin(t*12),.45,-.1,1,.1,0,.1,1),at(leo,-1,.9,1.3-.1*math.sin(t*12),.5,-.1,1,.1,0,.1,1)) feel(leo,{BrowLowerer=.4,JawDrop=.3}) O=BASE shot(V(tr.X+1.5,5.5,tr.Z+22),V(tr.X+.2,10.5,tr.Z),12.5)
  elseif t<b then local u=t-a FOC=V(-70,0,-18) st(sol,{x=-71,z=-7.5,yaw=-.15,y=-.55,lean=.7,pitch=-.15,turn=.5*math.sin(u*5),tilt=.1}) both(sol,at(sol,1,1.0,.25,1.15,0,.5,.8,-.2,.9,-.3),at(sol,-1,.9,-.3,1.2,0,-.5,.9,0,-.9,-.4)) feel(sol,{}) shot(V(-64,5.5,7.5),V(-72,3.8,-10),11)
  else local u=t-b FOC=V(0,0,-35) breakfast({lean=-.08,pitch=k(u,{0,-.1,.5,-.05}),turn=k(u,{0,.1,.35,.62,1.5,.6}),tilt=.05},.45,at(m,-1,.8,-.3,1.0,.1,.1,1,-.7,-.3,0)) face.OuterBrowRaiser=k(u,{0,.1,.4,1}) face.EyesLookRight=.5 face.LipCornerDown=.5 setFace() st(mail,{x=TX-2.35,z=TZ+.25,g=G_,yaw=-pi/2,y=-.62,lean=.95,pitch=-.35,turn=.35*math.sin(u*9),tilt=.1*math.sin(u*7)}) both(mail,on(TX-.9,TTOP+.17,TZ+.75,.9,0,-.2,0,-1,0,1.1),on(TX-.9,TTOP+.17,TZ-.6,.9,0,.2,0,-1,0,1.1)) feel(mail,{BrowLowerer=.5,JawDrop=.3}) shot(V(-.6,4.8,-19.5),V(-1.3,3.5,-35),7.6) end
