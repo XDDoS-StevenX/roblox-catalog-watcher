@@ -10,3 +10,17 @@
 6. `montar.py` adds texts, cards and sounds. Render a few single frames first, then the whole video, and look at frames of the finished file.
 
 Reusable: the walk, the gestures and the face swap of `gingerbread/actor.luau`; the market and the animated chart of `precio/`.
+
+## Natural acting: `movimiento/motion.luau` (use it in every new video)
+
+The old poses were sums of sines: every joint arrived together and the legs were frozen. `Motion` starts from Roblox's own emotes and cuts, mirrors and joins them.
+
+1. `node movimiento/clips.mjs` downloads the emotes; `node movimiento/ensayo.mjs movimiento/pelea.luau OUT 0 999 3` rehearses without Studio (about 20 s). Look at every frame around each join.
+2. `Mo.plant(body, function(t) Mo.perform(body, root, {clips...}, t, S, {add=...}) end, t, len, S, groundY)`: acting whose feet stay put and take steps.
+   `add` puts turns on top (`Mo.turns`), timed with `Mo.snap`: wind up, 3 frames of movement, a little past, settle.
+3. `Mo.stride` gives the speed at which a walk does not skate. `Mo.height` gives the root height with straight legs: never type it by hand.
+4. Then `Mo.reach` (hands, by the shortest way: the far hand, so that no arm crosses chest or face), then `Mo.look` (head) and the eyes.
+5. Example of a whole scene: `movimiento/pelea.luau` (acting, logic gate) and `movimiento/pelea_studio.luau` (scene 66 on the real bodies, set and faces).
+   `movimiento/cargar.luau` loads actor, Motion, acting and emotes in a COPY of the filming place.
+6. Traps: turn bodies about 45 degrees towards the camera; two people never mirror each other (other clip, other second, other height of the hand);
+   in a handover the receiver's hand waits beside the giver's and only closes in when the giver lets go; `T*(v)*S` scales the world position, write `T*(v*S)`.
