@@ -69,7 +69,7 @@ TEXTS = [
     (7, 2.0, 4.5, TOP, "Hoy piden *cientos*/*de Robux {R}*", ""),
     (8, 0.0, 2.4, LOW, "por algo/que fue *gratis*", ""),
     (9, 0.0, 2.3, TOP, "Busca en/tu *inventario*", ""),
-    (9, 2.3, 5.3, TOP, "para venderlo necesitas/*Plus* o *Premium*", "las suscripciones de pago de Roblox"),
+    (9, 2.3, 5.3, TOP, "para revenderlo/necesitas *Roblox Plus*", "la suscripción de pago de Roblox"),
     (10, 0.0, 1.7, TOP, "Si lo tienes,/*¿lo vendes*", ""),
     (10, 1.7, 3.5, TOP, "o te *lo quedas?*", ""),
     (11, 0.0, 1.5, LOW, "¿No lo tienes?", ""),

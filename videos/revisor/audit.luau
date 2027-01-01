@@ -18,6 +18,11 @@ return function(o)
  local effects={} for _,e in workspace:GetDescendants() do if e:IsA("ParticleEmitter") or e:IsA("Trail") or e:IsA("Beam") or e:IsA("Fire") or e:IsA("Smoke") or e:IsA("Sparkles") then table.insert(effects,e) end end
  local function seen(pos) local p,on=cam:WorldToViewportPoint(pos) return on and p.Z<420 end
  local function put(i) RS:SetAttribute("still",i) local t0=os.clock() repeat Run.RenderStepped:Wait() until RS:GetAttribute("at")==i or os.clock()-t0>3 end
+ -- precise stand-ins for things whose own collision is only a box: {Pal="PalFis"}
+ local twin,blockers={}, {} for a,b in o.precise or {} do local A,B=set:FindFirstChild(a),set:FindFirstChild(b) if A and B then local c=B:Clone() c.Name=a c.Anchored=true c.CanQuery=true c.CanCollide=false c.Transparency=1 c.Parent=workspace twin[A]=c table.insert(blockers,c) end end
+ for _,n in o.cover or {} do local f=set:FindFirstChild(n) if f and not twin[f] then table.insert(blockers,f) end end for _,q in people do for n,p in q.parts do if n:find("Hand") or n:find("LowerArm") or n:find("UpperArm") then table.insert(blockers,p) end end end
+ local eye=RaycastParams.new() eye.FilterType=Enum.RaycastFilterType.Include eye.FilterDescendantsInstances=blockers
+ local function inown(x,part) local l=part.CFrame:PointToObjectSpace(x) local z=part.Size*.5*.86 return math.abs(l.X)<z.X and math.abs(l.Y)<z.Y and math.abs(l.Z)<z.Z end
  local last
  for _,sc in o.order do RS:SetAttribute("go",false) RS:SetAttribute("still",0) RS:SetAttribute("scene",sc) task.wait(.3)
   local F={} for _,q in people do F[q.n]={} end local fx={} local first
@@ -27,6 +32,10 @@ return function(o)
      for s=1,2 do local h,f=q.hands[s],q.feet[s] local pr=s==1 and "Right" or "Left" r.hand[s]=c:PointToObjectSpace(h.Position)/S
       if q.r15 then local sh=q.parts[pr.."UpperArm"] local lo=q.parts[pr.."LowerArm"] r.hang[s]=(t.Position.Y-h.Position.Y)/S>.95 and sh.CFrame.UpVector:Dot(lo.CFrame.UpVector)>.93 end
       local hit=workspace:Raycast(f.Position,V(0,-8*S,0),ray) r.foot[s]={p=f.Position/S,yaw=math.atan2(f.CFrame.LookVector.X,f.CFrame.LookVector.Z),gap=hit and (hit.Distance-math.abs(f.Size.Y)/2)/S or 9,seen=seen(f.Position)} end
+     if q.r15 and (q.host or q.n==o.partner) then for a,c_ in twin do c_.CFrame=a.CFrame end
+      for _,pr in {"Right","Left"} do local l,h=q.parts[pr.."LowerArm"],q.parts[pr.."Hand"] local el,wr=l[pr.."ElbowRigAttachment"].WorldPosition,l[pr.."WristRigAttachment"].WorldPosition for nm,x in {elbow=el,forearm=el:Lerp(wr,.5),wrist=wr,hand=h.Position} do for _,b in {"UpperTorso","LowerTorso","Head"} do if inown(x,q.parts[b]) then r.own=(r.own or "")..pr.." "..nm.." in "..b..", " end end end end
+      if q.host then r.far=RS:GetAttribute("far") or 0 end
+      local hd=q.head local fz=-hd.Size.Z/2*1.02 for nm,x in {mouth=V(0,-.24*hd.Size.Y,fz),["right eye"]=V(.17*hd.Size.X,.08*hd.Size.Y,fz),["left eye"]=V(-.17*hd.Size.X,.08*hd.Size.Y,fz)} do local w=hd.CFrame*x local d=w-cam.CFrame.Position if d:Dot(hd.CFrame.LookVector)<0 and hd.CFrame.LookVector:Dot(d.Unit)<-.25 then local z=workspace:Raycast(cam.CFrame.Position,d*.995,eye) if z then r.cov=(r.cov or "")..nm.." behind "..z.Instance.Name..", " end end end end
      r.stand=near(q.feet[1].Position,(q.r15 and .75 or 1.15)*S) or near(q.feet[2].Position,(q.r15 and .75 or 1.15)*S)
      for n,p in q.parts do if p~=t then rel[n]=c:ToObjectSpace(p.CFrame) end end r.rel=rel
      if i%2==0 then for n,p in q.parts do probe.Size=p.Size*.45 probe.CFrame=p.CFrame for _,w in workspace:GetPartsInPart(probe,solid) do if real(w) then r.hit[n.." in "..w.Parent.Name.."."..w.Name]=true end end
@@ -43,6 +52,9 @@ return function(o)
   for n,a in fx do local ok=false for _,d in (o.effects or {})[sc] or {} do if n:find(d,1,true) then ok=true end end if not ok then say(sc,n,"EFFECT without a written reason",a[1],a[2]) end end
   for _,q in people do local L=F[q.n] if #L>6 then
     local function span(a,b,g) local lo,hi=g(L[a]),g(L[a]) for j=a,b do local p=g(L[j]) lo=lo:Min(p) hi=hi:Max(p) end return (hi-lo).Magnitude end
+    runs(L,function(r) return r.own end,3,function(a,b) say(sc,q.n,"ARM INSIDE HIS OWN BODY",a.i,b.i,"("..a.own:sub(1,-3)..")") end)
+    runs(L,function(r) return r.cov end,3,function(a,b) say(sc,q.n,"FACE COVERED",a.i,b.i,"("..a.cov:sub(1,-3)..")") end)
+    if q.host then runs(L,function(r) return r.far>1.12 end,3,function(a,b) say(sc,q.n,"HAND DOES NOT REACH",a.i,b.i,string.format("(%.2f)",a.far)) end) end
     -- arms
     if q.r15 then runs(L,function(r) return r.hang[1] and r.hang[2] end,.6*FPS,function(a,b) say(sc,q.n,"BOTH ARMS HANG straight",a.i,b.i) end) end
     local W=math.floor((o.stillSeconds or 1.2)*FPS) if q.host or o.allStill then runs(L,function(_,j) local b=math.min(#L,j+W) local a=b-W if a<1 then return false end return span(a,b,function(r) return r.hand[1] end)<.07 and span(a,b,function(r) return r.hand[2] end)<.07 end,2,function(a,b) say(sc,q.n,"ARMS STILL (both hands, more than "..(o.stillSeconds or 1.2).." s)",a.i,math.min(L[#L].i,b.i+W)) end) end
@@ -62,4 +74,4 @@ return function(o)
     local who={} for _,r in L do for n in r.hit do who[n]=who[n] or {r.i,r.i,0} who[n][2]=r.i who[n][3]+=1 end end local by={} for n,a in who do if a[3]>=2 then local p,w=n:match("^(.-) in (.+)$") by[w]=by[w] or {a[1],a[2],{}} by[w][1]=math.min(by[w][1],a[1]) by[w][2]=math.max(by[w][2],a[2]) table.insert(by[w][3],p) end end
     for w,a in by do say(sc,q.n,"GOES THROUGH "..w,a[1],a[2],"("..table.concat(a[3],", ",1,math.min(4,#a[3]))..")") end
    end end end
- probe:Destroy() RS:SetAttribute("still",nil) return table.concat(out,"\n").."\n"..#out.." findings" end
+ for _,c in twin do c:Destroy() end probe:Destroy() RS:SetAttribute("still",nil) return table.concat(out,"\n").."\n"..#out.." findings" end
