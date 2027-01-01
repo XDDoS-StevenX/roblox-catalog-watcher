@@ -195,7 +195,7 @@ def graph(drawn, spike):
     big = Image.new("RGB", (w * k, h * k), "white")
     d = ImageDraw.Draw(big)
     f = lambda z, b="Bold": ImageFont.truetype(str(FONTS / f"BuilderSans-{b}.otf"), z * k)
-    x0, x1, y0, y1 = 110, 975, 150, 480
+    x0, x1, y0, y1 = 138, 975, 150, 480
     d.text((34 * k, 48 * k), CHART[0], font=f(50, "ExtraBold"), fill="#191b1d", anchor="lm")
     d.text((34 * k, 98 * k), CHART[1], font=f(32), fill="#5a5f66", anchor="lm")
     for v in (2500, 5000, 7500, 10000):
@@ -203,21 +203,21 @@ def graph(drawn, spike):
         d.line((x0 * k, y * k, x1 * k, y * k), fill="#e0e2e5", width=2 * k)
         d.text(((x0 - 14) * k, y * k), f"{v:,}", font=f(30), fill="#5a5f66", anchor="rm")
     for n, q in ((0, "07/13"), (4, "09/07"), (8, "11/02"), (12, "12/28")):
-        d.text(((x0 + 20 + n * 64.5) * k, 516 * k), q, font=f(30), fill="#5a5f66", anchor="mm")
+        d.text(((x0 + 20 + n * 62.3) * k, 516 * k), q, font=f(30), fill="#5a5f66", anchor="mm")
     at = [((x0 + (x + 6) / 869 * (x1 - x0)) * k, (y0 + y / 83 * (y1 - y0)) * k) for x, y in LINE]
     far = at[0][0] + (at[-1][0] - at[0][0]) * drawn / 20
     seen = [p for p in at if p[0] <= far]
     d.line(seen, fill="#02b757", width=7 * k, joint="curve")
     if spike:
-        x, y = 190 * k, np.interp(190 * k, *zip(*at))
+        x, y = 205 * k, np.interp(205 * k, *zip(*at))
         top = y + (-20 * k - y) * spike / 20
         d.polygon(((x - 13 * k, y), (x, top), (x + 13 * k, y)), fill="#e8352c")
         if spike > 12:
-            d.rounded_rectangle((215 * k, 128 * k, 470 * k, 222 * k), 14 * k, fill="#e8352c")
+            d.rounded_rectangle((230 * k, 128 * k, 485 * k, 222 * k), 14 * k, fill="#e8352c")
             im = sign("{R}", 46 * k, "white")
-            big.paste(im, (230 * k, round(160 * k - im.height / 2)), im)
-            d.text((280 * k, 160 * k), "100,000", font=f(46, "ExtraBold"), fill="white", anchor="lm")
-            d.text((342 * k, 200 * k), CHART[2], font=f(32), fill="white", anchor="mm")
+            big.paste(im, (245 * k, round(160 * k - im.height / 2)), im)
+            d.text((295 * k, 160 * k), "100,000", font=f(46, "ExtraBold"), fill="white", anchor="lm")
+            d.text((357 * k, 200 * k), CHART[2], font=f(32), fill="white", anchor="mm")
     sheet = big.resize((w, h), Image.LANCZOS)
     out = Image.new("RGBA", (w + 80, h + 80))
     mask = Image.new("L", out.size)
