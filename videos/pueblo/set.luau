@@ -6,7 +6,7 @@
 return function()
  local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local S=3 local L=game:GetService("Lighting")
  local O0=V(-73.7,8.1,222) -- town position of the centre of the story
- for _,n in {"Take","Town","TownSrc","Look","Cross","Baseplate","SpawnLocation"} do local x=workspace:FindFirstChild(n) if x then x:Destroy() end end
+ for _,n in {"Take","Town","HC","HF","H2","H3","Trees","TownSrc","Look","Cross","Baseplate","SpawnLocation"} do local x=workspace:FindFirstChild(n) if x then x:Destroy() end end
  local function clean(M) for _,d in M:GetDescendants() do if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ClickDetector") or d:IsA("JointInstance") then d:Destroy() elseif d:IsA("BasePart") then d.Anchored=true d.CanCollide=false d.TopSurface=Enum.SurfaceType.Smooth d.BottomSurface=Enum.SurfaceType.Smooth end end return M end
  local function free(id,name) local x=Instance.new("Model") for _,o in game:GetObjects("rbxassetid://"..id) do o.Parent=x end x.Name=name return clean(x) end
  local function aabb(p) local c,s=p.CFrame,p.Size local r,u,l=c.RightVector,c.UpVector,c.LookVector local e=V(math.abs(r.X)*s.X+math.abs(u.X)*s.Y+math.abs(l.X)*s.Z,math.abs(r.Y)*s.X+math.abs(u.Y)*s.Y+math.abs(l.Y)*s.Z,math.abs(r.Z)*s.X+math.abs(u.Z)*s.Y+math.abs(l.Z)*s.Z)/2 return p.Position-e,p.Position+e end
