@@ -136,7 +136,7 @@ local function sign(txt) local l=txt=="LIMITED" lab.Visible=l rob.Visible=not l 
 local rnd=Random.new(7) local many={} do local F=Instance.new("Folder",workspace) F.Name="Many"
  for r=-3,17 do for c=-8,8 do local x,z=c*1.78+(r%2)*.89+rnd:NextNumber(-.42,.42),4.2-r*1.5+rnd:NextNumber(-.5,.5)
   if x*x+z*z>3.4 then local q=pal:Clone() for _,d in q:GetChildren() do d:Destroy() end q.CFrame=away q.Parent=F table.insert(many,{p=q,x=x,z=z,yaw=pi+rnd:NextNumber(-.5,.5),t=(math.abs(x)<2 and z>0) and .2+rnd:NextNumber(0,.5) or .25+rnd:NextNumber(0,2.9),spin=rnd:NextNumber(-3,3),mess=A(rnd:NextNumber(-1.5,1.5),rnd:NextNumber(-pi,pi),rnd:NextNumber(-1.2,1.2)),my=rnd:NextNumber(.15,.95)}) end end end end
-local function crowd(T) for _,q in many do if T==99 then q.p.CFrame=(q.z>3.4 or q.x*q.x+(q.z-.7)^2<12) and away or O*C(V(q.x,q.my,q.z)*S)*q.mess continue end if T~=99 and (q.z>1 or q.x*q.x+q.z*q.z<34) then q.p.CFrame=away continue end local u=T-q.t local y=u<0 and 20+(-u)*20 or 0 local lean=0 if u<0 then y=-u*26 lean=q.spin*math.min(1,-u) else y=.28*math.abs(math.sin(math.min(u/.3,1)*pi))*(u<.3 and 1 or 0) end
+local function crowd(T) for _,q in many do if T==99 then q.p.CFrame=(q.z>3.4 or q.x*q.x+(q.z-.7)^2<14) and away or O*C(V(q.x,q.my,q.z)*S)*q.mess continue end if T~=99 and (q.z>1 or q.x*q.x+q.z*q.z<34) then q.p.CFrame=away continue end local u=T-q.t local y=u<0 and 20+(-u)*20 or 0 local lean=0 if u<0 then y=-u*26 lean=q.spin*math.min(1,-u) else y=.28*math.abs(math.sin(math.min(u/.3,1)*pi))*(u<.3 and 1 or 0) end
  q.p.CFrame=(y>40 or T==99 and q.z>4.6) and away or O*C(V(q.x,y+H,q.z)*S)*A(0,q.yaw,0)*A(0,0,lean) end end
 
 local found local page=Instance.new("Part") page.Anchored=true page.CanCollide=false page.CastShadow=false page.Transparency=1 page.Size=V(2.44,.01,3.8)*S page.CFrame=PLACE.desk*C(V(.39,3.322,3.0)*S)*A(0,-pi/2,0) clip:PivotTo(PLACE.desk*C(V(.5,3.2,3.0)*S)) page.Parent=workspace
@@ -159,7 +159,7 @@ scene[1]=function(t)
  local z=k(t,{0,0,1.8,.3,2.6,1}) shot(V(.2,5.6-.3*z,12),V(.1,4.35+.05*z,.3),6.7-1.7*z)
 end
 -- 2. "Es el Gingerbread Pal, una galleta que va en tu hombro y suelta caramelos."
-scene[2]=function(t) box:PivotTo(O*C(V(-2.75,0,-.9)*S)*A(0,.5,0)) -- he tosses it: it turns once in the air and lands on his shoulder
+scene[2]=function(t) box:PivotTo(O*C(V(-3.75,0,-1.6)*S)*A(0,.12,0)) -- he tosses it: it turns once in the air and lands on his shoulder
  body(m,{x=-.1,y=k(t,{1.45,0,1.72,-.06,2.0,.0,2.44,.0,2.56,-.05,2.95,0}),yaw=pi+k(t,{0,.2,1.7,.2,2.5,.02,3.2,-.25,5.6,-.38}),twist=k(t,{0,.12,1.7,.12,2.3,0}),lean=k(t,{0,.02,1.5,.0,1.72,.1,1.95,-.1,2.44,-.03,2.55,.05,2.9,.0,3.9,.02,4.4,.1,5.4,.04}),roll=k(t,{0,0,1.9,.0,2.42,-.02,2.54,.07,2.9,0}),
   pitch=k(t,{0,-.12,.7,-.12,1.0,.02,1.5,-.05,1.72,-.12,2.05,.3,2.3,.22,2.52,.0,3.8,0,4.3,-.3,5.0,-.22,5.4,.03}),turn=k(t,{0,-.25,1.5,-.2,2.0,.0,2.45,.45,3.0,.5,3.4,.28,3.8,.25,4.3,.0,5.0,.05,5.4,.32}),tilt=k(t,{0,.05,.9,-.06,1.5,.05,2.44,-.04,2.56,.1,3.4,-.08,5.4,.05})})
  local toss=k(t,{1.5,0,1.72,-.22,1.92,.3,2.1,.25}) local y=3.02+k(t,{0,-.4,.4,-.04,.75,-.1,1.1,.0,1.5,-.04}) local a=O*C(V(1.24+k(t,{1.45,0,1.84,.1}),y+toss+H,.86+k(t,{.7,0,1.1,.06,1.5,0}))*S)*A(0,pi+k(t,{0,-.2,1.5,.15}),0) local b=shoulder(m)
@@ -218,7 +218,7 @@ function _G.rain() local o=PLACE.tree local F=Instance.new("Folder",workspace) F
  local t,f_=0,0 while f_<=HEAP.T*FPS do for _,q in HEAP.p do if not q.on and t>=q.t then q.on=true q.p.CFrame=o*C(V(q.x,13,q.z)*S)*q.r q.p.Anchored=false q.p.AssemblyLinearVelocity=V(q.v.X,-55,q.v.Z) end end
   while f_<=t*FPS do f_+=1 for _,q in HEAP.p do q.f[f_]=q.on and q.p.CFrame or away end end t+=Run.PostSimulation:Wait() end
  local top=0 for _,q in HEAP.p do q.p.Anchored=true local l=o:PointToObjectSpace(q.p.Position)/S if math.abs(l.X)<1.6 and l.Z>.5 and l.Z<2 then top=math.max(top,l.Y) end if math.abs(l.X)<1 and l.Z>.2 and l.Y>4.15 then q.f={} end q.p.CFrame=away end for _,p in solid do p:Destroy() end HEAP.ok=true return top end
-local function heap(T) if not HEAP.ok then return end local i=T and math.clamp(math.floor(T*FPS+1.5),1,math.floor(HEAP.T*FPS)) for _,q in HEAP.p do local f=T and q.f[i] or away if T==99 and f~=away then f-=V(0,2.15*S,0) if f.Position.Y<PLACE.tree.Y-1.2 then f=away end end q.p.CFrame=f end end
+local function heap(T) if not HEAP.ok then return end local i=T and math.clamp(math.floor(T*FPS+1.5),1,math.floor(HEAP.T*FPS)) for _,q in HEAP.p do local f=T and q.f[i] or away if T==99 and f~=away then f-=V(0,2.15*S,0) local l=PLACE.tree:PointToObjectSpace(f.Position)/S if l.Y<-.4 or (l.X/2.7)^2+((l.Z-.2)/2.3)^2<1 then f=away end end q.p.CFrame=f end end
 scene[6]=function(t) crowd(t)
  body(m,{y=k(t,{0,0,1.0,0,1.25,-.1,3.0,-.12,3.5,0}),yaw=pi+k(t,{0,-.1,.4,-.12,1.2,.0,4.6,.0}),lean=k(t,{0,.0,.35,.06,.8,.02,1.1,-.05,1.4,.06,3.0,.05,3.5,.0}),
   pitch=k(t,{0,.05,.25,.28,.42,-.12,.68,-.15,.95,.42,1.15,.45,1.35,-.25,2.9,-.22,3.25,.04,4.0,.02,4.16,-.12,4.32,.12,4.6,.1}),turn=k(t,{0,-.1,.15,-.1,.42,.42,.6,.42,.78,-.36,.9,-.3,1.05,.0,3.05,.0,3.4,.5,3.6,.48,3.95,-.42,4.05,-.38,4.2,.0}),tilt=k(t,{1.2,0,1.5,.08,2.2,-.06,3.0,.02,3.4,0,4.16,.06,4.5,-.05})})
@@ -247,7 +247,7 @@ scene[8]=function(t) crowd(99) pal.CFrame=shoulder(m)
  local z=k(t,{0,0,2.3,1}) shot(V(2.4,5.3,11),V(.2,5.0,.2),4.1-.25*z)
 end
 -- 9. "Busca en tu inventario. Para revenderlo necesitas Roblox Plus." At Santa's desk, with his list.
-scene[9]=function(t) local give=k(t,{2.75,0,3.25,1,4.5,1,5.0,.8}) local X,Y,Z=1.42-.9*give,3.335+.5*give,2.5-.25*give stand(pal,X,Y,Z,-.15+.12*give,k(t,{3.1,0,3.5,.09,4.1,-.07,4.7,.04}))
+scene[9]=function(t) local give=k(t,{2.75,0,3.25,1,4.5,1,5.0,.8}) local X,Y,Z=1.42-.22*give,3.335+.32*give,2.5-.1*give stand(pal,X,Y,Z,-.15+.12*give,k(t,{3.1,0,3.5,.09,4.1,-.07,4.7,.04}))
  found.k.Enabled=t>=1.0 local z_=1+.16*k(t,{.98,0,1.1,1,1.4,0}) found.b.Size=UDim2.fromOffset(166*z_,162*z_) found.b.Position=UDim2.fromOffset(313-83*z_,271-81*z_)
  body(m,{z=.0,yaw=pi+k(t,{0,-.05,1.2,.0,5.2,.03}),lean=k(t,{0,.46,.9,.5,1.1,.5,1.55,.1,2.1,.1,2.6,.2,3.2,.16,5.2,.1}),twist=k(t,{0,-.12,.5,.1,.9,.05,1.5,0,5.2,.0}),pitch=k(t,{0,-.42,1.05,-.42,1.4,.02,2.1,.0,2.5,-.16,3.1,.02,5.2,.02}),turn=k(t,{0,-.2,.5,.2,.9,.0,1.4,0,2.1,.0,2.5,.3,3.1,.05,3.8,-.1,4.4,.12,5.0,0}),tilt=k(t,{0,0,1.5,.08,2.4,0,3.5,-.07,4.2,.06,5.0,.0})})
  local yo=k(t,{1.2,0,1.55,1,2.1,1,2.45,0}) local fx=k(t,{0,-1.15,.48,.75,.86,-.09}) local fz=k(t,{0,1.75,.5,1.8,.86,2.5}) local fy=3.5+k(t,{.86,.0,.95,.14,1.02,.0,1.09,.1,1.16,0})
@@ -361,8 +361,7 @@ local r5={u={0,.35,.3,.2,.43,1.05,.7,1.1,1.1,.9,2.4,.9},fr={0,1.15,.26,1.15,.41,
  g={{0,-.1,5.2,.3,-.7,.7,.05},{.27,-.25,5.35,.25,-.92,.4,.05},{.35,.4,5.3,.2,.3,.95,.0},{.43,1.35,4.0,.1,.95,.3,.0},{.52,1.2,2.9,.05,.95,-.12,.0},{.8,1.15,2.75,.05,.95,-.1,.0},{1.0,.95,3.0,.5,.4,.85,.2},{1.25,.55,3.3,.8,-.75,.65,.12},{2.4,.55,3.3,.8,-.75,.65,.12}},
  l={{0,1,.7,4.6,-.2,.4,.8,.2,.4,0,1},{.85,1,.7,3,-.3,1,0,0,0,1,0},{1.05,0,.5,2.8,-1.2,.4,-.7,-.2,0,0,1},{1.35,0,.35,3.6,-1.4,.2,.8,-.2,.3,0,1},{1.52,0,.3,5.3,-1.15,-.05,1,-.1,.2,0,1},{1.62,0,.35,4.9,-1.2,.0,1,-.1,.2,0,1},{1.74,0,.3,5.35,-1.15,-.05,1,-.1,.2,0,1},{1.95,0,.35,4.8,-1.2,.1,1,-.1,.2,0,1},{2.2,0,.45,2.9,-1.2,.3,-.8,-.2,0,0,1}}}
 back[5]=function(T) n4.life=3.12 fighter(N,-1,3.12,n4,"IceSword") fighter(R_,1,T,r5,"IceBreaker") local hit=.45 if T<hit then frozen(N,1) else burst(N,T-hit,1) local u=math.min(T-hit,.62) set.IceSword.CFrame=O*C(V(FX+3.6+3.2*u,math.max(.25,3.4+6*u-20*u*u),FZ-1.6*u)*S)*A(0,2+u*3,0)*A(0,0,u<.62 and u*14 or .62*14)*A(0,0,0) end
- if T>1.35 then local w=math.clamp((T-1.35)/.25,0,1) for _,n_ in PARTS do N[n_].Transparency=w end set.IceSword.Transparency=w end
- if T>=1.62 then local w=(2.45-T)/.83 local dx,dz=2.2,9.5 for _,n_ in PARTS do N[n_].Transparency=0 end set.IceSword.Transparency=0 gait(N,FX+6.0-dx*w,FZ-dz*w,pi+math.atan2(dx,dz),"run15",T-1.62) local h=set.IceSword h.CFrame=N.RightHand.CFrame*C(N.RightHand.RightGripAttachment.Position)*A(-pi/2,0,0)*h:GetAttribute("Grip"):Inverse() end end
+ if T>1.35 then local w=math.clamp((T-1.35)/.25,0,1) for _,n_ in PARTS do N[n_].Transparency=w end set.IceSword.Transparency=w end end
 -- scene 12: the noob comes back, jumps on him, spins, takes the gear off his hands, freezes him and touches the ice with the tip
 local function run(T,u,s) local a=T*2*pi*2.7+(s==1 and 0 or pi) return u-.95*math.sin(a)*-1,math.max(0,.85*math.cos(a)) end
 local n12={u={0,6.0,.42,3.9,.66,1.75,.85,1.95,1.05,1.7,1.22,1.35,1.5,1.7,1.9,1.7,2.05,1.95,2.16,1.1,2.4,1.5,2.9,1.5},
@@ -391,6 +390,8 @@ local function gait(M_,x,z,yaw,name,t) M_.HumanoidRootPart.CFrame=O*C(V(x,3.183,
 local function pose15(M_) local o={} for _,q in RIG do local n_=q[3].."RigAttachment" o[q[2]]=(M_[q[1]].CFrame*M_[q[1]][n_].CFrame):ToObjectSpace(M_[q[2]].CFrame*M_[q[2]][n_].CFrame) end return {M_.HumanoidRootPart.CFrame,o} end
 local function between(M_,a,b,w) M_.HumanoidRootPart.CFrame=a[1]:Lerp(b[1],w) for _,q in RIG do joint(M_,q[1],q[2],q[3],a[2][q[2]]:Lerp(b[2][q[2]],w)) end end
 local function smooth(u) u=math.clamp(u,0,1) return u*u*(3-2*u) end
+do local five=back[5] back[5]=function(T) five(T)
+ if T>=1.62 then local w=(2.45-T)/.83 local dx,dz=2.2,9.5 for _,n_ in PARTS do N[n_].Transparency=0 end set.IceSword.Transparency=0 gait(N,FX+6.0-dx*w,FZ-dz*w,pi+math.atan2(dx,dz),"run15",T-1.62) local h=set.IceSword h.CFrame=N.RightHand.CFrame*C(N.RightHand.RightGripAttachment.Position)*A(-pi/2,0,0)*h:GetAttribute("Grip"):Inverse() end end end
 -- scene 3: he looks at his pal, throws it over his shoulder height like a ball, dusts his hands off and strolls away
 local e3={base=-3*pi/4,cx=5.1,cz=-23,spin=true,u={0,0,.3,-.28,.46,-.3,.64,.5,.85,.55,1.2,.1,1.7,.1},fr={0,-.2,1.3,-.2},yr={0,0,1,0},fl={0,.35,.4,.35,.58,1.0,1.1,1.0,1.28,.3},yl={0,0,.4,0,.49,.4,.58,0,1.1,0,1.19,.15,1.28,0},
  h={0,-.08,.4,-.3,.56,-.25,.7,-.4,1.1,-.1,1.7,-.03},yaw={0,0,.4,-.5,.64,.35,.9,.2,1.15,0,1.4,.1,1.72,.75},tip={0,0,.42,-.1,.64,.14,1.1,0},lean={0,.06,.4,-.2,.64,.22,.85,.25,1.15,.05,1.4,.08,1.7,0},twist={0,0,.4,-.4,.64,.3,.85,.3,1.15,0},roll={0,.04,.4,.08,.64,-.08,1.1,0},
