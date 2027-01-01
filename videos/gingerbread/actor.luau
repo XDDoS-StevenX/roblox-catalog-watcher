@@ -270,7 +270,7 @@ scene[11]=function(t)
   pitch=k(t,{0,-.05,.5,.0,1.4,-.05,1.7,.2,2.3,.12,2.6,.0,6.9,.03,7.2,.13,7.8,.0}),turn=k(t,{0,0,.35,.2,.7,-.2,1.05,.0,2.5,.1,2.85,.6,3.6,.55,4.0,.25,4.8,.3,5.6,.05,6.3,.25}),tilt=k(t,{0,.1,1,-.08,2.6,.0,3.8,.07,4.9,.05,5.7,-.06,6.9,.03,8.4,0})})
  local no=k(t,{0,.75,.3,1,1.15,1,1.5,0}) local wl=k(t,{1.2,0,1.6,1,2.35,1,2.75,0}) local ad=k(t,{4.35,0,4.8,1,6.2,1,6.6,0}) local pt=k(t,{6.8,0,7.15,1})
  for _,s in {1,-1} do local q=mix(mix(mix(lo(m,s),hip(m,s),s==1 and k(t,{2.9,0,3.35,1}) or k(t,{6.3,0,6.8,1})),shrug(m,s),no),wide(m,s),wl) if s==1 then q=mix(q,at(m,1,k(t,{5.2,1.42,5.6,1.55,6.0,1.34}),k(t,{5.2,.72,5.6,1.0,6.0,.6}),.6,.15,1,.15,-.5,0,1),ad) q=mix(q,at(m,1,1.2,1.0+k(t,{7.3,0,7.42,.09,7.57,0,7.69,.07,7.85,0}),.85,-.1,1,.1,-.3,0,1),pt) else q=mix(q,open(m,s),math.max(k(t,{3.0,0,3.4,.8,4.2,.8,4.6,0}),ad*.8)) end put(m,s,q) end
- if t>=2.6 then pal.CFrame=shoulder(m) pal:FindFirstChildWhichIsA("ParticleEmitter",true).Enabled=t<5.1 end if t>=4.75 and t<5.55 then wear(new[1]) elseif t>=5.55 then wear(new[2]) end
+ if t>=2.6 then pal.CFrame=shoulder(m) pal:FindFirstChildWhichIsA("ParticleEmitter",true).Enabled=t<3.9 end if t>=4.75 and t<5.55 then wear(new[1]) elseif t>=5.55 then wear(new[2]) end
  face.JawDrop=talk(t,.05,8.0) face.LipCornerDown=k(t,{0,.5,1.1,.5,1.4,0}) face.LipCornerPuller=k(t,{1.4,0,1.7,.7,8.4,.75}) face.OuterBrowRaiser=math.max(k(t,{0,.6,1.2,.4,1.6,.8,2.2,.3}),.9*hop) face.EyeUpperLidRaiser=.8*hop face.EyesLookUp=k(t,{1.5,0,1.65,.5,2.3,.4,2.5,0}) face.EyesLookLeft=k(t,{2.6,0,2.8,.4,3.6,.3,3.9,0}) blinks(t,{1.42,3.85,5.1,6.7,7.9})
  local z=k(t,{0,0,2.2,1}) shot(V(.1+1.8*z,5.2,11),V(.15,4.75,.3),5.6-.3*z)
 end
