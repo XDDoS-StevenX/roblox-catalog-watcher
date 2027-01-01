@@ -29,7 +29,7 @@ t=must(t,'local t=h:FindFirstChild("HatAttachment") or h:FindFirstChild("HairAtt
 t=must(t,'for i=1,9 do SINCE','for i=1,#LEN-1 do SINCE')
 a=t.index(' if last~=sc then'); e=t.index(' for b=0,8 do bits'); t=t[:a]+' if last~=sc then last=sc L.Ambient=Color3.fromRGB(176,174,172) L.OutdoorAmbient=Color3.fromRGB(190,190,194) end\n'+t[e:]
 a=t.index(' far=0 PASS=1'); e=t.index(' local nr=RS'); t=t[:a]+''' far=0 PASS=1 clearFace() OUT() scene[sc](t+.09) -- the eyes arrive before the head
- PASS=2 clearFace() OUT() scene[sc](t) O=BASE look(C(FOC*S),false)
+ PASS=2 clearFace() OUT() scene[sc](t) O=BASE dust(DUSTY) look(C(FOC*S),false)
 '''+t[e:]
 t=must(t,'math.floor(n/(RS:GetAttribute("K") or K))','math.floor(n/(RS:GetAttribute("K") or K))*(RS:GetAttribute("step") or 1)') # step: a quick draft, one frame of every few
 s+=t
