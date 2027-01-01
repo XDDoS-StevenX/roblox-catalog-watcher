@@ -2,7 +2,7 @@
 -- cone that drips 17512352180 (mrkrabz2020); ice cream cart 8811941613 (NeedyBrat), retro fridge 6132127449 (Glowziing), cooler 83084738905628 (Northkubb); ice bag 337034730 (thetechlover0010); lamp 5722359085 (daholdguy).
 return function()
  local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local S=3 local set=workspace.Take
- for _,n in {"Papa","Tio","Hela","Cart","Fridge","FDoor","Cooler","Lid","IceBag","Cone","Cube","Lamp"} do local x=set:FindFirstChild(n) if x then x:Destroy() end end
+ for _,n in {"Papa","Tio","Hela","Cart","Fridge","FDoor","Cooler","Lid","IceBag","Cone","Cube","Lamp","Glass"} do local x=set:FindFirstChild(n) if x then x:Destroy() end end
  local function clean(M) for _,d in M:GetDescendants() do if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ClickDetector") or d:IsA("JointInstance") then d:Destroy() elseif d:IsA("BasePart") then d.Anchored=true d.CanCollide=false d.TopSurface=Enum.SurfaceType.Smooth d.BottomSurface=Enum.SurfaceType.Smooth end end return M end
  local function free(id,name) local x=Instance.new("Model") for _,o in game:GetObjects("rbxassetid://"..id) do o.Parent=x end x.Name=name return clean(x) end
  local function actor(name,o) local d=Instance.new("HumanoidDescription") d.HairAccessory=o.hair or "" d.HatAccessory=o.hat or "" d.FaceAccessory=o.face or "" if o.shirt then d.Shirt=o.shirt end if o.pants then d.Pants=o.pants end if o.tee then d.GraphicTShirt=o.tee end
@@ -35,7 +35,7 @@ return function()
  for _,p in c:GetDescendants() do if p:IsA("BasePart") and p~=lp and p~=body and math.abs(p.Size.X/body.Size.X-.9391)>.01 then p:Destroy() end end
  local w=body.Size.X/8.0414 local H=C(body.Position+V(0,2.3894,2.1087)*w) local open_=lp.CFrame.Rotation lid.WorldPivot=H*open_ lp.Parent=lid lid:PivotTo(H) lid.WorldPivot=H
  c.PrimaryPart=nil c.WorldPivot=C(body.Position-V(0,2.45,0)*w) local kk=.373*S/w c:ScaleTo(kk) lid:ScaleTo(kk) c:PivotTo(C()) local lh=V(0,4.8394,2.1087)*.373*S lid:PivotTo(C(lh)) lid:SetAttribute("hinge",lh) c.Parent=set lid.Parent=set
- prop(337034730,"IceBag",.52) prop(17512352180,"Cone",1.15) prop(5722359085,"Lamp",.3)
+ prop(337034730,"IceBag",.52) prop(17512352180,"Cone",1.15) prop(5722359085,"Lamp",.3) local gl=prop(14050813747,"Glass",1,0) gl:ScaleTo(gl:GetScale()*.68*S/gl:GetExtentsSize().Y) for _,p in gl:GetDescendants() do if p:IsA("BasePart") then if p.Transparency>.95 then p:Destroy() else p.Material=Enum.Material.SmoothPlastic p.Color=Color3.fromHex("dff3fb") p.Reflectance=.06 p.Transparency=p.Name=="HalfCapsule" and .25 or .62 end end end
  for _,p in set.IceBag:GetDescendants() do if p:IsA("BasePart") and p.Material==Enum.Material.Ice then local q=p:Clone() q.Name="Cube" q.Size=V(.34,.34,.34)*S q.CFrame=C(0,-900,0) q.Parent=set break end end
- local r={"ok".." "} for _,n in {"Papa","Tio","Hela","Cart","Fridge","FDoor","Cooler","Lid","IceBag","Cone","Cube","Lamp"} do local x=set:FindFirstChild(n) table.insert(r,n.." "..(x and tostring((x:IsA("Model") and x:GetExtentsSize() or x.Size)/S) or "MISSING")) end return table.concat(r,"\n")
+ local r={"ok".." "} for _,n in {"Papa","Tio","Hela","Cart","Fridge","FDoor","Cooler","Lid","IceBag","Cone","Cube","Lamp","Glass"} do local x=set:FindFirstChild(n) table.insert(r,n.." "..(x and tostring((x:IsA("Model") and x:GetExtentsSize() or x.Size)/S) or "MISSING")) end return table.concat(r,"\n")
 end
