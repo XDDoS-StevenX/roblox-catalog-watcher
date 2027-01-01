@@ -66,8 +66,11 @@ function Mo.perform(M,root,list,t,S,o) o=o or {} local function f(x) local p=Mo.
  local feet if w then feet={} local function solo(i) local one={} for j=1,i do one[j]=list[j] end Mo.apply(M,root,Mo.play(i==a and math.max(t,(list[i].at or 0)+(list[i].fade or .3)) or t,i==b and {list[i]} or one),S) return M.LeftFoot.CFrame,M.RightFoot.CFrame end
   local l1,r1=solo(a) local l2,r2=solo(b) for n,q in {Left={l1,l2,0},Right={r1,r2,.3}} do local u=ease((w-q[3])/.7) local d=(q[2].Position-q[1].Position).Magnitude/S feet[n]=q[1]:Lerp(q[2],u)+V(0,math.sin(u*math.pi)*.3*math.min(1,d/.5)*S,0) end end
  Mo.apply(M,root,P,S) if feet then for n,c in feet do Mo.leg(M,n,c) end end return P end
+local HIGH={} local function sole(M,n) local ok,z=pcall(function() return M[n.."Foot"].Size.Y/2 end) return ok and z or nil end
+-- height(M,S): how high the root of this body is when it stands with straight legs, in studs/S. Too low and everybody walks with bent knees
+function Mo.height(M,S) if not HIGH[M] then Mo.apply(M,C(),{},S) local z=sole(M,"Right") HIGH[M]=(-M.RightFoot.CFrame.Position.Y+(z or .24*S))/S end return HIGH[M] end
 -- the soles never go below the ground
-function Mo.ground(M,y,S,half) half=half or .24 for _,n in {"Left","Right"} do local f=M[n.."Foot"].CFrame local lo=f.Position.Y-half*S if lo<y*S then Mo.leg(M,n,f+V(0,math.max(0,y*S-lo),0)) end end end
+function Mo.ground(M,y,S,half) half=half or (sole(M,"Right") or .24*S)/S for _,n in {"Left","Right"} do local f=M[n.."Foot"].CFrame local lo=f.Position.Y-half*S if lo<y*S then Mo.leg(M,n,f+V(0,math.max(0,y*S-lo),0)) end end end
 -- look(M,point,w): the head turns to a point, as far as a neck can
 function Mo.look(M,p,w,S) local u=M.UpperTorso.CFrame local d=u:VectorToObjectSpace(p-M.Head.CFrame.Position) local yaw=math.clamp(math.atan2(-d.X,-d.Z),-1.15,1.15) local pit=math.clamp(math.atan2(d.Y,math.sqrt(d.X*d.X+d.Z*d.Z)),-.6,.55)
  local n="NeckRigAttachment" local j=u*M.UpperTorso[n].CFrame local now=j:ToObjectSpace(M.Head.CFrame*M.Head[n].CFrame) local want=CFrame.Angles(0,yaw,0)*CFrame.Angles(pit,0,0) M.Head.CFrame=j*now:Lerp(want+now.Position,math.clamp(w,0,1))*M.Head[n].CFrame:Inverse() end
