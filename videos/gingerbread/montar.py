@@ -77,13 +77,29 @@ TEXTS = [
     (11, 2.35, 4.2, LOW, "te lo pruebas/*gratis*", ""),
     (11, 4.2, 6.3, LOW, "Búscalo/en *Roblox*", ""),
 ]
+CARD_EN = "the Roblox store on December 31"
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
     (7, 2.0, 4.5, "tienda-es.png", None, 1000, 1490, -1.5, "la tienda de Roblox el 31 de diciembre", ((195, 122, 280, 155), 2.3)),
     (11, 1.4, 6.3, "icono.png", None, 290, 235, -2, "", None),
 ]
 if LANG == "en":
-    raise SystemExit("The English texts come after the Spanish picture is approved")
+    SAY = [("You might own a/{L}", ""), ("and *not even*/*know it*", ""), ("It's the/*Gingerbread Pal*", ""), ("a cookie that sits/on your *shoulder*", ""), ("and drops *candy*", ""),
+           ("In *2022*", ""), ("Roblox gave it/away for *free*", ""), ("And this Christmas/it *came back*", ""), ("but for *{R}200*", ""), ("Days later", ""), ("it went *limited*", ""),
+           ("now only *other*/*players* sell it", ""), ("Over *nine million*/were made", "9,047,989, says the Roblox catalog"), ("No other limited has/that *many copies*", ""),
+           ("With that many,/is it *cheap*?", ""), ("Today, sellers want/*hundreds of Robux {R}*", ""), ("for something/that was *free*", ""), ("Check your/*inventory*", ""),
+           ("To resell it,/you need *Roblox Plus*", "Roblox's paid subscription"), ("If you have it,/would you *sell it*", ""), ("or *keep it?*", ""), ("Don't have it?", ""), ("In *Sale Place*", ""),
+           ("you can try it on/for *free*", ""), ("Search for it/on *Roblox*", "")]
+    assert len(SAY) == len(TEXTS)
+    TEXTS = [(*t[:4], *q) for t, q in zip(TEXTS, SAY)]
+    CARDS[0] = (7, 2.0, 4.5, "tienda-en.png", None, 1000, 1490, -1.5, CARD_EN, CARDS[0][9])
+if VOICE.exists():  # with the voice, each text comes in with its first word: (line, word)
+    FIRST = {"es": "0,0 0,4 1,0 1,4 1,10 2,0 2,2 3,0 3,4 4,0 4,2 5,0 6,0 7,0 8,0 9,0 10,0 11,0 12,0 13,0 13,5 14,0 14,3 14,6 14,10",
+             "en": "0,0 0,5 1,0 1,4 1,11 2,0 2,2 3,0 3,6 4,0 4,2 5,0 6,0 7,0 8,0 9,0 10,0 11,0 12,0 13,0 13,8 14,0 14,3 14,6 14,13"}[LANG].split()
+    came = [max(0, SYNC[t[0]]["said"][w] - 0.06) for t, w in zip(TEXTS, FIRST)]
+    came = [0 if k == 0 or TEXTS[k - 1][0] != t[0] else came[k] for k, t in enumerate(TEXTS)]
+    TEXTS = [(t[0], came[k], came[k + 1] if k + 1 < len(TEXTS) and TEXTS[k + 1][0] == t[0] else 99, *t[3:]) for k, t in enumerate(TEXTS)]
+    CARDS = [(c[0], next(t[1] for t in TEXTS if t[0] == c[0] and t[1] > 0.5), *c[2:]) for c in CARDS]
 FONTS = Path(os.environ.get("ROBLOX_FONTS", "/mnt/user-data/uploads/fonts"))  # BuilderSans, from the person's own Roblox Studio; not kept here
 SIGNS = {"{R}": ("robux-blanco.png", 0.84), "{L}": ("limited-u.png", 1.05)}  # Roblox's own, and their height in letters
 
@@ -418,7 +434,7 @@ def sound():
             (5, 0.3, blow(0.2), 0.1), (5, 0.45, smash(), 0.3), (12, 0.66, clang(), 0.17), (12, 1.0, blow(0.2), 0.08), (12, 1.22, clang(), 0.17), (12, 1.6, ice(), 0.15),
             (12, 2.12, smash(), 0.3), (11, 4.3, fall(0.3, 500, 900), 0.05)]
     for s, sec, y, gain in BACK:
-        i = int((SYNC[s]["offset"] / FPS + sec) * SR)
+        i = int((when(s, sec) or 0) * SR)
         mix[i : i + len(y)] += (y / np.abs(y).max() * gain)[: len(mix) - i]
     for s, at, *_ in TEXTS:
         if when(s, at):
