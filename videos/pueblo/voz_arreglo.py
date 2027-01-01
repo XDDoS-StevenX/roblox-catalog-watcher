@@ -76,6 +76,8 @@ for scene in ORDER:
         fade = np.linspace(0, 1, int(0.012 * SR))
         clip[: len(fade)] *= fade
         clip[-len(fade) :] *= fade[::-1]
+        v = np.sqrt(np.mean(clip[np.abs(clip) > 0.02] ** 2))  # every line as loud as the others, and no single shout that holds the rest down
+        clip = np.tanh(clip * 0.16 / v / 0.6) * 0.6
         i = int((offset / FPS + where) * SR)
         track[i : i + len(clip)] += clip
         move = where - x - first / SR

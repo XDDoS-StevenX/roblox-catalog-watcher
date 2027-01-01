@@ -74,7 +74,20 @@ TEXTS = [
 ]
 TEXTS = [(*t[:4], t[4 if LANG == "es" else 5], "") for t in TEXTS]
 if VOICE.exists():
-    sys.exit("write the first word of each text here before using the voice")
+    # every text appears with its first word and stays until the next one or the end of its scene; the words must be the ones he says
+    said, done, plain_ = json.loads((OUT / "dicho.json").read_text()), 0, lambda t: re.sub(r"[^\w']+", " ", t.lower()).split()
+    timed = []
+    for s, _, _, y, text, small in TEXTS:
+        words = plain_(text.replace("*", "").replace("/", " "))
+        mine = said[done : done + len(words)]
+        assert [w for x in mine for w in plain_(x[1])] == words and all(x[0] == s for x in mine), (s, text, mine)
+        timed.append([s, 0.0 if mine[0][2] < 0.2 else mine[0][2] - 0.04, 99, y, text, small])
+        done += len(words)
+    assert done == len(said), "something he says is not written"
+    for a, b in zip(timed, timed[1:]):
+        if a[0] == b[0]:
+            a[2] = b[1]
+    TEXTS = [tuple(x) for x in timed]
 FONTS = Path(os.environ.get("ROBLOX_FONTS", "/mnt/user-data/uploads/fonts"))  # BuilderSans, from the person's own Roblox Studio; not kept here
 
 

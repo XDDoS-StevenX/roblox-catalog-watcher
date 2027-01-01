@@ -1,4 +1,4 @@
-"""The silent version of "Lo que se arregla" (23-43): montar.py with its own texts and sounds. Same arguments."""
+"""Mounts "Lo que se arregla" (23-43): montar.py with its own texts and sounds. Same arguments."""
 import os
 D = os.path.dirname(os.path.abspath(__file__))
 g = open(D + "/montar.py").read()
@@ -102,7 +102,14 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
         add(35, at, knock(), 0.3)
     add(41, 0.95, knock(), 0.2)
     add(42, 0.58, knock(), 0.2)
-    sf.write(OUT / "efectos.wav", mix[: int(LENGTH * SR)] / max(1, np.abs(mix).max() / 0.95), SR)
+    mix = mix[: int(LENGTH * SR)]
+    if VOICE.exists():
+        said, rate = sf.read(VOICE)
+        said = resample_poly(said, SR // rate, 1)[: len(mix)]
+        said = np.pad(said, (0, len(mix) - len(said))) / np.abs(said).max() * 0.9
+        loud = sosfilt(butter(1, 5, fs=SR, output="sos"), np.abs(said))  # music and effects step back while he talks
+        mix = mix * (0.8 - 0.5 * np.clip(loud / 0.06, 0, 1)) + said
+    sf.write(OUT / "efectos.wav", mix / max(1, np.abs(mix).max() / 0.95), SR)
 
 
 TAPS = {26: (0.45, 0.95, 1.45), 35: (0.6, 1.35)}
