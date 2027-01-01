@@ -95,7 +95,7 @@ LINE = [float(v) for v in """-6,44.3 4,47.9 9,45.4 13,45.4 33,45.5 52,50.4 57,52
 LINE = list(zip(LINE[::2], LINE[1::2]))
 SPIKE = 1.0  # the made-up sale, second of scene 9
 FONTS = Path(os.environ.get("ROBLOX_FONTS", "/mnt/user-data/uploads/fonts"))  # BuilderSans, from the person's own Roblox Studio; not kept here
-SIGNS = {"{R}": ("robux-blanco.png", 0.84), "{L}": ("limited-u.png", 1.05)}  # Roblox's own, and their height in letters
+SIGNS = {"{R}": ("robux-blanco.png", 0.84), "{L}": ("limited.png", 1.05)}  # Roblox's own, and their height in letters
 
 
 @lru_cache(None)
