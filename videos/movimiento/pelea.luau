@@ -18,7 +18,7 @@ function S_.frame(t,M,Mo,CL,S,at) S=S or 1 at=at or C() local leo,ana,hela=M[1],
  Mo.plant(ana,function(t) Mo.perform(ana,ra,{{clip=CL.bored,from=.5,speed=.8},{clip=CL.tantrum,at=1.15,from=.22,speed=1,to=1.25,fade=.3},{clip=CL.disagree,at=2.2,from=.1,speed=1.15,fade=.3,mirror=true},{clip=idle,at=T1+.2,from=1.1,fade=.4,loop=true,mirror=true}},t,S,{add=function(x) local p=Mo.snap(x,{0,0,.42,1,1.1,0,T1+.16,1.1,T1+.7,.2},{go=.13,past=.2,settle=.35}) local o=tn{lean=-.18*p,hips=-.05*p,push=-.16*p,pitch=.06*p} local low=cv(x,{1.4,0,1.58,1,T1+.1,1,T1+.5,0}) o.LeftUpperArm=A(-.95*low,0,0) o.UpperTorso=o.UpperTorso*A(0,.5*cv(x,{1.5,0,1.72,1,2.15,1,2.5,0}),0) o.RightUpperArm=A(-.55*low,0,0) return o end}) end,t,S_.len,S,G)
  -- HELA walks over from his cart
  local zs=function(x) return cv(x,{.5,-8.5,T1-.25,-2.5}) end local z=zs(t) local going=math.clamp((T1-.35-t)/.3,0,1)*math.clamp((t-.45)/.3,0,1)
- local step=CL.walk15 local dist=(z+8.5) Mo.perform(hela,root(hela,.1,z,pi),{{clip=idle,loop=true}},t,S,{add=function(x) local n=Mo.snap(x,{0,0,TOOK+.75,1,TOOK+1.0,.1},{go=.13,past=.15,settle=.3}) return tn{lean=.12*n,pitch=-.14*n} end}) if going>0 then local p=Mo.mix(Mo.pose(idle,t,false,true),Mo.pose(step,dist/3.29,false,true),.55*going) Mo.apply(hela,root(hela,.1,z,pi),p,S) end
+ local step=CL.walk15 local dist=(z+8.5) Mo.perform(hela,root(hela,.1,z,pi),{{clip=idle,loop=true}},t,S,{add=function(x) local n=Mo.snap(x,{0,0,TOOK+.75,1,TOOK+1.0,.1},{go=.13,past=.15,settle=.3}) return tn{lean=.12*n,pitch=-.14*n} end}) if going>0 then local p=Mo.mix(Mo.pose(idle,t,false,true),Mo.pose(step,dist/Mo.stride(hela,idle,step,.55,S),false,true),.55*going) Mo.apply(hela,root(hela,.1,z,pi),p,S) end
  return S_.after(t,M,Mo,S,at,face) end
 function S_.after(t,M,Mo,S,at,face) local leo,ana,hela=M[1],M[2],M[3] local cv,sn=Mo.curve,Mo.snap
  for i,m in M do Mo.ground(m,at.Position.Y/S,S) end
@@ -32,7 +32,7 @@ function S_.after(t,M,Mo,S,at,face) local leo,ana,hela=M[1],M[2],M[3] local cv,s
  for i,m in faces do local side=i==1 and -1 or 1 -- each takes it with the far hand: short way, and no arm in front of the chest or the face
   local hs=i==1 and 1 or -1 local w0=wait_(hs) Mo.reach(hela,hs,fist(hela,hs,w0),1,S)
   local d=(i-1)*.27 local r=Mo.drag(function(x) return cv(x,{T2+.28+d,0,T2+.62+d,1}) end,t,0,4.2,.62) local own=Mo.drag(function(x) return cv(x,{TOOK+.1+d,0,TOOK+.55+d,1}) end,t,0,3.4,.5)
-  local T=m.UpperTorso.CFrame local home=T*((i==1 and V(-.6,-.32,-1.25) or V(.5,.02,-1.2))+V(0,1,.25)*.3*(i==1 and cv(t,{4.65,0,4.95,1,5.4,.15}) or cv(t,{5.0,0,5.3,.7})))*S local p=w0:Lerp(home,own) local grab=p+V(0,-.02,0)
+  local T=m.UpperTorso.CFrame local home=T*(((i==1 and V(-.6,-.32,-1.25) or V(.5,.02,-1.2))+V(0,.3,.07)*(i==1 and cv(t,{4.65,0,4.95,1,5.4,.15}) or cv(t,{5.0,0,5.3,.7})))*S) local p=w0:Lerp(home,own) local grab=p+V(0,-.02,0)
   if r>0 then Mo.reach(m,side,fist(m,side,grab-V(0,.1*(1-own)*S,0)),math.min(1,r),S) end
   local lag=Mo.drag(function(x) return cv(x,{TOOK+.1+d,0,TOOK+.55+d,1}) end,t,.05,3,.35) local tip=(lag-own)*.9 out[i]=(CFrame.new(p)-V(0,.3*S,0))*A(tip,0,-(i==1 and 1 or -1)*tip*.6)
   if own>=.02 then Mo.reach(hela,hs,fist(hela,hs,hela.UpperTorso.CFrame*V(hs*.42*S,(-.5+.05*math.sin(t*9+hs))*S,(-1.0+.1*hs*math.sin(t*9))*S)),math.min(1,own),S) end end

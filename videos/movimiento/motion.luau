@@ -80,9 +80,12 @@ function Mo.plant(M,f,t,len,S,y,key) key=key or M local P=STEPS[key] local N=mat
   local st={} for n,r in raw do P[n]={} st[n]={L=flat(r[0],y,h)} end
   for k=0,N do local best,bd for n,q in st do if not q.to then local r=raw[n] local a=flat(r[math.min(N,k+3)],y,h) local d=(a.Position-q.L.Position).Magnitude/S+turn(a,q.L)*.45 if d>.24 and d>(bd or 0) then best,bd=n,d end end end
    local busy for _,q in st do if q.to and (k-q.k0)/q.n<.75 then busy=true end end
-   if best and (not busy or bd>.75) then local q=st[best] q.n=bd>.75 and 6 or 8 q.k0=k q.from=q.L q.to=flat(raw[best][math.min(N,k+q.n+3)],y,h) q.up=.1+.22*math.min(1,bd) end
+   if best and not busy then local q=st[best] q.n=bd>.75 and 6 or 8 q.k0=k q.from=q.L q.to=flat(raw[best][math.min(N,k+q.n+3)],y,h) q.up=.1+.22*math.min(1,bd) end
    for n,q in st do local c=q.L if q.to then local u=(k-q.k0)/q.n if u>=1 then q.L=q.to q.to=nil c=q.L else c=q.from:Lerp(q.to,ease(u))+V(0,math.sin(u*math.pi)*q.up*S,0) c*=CFrame.Angles(-.35*math.sin(u*math.pi)*(1-u),0,0) end end P[n][k]=c end end end
  f(t) local k=math.clamp(t*30,0,N-1) local i=math.floor(k) for n,r in P do Mo.leg(M,n,r[i]:Lerp(r[i+1],k-i)) end end
+-- stride(M,idle,walk,w,S): studs/S that this body walks in a second of the clip `walk` mixed in by w. clip time = distance/stride: the feet do not skate
+local STR={} function Mo.stride(M,idle,clip,w,S) local k=STR[M] or {} STR[M]=k local id=clip.len..":"..w if k[id] then return k[id] end local z,y,lo={}, {},math.huge for i=0,60 do Mo.apply(M,C(),Mo.mix(Mo.pose(idle,0),Mo.pose(clip,i/60*clip.len,false,true),w),S) local f=M.LeftFoot.CFrame.Position/S z[i]=f.Z y[i]=f.Y lo=math.min(lo,f.Y) end
+ local s,n=0,0 for i=1,60 do if y[i]<lo+.06 and z[i]>z[i-1] then s+=z[i]-z[i-1] n+=1 end end k[id]=s/n*60/clip.len return k[id] end
 -- look(M,point,w): the head turns to a point, as far as a neck can
 function Mo.look(M,p,w,S) local u=M.UpperTorso.CFrame local d=u:VectorToObjectSpace(p-M.Head.CFrame.Position) local yaw=math.clamp(math.atan2(-d.X,-d.Z),-1.15,1.15) local pit=math.clamp(math.atan2(d.Y,math.sqrt(d.X*d.X+d.Z*d.Z)),-.6,.55)
  local n="NeckRigAttachment" local j=u*M.UpperTorso[n].CFrame local now=j:ToObjectSpace(M.Head.CFrame*M.Head[n].CFrame) local want=CFrame.Angles(0,yaw,0)*CFrame.Angles(pit,0,0) M.Head.CFrame=j*now:Lerp(want+now.Position,math.clamp(w,0,1))*M.Head[n].CFrame:Inverse() end

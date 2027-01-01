@@ -621,7 +621,7 @@ scene[66]=function(t) if not Mo_ then Mo_=require(RS:WaitForChild("Motion")) PE=
  for i,c in r.props do cone(i,c*C(0,(.52-.36*cs)*S,0)) end
  for i,q in r.face do local M_=people[i] local e={JawDrop=q.jaw or 0,BrowLowerer=.9*(q.angry or 0),LipCornerDown=.5*(q.angry or 0),OuterBrowRaiser=q.up or 0,EyeClosed=q.shut or 0,LipCornerPuller=q.smile or 0}
   if q.look then local d=M_.Head.CFrame:PointToObjectSpace(q.look) local yaw,pit=math.atan2(d.X,-d.Z)/.6,math.atan2(d.Y,math.abs(d.Z))/.5 e.EyesLookRight=math.clamp(yaw,0,.9) e.EyesLookLeft=math.clamp(-yaw,0,.9) e.EyesLookUp=math.clamp(pit,0,.8) e.EyesLookDown=math.clamp(-pit,0,.8) end feel(M_,e) end
- local z=Mo_.curve(t,{0,0,5.5,1}) shot(V(EX+.5,g+4.1,EZ+12-.7*z),V(EX,g+3.1,EZ),8.9-.5*z) MOOD=DAY({focus=V(EX,4,EZ-.5),sharp=4,near=.1,far=.12,key={1,"fff4e0",V(EX-4,8,EZ+10),V(EX,3.5,EZ)}}) end
+ local z=Mo_.curve(t,{0,0,5.5,1}) shot(V(EX+.5,g+4.1,EZ+12-.7*z),V(EX-.15,g+3.1,EZ),8.9-.5*z) MOOD=DAY({focus=V(EX,4,EZ-.5),sharp=4,near=.1,far=.12,key={1,"fff4e0",V(EX-4,8,EZ+10),V(EX,3.5,EZ)}}) end
 end)() end
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
 local bits={} for i=0,9 do local b=Instance.new("Frame") b.BorderSizePixel=0 b.Size=UDim2.fromOffset(20,20) b.AnchorPoint=Vector2.new(1,0) b.Position=UDim2.new(1,-4,0,4+i*28) b.Parent=gui bits[i]=b end
