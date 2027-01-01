@@ -66,7 +66,7 @@ end
 -- feet stay where they are: STEP[scene] = {second, x, yaw}..., one foot after the other goes to the next mark. The hips follow the weight
 local STEP={[2]={{0,-.1,.1},{2.75,-.1,-.32}},[3]={{0,0,0}},[4]={{0,-1.45,.55},{.2,-1.3,.6},{.95,-1.12,.66},{2.24,-1.42,.4},{2.75,-1.4,.2}},[5]={{0,-1.4,.22},{.5,-1.4,.42}},[7]={{0,-.1,.1}},[8]={{0,-.25,-.3}},[11]={{0,0,0},{2.5,0,-.28}},[12]={{0,-1.5,.68},{1.72,-1.5,.42}}}
 local SC,TT,LIFE=1,0,0 local REST={}
-local function planted(M,s,q) if q.feet then local F=q.feet[s] return C(V(F.x,3.183+F.y,q.z)*S)*A(0,F.yaw,0) end local g=M==m and STEP[SC] if not g then return C(V(q.x or 0,3.183,q.z or 0)*S)*A(0,q.yaw or pi,0) end
+local function planted(M,s,q) if q.feet then local F=q.feet[s] return C(V(F.x,3.183+F.y,F.z or q.z)*S)*A(0,F.yaw,0) end local g=M==m and STEP[SC] if not g then return C(V(q.x or 0,3.183,q.z or 0)*S)*A(0,q.yaw or pi,0) end
  local x,w,up=g[1][2],g[1][3],0 for i=2,#g do local t0=g[i][1]+((g[i][2]-g[i-1][2])*s>.02 and .17 or (g[i][2]-g[i-1][2])*s<-.02 and 0 or s==1 and 0 or .17) local u=math.clamp((TT-t0)/.27,0,1) local e=u*u*(3-2*u) x+=(g[i][2]-x)*e w+=(g[i][3]-w)*e if u>0 and u<1 then up=.2*math.sin(u*pi) end end
  return C(V(x,3.183+up,q.z or 0)*S)*A(0,pi+w,0) end
 -- body(M, {x,y,z,yaw, lean,twist,roll, pitch,turn,tilt}) ; hands are set after it
@@ -264,7 +264,7 @@ scene[11]=function(t)
  local z=k(t,{0,0,2.2,1}) shot(V(.1+1.8*z,5.2,11),V(.15,4.75,.3),5.6-.3*z)
 end
 
--- BACKSTAGE: small and far away, in real seconds (T). An old R6 noob moves with Roblox's own R6 animations: he throws his pal away while it
+-- BACKSTAGE: small and far away, in real seconds (T). A noob (R15, Roblox's own run and walk, the rest by hand) throws his pal away while it
 -- is free (3), at the gate two players fight with Roblox's ice gears: the noob is frozen (4), the ice
 -- bursts (5), he respawns with his force field and does the same to the rival (12), he climbs the tower's ladder (7) and at the end comes back running for his pal (11). All of it uses what the map has.
 local ANIM={} for _,q in set:WaitForChild("Anims"):GetChildren() do local tr,len={},0 -- each part: {time, movement} in order
@@ -284,13 +284,6 @@ local function off_(q) for _,v in q.M:GetChildren() do if v:IsA("BasePart") then
 local ARM={["Right Arm"]=true}
 local back={} local fightReset,fightClear
 local function lying(x,z) pal2.CFrame=O*C(V(x,.25,z)*S)*A(-pi/2,0,.5) end
-back[3]=function(T) -- the noob throws his pal away and leaves
- local Z=-26.5 if T<1.15 then pose(noob,5.3,Z,-pi/2,{{"idle",T,1,true},{"toolnone",0,1,false,ARM},{"slash",T-.45,(T>.45 and T<.85) and 1 or 0,false,ARM}}) else pose(noob,5.3-8*(T-1.15),Z,pi/2,{{"run",T*1.2,1,true}}) end
- local u=math.clamp((T-.62)/.5,0,1) local hand=noob.M["Right Arm"].CFrame*V(0,-S,0) if u==0 then pal2.CFrame=C(hand)*O.Rotation*A(0,pi,0)*C(0,H*S*.6,0) else local a,b=P(6.3,3.2,Z),P(6.4,.25,Z+1) pal2.CFrame=C(a:Lerp(b,u)+V(0,2*S*u*(1-u),0))*O.Rotation*A(-pi/2*u-2*pi*u*(1-u),0,.5*u) end end
-back[11]=function(T) -- he comes back running for it
- local Z,X=-26,1.1 local x=math.max(X+.8,16-8*(T-3.9)) local run=x>X+.8 local got=T>5.95
- local up=(T>6.3 and T<6.9) and (T-6.3)/.6 or nil pose(noob,T<3.9 and 60 or x,Z,pi/2+k(T,{5.95,0,6.2,pi/2}),run and {{"run",T*1.2,1,true}} or up and {{"jump",up*.3,1,false}} or {{"idle",T,1,true}},up and 6*up*(1-up) or 0)
- if got then pal2.CFrame=noob.M.Torso.CFrame*C(V(1.25,1+H,0)*S) else lying(X,Z+.6) end end
 local field=Instance.new("ForceField")
 do
 -- THE FIGHT: two R15 players with Roblox's ice gears. Every key is written by hand: feet that step, hips that give, a head that follows the rival.
@@ -304,9 +297,9 @@ local iceMesh=ice:WaitForChild("Mesh") local iceScale=iceMesh.Scale
 local cols={} local function col(list,i) local c=cols[list] if not c then c={} cols[list]=c end if not c[i] then local o={} for _,r in list do table.insert(o,r[1]) table.insert(o,r[i]) end c[i]=o end return c[i] end
 local function vec(T,list,i) return V(k(T,col(list,i)),k(T,col(list,i+1)),k(T,col(list,i+2))) end
 local BLADE={}
-local function fighter(M_,d,T,e,tool) local function v(c,z) return c and k(T,c) or z or 0 end local base=d==1 and -pi/2 or pi/2 local x=FX+v(e.u)
- local keep=LIFE LIFE=e.life or LIFE body(M_,{x=x,y=v(e.h),z=FZ,yaw=base+v(e.yaw),tip=v(e.tip),lean=v(e.lean),twist=v(e.twist),roll=v(e.roll),pitch=v(e.pitch),turn=v(e.turn),tilt=v(e.tilt),feet={[1]={x=FX+v(e.fr),y=v(e.yr),yaw=base+v(e.yaw)*(e.spin and 1 or .4)-.3},[-1]={x=FX+v(e.fl),y=v(e.yl),yaw=base+v(e.yaw)*(e.spin and 1 or .4)+.45}}}) LIFE=keep
- local F=O*C(V(x,0,FZ)*S)*A(0,base+v(e.yaw),0) local hop=math.max(0,v(e.h)) local function pt(p) return F*(V(p.Z,p.Y+hop,-p.X)*S) end local function dr(p) return F:VectorToWorldSpace(V(p.Z,p.Y,-p.X)).Unit end
+local function fighter(M_,d,T,e,tool) local function v(c,z) return c and k(T,c) or z or 0 end local base=e.base or d==1 and -pi/2 or pi/2 local dx,dz=e.base and -math.sin(base) or 1,e.base and -math.cos(base) or 0 local cx,cz=e.cx or FX,e.cz or FZ local x,z_=cx+dx*v(e.u),cz+dz*v(e.u)
+ local keep=LIFE LIFE=e.life or LIFE body(M_,{x=x,y=v(e.h),z=z_,yaw=base+v(e.yaw),tip=v(e.tip),lean=v(e.lean),twist=v(e.twist),roll=v(e.roll),pitch=v(e.pitch),turn=v(e.turn),tilt=v(e.tilt),feet={[1]={x=cx+dx*v(e.fr),z=cz+dz*v(e.fr),y=v(e.yr),yaw=base+v(e.yaw)*(e.spin and 1 or .4)-.3},[-1]={x=cx+dx*v(e.fl),z=cz+dz*v(e.fl),y=v(e.yl),yaw=base+v(e.yaw)*(e.spin and 1 or .4)+.45}}}) LIFE=keep
+ local F=O*C(V(x,0,z_)*S)*A(0,base+v(e.yaw),0) local hop=math.max(0,v(e.h)) local function pt(p) return F*(V(p.Z,p.Y+hop,-p.X)*S) end local function dr(p) return F:VectorToWorldSpace(V(p.Z,p.Y,-p.X)).Unit end
  local function reach(s,pos,b) local a=M_[s==1 and "RightUpperArm" or "LeftUpperArm"][(s==1 and "Right" or "Left").."ShoulderRigAttachment"] local sh=M_.UpperTorso.CFrame*M_.UpperTorso[(s==1 and "Right" or "Left").."ShoulderRigAttachment"].Position local g=pos-sh g-=b*g:Dot(b) return g.Magnitude>.05 and g.Unit or F.LookVector end
  if tool then local p,b=pt(vec(T,e.g,2)),dr(vec(T,e.g,5)) local g=reach(1,p,b) arm(M_,1,p-g*.16*S,g,b:Cross(g),1.1) local h=set[tool] h.CFrame=M_.RightHand.CFrame*C(M_.RightHand.RightGripAttachment.Position)*A(-pi/2,0,0)*h:GetAttribute("Grip"):Inverse()
   local real=M_.RightHand.CFrame.LookVector local hold_=M_.RightHand.CFrame*M_.RightHand.RightGripAttachment.Position BLADE[tool]={hold_,real}
@@ -378,10 +371,42 @@ back[12]=function(T) local e=n12 if T<.4 then e={} for a,b in n12 do e[a]=b end 
  fighter(N,-1,T,e,"IceSword") local tf=math.min(T,1.7) r12.life=tf r12b.life=tf local off=1.22 if T<off then fighter(R_,1,tf,r12,"IceBreaker") else fighter(R_,1,tf,r12b,nil) local u=math.min(T-off,.72) local w=u/.72 set.IceBreaker.CFrame=O*C(V(FX-1.0-1.2*u,math.max(.2,3.5+9*u-18.5*u*u),FZ-.3-4.6*u)*S)*A(0,-.6,0)*A(0,0,pi/2+4*pi*w) end
  clash(T,.66,"12a",18) clash(T,1.2,"12b",18) COLD[N].Enabled=T>1.42 and T<1.85 local hit=2.12 if T<hit then frozen(R_,k(T,{1.6,0,1.95,1})) puff.Enabled=T>1.65 else burst(R_,T-hit,-1) end end
 
+-- THE NOOB ALONE, in R15 too. Roblox's own run and walk carry him from place to place; the rest is written by hand
+local RIG={{"HumanoidRootPart","LowerTorso","Root"},{"LowerTorso","UpperTorso","Waist"},{"UpperTorso","Head","Neck"}} for _,p in {"Left","Right"} do for _,q in {{"UpperTorso",p.."UpperArm",p.."Shoulder"},{p.."UpperArm",p.."LowerArm",p.."Elbow"},{p.."LowerArm",p.."Hand",p.."Wrist"},{"LowerTorso",p.."UpperLeg",p.."Hip"},{p.."UpperLeg",p.."LowerLeg",p.."Knee"},{p.."LowerLeg",p.."Foot",p.."Ankle"}} do table.insert(RIG,q) end end
+local function gait(M_,x,z,yaw,name,t) M_.HumanoidRootPart.CFrame=O*C(V(x,3.183,z)*S)*A(0,yaw,0) for _,q in RIG do local v=moved(name,q[2],t,true) or C() joint(M_,q[1],q[2],q[3],v.Rotation+v.Position*S) end end
+local function pose15(M_) local o={} for _,q in RIG do local n_=q[3].."RigAttachment" o[q[2]]=(M_[q[1]].CFrame*M_[q[1]][n_].CFrame):ToObjectSpace(M_[q[2]].CFrame*M_[q[2]][n_].CFrame) end return {M_.HumanoidRootPart.CFrame,o} end
+local function between(M_,a,b,w) M_.HumanoidRootPart.CFrame=a[1]:Lerp(b[1],w) for _,q in RIG do joint(M_,q[1],q[2],q[3],a[2][q[2]]:Lerp(b[2][q[2]],w)) end end
+local function smooth(u) u=math.clamp(u,0,1) return u*u*(3-2*u) end
+-- scene 3: he looks at his pal, throws it over his shoulder height like a ball, dusts his hands off and strolls away
+local e3={base=-3*pi/4,cx=5.5,cz=-23,spin=true,u={0,0,.3,-.28,.46,-.3,.64,.5,.85,.55,1.2,.1,1.7,.1},fr={0,-.2,1.3,-.2},yr={0,0,1,0},fl={0,.35,.4,.35,.58,1.0,1.1,1.0,1.28,.3},yl={0,0,.4,0,.49,.4,.58,0,1.1,0,1.19,.15,1.28,0},
+ h={0,-.08,.4,-.3,.56,-.25,.7,-.4,1.1,-.1,1.7,-.03},yaw={0,0,.4,-.5,.64,.35,.9,.2,1.15,0,1.4,.1,1.72,.75},tip={0,0,.42,-.1,.64,.14,1.1,0},lean={0,.06,.4,-.2,.64,.45,.85,.35,1.15,.05,1.4,.08,1.7,0},twist={0,0,.4,-.4,.64,.45,.85,.35,1.15,0},roll={0,.04,.4,.08,.64,-.08,1.1,0},
+ pitch={0,-.25,.22,-.2,.4,.1,.64,-.1,1.0,-.25,1.35,-.2,1.6,.1},turn={0,-.45,.2,-.4,.4,.5,.64,-.1,1.0,0,1.3,0,1.5,.35,1.7,0},tilt={0,.12,.3,0,1.0,.1,1.5,0},brow={0,.9,.7,.9,1.1,0},smile={.9,0,1.2,.9},up={1.1,0,1.3,.7},jaw={.3,0,.55,.6,.8,.2,1.3,.1},
+ g={{0,1.15,3.35,.75,.25,.95,.1,-.6,.1,-.8},{.2,1.1,3.4,.8,.25,.95,.1,-.6,.1,-.8},{.42,-.85,4.6,1.15,-.45,.85,.1,.85,.45,-.2},{.54,.2,5.35,.9,.1,1,0,1,0,-.1},{.63,1.45,4.5,.5,.95,.3,-.1,.3,-.95,0},{.76,1.35,3.0,-.1,.6,-.8,-.2,-.6,-.6,-.4},{.95,.8,2.9,.3,.85,.1,-.3,0,-.2,-1},{1.04,.95,3.25,.16,.9,.3,-.2,0,-.1,-1},{1.14,.95,2.95,.16,.9,.1,-.2,0,-.1,-1},{1.24,.95,3.25,.16,.9,.3,-.2,0,-.1,-1},{1.34,.95,3.0,.2,.9,.1,-.2,0,-.1,-1},{1.56,.35,2.0,1.15,.25,-1,.05,0,0,-1},{1.8,.3,1.95,1.15,.25,-1,.05,0,0,-1}},
+ l={{0,0,.1,1.95,-1.15,.2,-1,-.05,0,0,1},{.25,0,.15,2.0,-1.2,.2,-1,-.05,0,0,1},{.42,0,1.3,4.0,-.7,.9,.3,0,0,-1,.2},{.63,0,-.1,2.9,-1.35,-.3,-.8,-.4,0,0,1},{.8,0,.2,2.6,-1.2,.4,-.8,0,0,0,1},{.95,0,.8,2.95,-.3,.85,.2,.3,0,.2,1},{1.04,0,.95,2.95,-.16,.9,.1,.2,0,.1,1},{1.14,0,.95,3.25,-.16,.9,.3,.2,0,.1,1},{1.24,0,.95,2.95,-.16,.9,.1,.2,0,.1,1},{1.34,0,.95,3.2,-.2,.9,.3,.2,0,.1,1},{1.56,0,.35,2.0,-1.15,.25,-1,-.05,0,0,1},{1.8,0,.3,1.95,-1.15,.25,-1,-.05,0,0,1}}}
+local function held() local h=N.RightHand.CFrame return h*C(-.28*S,-.95*S,0)*A(pi,0,0)*A(0,pi/2,0) end
+local left3
+back[3]=function(T) local OUT=.62 fighter(N,-1,math.min(T,OUT),e3,nil) local at_=O:ToObjectSpace(held()) if T>OUT then left3=at_ fighter(N,-1,math.min(T,1.72),e3,nil) end
+ if T>1.55 then local a=pose15(N) local u=T-1.55 gait(N,5.57+5.2*u,-23.07-.9*u,-pi/2+.17,"walk15",u*.95+.1) between(N,a,pose15(N),smooth(u/.22)) end
+ if T<=OUT then pal2.CFrame=O*at_ else local u=(T-OUT)/.5 local b=C(V(7.0,.22,-20.9)*S)*A(-pi/2,0,-.5) if u>=1 then pal2.CFrame=O*b else local p=at_.Position:Lerp(b.Position,u)+V(0,1.6*S*4*u*(1-u)*.5,0) pal2.CFrame=O*(C(p)*at_.Rotation:Lerp(b.Rotation,smooth(u))*A(0,0,2*pi*smooth(u))) end end end
+-- scene 7: up the tower's ladder. A hand and the opposite foot go to the next rung together, then the other two; on top he holds the edge and looks around
+local RUNG={17.2,19.2,21.2,22.4}
+back[7]=function(T) local c=1.25 local function step_(off) local u=T/c-off local n_=math.floor(u) local f_=(u-n_)/.44 local q=n_+smooth(f_) if q>=3 then return 3,0 end return math.max(0,q),(f_<1 and n_>=0) and math.sin(f_*pi) or 0 end
+ local a,la=step_(0) local b,lb=step_(.5) local function rung(q) local i=math.min(3,math.floor(q)) return RUNG[i+1]+((RUNG[i+2] or RUNG[i+1])-RUNG[i+1])*(q-i) end
+ local fy=13.2+(a+b) local y=fy-.35 local top=smooth((T-3.55)/.4)
+ body(N,{x=33+.1*(la-lb),y=y,z=-93.55,yaw=0,lean=.1+.05*(la+lb),roll=.07*(la-lb),twist=.08*(la-lb),pitch=.22-.1*top,turn=.12*(la-lb)+.9*top*math.sin(math.min(1,(T-3.55)/.5)*pi/2),feet={[1]={x=33.08,z=-94.72+.45*lb,y=13.2+2*b+.12*lb-y,yaw=-.12},[-1]={x=32.92,z=-94.72+.45*la,y=13.2+2*a+.12*la-y,yaw=.12}}})
+ for _,s in {1,-1} do local q,l_=s==1 and a or b,s==1 and la or lb put(N,s,on(33+s*.62,rung(q)+.2+.25*l_,-94.72+.35*l_,0,.15,-1,0,-1,-.1,1)) end end
+-- scene 11: he comes back running from the castle, brakes, picks his pal up with both hands, lifts it, jumps for joy and hugs it
+local X11,Z11=2.55,-26.6 local e11={base=pi+.12,cx=X11,cz=Z11,u={4.9,-.3,5.1,.1,5.3,-.05,5.75,.25,6.2,.05,6.6,.0},fr={4.9,.35,5.9,.35,6.05,.05},yr={5.9,0,5.98,.1,6.05,0},fl={4.9,-.4,5.12,-.4,5.28,-.25},yl={5.12,0,5.2,.12,5.28,0},
+ h={4.9,-.25,5.1,-.45,5.3,-.15,5.72,-1.75,5.9,-1.7,6.2,-.1,6.38,-.5,6.48,0,6.62,.75,6.76,0,6.88,-.5,7.1,-.06,8.4,-.04},tip={5.3,0,5.72,.25,5.9,.22,6.2,-.04},lean={4.9,-.1,5.1,-.2,5.3,.1,5.72,.85,5.9,.8,6.2,-.12,6.4,.1,6.6,-.15,6.88,.12,7.1,.02,7.5,.06,8.4,.02},twist={7.0,0,7.4,.14,7.9,-.12,8.4,-.05},roll={7.0,0,7.4,.06,7.9,-.06,8.4,0},
+ pitch={4.9,-.1,5.2,-.3,5.72,.1,5.9,.1,6.2,.35,6.9,.25,7.15,-.2,7.7,-.2,7.95,.0,8.4,.02},turn={7.6,0,7.95,.3,8.4,.3},tilt={7.0,0,7.3,.2,7.8,.15,8.1,-.05},brow={5.0,.5,5.3,0},up={4.9,.8,5.2,1,5.9,.3,6.2,1,7.0,.4,8.4,.5},jaw={4.9,.5,5.3,.7,5.8,.2,6.2,.9,6.9,.7,7.3,.15},smile={5.3,0,5.9,.7,6.2,1},
+ g={{4.9,.5,2.6,1.2,.7,-.5,.2,0,-.4,-1},{5.1,.6,3.2,1.5,.6,.3,.7,.1,-1,0},{5.35,.6,2.6,1.1,.6,-.7,0,0,-.3,-1},{5.72,1.35,.75,.72,.7,-.7,0,0,-.2,-1},{5.9,1.35,.72,.66,.7,-.7,0,0,-.1,-1},{6.05,1.3,2.6,.68,.9,.1,0,0,0,-1},{6.22,.75,5.55,.72,.3,.95,0,0,0,-1},{6.4,.8,5.3,.72,.3,.95,0,0,0,-1},{6.6,.7,5.75,.72,.3,.95,0,0,0,-1},{6.9,.85,5.1,.72,.5,.85,0,0,0,-1},{7.2,1.0,2.75,.68,.85,.3,-.2,-.1,0,-1},{8.4,1.0,2.75,.68,.85,.3,-.2,-.1,0,-1}}} e11.l={} for i,q in e11.g do e11.l[i]={q[1],0,q[2],q[3],-q[4],q[5],q[6],-q[7],q[8],q[9],-q[10]} end
+back[11]=function(T) local GO,STOP=3.9,5.02 local lie=C(V(X11-.12,.22,Z11+1.5)*S)*A(-pi/2,0,.15) if T<GO then pal2.CFrame=O*lie return end
+ local V_=12.6 local dx,dz=.384,.923 local function run_(t) local w=(STOP-t) gait(N,X11+.03-dx*V_*w,Z11-.3-dz*V_*w,pi+.394,"run15",(t-GO)*1.0) end
+ if T<STOP then run_(T) else fighter(N,-1,T,e11,nil) if T<STOP+.2 then local a=pose15(N) run_(STOP) between(N,pose15(N),a,smooth((T-STOP)/.2)) end end
+ local w=smooth((T-5.86)/.2) if w<=0 then pal2.CFrame=O*lie else local a,b=N.RightHand.Position,N.LeftHand.Position local up=k(T,{6.05,0,6.22,.55,6.9,.55,7.2,.1}) local hold=O:ToObjectSpace(C((a+b)/2)*O.Rotation*A(0,pi+.12+k(T,{7.0,0,7.4,.1}),0)*C(V(0,up,0)*S)*A(k(T,{6.0,.2,6.3,0}),0,k(T,{6.2,0,6.45,.12,6.75,-.12,7.0,0,7.4,.08}))) pal2.CFrame=O*lie:Lerp(hold,w) end end
  fightReset=function(sc,T) field.Parent=(sc==12 and T<1.6) and N or nil for _,p in shard do p.CFrame=away end for _,n_ in {"IceBreaker","IceSword","Ice"} do set[n_].CFrame=away end if sc~=4 and sc~=5 and sc~=12 then for _,M_ in {N,R_} do for _,n_ in PARTS do M_[n_].CFrame=away end end end hitp.CFrame=away ice.Transparency=.4 puff.Enabled=false COLD[R_].Enabled=false COLD[N].Enabled=false if T<.02 then burst_=nil lastspark=nil end end
  fightClear=function() for _,e in {puff,sparkles,spark,COLD[N],COLD[R_]} do e:Clear() end end
 end
-back[7]=function(T) pose(noob,33,-94.35,0,{{"climb",T*1.1,1,true}},11.3+2.1*T) end
 local function backstage(sc,T) fightReset(sc,T) if sc~=12 then pal2.CFrame=away end off_(noob) off_(rival) if back[sc] then back[sc](T) end end
 -- snow: soft flakes that fall slowly, the same ones for the same second
 local flakes={} for i=1,170 do local p=Instance.new("Part") p.Shape=Enum.PartType.Ball p.Anchored=true p.CanCollide=false p.CastShadow=false local s=rnd:NextNumber(.05,.12)*S p.Size=V(s,s,s) p.Color=Color3.new(1,1,1) p.Material=Enum.Material.Neon p.Parent=workspace
@@ -406,7 +431,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  for _,e in mint do e.Enabled=(sc==6 or sc==7 or sc==8 or sc==9 or sc==10) and e:IsDescendantOf(pal) end
  local ahead={} clearFace() scene[sc](t+.09) for _,n_ in {"EyesLookRight","EyesLookLeft","EyesLookDown","EyesLookUp"} do ahead[n_]=face[n_] end -- the eyes arrive before the head
  clearFace() scene[sc](t) for n_,v in ahead do face[n_]=v end backstage(sc,i/FPS) paper.CFrame=tag.CFrame*C(V(0,.343,.176)*S) if WHERE[sc]=="desk" then local z=O:PointToObjectSpace(pal:GetPivot().Position).Z for _,e in mint do e.ZOffset=-(z+.4*S) end end snow(sc,i/FPS) heap(sc==6 and i/FPS or nil) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace()
- if RS:GetAttribute("near") then shot(V(1,5.5,-9),V(1,3.3,-26),11) end m.Head.Transparency=0 hairs(m,hair) if sc==12 then hairs(girl,ghair) end
+ local nr=RS:GetAttribute("near") if nr then if typeof(nr)=="Vector3" then shot(nr+V(0,2,16),nr,8) else shot(V(1,5.5,-9),V(1,3.3,-26),11) end end m.Head.Transparency=0 hairs(m,hair) if sc==12 then hairs(girl,ghair) end
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
 end)
 
