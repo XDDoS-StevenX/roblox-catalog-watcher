@@ -375,7 +375,7 @@ local PHOTO={} do local near=nil
   local card=Instance.new("Part") card.Anchored=true card.CanCollide=false card.Size=V(.7,.854,.02)*S card.Color=hx("f3ead6") card.Material=Enum.Material.SmoothPlastic card.CFrame=away card.Parent=workspace g.Adornee=card g.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui") PHOTO[i]={p=card} end O=BASE end
 local FR={} for i=1,2 do local f_=i==1 and frame or frame:Clone() f_.Parent=set FR[i]=f_ end
 local off2=OFF OFF=function() off2() for _,d in DRAW do d.p.CFrame=away end for i=1,2 do PHOTO[i].p.CFrame=away FR[i]:PivotTo(away) end satch:PivotTo(away) CRACK.CFrame=away end
-local FRMID=frame:GetPivot():ToObjectSpace(frame:FindFirstChild("Picture",true).CFrame) for _,f_ in FR do f_:FindFirstChild("Plaque",true).SurfaceGui:Destroy() f_:FindFirstChild("Picture",true).Decal:Destroy() end
+local FRMID=frame:GetPivot():ToObjectSpace(frame:FindFirstChild("Picture",true).CFrame) for _,f_ in FR do for _,d in f_:GetDescendants() do if d:IsA("SurfaceGui") or d:IsA("Decal") then d:Destroy() end end end
 -- c: middle of the picture; it is seen from its +Z
 local function pic(i,c) PHOTO[i].p.CFrame=c*C(0,0,.035*S) FR[i]:PivotTo(c*FRMID:Inverse()) end
 local function ham(M_,s,dir,side) local h=M_[(s==1 and "Right" or "Left").."Hand"].CFrame*V(0,-.28*S,0) dir=dir.Unit local x_=dir:Cross(side or V(0,0,1)).Unit hammer.CFrame=CFrame.fromMatrix(h+dir*.36*S,x_,dir:Cross(x_),dir) end
