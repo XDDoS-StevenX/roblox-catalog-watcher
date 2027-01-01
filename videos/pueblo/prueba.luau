@@ -10,7 +10,7 @@ local SKY=L:FindFirstChildOfClass("Sky") local SKIES={day={1010388,1010389,10103
 local function setSky(n) if n==skyNow then return end skyNow=n for i,f in {"Bk","Dn","Ft","Lf","Rt","Up"} do SKY["Skybox"..f]="rbxassetid://"..SKIES[n][i] end end
 task.spawn(function() local l={} for _,g in SKIES do for _,i in g do local d=Instance.new("Decal") d.Texture="rbxassetid://"..i l[#l+1]=d end end game:GetService("ContentProvider"):PreloadAsync(l) end)
 mood=function(q) setSky(q.sky or "day") SKY.CelestialBodiesShown=false local hx=Color3.fromHex L.ClockTime=q.clock or 14.6 L.Brightness=q.sun or 2.5 L.Ambient=hx(q.amb) L.OutdoorAmbient=hx(q.out or q.amb) L.ExposureCompensation=q.exp or 0 L.ColorShift_Top=hx(q.top or "000000") local c=sun.ColorCorrectionEffect c.TintColor=hx(q.tint or "ffffff") c.Contrast=q.con or .12 c.Saturation=q.sat or .1
- for i,z in {q.rim,q.key} do local l=lamps[i] l.l.Brightness=z[1] l.l.Color=hx(z[2]) if z[3] then l.p.CFrame=CFrame.lookAt(z[3]*S,(z[4] or FOC+V(0,3.5,0))*S) end end
+ for i,z in {q.rim,q.key} do local l=lamps[i] l.l.Brightness=z[1] l.l.Angle=q.ang or 70 l.l.Color=hx(z[2]) if z[3] then l.p.CFrame=CFrame.lookAt(z[3]*S,(z[4] or FOC+V(0,3.5,0))*S) end end
  air.Parent=q.haze and L or nil if q.haze then air.Density=q.haze[1] air.Haze=q.haze[2] air.Color=hx(q.haze[3]) air.Decay=hx(q.haze[4]) air.Glare=0 end
  if q.fill then FL.Enabled=true FILL.CFrame=C(q.fill[1]*S) FL.Brightness=q.fill[2] FL.Color=hx(q.fill[3]) FL.Range=(q.fill[4] or 8)*S end
  local d=sun.DepthOfFieldEffect if q.focus then d.FocusDistance=(cam.CFrame.Position-q.focus*S).Magnitude d.InFocusRadius=(q.sharp or 3)*S d.FarIntensity=q.far or .3 d.NearIntensity=q.near or .5 end end
