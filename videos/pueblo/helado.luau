@@ -9,7 +9,7 @@ for i,x in {-4.5,-27,-49} do local q=i==1 and pr("Lamp") or pr("Lamp"):Clone() q
 local COLD=Instance.new("Part") COLD.Anchored=true COLD.CanCollide=false COLD.Transparency=1 COLD.Size=V(.2,.2,.2) COLD.Parent=workspace local CL=Instance.new("PointLight",COLD) CL.Color=hx("cfeaff") CL.Range=5*S
 local off3=OFF OFF=function() off3() for _,q in {cart,fridge,fdoor,cooler,lid,bag} do q:PivotTo(away) end for _,q in CONE_ do q:PivotTo(away) end for _,d in DROP do d.p.CFrame=away end for _,c in CUBE do c.CFrame=away end for _,l in LAMPS do l.m:PivotTo(away) l.h.CFrame=away l.l.Brightness=0 for _,s in l.s do s.Enabled=false end end COLD.CFrame=away CL.Brightness=0 end
 -- lamps: how lit each of the three is
-local function street(a,b,c) for i,l in LAMPS do local g=gy(l.x,l.z) local on_=({a or 0,b or a or 0,c or a or 0})[i] l.m:PivotTo(C(V(l.x,g,l.z)*S)) l.h.CFrame=C(V(l.x,g+7.4,l.z+.2)*S) l.l.Brightness=2.6*on_ for _,s in l.s do s.Enabled=on_>.5 end end end
+local function street(a,b,c) for i,l in LAMPS do local g=gy(l.x,l.z) local on_=({a or 0,b or a or 0,c or a or 0})[i] l.m:PivotTo(C(V(l.x,g,l.z)*S)) l.h.CFrame=C(V(l.x,g+7.4,l.z+.2)*S) l.l.Brightness=2.6*on_ for _,s in l.s do s.Enabled=on_>.5 s.Brightness=.35 end end end
 local function town_(a,b,c) townOK() street(a,b,c) end
 local function home_() WHOLE=true build(99,0,true) off(regen) street(0) end -- the house with its wall and its door
 local function cone(i,c) CONE_[i]:PivotTo(c) end
