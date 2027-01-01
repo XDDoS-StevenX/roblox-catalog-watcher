@@ -245,7 +245,7 @@ scene[9]=function(t) stand(pal,1.42,3.335,2.5,-.15)
 end
 -- 10. "Si lo tienes, lo vendes o te lo quedas?" He pushes it away and cannot let it go.
 scene[10]=function(t)
- local z=k(t,{0,1.35,.35,1.35,1.15,2.2,1.95,2.2,2.3,1.02}) local y=3.22+k(t,{1.95,0,2.15,.25,2.4,-.12}) local X=k(t,{0,.75,1.95,.75,2.4,.62}) stand(pal,X,y,z,k(t,{0,.05,1.2,-.1,2.3,.0}),k(t,{2.3,0,2.8,.07}))
+ local z=k(t,{0,1.35,.35,1.35,1.15,2.2,1.95,2.2,2.3,1.02}) local y=3.22+k(t,{1.95,0,2.15,.25,2.4,-.12}) local X=k(t,{0,.95,1.95,.95,2.4,.7}) stand(pal,X,y,z,k(t,{0,.05,1.2,-.1,2.3,.0}),k(t,{2.3,0,2.8,.07}))
  local hug=k(t,{1.95,0,2.4,1})
  body(m,{z=.0,yaw=pi,lean=k(t,{0,.08,.4,.1,1.15,.42,1.6,.36,1.95,.42,2.35,-.04,3.4,.0}),roll=k(t,{2.3,0,2.7,.05,3.1,-.04,3.4,0}),pitch=k(t,{0,.0,1.1,-.1,1.6,.1,2.0,-.1,2.4,-.12,3.4,-.05}),turn=k(t,{0,-.08,.8,.05,1.3,.25,1.7,-.2,2.0,0}),tilt=k(t,{0,.0,1.5,.1,2.0,0,2.7,-.22,3.4,-.18})})
  for _,s in {1,-1} do local side=on(X-s*.82,y+.42,z-.1,s*.15,.1,1,s,0,0,1) local h=on(X-s*.36,y+(s==1 and .45 or .95),z+.42,s*1,.05,.1,0,0,-1,1.2) put(m,s,mix(mix(side,at(m,s,1.0,.2,1.0,.4,.6,.7,0,.6,.8),k(t,{1.2,0,1.5,1,1.72,1,1.95,0})),h,hug)) end
@@ -398,7 +398,7 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  cam.CameraType=Enum.CameraType.Scriptable
  local sc=RS:GetAttribute("scene") or 1 local still=RS:GetAttribute("still") local i=still or 0
  if RS:GetAttribute("go") then i=math.min(math.floor(n/(RS:GetAttribute("K") or K)),(VOZ and VOZ[sc].n or math.floor(LEN[sc]*FPS+.5))) n+=1 elseif not still then n=0 end
- if last~=sc then last=sc fightClear() for _,q in many do q.p.CFrame=away end gone(girl) pal2.CFrame=away for _,e in mint do e:Clear() e.ZOffset=WHERE[sc]=="desk" and -1.5 or -7 end
+ if last~=sc then last=sc fightClear() for _,q in many do q.p.CFrame=away end gone(girl) pal2.CFrame=away for _,e in mint do e:Clear() e.ZOffset=sc==10 and -5 or sc==9 and -7.5 or -7 end
   local warm=WHERE[sc]=="desk" L.Ambient=warm and Color3.fromRGB(240,222,198) or Color3.fromRGB(176,174,172) L.OutdoorAmbient=warm and L.Ambient or Color3.fromRGB(190,190,194) end
  look(PLACE[WHERE[sc]],WHERE[sc]=="desk") for b=0,8 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
  local t=i/FPS if VOZ then t=warp(sc,i) end O=PLACE[WHERE[sc]] SC,TT,LIFE=sc,t,i/FPS
