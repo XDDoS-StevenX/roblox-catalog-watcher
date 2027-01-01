@@ -1485,5 +1485,53 @@
       ]
     ]
   },
-  "arreglo": {"es": [["item", "En este pueblo, si arreglas algo, vuelve a su primer día."], ["item", "El cartero arregló su bolsa. Volvió vacía."], ["item", "Ana y Leo arreglaron su matrimonio. Ahora se hablan de usted."], ["item", "Nadie arreglaba como mi abuelo."], ["item", "Hasta que un día... dejó de arreglar."], ["item", "En mi casa todo está roto."], ["item", "¡Qué grande estás! Otra vez."], ["item", "Una noche busqué su martillo."], ["item", "Y encontré una foto."], ["item", "Éramos él y yo. Yo era más grande... que ahora."], ["item", "Hace ocho años te rompiste."], ["item", "Y yo te arreglé."], ["item", "Quedaste como nuevo."], ["item", "No sabías quién era yo."], ["item", "Así que te enseñé todo otra vez."], ["item", "Esa silla la rompiste tú. El tú de antes."], ["item", "Ya no quiero que la arregle."], ["item", "¿Tú me habrías arreglado?"]], "en": [["item", "In this town, if you fix something, it goes back to its first day."], ["item", "The mailman fixed his bag. It came back empty."], ["item", "Ana and Leo fixed their marriage. Now they shake hands."], ["item", "Nobody fixed things like my grandpa."], ["item", "Until one day... he stopped."], ["item", "In my house, everything is broken."], ["item", "You're so big! Again."], ["item", "One night I looked for his hammer."], ["item", "And I found a photo."], ["item", "It was him and me. I was bigger... than I am now."], ["item", "Eight years ago, you broke."], ["item", "And I fixed you."], ["item", "You were like new."], ["item", "You didn't know who I was."], ["item", "So I taught you everything again."], ["item", "You broke that chair. The old you."], ["item", "I don't want him to fix it anymore."], ["item", "Would you have fixed me?"]]}
+  "arreglo": {"es": [["item", "En este pueblo, si arreglas algo, vuelve a su primer día."], ["item", "El cartero arregló su bolsa. Volvió vacía."], ["item", "Ana y Leo arreglaron su matrimonio. Ahora se hablan de usted."], ["item", "Nadie arreglaba como mi abuelo."], ["item", "Hasta que un día... dejó de arreglar."], ["item", "En mi casa todo está roto."], ["item", "¡Qué grande estás! Otra vez."], ["item", "Una noche busqué su martillo."], ["item", "Y encontré una foto."], ["item", "Éramos él y yo. Yo era más grande... que ahora."], ["item", "Hace ocho años te rompiste."], ["item", "Y yo te arreglé."], ["item", "Quedaste como nuevo."], ["item", "No sabías quién era yo."], ["item", "Así que te enseñé todo otra vez."], ["item", "Esa silla la rompiste tú. El tú de antes."], ["item", "Ya no quiero que la arregle."], ["item", "¿Tú me habrías arreglado?"]], "en": [["item", "In this town, if you fix something, it goes back to its first day."], ["item", "The mailman fixed his bag. It came back empty."], ["item", "Ana and Leo fixed their marriage. Now they shake hands."], ["item", "Nobody fixed things like my grandpa."], ["item", "Until one day... he stopped."], ["item", "In my house, everything is broken."], ["item", "You're so big! Again."], ["item", "One night I looked for his hammer."], ["item", "And I found a photo."], ["item", "It was him and me. I was bigger... than I am now."], ["item", "Eight years ago, you broke."], ["item", "And I fixed you."], ["item", "You were like new."], ["item", "You didn't know who I was."], ["item", "So I taught you everything again."], ["item", "You broke that chair. The old you."], ["item", "I don't want him to fix it anymore."], ["item", "Would you have fixed me?"]]},
+  "helado": {
+    "es": [
+      ["item", "En este pueblo, si peleas con alguien, les dan un helado."],
+      ["item", "Si se derrite antes de hacer las paces... no se hablan nunca más."],
+      ["item", "Por eso aquí las peleas duran diez minutos."],
+      ["item", "La de mi papá y su hermano lleva once años."],
+      ["item", "¡Ese no se toca!"],
+      ["item", "Su hermano es mi tío, el de al lado, que compra hielo todos los días."],
+      ["item", "Y ni se miran."],
+      ["item", "Yo creía que era por orgullo."],
+      ["item", "Hasta que una noche... se fue la luz."],
+      ["item", "Y el helado empezó a derretirse."],
+      ["item", "Nunca vi a mi papá con tanto miedo."],
+      ["item", "Salió corriendo."],
+      ["item", "Y mi tío ya venía."],
+      ["item", "¡Se me derrite!"],
+      ["item", "Traje hielo, hermano."],
+      ["item", "Once años guardándole un lugar."],
+      ["item", "Creí que seguías enojado."],
+      ["item", "Yo también."],
+      ["item", "Y volvió la luz."],
+      ["item", "Se los comieron. Sabían horrible."],
+      ["item", "¿Con quién tienes un helado guardado?"]
+    ],
+    "en": [
+      ["item", "In this town, if you fight with someone, you each get an ice cream."],
+      ["item", "If it melts before you make up... you never speak again."],
+      ["item", "So our fights last ten minutes."],
+      ["item", "My dad's fight has lasted eleven years."],
+      ["item", "Don't touch that one!"],
+      ["item", "It's with his brother, my uncle next door, who buys ice every day."],
+      ["item", "They don't even look at each other."],
+      ["item", "I thought it was pride."],
+      ["item", "Until one night... the power went out."],
+      ["item", "And the ice cream started melting."],
+      ["item", "I had never seen my dad so scared."],
+      ["item", "He ran."],
+      ["item", "And my uncle was already coming."],
+      ["item", "It's melting!"],
+      ["item", "I brought ice, brother."],
+      ["item", "Eleven years saving him a spot."],
+      ["item", "I thought you were still mad."],
+      ["item", "Me too."],
+      ["item", "And the lights came back."],
+      ["item", "They ate them. They tasted awful."],
+      ["item", "Who are you keeping an ice cream for?"]
+    ]
+  }
 }
