@@ -18,7 +18,7 @@ local function cone(i,c) CONE_[i]:PivotTo(c) end
 -- a cone standing in its glass. c: middle of the glass' bottom (studs). Gives the underside of the ball
 local function glass(i,c,lean,roll) GLASS[i]:PivotTo(c) cone(i,c*C(0,.06*S,0)*A(lean or .05,0,roll or .08)) return c end
 -- what melts stays in the glass: a drop runs down the cone and the pink at the bottom grows
-local function melt(t,c,ts) local n=0 for i,t0 in ts do local u=t-t0 local q=DROP[i] if u>=0 and u<.62 then local a=({.5,3.6,5.4,2.2})[i] local w=.11*(u<.3 and ease(u/.3) or 1) local y=u<.3 and .80 or math.max(.07,.80-9*(u-.3)^2) q.p.Size=V(w,w*1.15,w)*S q.p.CFrame=c*C(V(math.cos(a)*.155,y,math.sin(a)*.155)*S) end if u>.5 then n+=math.min(1,(u-.5)/.25) end end local p=DROP[8].p local h=.03+.035*n+(ts.had or .03) p.Shape=Enum.PartType.Cylinder p.Size=V(h,.37,.37)*S p.CFrame=c*C(0,(.045+h/2)*S,0)*A(0,0,pi/2) end
+local function melt(t,c,ts) local n=0 for i,t0 in ipairs(ts) do local u=t-t0 local q=DROP[i] if u>=0 and u<.62 then local a=({.5,3.6,5.4,2.2})[i] local w=.11*(u<.3 and ease(u/.3) or 1) local y=u<.3 and .80 or math.max(.07,.80-9*(u-.3)^2) q.p.Size=V(w,w*1.15,w)*S q.p.CFrame=c*C(V(math.cos(a)*.155,y,math.sin(a)*.155)*S) end if u>.5 then n+=math.min(1,(u-.5)/.25) end end local p=DROP[8].p local h=.03+.035*n+(ts.had or .03) p.Shape=Enum.PartType.Cylinder p.Size=V(h,.37,.37)*S p.CFrame=c*C(0,(.045+h/2)*S,0)*A(0,0,pi/2) end
 -- a cone in a hand, always upright. cup: the pose of that hand
 local function cup(M_,s,x,y,z) local q=at(M_,s,x,y,z,-.3,.12,1,-1,0,-.25) q[4]=1 return q end
 local function grip(M_,s,i,tilt_,roll_) local k_=SCL[M_] or 1 local h=M_[(s==1 and "Right" or "Left").."Hand"].CFrame*V(0,-.24*S*k_,0) local c=C(h)*M_.UpperTorso.CFrame.Rotation local _,y=c:ToEulerAnglesYXZ() c=C(h)*A(0,y,0)*A(tilt_ or 0,0,roll_ or 0) cone(i,c*C(0,-.36*cs*S,0)) return c*V(0,.30*cs*S,0)/S,c*V(0,-.36*cs*S,0)/S end
@@ -84,7 +84,7 @@ scene[54]=function(t) FOC=V(-27,0,14) local function on_(a) return t<a and (t>a-
  local z=k(t,{0,0,2.6,1}) shot(V(2-1.5*z,5.4,25),V(-27.7,5.0,15.4),14.5-.6*z) MOOD=N2({focus=V(-24,5,16),sharp=14,near=.1,far=.1,exp=.5,rim={3,"8fb0ff",V(-20,14,0),V(-27,3,18)},key={.25,"7f9cf0",V(-6,9,32),V(-24,4,16)}}) end
 -- 55. Inside, in the dark: the boy's light on the cone. It drips
 scene[55]=function(t) FOC=V(FX,0,FZ+3) home_() for _,q in {chair,tab,cereal} do off(q) end fridge_(1.8) frost(0) melt(t,kept(),{.15,.75,1.25,1.7})
- st(m,{x=FX-1.9,z=-33.9,g=G_,yaw=-.5,lean=.05,pitch=.3,turn=0,tilt=.05}) aim(m,1,.45,.95,1.1,CNX+.05*math.sin(t*5),SHELF+.6+.04*math.sin(t*7),CNZ,true) put(m,-1,lo(m,-1)) SPOT.Brightness=4.5 CONE.Enabled=false
+ st(m,{x=FX-1.9,z=-33.9,g=G_,yaw=-.5,lean=.05,pitch=.3,turn=0,tilt=.05}) aim(m,1,.45,.95,1.1,CNX+.05*math.sin(t*5),SHELF+.6+.04*math.sin(t*7),CNZ,true) put(m,-1,lo(m,-1)) SPOT.Shadows=false SPOT.Brightness=4.5 CONE.Enabled=false
  local z=k(t,{0,0,2.6,1}) shot(V(FX+.35,4.95,-31.9-1.0*z),V(CNX+.05,SHELF+.5,CNZ),2.5-.3*z) MOOD=HN({focus=V(CNX,SHELF+.6,CNZ),sharp=1.4,near=.3,far=.3,exp=-.25,rim={.8,"8fb0ff",V(10,9,-34),V(FX,4,-36)},key={.2,"7f9cf0",V(2,8,-26),V(FX,4,-36)}}) end
 -- 56. From inside the freezer: his face, and the cone between him and us
 scene[56]=function(t) FOC=V(FX,0,FZ+3) home_() for _,q in {chair,tab,cereal} do off(q) end fridge_(1.7) frost(0) local X,Z=FX+.3,-35.0 local cx,cz=FX-.42,FZ+.92 local gc=glass(1,C(V(cx,SHELF+.03,cz)*S)*A(0,2.6,0)) melt(t,gc,{.1,.85,1.4}) for i=1,16 do local p=CUBE[i].Position/S if p.Z<FZ+.3 or (p-V(cx,p.Y,cz)).Magnitude<.45 then CUBE[i].CFrame=away end end
