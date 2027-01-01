@@ -53,7 +53,7 @@ LOW, TOP = 1610, 250  # over the legs; over the sky or the arch, above the fight
 TEXTS = [
     (1, 0.0, 1.75, LOW, "Quizás tienes un/{L}", ""),
     (1, 1.75, 3.5, LOW, "y *no lo sabes*", ""),
-    (2, 0.0, 1.7, LOW, "Es el/*Gingerbread Pal*", ""),
+    (2, 0.0, 1.7, LOW, "Es el/*Gingerbread Pal*", "en español, Amigo Pan de Jengibre"),
     (2, 1.7, 3.7, LOW, "una galleta que va/en tu *hombro*", ""),
     (2, 3.7, 5.7, LOW, "y suelta *caramelos*", ""),
     (3, 0.0, 0.95, 1700, "En *2022*", ""),
