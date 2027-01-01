@@ -32,10 +32,10 @@ function S_.after(t,M,Mo,S,at,face) local leo,ana,hela=M[1],M[2],M[3] local cv,s
  for i,m in faces do local side=i==1 and -1 or 1 -- each takes it with the far hand: short way, and no arm in front of the chest or the face
   local hs=i==1 and 1 or -1 local w0=wait_(hs) Mo.reach(hela,hs,fist(hela,hs,w0),1,S)
   local d=(i-1)*.27 local r=Mo.drag(function(x) return cv(x,{T2+.28+d,0,T2+.62+d,1}) end,t,0,4.2,.62) local own=Mo.drag(function(x) return cv(x,{TOOK+.1+d,0,TOOK+.55+d,1}) end,t,0,3.4,.5)
-  local T=m.UpperTorso.CFrame local home=T*(((i==1 and V(-.6,-.32,-1.25) or V(.5,.02,-1.2))+V(0,.3,.07)*(i==1 and cv(t,{4.65,0,4.95,1,5.4,.15}) or cv(t,{5.0,0,5.3,.7})))*S) local p=w0:Lerp(home,own) local grab=p+V(0,-.02,0)
+  local T=m.UpperTorso.CFrame local home=T*(((i==1 and V(-.6,-.32,-1.25) or V(.5,.02,-1.2))+V(0,.3,.07)*(i==1 and cv(t,{4.65,0,4.95,1,5.4,.15}) or cv(t,{5.0,0,5.3,.7})))*S) local p=w0:Lerp(home,own) local free=math.clamp(own*2.6,0,1) local grab=p+at:VectorToWorldSpace(V((i==1 and -1 or 1)*.78,-.06,.22))*S*(1-free)
   if r>0 then Mo.reach(m,side,fist(m,side,grab-V(0,.1*(1-own)*S,0)),math.min(1,r),S) end
   local lag=Mo.drag(function(x) return cv(x,{TOOK+.1+d,0,TOOK+.55+d,1}) end,t,.05,3,.35) local tip=(lag-own)*.9 out[i]=(CFrame.new(p)-V(0,.3*S,0))*A(tip,0,-(i==1 and 1 or -1)*tip*.6)
-  if own>=.02 then Mo.reach(hela,hs,fist(hela,hs,hela.UpperTorso.CFrame*V(hs*.42*S,(-.5+.05*math.sin(t*9+hs))*S,(-1.0+.1*hs*math.sin(t*9))*S)),math.min(1,own),S) end end
+  if own>=.01 then Mo.reach(hela,hs,fist(hela,hs,hela.UpperTorso.CFrame*V(hs*.42*S,(-.5+.05*math.sin(t*9+hs))*S,(-1.0+.1*hs*math.sin(t*9))*S)),free,S) end end
  -- Ana listens with her fists on her hips, until it is her turn
  local hp=1-Mo.drag(function(x) return cv(x,{1.02,0,1.3,1}) end,t,0,4,.6) for _,s in {1,-1} do local L=ana.LowerTorso.CFrame local R=L.RightVector local f=L.LookVector local hp=s==-1 and math.max(hp,Mo.drag(function(x) return cv(x,{T1+.3,0,T1+.62,1}) end,t,0,4,.6)) or hp Mo.reach(ana,s,CFrame.fromMatrix(L*V(s*1.02*S,.22*S,-.28*S),(f*-s*-1+R*.3).Unit,(V(0,.55,0)+R*s*.75-f*.35).Unit),hp,S) end
  -- eyes, then head. at the other one, at the cone, at the other one, at the own cone
