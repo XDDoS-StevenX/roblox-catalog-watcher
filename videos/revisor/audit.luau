@@ -29,7 +29,7 @@ return function(o)
       local hit=workspace:Raycast(f.Position,V(0,-8*S,0),ray) r.foot[s]={p=f.Position/S,yaw=math.atan2(f.CFrame.LookVector.X,f.CFrame.LookVector.Z),gap=hit and (hit.Distance-math.abs(f.Size.Y)/2)/S or 9,seen=seen(f.Position)} end
      r.stand=near(q.feet[1].Position,(q.r15 and .75 or 1.15)*S) or near(q.feet[2].Position,(q.r15 and .75 or 1.15)*S)
      for n,p in q.parts do if p~=t then rel[n]=c:ToObjectSpace(p.CFrame) end end r.rel=rel
-     if i%2==0 then for n,p in q.parts do probe.Size=p.Size*.62 probe.CFrame=p.CFrame for _,w in workspace:GetPartsInPart(probe,solid) do if real(w) then r.hit[n.." in "..w.Parent.Name.."."..w.Name]=true end end
+     if i%2==0 then for n,p in q.parts do probe.Size=p.Size*.45 probe.CFrame=p.CFrame for _,w in workspace:GetPartsInPart(probe,solid) do if real(w) then r.hit[n.." in "..w.Parent.Name.."."..w.Name]=true end end
        for _,z in people do if z~=q then for _,w in z.parts do if (w.Position-p.Position).Magnitude<2.5*S then local d=w.CFrame:PointToObjectSpace(p.Position) local h=w.Size/2 if math.abs(d.X)<h.X*.8 and math.abs(d.Y)<h.Y*.8 and math.abs(d.Z)<h.Z*.8 then r.hit[n.." in "..z.n] =true end end end end end end end
      table.insert(F[q.n],r) end end
    local now={} for _,e in effects do if e.Enabled and e.Parent and e:IsDescendantOf(workspace) then local a=e:FindFirstAncestorWhichIsA("BasePart") if a and a.Position.Y>-500*S and seen(a.Position) then now[a.Name.."/"..e.Name]=true end end end
@@ -52,7 +52,7 @@ return function(o)
     if q.r15 then local twins,slide=0,{} for j=2,#L do local a,b=L[j-1],L[j] local c=b.foot local d=math.abs(c[1].yaw-c[2].yaw) d=math.min(d,2*math.pi-d) local look=b.c.LookVector local dz=math.abs((c[1].p-c[2].p):Dot(V(look.X,0,look.Z).Unit)) if d<math.rad(7) and dz<.09 then twins+=1 end
       local mv={} for s=1,2 do local v=b.foot[s].p-a.foot[s].p local y=math.abs(b.foot[s].yaw-a.foot[s].yaw) mv[s]={V(v.X,0,v.Z).Magnitude,math.min(y,2*math.pi-y)} end b.both=mv[1][1]+mv[1][2]*.3>.004 and mv[2][1]+mv[2][2]*.3>.004 b.slip=(mv[1][1]>.012 and c[1].gap<.03 and a.foot[1].gap<.03) or (mv[2][1]>.012 and c[2].gap<.03 and a.foot[2].gap<.03) end
       local vis=L[#L].foot[1].seen or L[1].foot[1].seen if q.host or q.n==o.partner then if twins>.5*#L and vis then say(sc,q.n,"FEET ALIKE: parallel and level",L[1].i,L[#L].i) end runs(L,function(r) return r.both end,4,function(a,b) if vis then say(sc,q.n,"FEET MOVE TOGETHER",a.i,b.i) end end) end
-      runs(L,function(r) return r.slip end,4,function(a,b) if vis then say(sc,q.n,"FOOT SLIDES on the ground",a.i,b.i) end end) end
+      runs(L,function(r) return r.slip end,4,function(a,b) local d=math.max((a.foot[1].p-b.foot[1].p).Magnitude,(a.foot[2].p-b.foot[2].p).Magnitude) if vis and d>.25 then say(sc,q.n,"FOOT SLIDES on the ground",a.i,b.i,string.format("(%.2f)",d)) end end) end
     -- hops, bobbing and floating
     if q.host or q.n==o.partner then runs(L,function(r) return math.min(r.foot[1].gap,r.foot[2].gap)>.035 end,2,function(a,b) say(sc,q.n,"LITTLE HOP: both feet off the ground",a.i,b.i) end)
      local dir,ext,ei,small=0,L[1].root.Y,1,{} for j=2,#L do local y=L[j].root.Y local nd=y>L[j-1].root.Y+1e-4 and 1 or y<L[j-1].root.Y-1e-4 and -1 or dir if nd~=dir then if dir~=0 and math.abs(L[j-1].root.Y-ext)>.05 and j-1-ei<.3*FPS then table.insert(small,j-1) end ext=L[j-1].root.Y ei=j-1 dir=nd end end
