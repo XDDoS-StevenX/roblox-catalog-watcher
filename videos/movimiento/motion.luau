@@ -57,4 +57,28 @@ function Mo.leg(M,p,foot) local u,l,f=M[p.."UpperLeg"],M[p.."LowerLeg"],M[p.."Fo
  u.CFrame=C(hip)*swing(kn-hip,K-hip)*C(-hip)*u.CFrame local j=p.."KneeRigAttachment" local r=u.CFrame*u[j].CFrame l.CFrame=r*l[j].CFrame:Inverse() l.CFrame=C(K)*swing(l[p.."AnkleRigAttachment"].WorldPosition-K,A-K)*C(-K)*l.CFrame f.CFrame=foot end
 -- steps{{time, rx,rz,ryaw, lx,lz,lyaw},...}: where each foot stands (studs/S from `base`), and when it moves there. Gives the two feet at t
 function Mo.feet(t,keys,lift) local o={} for s=0,1 do local b=2+3*s local x,z,y,up,toe=keys[1][b],keys[1][b+1],keys[1][b+2],0,0 for i=2,#keys do local K=keys[i] if K[b] then local u=math.clamp((t-K[1]-(K.both and s*.16 or 0))/(K.d or .3),0,1) local e=ease(u) local far=math.min(1,V(K[b]-x,0,K[b+1]-z).Magnitude/.5+.35) x+=(K[b]-x)*e z+=(K[b+1]-z)*e y+=(K[b+2]-y)*e if u>0 and u<1 then up=math.sin(u*math.pi)*(lift or .2)*far toe=-.45*math.sin(u*math.pi*1.0)*(1-u)*far end end end o[s==0 and "Right" or "Left"]={x=x,z=z,yaw=y,up=up,toe=toe} end return o end
+-- perform(M,root,list,t,S,o): play() on a body. Between two clips each foot takes a step instead of sliding; o.add(t): more turns on top; o.follow: how much the joins are followed
+function Mo.perform(M,root,list,t,S,o) o=o or {} local function f(x) local p=Mo.play(x,list) return p end
+ local a,b,w for i=2,#list do local q=list[i] local u=(t-q.at)/(q.fade or .3) if u>0 and u<1 then a,b,w=i-1,i,u end end
+ local function at(x) local p=Mo.play(x,list) if o.add then for n,c in o.add(x) do p[n]=(p[n] or C())*c end end return p end
+ local near=0 for i=2,#list do local u=t-list[i].at if u>-.05 and u<(list[i].fade or .3)+.5 then near=1 end end
+ local fl=math.max(o.follow or 0,near*(o.join or .6)) local P=Mo.follow(at,t,fl)
+ local feet if w then feet={} local function solo(i) local one={} for j=1,i do one[j]=list[j] end Mo.apply(M,root,Mo.play(i==a and math.max(t,(list[i].at or 0)+(list[i].fade or .3)) or t,i==b and {list[i]} or one),S) return M.LeftFoot.CFrame,M.RightFoot.CFrame end
+  local l1,r1=solo(a) local l2,r2=solo(b) for n,q in {Left={l1,l2,0},Right={r1,r2,.3}} do local u=ease((w-q[3])/.7) local d=(q[2].Position-q[1].Position).Magnitude/S feet[n]=q[1]:Lerp(q[2],u)+V(0,math.sin(u*math.pi)*.3*math.min(1,d/.5)*S,0) end end
+ Mo.apply(M,root,P,S) if feet then for n,c in feet do Mo.leg(M,n,c) end end return P end
+-- the soles never go below the ground
+function Mo.ground(M,y,S,half) half=half or .24 for _,n in {"Left","Right"} do local f=M[n.."Foot"].CFrame local lo=f.Position.Y-half*S if lo<y*S then Mo.leg(M,n,f+V(0,math.max(0,y*S-lo),0)) end end end
+-- look(M,point,w): the head turns to a point, as far as a neck can
+function Mo.look(M,p,w,S) local u=M.UpperTorso.CFrame local d=u:VectorToObjectSpace(p-M.Head.CFrame.Position) local yaw=math.clamp(math.atan2(-d.X,-d.Z),-1.15,1.15) local pit=math.clamp(math.atan2(d.Y,math.sqrt(d.X*d.X+d.Z*d.Z)),-.6,.55)
+ local n="NeckRigAttachment" local j=u*M.UpperTorso[n].CFrame local now=j:ToObjectSpace(M.Head.CFrame*M.Head[n].CFrame) local want=CFrame.Angles(0,yaw,0)*CFrame.Angles(pit,0,0) M.Head.CFrame=j*now:Lerp(want+now.Position,math.clamp(w,0,1))*M.Head[n].CFrame:Inverse() end
+-- reach(M,side,hand,w,S): the hand goes to this CFrame (palm and fingers too); the arm bends at the elbow, in an arc
+function Mo.reach(M,s,hand,w,S) if w<=0 then return end local p=s==1 and "Right" or "Left" local u,l,g=M[p.."UpperArm"],M[p.."LowerArm"],M[p.."Hand"] local wr_=g[p.."WristRigAttachment"].CFrame
+ local sh=u[p.."ShoulderRigAttachment"].WorldPosition local el=u[p.."ElbowRigAttachment"].WorldPosition local wr=l[p.."WristRigAttachment"].WorldPosition local a,b=(el-sh).Magnitude,(wr-el).Magnitude
+ local to=g.CFrame:Lerp(hand,w) local goal=(to*wr_).Position local d0,d1=wr-sh,(hand*wr_).Position-sh -- swings round the shoulder, not through the chest
+ local far=d0.Magnitude+(d1.Magnitude-d0.Magnitude)*w goal=sh+(CFrame.new():Lerp(swing(d0,d1),w)*d0).Unit*far
+ local ax=goal-sh local d=math.clamp(ax.Magnitude,math.abs(a-b)+.02,a+b-.01) ax=ax.Unit local T=M.UpperTorso.CFrame local pole=(el-sh).Unit*(1-.6*w)+T:VectorToWorldSpace(V(s*.55,-1,.25))*.6*w pole=(pole-ax*ax:Dot(pole)).Unit
+ local x=(a*a-b*b+d*d)/(2*d) local E=sh+ax*x+pole*math.sqrt(math.max(0,a*a-x*x)) local W=sh+ax*d
+ u.CFrame=C(sh)*swing(el-sh,E-sh)*C(-sh)*u.CFrame local j=p.."ElbowRigAttachment" l.CFrame=u.CFrame*u[j].CFrame*l[j].CFrame:Inverse() l.CFrame=C(E)*swing(l[p.."WristRigAttachment"].WorldPosition-E,W-E)*C(-E)*l.CFrame g.CFrame=(to.Rotation+W)*C(-wr_.Position) end
+-- add(...): turns on top of a pose: lean (forward), twist, roll of the chest; pitch, turn, tilt of the head; dip and shift of the hips
+function Mo.turns(q) return {LowerTorso=C(q.shift or 0,-(q.dip or 0),-(q.push or 0))*CFrame.Angles(-(q.hips or 0),0,q.sway or 0),UpperTorso=CFrame.Angles(-(q.lean or 0),q.twist or 0,q.roll or 0),Head=CFrame.Angles(q.pitch or 0,q.turn or 0,q.tilt or 0)} end
 return Mo
