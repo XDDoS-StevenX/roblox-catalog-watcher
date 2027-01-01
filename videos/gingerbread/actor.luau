@@ -193,7 +193,7 @@ scene[4]=function(t) shop(t)
  local z=k(t,{0,0,1.9,1}) shot(V(.1,8.6,12),V(.12,4.35,.3),6.7-.2*z-.2*k(t,{2.2,0,3.9,1}))
 end
 scene[5]=function(t) shop(t) stand(pal,PX,TOP_,PZ,-.12)
- local a=k(t,{.95,0,1.55,4*pi}) sign(a<pi and "200 Robux" or "LIMITED") tag.CFrame=O*C(V(PX,1.03+.5*math.sin(math.clamp((t-.95)/.6,0,1)*pi),2.15)*S)*A(-.08,-.1+a,0)
+ local a=k(t,{.95,0,1.55,4*pi}) sign(a<pi and "200 Robux" or "LIMITED") tag.CFrame=O*C(V(PX,1.03+.5*math.sin(math.clamp((t-.95)/.6,0,1)*pi),k(t,{.5,2.05,.95,2.15}))*S)*A(-.08,-.1+a,0)
  body(m,{x=-1.4,y=k(t,{1.4,0,1.52,-.12,1.75,0}),yaw=pi+k(t,{0,.15,.8,.45,2.4,.4}),lean=k(t,{0,.03,.9,.16,1.45,.2,1.62,-.14,2.4,-.04}),pitch=k(t,{0,.0,.7,-.22,1.45,-.26,1.65,-.06,2.4,-.1}),turn=k(t,{0,.1,.6,.3,2.4,.24}),tilt=k(t,{0,-.1,.8,.05,1.6,0,2.4,.1})})
  local chin=k(t,{.1,0,.62,1,1.42,1,1.6,0}) local up=k(t,{1.42,0,1.6,1}) for _,s in {1,-1} do local a_=mix(s==1 and hip(m,1) or ask(),s==1 and at(m,1,.2,.66,.8,-.3,1,.1,-.1,.2,-1) or at(m,-1,.05,-.35,.98,-1,.1,.1,0,0,-1),chin) a_={a_[1]+m.UpperTorso.CFrame.LookVector*(.55*S*math.sin(chin*pi)),a_[2],a_[3],a_[4]} put(m,s,mix(a_,at(m,s,1.05,.35,.8,.1,1,.1,-.2,0,1),up)) end
  face.JawDrop=math.max(talk(t,.1,2.2),k(t,{1.5,0,1.65,.45,2.4,.3})) face.LipCornerDown=k(t,{0,.7,.6,.1,1.4,0}) face.BrowLowerer=k(t,{0,.6,1.4,.5,1.55,0}) face.OuterBrowRaiser=k(t,{0,.2,.3,0,1.45,0,1.6,1}) face.EyeUpperLidRaiser=k(t,{1.45,0,1.6,.9}) face.EyesLookDown=k(t,{.4,0,.7,.3,2.4,.3}) blinks(t,{.4,1.5})
@@ -261,7 +261,7 @@ scene[10]=function(t)
  body(m,{z=.0,yaw=pi,lean=k(t,{0,.08,.4,.1,1.15,.42,1.6,.36,1.95,.42,2.35,-.04,3.4,.0}),roll=k(t,{2.3,0,2.7,.05,3.1,-.04,3.4,0}),pitch=k(t,{0,.0,1.1,-.1,1.6,.1,2.0,-.1,2.4,-.12,3.4,-.05}),turn=k(t,{0,-.08,.8,.05,1.3,.25,1.7,-.2,2.0,0}),tilt=k(t,{0,.0,1.5,.1,2.0,0,2.7,-.22,3.4,-.18})})
  for _,s in {1,-1} do local side=on(X-s*.82,y+.42,z-.1,s*.15,.1,1,s,0,0,1) local h=on(X-s*.36,y+(s==1 and .45 or .95),z+.42,s*1,.05,.1,0,0,-1,1.2) put(m,s,mix(mix(side,at(m,s,1.0,.2,1.0,.4,.6,.7,0,.6,.8),k(t,{1.2,0,1.5,1,1.72,1,1.95,0})),h,hug)) end
  face.JawDrop=talk(t,.1,2.9) face.OuterBrowRaiser=k(t,{0,.5,1.2,.2,1.6,.9,2.2,.6,3.4,.3}) face.InnerBrowRaiser=k(t,{1.0,0,1.4,.9,2.2,0}) face.LipCornerDown=k(t,{1.0,0,1.4,.5,2.0,0}) face.LipCornerPuller=k(t,{2.1,0,2.5,.95}) face.EyesLookDown=k(t,{.2,0,.6,.4,1.2,.3,1.5,0}) face.EyeClosed=k(t,{2.55,0,2.7,1,3.4,1}) blinks(t,{.3,1.55})
- shot(V(.1,6.2,11),V(.15,4.5,.8),5.4-.6*k(t,{1.95,0,3.4,1}))
+ shot(V(-3.0,5.9,10.4),V(.22,4.55,.9),4.9-.45*k(t,{1.95,0,3.4,1}))
 end
 -- 11. "No lo tienes? En Sale Place te lo pruebas gratis. Y ves los sombreros nuevos cuando salen. Buscalo en Roblox."
 scene[11]=function(t)
