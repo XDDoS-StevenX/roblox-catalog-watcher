@@ -58,7 +58,7 @@ TEXTS = [
     (3, 0.0, 1.3, LOW, "¿Y si alguien paga", ""),
     (3, 1.3, 3.8, LOW, "*{R}100,000*/por uno?", "ejemplo inventado"),
     (4, 0.0, 1.5, LOW, "Con esa/*sola venta*", "siguiendo el ejemplo"),
-    (4, 1.5, 4.3, LOW, "el promedio sube a/*más del doble*", "en el ejemplo, queda en 2.6 veces lo que era"),
+    (4, 1.5, 4.3, LOW, "el promedio sube a/*más del doble*", "2.6 veces, en este ejemplo"),
     (5, 0.0, 1.2, 1660, "Pero el casco", ""),
     (5, 1.2, 3.5, 1660, "sigue siendo/*el mismo*", ""),
     (6, 0.0, 2.3, LOW, "A esto le dicen/*\"projected\"*", ""),
@@ -73,7 +73,7 @@ TEXTS = [
     (10, 1.6, 3.7, LOW, "Ponte a prueba en/*Spot the Scam*", ""),
     (10, 3.7, 6.4, LOW, "*gratis*, en/*Sale Place*", "búscalo en Roblox"),
 ]
-CHART = ("Precio promedio por día", "últimos 180 días, página de Roblox, 1 de enero", "ejemplo: se sale")
+CHART = ("Precio promedio por día", "últimos 180 días, página de Roblox, 1 de enero", "ejemplo, se sale de la gráfica")
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
     (10, 1.6, 3.7, "scam.png", None, 1000, 510, -1.5, "Spot the Scam, un juego de Sale Place", None),
@@ -81,12 +81,12 @@ CARDS = [
 ]
 if LANG == "en":
     SAY = [("The price you see", ""), ("can be/*a lie*", ""), ("The *average price*/of this helmet {L}", "Black Iron Warhelm of Pwnage"), ("is about/*5,800 Robux {R}*", "January 1, Roblox store"),
-           ("What if someone pays", ""), ("*{R}100,000*/for one?", "made-up example"), ("With that/*single sale*", "same example"), ("the average/*more than doubles*", "in the example, 2.6 times what it was"),
+           ("What if someone pays", ""), ("*{R}100,000*/for one?", "made-up example"), ("With that/*single sale*", "same example"), ("the average/*more than doubles*", "2.6 times, in this example"),
            ("But the helmet", ""), ("is still/*the same*", ""), ("People call this/*\"projected\"*", ""), ("an *inflated*/average", ""), ("Some do it/*on purpose*", ""), ("so you/*overpay*", ""),
            ("Before you buy", ""), ("check the/*price chart*", ""), ("Just one spike?", ""), ("*Be suspicious*", ""), ("Would *you*/have noticed?", ""), ("Test yourself in/*Spot the Scam*", ""), ("*free*, in/*Sale Place*", "search for it on Roblox")]
     assert len(SAY) == len(TEXTS)
     TEXTS = [(*t[:4], *q) for t, q in zip(TEXTS, SAY)]
-    CHART = ("Average price per day", "last 180 days, Roblox page, January 1", "example: off the chart")
+    CHART = ("Average price per day", "last 180 days, Roblox page, January 1", "example, off this chart")
     CARDS[0] = (*CARDS[0][:8], "Spot the Scam, a game in Sale Place", None)
 if VOICE.exists():
     sys.exit("write the first word of each text here before using the voice")
@@ -213,11 +213,11 @@ def graph(drawn, spike):
         top = y + (-20 * k - y) * spike / 20
         d.polygon(((x - 13 * k, y), (x, top), (x + 13 * k, y)), fill="#e8352c")
         if spike > 12:
-            d.rounded_rectangle((230 * k, 128 * k, 485 * k, 222 * k), 14 * k, fill="#e8352c")
+            d.rounded_rectangle((230 * k, 128 * k, 692 * k, 222 * k), 14 * k, fill="#e8352c")
             im = sign("{R}", 46 * k, "white")
-            big.paste(im, (245 * k, round(160 * k - im.height / 2)), im)
-            d.text((295 * k, 160 * k), "100,000", font=f(46, "ExtraBold"), fill="white", anchor="lm")
-            d.text((357 * k, 200 * k), CHART[2], font=f(32), fill="white", anchor="mm")
+            big.paste(im, (354 * k, round(160 * k - im.height / 2)), im)
+            d.text((404 * k, 160 * k), "100,000", font=f(46, "ExtraBold"), fill="white", anchor="lm")
+            d.text((461 * k, 200 * k), CHART[2], font=f(32), fill="white", anchor="mm")
     sheet = big.resize((w, h), Image.LANCZOS)
     out = Image.new("RGBA", (w + 80, h + 80))
     mask = Image.new("L", out.size)
