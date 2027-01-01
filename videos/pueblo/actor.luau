@@ -1,0 +1,307 @@
+-- "The Town Nobody Fixes": acted frame by frame, 30 per second. LocalScript for Play in a place with the set of set.luau, everything x3.
+-- Attributes of ReplicatedStorage: scene (1-16), still (a frame, to look at it) or go = true (films from frame 0). Each frame of video lasts
+-- K frames of screen; the squares on the side write its number. The camera lies on its side. Made by mk_actor.py: helpers of videos/precio.
+local set=workspace:WaitForChild("Take") local function who(n) return set:WaitForChild(n) end
+local m,mayor,mail,ana,leo,sol=who("B"),who("Mayor"),who("Mail"),who("Ana"),who("Leo"),who("Sol")
+local CAST={m,mayor,mail,ana,leo,sol} local LEAD={} local ID={} local HT={} for i,M in CAST do LEAD[M]=true ID[M]=i*41 HT[M]=i==1 and 3.183 or 3.192 end
+local L=game:GetService("Lighting") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
+game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
+local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local S,K,FPS=3,5,30 local pi=math.pi
+local BASE=C() -- the grass between the bacon's house (-z) and the street (+z)
+local O=BASE local FOC=V(0,0,-35)
+local LEN={2.6,2.8,3.3,2.9,2.6,3.2,2.6,4.2,2.9,2.4,2.6,5.4,2.6,2.8,2.9,2.8}
+local function P(x,y,z) return O*V(x*S,y*S,z*S) end
+local function D(x,y,z) return O:VectorToWorldSpace(V(x,y,z)) end
+-- k(t, {second, value, second, value...}): a smooth curve through the values. It only stops where the movement turns or rests, as an animator would draw it
+local function k(t,q) local n=#q if t<=q[1] then return q[2] end if t>=q[n-1] then return q[n] end
+ local i=1 while t>=q[i+2] do i+=2 end local h=q[i+2]-q[i] local d=(q[i+3]-q[i+1])/h
+ local function slope(j) if j<=1 or j>=n-1 then return 0 end local h0,h1=q[j]-q[j-2],q[j+2]-q[j] local d0,d1=(q[j+1]-q[j-1])/h0,(q[j+3]-q[j+1])/h1 if d0*d1<=0 then return 0 end local w0,w1=2*h1+h0,h1+2*h0 return (w0+w1)/(w0/d0+w1/d1) end
+ local u=(t-q[i])/h local u2,u3=u*u,u*u*u return q[i+1]*(2*u3-3*u2+1)+slope(i)*h*(u3-2*u2+u)+q[i+3]*(3*u2-2*u3)+slope(i+2)*h*(u3-u2) end
+local cam=workspace.CurrentCamera local ts=60/K/FPS
+for _,M in CAST do for _,n in {"LeftLowerLeg","RightLowerLeg","LowerTorso","LeftLowerArm","RightLowerArm"} do M[n].Size*=V(.982,1,.982) end end -- no two surfaces in the same place: they would flicker
+-- the old look: flat fill light, hard shadows, no glow and no blur
+L.EnvironmentDiffuseScale=0 L.EnvironmentSpecularScale=0 L.ShadowSoftness=.05 L.Brightness=2.2 L.ExposureCompensation=0
+for _,v in L:GetChildren() do if v:IsA("PostEffect") then v.Enabled=false end end
+local away=C(0,-900,0)
+-- attribute look: 1 the old light; 2 the old light with a finish (soft shadows, bounced light, a light behind him, a little glow and colour); 3 the showiest
+local sun={} for _,n in {"BloomEffect","ColorCorrectionEffect","SunRaysEffect","DepthOfFieldEffect"} do local e=Instance.new(n) e.Enabled=false e.Parent=L sun[n]=e end local air=Instance.new("Atmosphere") local lamps={}
+for i,q in {{V(-5,9,-7),"dbe9ff"},{V(6,9,9),"ffe2b8"}} do local p=Instance.new("Part") p.Anchored=true p.CanCollide=false p.CastShadow=false p.Transparency=1 p.Size=V(1,1,1) p.Parent=workspace local l=Instance.new("SpotLight",p) l.Face=Enum.NormalId.Front l.Angle=70 l.Range=60 l.Color=Color3.fromHex(q[2]) lamps[i]={p=p,l=l,at=q[1]} end
+local function look(O_,warm) local n=RS:GetAttribute("look") or 3 local two=n==2 local rgb=Color3.fromRGB for _,e in sun do e.Enabled=n>1 end
+ L.ShadowSoftness=n==1 and .05 or two and .3 or .4 L.EnvironmentDiffuseScale=n==1 and 0 or two and .25 or .45 L.EnvironmentSpecularScale=n==1 and 0 or two and .25 or .6 L.Brightness=n==1 and 2.2 or two and 2 or 2.5 L.ExposureCompensation=n==1 and 0 or two and -.12 or -.1
+ if n>1 then L.Ambient=warm and (two and rgb(196,178,156) or rgb(158,136,116)) or two and rgb(118,118,126) or rgb(88,94,114) L.OutdoorAmbient=warm and L.Ambient or two and rgb(126,130,142) or rgb(94,102,126) end
+ L.ClockTime=RS:GetAttribute("clock") or 14.6 L.ColorShift_Top=n==1 and Color3.new() or two and rgb(20,14,4) or rgb(46,24,4)
+ local b,c,r_,d=sun.BloomEffect,sun.ColorCorrectionEffect,sun.SunRaysEffect,sun.DepthOfFieldEffect b.Intensity=two and .2 or .3 b.Size=two and 18 or 30 b.Threshold=two and 2.2 or 1.9 c.Contrast=two and .06 or .1 c.Saturation=two and .1 or .16 c.TintColor=Color3.fromHex(two and "fffaf2" or "fff6e9") r_.Intensity=two and .02 or .05 r_.Spread=.6
+ d.FocusDistance=(cam.CFrame.Position-O_*V(0,4*S,0)).Magnitude d.InFocusRadius=40 d.FarIntensity=two and .1 or .14 d.NearIntensity=0
+ air.Parent=(n==3 and not warm) and L or nil air.Density=.2 air.Haze=1 air.Color=Color3.fromHex("d9e6f5") air.Decay=Color3.fromHex("f0c9a0") air.Glare=.4
+ for i,q in lamps do q.p.CFrame=CFrame.lookAt(O_*(q.at*S),O_*V(0,4.2*S,0)) q.l.Enabled=n>1 q.l.Brightness=i==1 and (two and 1.2 or 1.8) or (two and .12 or .3) q.l.Shadows=n==3 end end
+local function joint(M,a,b,n,r) local at=n.."RigAttachment" M[b].CFrame=M[a].CFrame*M[a][at].CFrame*r*M[b][at].CFrame:Inverse() end
+local function swing(a,b) a=a.Unit b=b.Unit local c=a:Cross(b) if c.Magnitude<1e-5 then return C() end return CFrame.fromAxisAngle(c.Unit,math.atan2(c.Magnitude,a:Dot(b))) end
+local far=0
+-- lim: how far the hand may bend from the forearm. The forearm turns with the hand, so that the wrist never breaks
+local function arm(M,s,pos,dir,palm,lim)
+ local p=s==1 and "Right" or "Left" lim=lim or .5
+ local u,l,g=M[p.."UpperArm"],M[p.."LowerArm"],M[p.."Hand"]
+ joint(M,"UpperTorso",p.."UpperArm",p.."Shoulder",C()) joint(M,p.."UpperArm",p.."LowerArm",p.."Elbow",C())
+ dir=dir.Unit local want=dir
+ local a=u[p.."ShoulderRigAttachment"].WorldPosition local b=u[p.."ElbowRigAttachment"].WorldPosition local c=l[p.."WristRigAttachment"].WorldPosition
+ local r,q=(b-a).Magnitude,(c-b).Magnitude local pole=M.UpperTorso.CFrame:VectorToWorldSpace(lim>=.9 and V(s*1.5,-.7,-.45) or V(s*1.3,-1,.3)) local hc,goal,el,wr
+ for _=1,4 do
+  palm=(palm-dir*palm:Dot(dir)).Unit hc=CFrame.fromMatrix(pos,palm*-s,-dir) -- the right palm is -X, the left one +X
+  goal=(hc*g[p.."WristRigAttachment"].CFrame).Position
+  local axis=(goal-a).Unit local d=math.clamp((goal-a).Magnitude,math.abs(r-q)+.01,r+q-.01) local x=(r*r-q*q+d*d)/(2*d)
+  el=a+axis*x+(pole-axis*axis:Dot(pole)).Unit*math.sqrt(math.max(0,r*r-x*x)) wr=a+axis*d
+  local f=(wr-el).Unit local ang=math.acos(math.clamp(f:Dot(want),-1,1))
+  dir=ang>lim and CFrame.fromAxisAngle(f:Cross(want).Unit,lim):VectorToWorldSpace(f) or want
+ end
+ palm=(palm-dir*palm:Dot(dir)).Unit hc=CFrame.fromMatrix(pos,palm*-s,-dir) goal=(hc*g[p.."WristRigAttachment"].CFrame).Position
+ u.CFrame=C(a)*swing(b-a,el-a)*C(-a)*u.CFrame
+ local f=(wr-el).Unit local px=palm*-s px=(px-f*px:Dot(f)).Unit local R=CFrame.fromMatrix(V(),px,-f)
+ l.CFrame=C(el)*R*l[p.."ElbowRigAttachment"].CFrame.Rotation:Inverse()*C(-l[p.."ElbowRigAttachment"].Position)
+ l.CFrame=C(el)*swing(l[p.."WristRigAttachment"].WorldPosition-el,wr-el)*C(-el)*l.CFrame
+ g.CFrame=hc+(l[p.."WristRigAttachment"].WorldPosition-goal)
+ if M==m then far=math.max(far,(goal-a).Magnitude/(r+q)) end
+end
+local STEP={} local SC,TT,LIFE=1,0,0 local REST={}
+local function planted(M,s,q) if q.feet then local F=q.feet[s] return C(V(F.x,HT[M]+F.y,F.z or q.z)*S)*A(0,F.yaw,0) end local g=STEP[M.Name] and STEP[M.Name][SC] if not g then return C(V(q.x or 0,HT[M],q.z or 0)*S)*A(0,q.yaw or pi,0),0 end
+ g=g[s] local x,z,w,up,toe=g[1][2],g[1][3],g[1][4],0,0 for i=2,#g do local u=math.clamp((TT-g[i][1])/.34,0,1) local e=u*u*(3-2*u) x+=(g[i][2]-x)*e z+=(g[i][3]-z)*e w+=(g[i][4]-w)*e if u>0 and u<1 then up=math.sin(u*pi) toe=u<.55 and -.5*math.sin(u/.55*pi) or .22*math.sin((u-.55)/.45*pi) end end
+ local ft=REST[M][s==1 and "Right" or "Left"].foot.Position return C(V(x,HT[M]+.24*up,z)*S)*A(0,pi+w,0)*C(s*.06*S,0,0)*C(ft)*A(toe,0,0)*C(-ft),up end
+-- body(M, {x,y,z,yaw, lean,twist,roll, pitch,turn,tilt}) ; hands are set after it
+local function body(M,q)
+ local id=ID[M] local function n(o,f) return math.noise(LIFE*f,id+o+0,.5) end -- nobody is ever completely still
+ local lean,twist,roll,pitch,turn,tilt=(q.lean or 0)+(M==m and .018 or .045)*n(1,.8),(q.twist or 0)+(M==m and .02 or .07)*n(2,.6),(q.roll or 0)+.016*n(3,.7),(q.pitch or 0)+(M==m and .035 or .1)*n(4,1),(q.turn or 0)+(M==m and .05 or .2)*n(5,.9),(q.tilt or 0)+.035*n(6,.7)
+ local root=O*C(V(q.x or 0,HT[M]+(q.y or 0),q.z or 0)*S)*A(0,q.yaw or pi,0)*A(-(q.tip or 0),0,0) local drop=0
+ if not REST[M] then REST[M]={} M.HumanoidRootPart.CFrame=C() joint(M,"HumanoidRootPart","LowerTorso","Root",C()) for _,p in {"Left","Right"} do joint(M,"LowerTorso",p.."UpperLeg",p.."Hip",C()) joint(M,p.."UpperLeg",p.."LowerLeg",p.."Knee",C()) joint(M,p.."LowerLeg",p.."Foot",p.."Ankle",C())
+   local u,l,f_=M[p.."UpperLeg"],M[p.."LowerLeg"],M[p.."Foot"] REST[M][p]={foot=f_.CFrame,hip=u[p.."HipRigAttachment"].WorldPosition,ank=l[p.."AnkleRigAttachment"].WorldPosition,a=(u[p.."KneeRigAttachment"].WorldPosition-u[p.."HipRigAttachment"].WorldPosition).Magnitude,b=(l[p.."AnkleRigAttachment"].WorldPosition-l[p.."KneeRigAttachment"].WorldPosition).Magnitude} end end
+ local hopy=(q.hop or 0)*S -- the hosts never leave the ground: no little hops (Steven, twice)
+ local feet={}
+ if LEAD[M] then local _,a=planted(M,1,q) local _,b=planted(M,-1,q) root+=root.RightVector*(.11*(b-a)+.16*n(8,.45))*S end -- the weight goes to the leg that stays
+ for s,p in {[1]="Right",[-1]="Left"} do local pl=O*planted(M,s,q)+V(0,hopy,0) local R=REST[M][p] feet[p]=pl local ank,hip=pl*R.ank,root*R.hip local h=V(ank.X-hip.X,0,ank.Z-hip.Z).Magnitude drop=math.max(drop,(hip.Y-ank.Y)-math.sqrt(math.max(1,((R.a+R.b)*.998)^2-h*h))) end
+ M.HumanoidRootPart.CFrame=root-V(0,drop,0)
+ joint(M,"HumanoidRootPart","LowerTorso","Root",C())
+ joint(M,"LowerTorso","UpperTorso","Waist",A(-lean,twist,roll))
+ joint(M,"UpperTorso","Head","Neck",A(pitch+.06,turn,tilt))
+ for p,pl in feet do local R=REST[M][p] local u,l=M[p.."UpperLeg"],M[p.."LowerLeg"] joint(M,"LowerTorso",p.."UpperLeg",p.."Hip",C()) joint(M,p.."UpperLeg",p.."LowerLeg",p.."Knee",C())
+  local a_,b_=u[p.."HipRigAttachment"].WorldPosition,u[p.."KneeRigAttachment"].WorldPosition local c_=pl*R.ank local ax=c_-a_ local d=math.clamp(ax.Magnitude,1,R.a+R.b-.001) ax=ax.Unit
+  local fw=(root.LookVector+pl.LookVector).Unit local x=(R.a^2-R.b^2+d*d)/(2*d) local kn=a_+ax*x+(fw-ax*ax:Dot(fw)).Unit*math.sqrt(math.max(0,R.a^2-x*x))
+  u.CFrame=C(a_)*swing(b_-a_,kn-a_)*C(-a_)*u.CFrame joint(M,p.."UpperLeg",p.."LowerLeg",p.."Knee",C())
+  local k_=l[p.."KneeRigAttachment"].WorldPosition l.CFrame=C(k_)*swing(l[p.."AnkleRigAttachment"].WorldPosition-k_,c_-k_)*C(-k_)*l.CFrame
+  M[p.."Foot"].CFrame=pl*R.foot end
+end
+-- a hand: {position, fingers, palm, how much the wrist may bend}. at: measured from the chest; on: from the place
+local function at(M,s,x,y,z,fx,fy,fz,px,py,pz) local c=M.UpperTorso.CFrame return {c*V(s*x*S,y*S,-z*S),c:VectorToWorldSpace(V(s*fx,fy,-fz)),c:VectorToWorldSpace(V(s*px,py,-pz))} end
+local function on(x,y,z,fx,fy,fz,px,py,pz,lim) return {P(x,y,z),D(fx,fy,fz),D(px,py,pz),lim} end
+local function mix(a,b,w) if w<=0 then return a end if w>=1 then return b end return {a[1]:Lerp(b[1],w)+V(0,math.sin(w*pi)*.3,0),a[2].Unit:Lerp(b[2].Unit,w),a[3].Unit:Lerp(b[3].Unit,w),(a[4] or .5)+((b[4] or .5)-(a[4] or .5))*w} end
+local function put(M,s,h) arm(M,s,h[1],h[2],h[3],h[4]) end
+local function lo(M,s) local p=s==1 and "Right" or "Left" local u,l,g=M[p.."UpperArm"],M[p.."LowerArm"],M[p.."Hand"] local len=(u[p.."ShoulderRigAttachment"].Position-u[p.."ElbowRigAttachment"].Position).Magnitude+(l[p.."ElbowRigAttachment"].Position-l[p.."WristRigAttachment"].Position).Magnitude
+ local c=M.UpperTorso.CFrame local w=math.noise(LIFE*.7,s*9,.3)*.16 local d=c:VectorToWorldSpace(V(s*.24,-1,(s==1 and -.34 or -.2)+w).Unit) return {c*M.UpperTorso[p.."ShoulderRigAttachment"].Position+d*(len*(s==1 and .9 or .93)+g[p.."WristRigAttachment"].Position.Magnitude),(d+c.LookVector*.4).Unit,c:VectorToWorldSpace(V(-s,0,-.15).Unit),.5} end
+local function open(M,s) return at(M,s,1.12,-.05,.85,.6,.2,.6,0,1,-.2) end
+local function hip(M,s) local q=at(M,s,1.2,-.66,.42,-.6,-.3,.55,-.75,-.25,-.6) q[4]=1 return q end
+local function wide(M,s) return at(M,s,1.42,.2+.06*math.noise(LIFE*1.1,s*5,.7),.72,.65,.3,.6,0,1,-.25) end
+local function shrug(M,s) return at(M,s,1.22,-.2,.78,.7,.15,.5,0,1,-.15) end
+local pairsOf={"EyeClosed","LipCornerPuller","LipCornerDown","CheekPuff","OuterBrowRaiser","InnerBrowRaiser","BrowLowerer","EyeUpperLidRaiser"}
+local f=m.Head:WaitForChild("FaceControls") local face={}
+local function clearFace() for _,n in pairsOf do face[n]=0 end for _,n in {"JawDrop","Pucker","Funneler","EyesLookRight","EyesLookLeft","EyesLookDown","EyesLookUp"} do face[n]=0 end end
+local function setFace(M_) local f=M_ and M_.Head:FindFirstChildOfClass("FaceControls") or f if not f then return end for n,v in face do v=math.clamp(v,0,1) if table.find(pairsOf,n) then if n=="InnerBrowRaiser" then else f["Left"..n]=v f["Right"..n]=v end else f[n]=v end end end
+local function blinks(t,list) for _,b in list do face.EyeClosed=math.max(face.EyeClosed,k(t,{b-.07,0,b-.01,1,b+.03,1,b+.11,0})) end end
+local PASS,AHEAD=2,{} do local set_=setFace setFace=function(M_) if not M_ then for _,n_ in {"EyesLookRight","EyesLookLeft","EyesLookDown","EyesLookUp"} do if PASS==1 then AHEAD[n_]=face[n_] else face[n_]=AHEAD[n_] or face[n_] end end end set_(M_) end end -- the eyes of the host arrive before his head
+local VOZ=RS:FindFirstChild("Voz") and require(RS.Voz) local M,O_,ON=0,0,0
+local function talk(t,a,b) if VOZ then return M end if t<a or t>b then return 0 end local w=math.min(1,(t-a)/.08,(b-t)/.1) return w*math.clamp(.24+.2*math.sin(t*31)+.16*math.sin(t*19+1)+.1*math.sin(t*47),0,.62) end
+local function warp(sc,i) local v=VOZ[sc] local T=math.max(0,i-1)/FPS local n=math.clamp(i,1,v.n) M,O_,ON=v.jaw[n],v.lips[n],v.on[n]
+ local w=v.warp local a=w[1] for _,b in w do if b[1]<=T+1e-6 then a=b else return a[2]+(b[2]-a[2])*(T-a[1])/(b[1]-a[1]) end end return a[2] end
+local function shot(e,g,w) local eye,to=P(e.X,e.Y,e.Z),P(g.X,g.Y,g.Z) cam.FieldOfView=2*math.deg(math.atan(w*S/2/(eye-to).Magnitude)) cam.CFrame=CFrame.lookAt(eye,to)*A(0,0,-pi/2) cam.Focus=C(to) end
+local function gone(q) for _,p in q:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end end
+local ANIM={} for _,q in set:WaitForChild("Anims"):GetChildren() do local tr,len={},0 -- each part: {time, movement} in order
+ local fs=q:GetKeyframes() table.sort(fs,function(a,b) return a.Time<b.Time end)
+ for _,f in fs do len=math.max(len,f.Time) for _,p in f:GetDescendants() do if p:IsA("Pose") and p.Weight>0 then tr[p.Name]=tr[p.Name] or {} table.insert(tr[p.Name],{f.Time,p.CFrame}) end end end ANIM[q.Name]={tr=tr,len=len} end
+local function moved(name,part,t,loop) local an=ANIM[name] local tr=an.tr[part] if not tr then return nil end if loop then t%=an.len end
+ if t<=tr[1][1] then return tr[1][2] end for i=2,#tr do if t<tr[i][1] then return tr[i-1][2]:Lerp(tr[i][2],(t-tr[i-1][1])/(tr[i][1]-tr[i-1][1])) end end return tr[#tr][2] end
+local RIG={{"HumanoidRootPart","LowerTorso","Root"},{"LowerTorso","UpperTorso","Waist"},{"UpperTorso","Head","Neck"}} for _,p in {"Left","Right"} do for _,q in {{"UpperTorso",p.."UpperArm",p.."Shoulder"},{p.."UpperArm",p.."LowerArm",p.."Elbow"},{p.."LowerArm",p.."Hand",p.."Wrist"},{"LowerTorso",p.."UpperLeg",p.."Hip"},{p.."UpperLeg",p.."LowerLeg",p.."Knee"},{p.."LowerLeg",p.."Foot",p.."Ankle"}} do table.insert(RIG,q) end end
+local function gait(M_,x,z,yaw,name,t) M_.HumanoidRootPart.CFrame=O*C(V(x,3.183,z)*S)*A(0,yaw,0) for _,q in RIG do local v=moved(name,q[2],t,true) or C() joint(M_,q[1],q[2],q[3],v.Rotation+v.Position*S) end end
+local function pose15(M_) local o={} for _,q in RIG do local n_=q[3].."RigAttachment" o[q[2]]=(M_[q[1]].CFrame*M_[q[1]][n_].CFrame):ToObjectSpace(M_[q[2]].CFrame*M_[q[2]][n_].CFrame) end return {M_.HumanoidRootPart.CFrame,o} end
+local function between(M_,a,b,w) M_.HumanoidRootPart.CFrame=a[1]:Lerp(b[1],w) for _,q in RIG do joint(M_,q[1],q[2],q[3],a[2][q[2]]:Lerp(b[2][q[2]],w)) end end
+local function smooth(u) u=math.clamp(u,0,1) return u*u*(3-2*u) end
+local function chin(M_,s) return at(M_,s,.16,.62,.86,-.35,1,.1,-.1,.2,-1) end
+local function feel(M_,q) clearFace() for n,v in q do face[n]=v end setFace(M_) end
+-- THE TOWN. HC the ruin, HF the finished house of the bacon, H2 and H3 the neighbours, Trees. Every part knows its place and where it lies broken
+local town={} local rng_=Random.new(7) local DOORS={}
+local function low(c,base,ang) return C(base*S)*A(ang,0,0)*C(-base*S)*c end -- falls forward round the foot of the wall
+local WALL=V(0,.4,-39.8) -- foot of the front wall with the door hole
+local function wallPart(p) local q=p.Position/S return math.abs(q.Z+40.3)<.62 and math.abs(q.X)<8.2 end
+do
+ for _,p in workspace:WaitForChild("HC"):GetDescendants() do if p:IsA("BasePart") then table.insert(town,{p=p,g="HC",home=p.CFrame,wall=wallPart(p),d=rng_:NextNumber(0,.35)}) end end
+ for _,p in workspace:WaitForChild("HF"):GetDescendants() do if p:IsA("BasePart") then local w=wallPart(p) local isdoor=w and (p.BrickColor.Name=="Institutional white" or p.BrickColor.Name=="New Yeller") or p.BrickColor.Name=="New Yeller" or (p.BrickColor.Name=="Institutional white" and math.abs(p.Position.X/S)<.5 and math.abs(p.Position.Z/S+40.5)<1.2)
+   local far=V(rng_:NextNumber(-16,16),0,rng_:NextNumber(-4,16))*S table.insert(town,{p=p,g="HF",home=p.CFrame,wall=w and not isdoor,door=isdoor,bad=C(V(p.Position.X,-9*S,p.Position.Z)+far)*A(rng_:NextNumber(-2,2),rng_:NextNumber(-2,2),rng_:NextNumber(-2,2)),d=rng_:NextNumber(.15,.75)+(p.Position.Y/S>11 and .55 or 0)}) end end
+ local function roofOff(n,c,T) for _,p in workspace:WaitForChild(n):GetDescendants() do if p:IsA("BasePart") then local y=p.Position.Y/S local b=p.CFrame if y>(n=="H2" and 11.9 or 23.4) then b=T*C(-c*S)*p.CFrame end table.insert(town,{p=p,g=n,home=p.CFrame,bad=b,d=rng_:NextNumber(0,.7)}) end end end
+ roofOff("H2",V(-100,12,-53),C(V(-88,.2,-20)*S)*A(.1,.5,.13)) roofOff("H3",V(-185,23.5,-53),C(V(-160,1,-8)*S)*A(-.1,-.4,-.2))
+ local n=0 for _,t in workspace:WaitForChild("Trees"):GetChildren() do local tr for _,p in t:GetChildren() do if p.BrickColor.Name=="Brown" then tr=p end end if tr then local b=V(tr.Position.X,0,tr.Position.Z) n+=1 local q=b/S local down=math.abs(q.Z-35)>24 and math.abs(q.X+70)<110 and n%3==0 and (q-V(0,0,-30)).Magnitude>22 local a=rng_:NextNumber(0,6.28) local d=rng_:NextNumber(0,.6)
+   for _,p in t:GetChildren() do table.insert(town,{p=p,g="T",home=p.CFrame,bad=down and C(b)*A(0,a,0)*A(1.42,0,0)*A(0,-a,0)*C(-b)*p.CFrame+V(0,1.2*S,0) or p.CFrame,d=d}) end
+   if (q-V(11,0,-8.5)).Magnitude<4 then for _,p in t:GetChildren() do p.Transparency=1 end end end end -- this one stood between the camera and the porch
+end
+local away=C(0,-900,0)
+local function ease(u) u=math.clamp(u,0,1) return u*u*(3-2*u) end
+-- state: u=0 broken, u seconds after the button, u=99 all done. fall: angle of the front wall (0 up, 1 on the floor). gate: the house door is there
+local TS,TF,TG local function build(u,fall,gate) u=math.min(u,9) if TS==u and TF==fall and TG==gate then return end local all=TS~=u TS,TF,TG=u,fall,gate
+ for _,q in town do if all or q.wall or q.door then local c
+  if q.g=="HC" then local w=ease((u-q.d)/.5) c=q.wall and low(q.home,WALL,fall*pi/2) or q.home if u>0 then c=w>=1 and away or C(0,-26*w*S,0)*c*A(w*2,0,w) end
+  elseif q.g=="HF" then local w=ease((u-.35-q.d)/.95) if w<=0 then c=away elseif w<1 then c=q.bad:Lerp(q.home,w)+V(0,math.sin(w*pi)*7*S,0) else c=q.home end if w>=1 and q.wall then c=low(q.home,WALL,fall*pi/2) end if q.door and not gate then c=away end
+  else local w=ease((u-.25-q.d)/1.0) c=w<=0 and q.bad or w>=1 and q.home or q.bad:Lerp(q.home,w)+V(0,math.sin(w*pi)*6*S,0) end
+  q.p.CFrame=c end end end
+-- PROPS
+local function pr(n) return set:WaitForChild(n) end local chair,tab,regen,cereal,spoon,letter,door,jeep,post,board=pr("Chair"),pr("Table"),pr("Regen"),pr("Cereal"),pr("Spoon"),pr("Letter"),pr("Door"),pr("Jeep"),pr("Post"),pr("Board")
+local G_=.4 local CX,CZ=.75,-35 local TX,TZ=-1.72,-34.1 local TTOP=G_+2.21
+local function pv(q,x,y,z,a,b,c) q:PivotTo(O*C(V(x,y,z)*S)*A(0,a or 0,0)*A(b or 0,0,c or 0)) end
+local WH={} for _,p in jeep:GetDescendants() do if p:IsA("BasePart") and p.Name:find("^Wheel_") then table.insert(WH,{p=p,o=jeep:GetPivot():ToObjectSpace(p.CFrame),out=p.Name:find("Left") and -1 or 1}) end end
+local seat=jeep:FindFirstChildWhichIsA("VehicleSeat",true) local SEAT=jeep:GetPivot():ToObjectSpace(seat.CFrame).Position/S
+local G=Instance.new("SurfaceGui") G.Face=Enum.NormalId.Front G.CanvasSize=Vector2.new(640,460) G.LightInfluence=1 G.Parent=board
+do local t=Instance.new("TextLabel",G) t.BackgroundTransparency=1 t.Font=Enum.Font.SourceSansBold t.Text="REGEN" t.TextScaled=true t.TextColor3=Color3.fromHex("fff3d6") t.Size=UDim2.fromOffset(560,210) t.Position=UDim2.fromOffset(40,20) local b=Instance.new("Frame",G) b.BorderSizePixel=0 b.BackgroundColor3=regen:FindFirstChildWhichIsA("BasePart",true).Color b.Size=UDim2.fromOffset(300,150) b.Position=UDim2.fromOffset(170,255) end
+-- dust where a wall lands: Roblox's own Smoke
+local DUST={} for i=1,5 do local h=Instance.new("Part") h.Anchored=true h.CanCollide=false h.Transparency=1 h.Size=V(1,1,1) h.CFrame=away h.Parent=workspace local e=Instance.new("Smoke") e.Size=5 e.RiseVelocity=2 e.Opacity=.28 e.Color=Color3.fromHex("e6dccb") e.TimeScale=ts e.Enabled=false e.Parent=h DUST[i]={h=h,e=e} end
+local function dust(on_) for i,d in DUST do d.h.CFrame=C(V(-9+3*i,.6,-29.5+((i==1 or i==5) and -4 or 0))*S) d.e.Enabled=on_ end end
+local DUSTY=false
+-- everything off the stage before each frame
+local function OUT() O=BASE for _,M_ in CAST do for _,p in M_:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end end for _,q in {letter,door,jeep} do q:PivotTo(away) end post.CFrame=away board.CFrame=away spoon.CFrame=away DUSTY=false
+ pv(chair,CX,G_,CZ,pi) pv(tab,TX,G_,TZ) pv(regen,CX,G_-.06,CZ+.15,pi) pv(cereal,TX+.1,TTOP,TZ+.15,.4) end
+-- PEOPLE
+local function yawTo(x,z,tx,tz) return math.atan2(-(tx-x),-(tz-z)) end
+local function st(M_,q) local y=q.yaw or pi q.y=(q.g or 0)+(q.y or 0) q.feet={[1]={x=q.x+math.cos(y)*.06,y=q.g or 0,z=q.z-math.sin(y)*.06,yaw=y-.22-(q.w or 0)},[-1]={x=q.x-math.cos(y)*.1+math.sin(y)*.16,y=q.g or 0,z=q.z+math.sin(y)*.1+math.cos(y)*.16,yaw=y+.3+(q.w or 0)}} body(M_,q) end
+local function sit(M_,x,z,g,yaw,h,q) q.x,q.z,q.yaw=x,z,yaw q.y=g+h-1.46 local f=V(-math.sin(yaw),0,-math.cos(yaw)) local r=V(math.cos(yaw),0,-math.sin(yaw)) local a,b=f*(q.f1 or 1.15)+r*.14,f*(q.f2 or .95)-r*.1 q.feet=q.feet or {[1]={x=x+a.X,y=g,z=z+a.Z,yaw=yaw-.2},[-1]={x=x+b.X,y=g,z=z+b.Z,yaw=yaw+.24}} body(M_,q) end
+local function both(M_,a,b) put(M_,1,a) put(M_,-1,b or a) end
+local function spoonIn(M_,tip) local h=M_.RightHand.CFrame spoon.CFrame=h*C(V(-.18,-.3,-.35)*S)*A(0,pi/2,0)*A(0,0,tip or .15) end
+local function mouth(M_) return M_.Head.CFrame*V(0,-.2*S,-.66*S) end
+-- the breakfast. e: 0 the spoon in the bowl, 1 in his mouth
+local function breakfast(q,e,left) sit(m,CX,CZ+.1,G_,pi,.98,q) local a=on(TX+.25,TTOP+.82,TZ-.15,.55,-.55,.2,.2,-.6,-.7,1) local b=at(m,1,.62,.62,1.05,-.75,.15,-.35,0,-.5,-.9) b[4]=1.1 put(m,1,mix(a,b,e)) put(m,-1,left or at(m,-1,.72,-.62,.95,-.25,-.35,.8,-.2,-.9,-.1)) spoonIn(m,.15) end
+local function walk(M_,x0,z0,x1,z1,u,t,g,name) local y=yawTo(x0,z0,x1,z1) local o=O O=O*C(0,(g or 0)*S,0) gait(M_,x0+(x1-x0)*u,z0+(z1-z0)*u,y,name or "walk15",t) O=o end
+local function carAt(x,z,yaw,wheels,tip) local y=wheels and 1.84 or .05 local c=O*C(V(x,y,z)*S)*A(0,yaw,0)*A(tip or 0,0,0) jeep:PivotTo(c) if not wheels then for _,w in WH do w.p.CFrame=away end end return c end
+local function wheelsIn(c,u) for i,w in WH do local e=ease((u-.08*i)/.55) w.p.CFrame=c*(C(w.out*9*S*(1-e),(1-e)*5*S*math.sin(e*pi),0)*w.o)*A((1-e)*6,0,0) end end
+local function drive(c,q) local o=O O=c sit(mayor,SEAT.X,SEAT.Z+.1,SEAT.Y-.48,0,1.0,q) local w=q.wheel or 0 for _,s in {1,-1} do local a=s*.95+w put(mayor,s,at(mayor,s,.52+.12*math.cos(w),.12+s*.28*math.sin(w),1.25,-.25,.75,.7,-.55,-.1,-.6)) end O=o end
+local function point(M_,x,y,z) local p=M_.UpperTorso.CFrame local sh=p*M_.UpperTorso.RightShoulderRigAttachment.Position local d=(O*V(x*S,y*S,z*S)-sh).Unit put(M_,1,{sh+d*1.72*S,d,(V(0,-1,0)+p.RightVector*-.4),.3}) end
+local scene={}
+local FALLT=.72 local function falling(t) return t<FALLT and .1+.9*(math.max(0,t)/FALLT)^2.1 or 1+.02*math.exp(-(t-FALLT)*9)*-math.abs(math.sin((t-FALLT)*22)) end
+local function shake(t,t0) local u=t-t0 return u>0 and .16*math.exp(-u*8)*math.sin(u*46) or 0 end
+-- 1. "En este pueblo, todo está roto." The front of his house falls on him and he fits in the hole of the door. He goes on eating his cereal.
+scene[1]=function(t) FOC=V(0,0,-35) build(0,falling(t),false) DUSTY=t>FALLT-.03 and t<FALLT+.16
+ local e=k(t,{0,.75,.3,1,.95,1,1.45,0,1.75,0,2.35,1,2.6,1})
+ breakfast({lean=k(t,{0,.05,.9,.06,1.45,.2,1.8,.18,2.3,.03}),twist=k(t,{0,0,1.4,-.12,2.2,0}),pitch=k(t,{0,.02,.95,0,1.4,-.22,1.8,-.2,2.3,.06}),turn=k(t,{0,0,.78,.0,.95,.42,1.2,.4,1.45,-.28,1.8,-.25,2.3,0}),tilt=k(t,{0,.05,1,-.08,2.3,.04})},e)
+ face.JawDrop=k(t,{0,.35,.2,.4,.35,0,.5,.22,.64,0,.8,.18,1.0,0,1.15,.15,1.3,0,2.05,0,2.3,.45,2.45,0}) face.LipCornerPuller=k(t,{0,.1,1.0,0,2.4,.6}) face.OuterBrowRaiser=k(t,{0,0,.74,0,.9,.55,1.4,.1}) face.EyesLookLeft=k(t,{.72,0,.85,.8,1.2,.7,1.4,0}) face.EyesLookDown=k(t,{1.3,0,1.5,.7,1.8,.6,2.1,0}) blinks(t,{.74,1.5,2.2}) setFace()
+ local s=shake(t,FALLT) shot(V(.3,4.6+s,-16.5),V(-.1,4.9+s,-36),9.4)
+end
+-- 2. "Si se cae tu casa, se queda así." The whole street, and nobody cares.
+local function street(t,dx) local z=k(t,{0,0,2.8,1}) shot(V(17-3*z,15,34),V(-34-2*z,5,-28),30) end
+scene[2]=function(t) FOC=V(-20,0,-20) build(0,1,false) breakfast({lean=.12,pitch=-.1},k(t,{0,1,.7,0,1.2,0,1.9,1,2.8,1})) face.JawDrop=.1 setFace()
+ walk(leo,-12,-7,-26,-9,t/2.8,t*1.1,0) feel(leo,{LipCornerPuller=.5}) sit(ana,-46,-15,0,pi+.3,1.0,{lean=.1,pitch=-.25}) both(ana,at(ana,1,.5,-.3,.95,-.2,.3,.9,-.3,.8,-.3),at(ana,-1,.5,-.3,.95,-.2,.3,.9,-.3,.8,-.3))
+ street(t)
+end
+-- 3. "El cartero toca puertas que ya no tienen casa."
+scene[3]=function(t) FOC=V(-38,0,-8) build(0,1,false) local DX,DZ=-38,-8 local a=k(t,{1.35,0,1.95,1.75}) door:PivotTo(C(V(DX,.05,DZ+2.1)*S)*A(0,pi/2,0)*A(0,a,0)) -- it stands across the picture: he on one side, she on the other
+ st(mail,{x=DX+3.1,z=DZ+.2,yaw=pi/2,lean=k(t,{0,.1,.9,.12,1.3,-.02,2.2,.1}),pitch=k(t,{0,0,1,-.02,2,.0}),turn=k(t,{0,0,.95,.15,1.15,.35,1.45,0}),tilt=k(t,{0,0,1.8,.1})}) local kn=t<.95 and math.max(0,math.sin(t*20)) or 0 local give=k(t,{1.9,0,2.35,1})
+ put(mail,1,mix(at(mail,1,.35,.62,1.25+.28*kn,-.1,.9,.5,0,.4,-1),at(mail,1,1.0,-.3,.85,.1,.1,1,-.6,-.3,0),k(t,{.95,0,1.3,1}))) local l=mix(at(mail,-1,.7,-.35,.95,-.1,.1,1,.1,1,0),at(mail,-1,.5,-.05,1.75,-.1,.1,1,.1,1,0),give) put(mail,-1,l)
+ feel(mail,{LipCornerPuller=k(t,{1.2,.2,1.7,.9}),OuterBrowRaiser=k(t,{1.3,.1,1.6,.7}),JawDrop=k(t,{1.7,0,1.85,.4,2.3,.3,2.5,0})})
+ local wk=k(t,{1.0,0,1.5,1}) st(ana,{x=DX-4.1+.9*wk*0,z=DZ+.1,yaw=-pi/2,lean=k(t,{0,-.02,1.4,.05,2.2,.16,3.3,.05}),pitch=k(t,{0,0,2,-.1}),tilt=k(t,{1.5,0,2,-.1})}) put(ana,1,mix(at(ana,1,.9,-.05,1.3,0,.2,1,-1,.1,0),mix(at(ana,1,.9,-.5,.85,0,-.1,1,-.7,-.4,0),at(ana,1,.45,0,1.75,-.1,.1,1,0,1,0),k(t,{2.0,0,2.45,1,2.75,1,3.1,.4})),k(t,{1.5,0,2.0,1}))) put(ana,-1,hip(ana,-1)) feel(ana,{LipCornerPuller=.9,OuterBrowRaiser=.4,JawDrop=k(t,{2.5,0,2.65,.35,3.0,.1})})
+ local hh=t<2.55 and mail.LeftHand.CFrame or ana.RightHand.CFrame local lk=(t<2.55 and 1 or -1) letter:PivotTo(C(hh.Position+V(-lk*.45*S,.12*S,0))*A(.25,pi/2,0))
+ local z=k(t,{0,0,3.3,1}) shot(V(DX-.2,5.2,DZ+19-1.2*z),V(DX-.3,4.2,DZ),9.6)
+end
+-- 4. "El alcalde maneja un carro sin ruedas." Two neighbours push it.
+scene[4]=function(t) FOC=V(-20,0,36) build(0,1,false) local x=-14-2.6*t-.25*math.sin(t*9) local bump=.012*math.sin(t*18) local c=carAt(x,36,pi/2,false,bump)
+ drive(c,{lean=.04,wheel=.5*math.sin(t*3.4),turn=k(t,{0,.1,.9,.35,1.5,.3,2.1,-.25,2.9,-.2}),pitch=k(t,{0,.1,1.5,.12}),tilt=.06*math.sin(t*2)}) feel(mayor,{BrowLowerer=.3,LipCornerDown=.35,OuterBrowRaiser=.3})
+ for i,M_ in {leo,sol} do local zz=36+(i==1 and -2.1 or 2.1) O=O*C(0,.05*S,0) gait(M_,x+13.0,zz,pi/2,"walk15",t*1.0+i*.43) O=BASE local u=M_.UpperTorso for _,s in {1,-1} do put(M_,s,{V((x+11.2)*S,3.9*S,(zz-s*.75)*S),V(-.35,1,0),V(-1,0,0),1}) end feel(M_,{BrowLowerer=.8,JawDrop=.25,LipCornerDown=.5,EyeClosed=.3}) end
+ local z=k(t,{0,0,2.9,1}) shot(V(x-5,6.5,61),V(x+1.3,4.4,36),16.5)
+end
+-- 5. "Y todos le echamos la culpa a él."
+scene[5]=function(t) FOC=V(-22,0,34) build(0,1,false) local c=carAt(-22,36,pi,false) local dn=k(t,{.55,0,1.5,1,2.6,1.15})
+ drive(c,{lean=-.02-.12*dn,pitch=k(t,{0,.05,.5,.08,1.5,-.12}),turn=k(t,{0,.35,.35,.4,.6,-.35,.95,-.3,1.25,0,2.6,.05}),tilt=k(t,{1.2,0,1.8,.12}),y=0}) local off=V(0,-.55*dn*S,0) for _,p in mayor:GetChildren() do if p:IsA("BasePart") and not p.Name:find("Foot") and not p.Name:find("Leg") and not p.Name:find("Hand") then p.CFrame+=off*0 end end
+ feel(mayor,{InnerBrowRaiser=1,LipCornerDown=k(t,{.5,.1,1,1}),OuterBrowRaiser=k(t,{.4,.2,.7,1,2,.6}),EyesLookLeft=k(t,{0,.8,.45,.8,.6,0}),EyesLookRight=k(t,{.5,0,.6,.8,1,.8,1.2,0})})
+ for i,q in {{leo,-27.6,50.2,.0},{sol,-16.6,50.4,.2},{mail,-26.8,54.8,.45},{ana,-17.2,55,.6}} do local M_=q[1] local y=yawTo(q[2],q[3],-22,40) st(M_,{x=q[2],z=q[3],yaw=y,lean=k(t,{q[4],-.03,q[4]+.3,.16}),pitch=.05,tilt=.05*(i%2*2-1)}) local w=k(t,{q[4],0,q[4]+.3,1}) local tmp=at(M_,1,1.0,-.4,.8,.1,.1,1,-.6,-.3,0) point(M_,-22,5,40) local h=M_.RightHand put(M_,1,mix(tmp,{M_.UpperTorso.CFrame*M_.UpperTorso.RightShoulderRigAttachment.Position+(V(-22,5.4,40)*S-M_.UpperTorso.Position).Unit*(1.7+.08*math.sin(t*11+i))*S,(V(-22,5.4,40)*S-M_.UpperTorso.Position).Unit,V(0,-1,0),.3},w)) put(M_,-1,hip(M_,-1)) feel(M_,{BrowLowerer=.9,LipCornerDown=.6,JawDrop=math.max(0,.4*math.sin(t*13+i*2))*w}) end
+ local z=k(t,{0,0,2.6,1}) shot(V(-22,7.2,65-2*z),V(-22,5.3,40),11.5-1.5*z)
+end
+-- 6 and 7. "Porque hace tres años se perdió el botón REGEN." "El que vuelve a armar todo el pueblo." The sign of the button, and nothing under it.
+local SX,SZ=-20,-4 local function signAt(sw) local o=C(V(SX,0,SZ)*S)*A(0,0,sw or 0) post.CFrame=o*C(V(0,2.4,0)*S)*A(0,0,pi/2) board.CFrame=o*C(V(0,5.4,.28)*S)*A(0,pi,0) end
+scene[6]=function(t) FOC=V(SX,0,SZ) build(0,1,false) signAt(.02*math.sin(t*2))
+ st(mayor,{x=SX+2.9,z=SZ+1.2,yaw=pi+k(t,{0,-.55,1.5,-.5,2,-.2}),lean=k(t,{0,.1,1.3,.12,1.9,.0,3.2,.05}),pitch=k(t,{0,-.45,1.3,-.5,1.8,.1,3.2,.05}),turn=k(t,{0,.35,.7,.6,1.3,.2,1.9,0}),tilt=k(t,{1.5,0,2.0,-.14})}) local sh=k(t,{1.5,0,2.0,1}) put(mayor,1,mix(chin(mayor,1),shrug(mayor,1),sh)) put(mayor,-1,mix(at(mayor,-1,.35,-.3,.85,-.9,.1,.2,0,-.4,-1),shrug(mayor,-1),sh)) feel(mayor,{BrowLowerer=k(t,{1.4,.6,1.9,0}),OuterBrowRaiser=k(t,{1.5,0,1.9,1}),LipCornerDown=.5})
+ local lo_=k(t,{0,.2,.5,1,2.2,1,2.8,.3}) st(mail,{x=SX-2.9,z=SZ+1.4,yaw=pi+.6,y=-.5*lo_,w=.1,lean=.1+.45*lo_,pitch=-.2*lo_,turn=k(t,{0,-.3,.6,.35,1.2,-.35,1.8,.3,2.4,-.2,3.2,-.5})}) for _,s in {1,-1} do put(mail,s,mix(hip(mail,s),at(mail,s,.75,-.85,1.0,-.1,-.7,.7,-.2,-.5,-.7),lo_)) end feel(mail,{BrowLowerer=.5,JawDrop=.15})
+ shot(V(SX+.2,5.6,SZ+17.5),V(SX,4.1,SZ),9.4)
+end
+scene[7]=function(t) FOC=V(SX,0,SZ) build(0,1,false) signAt(.012*math.sin(t*2+2))
+ st(mayor,{x=SX+2.75,z=SZ+.7,yaw=pi+k(t,{0,-.2,.5,.25}),lean=k(t,{0,.05,.5,.1,1.6,.02}),pitch=.03,turn=k(t,{0,-.1,.4,.55,1.2,.5,1.7,-.3,2.6,-.3}),tilt=k(t,{0,0,1,.1,2,-.08})}) put(mayor,1,mix(shrug(mayor,1),on(SX+1.35,4.85+.1*math.sin(t*7),SZ+.75,-.8,.45,-.1,.1,-.2,-1),k(t,{.05,0,.5,1}))) local cir=t*6 put(mayor,-1,mix(shrug(mayor,-1),at(mayor,-1,1.35+.25*math.cos(cir),.75+.25*math.sin(cir),.7,.35,.8,.3,0,.1,1),k(t,{.6,0,1.1,1}))) feel(mayor,{LipCornerPuller=.3,OuterBrowRaiser=.8,JawDrop=talk(t,.1,2.4)})
+ shot(V(SX+.6,5.8,SZ+13),V(SX+.75,5.3,SZ),6.6)
+end
+-- 8. "Lo buscamos en los árboles, en los techos y hasta en el cereal." Three places.
+scene[8]=function(t) build(0,1,false) local a,b=1.35,2.7
+ if t<a then FOC=V(-36,0,-2) local tx,tz=-36.2,-10 if TREE8 then tx,tz=TREE8.X,TREE8.Z end -- Leo's legs out of a tree
+  local tr=TREE8 or V(-36,18,-10) O=C(V(tr.X,0,tr.Z)*S) local sw=.12*math.sin(t*9) body(leo,{x=.3,z=3.1,y=8.6-3.19,yaw=pi+.2,tip=0,lean=.1,pitch=-.2,turn=.6*math.sin(t*6),tilt=sw,feet={[1]={x=.5,z=3.3+.35*math.sin(t*10),y=5.7+.25*math.sin(t*10),yaw=pi},[-1]={x=.1,z=3.3-.35*math.sin(t*10),y=5.8-.25*math.sin(t*10),yaw=pi+.3}}}) both(leo,at(leo,1,1.0,1.35+.1*math.sin(t*12),.45,-.1,1,.1,0,.1,1),at(leo,-1,.9,1.3-.1*math.sin(t*12),.5,-.1,1,.1,0,.1,1)) feel(leo,{BrowLowerer=.4,JawDrop=.3}) O=BASE shot(V(tr.X+1.5,5.5,tr.Z+22),V(tr.X+.2,10.5,tr.Z),12.5)
+ elseif t<b then local u=t-a FOC=V(-70,0,-18) st(sol,{x=-71,z=-7.5,yaw=-.15,y=-.55,lean=.7,pitch=-.15,turn=.5*math.sin(u*5),tilt=.1}) both(sol,at(sol,1,1.0,.25,1.15,0,.5,.8,-.2,.9,-.3),at(sol,-1,.9,-.3,1.2,0,-.5,.9,0,-.9,-.4)) feel(sol,{}) shot(V(-64,5.5,7.5),V(-72,3.8,-10),11)
+ else local u=t-b FOC=V(0,0,-35) breakfast({lean=-.08,pitch=k(u,{0,-.1,.5,-.05}),turn=k(u,{0,.1,.35,.62,1.5,.6}),tilt=.05},.45,at(m,-1,.8,-.3,1.0,.1,.1,1,-.7,-.3,0)) face.OuterBrowRaiser=k(u,{0,.1,.4,1}) face.EyesLookRight=.5 face.LipCornerDown=.5 setFace() st(mail,{x=TX-2.35,z=TZ+.25,g=G_,yaw=-pi/2,y=-.62,lean=.95,pitch=-.35,turn=.35*math.sin(u*9),tilt=.1*math.sin(u*7)}) both(mail,on(TX-.9,TTOP+.17,TZ+.75,.9,0,-.2,0,-1,0,1.1),on(TX-.9,TTOP+.17,TZ-.6,.9,0,.2,0,-1,0,1.1)) feel(mail,{BrowLowerer=.5,JawDrop=.3}) shot(V(-.6,4.8,-19.5),V(-1.3,3.5,-35),7.6) end
+end
+-- 9. "Y hoy se me cayó la cuchara." It jumps out of his hand, bounces twice and ends under the chair.
+scene[9]=function(t) FOC=V(0,0,-35) build(0,1,false) local go=.75 local e=k(t,{0,.35,.7,.7,1.2,.55})
+ breakfast({lean=k(t,{0,.1,.7,.05,1.5,.2,2.3,.52,2.9,.6}),twist=k(t,{1.4,0,2.2,-.15}),pitch=k(t,{0,0,.8,.0,1.1,-.35,1.7,-.5,2.9,-.55}),turn=k(t,{0,.1,.8,-.1,1.2,-.25,1.8,.0}),tilt=k(t,{0,0,1,.1,2.3,-.05})},e)
+ if t>go then local u=t-go local p0=V(-.35,3.4,-33.6) local seg={{0,.38,p0,V(-.2,.52,-32.6),.6},{.38,.66,V(-.2,.52,-32.6),V(.3,.52,-33.2),1.0},{.66,.86,V(.3,.52,-33.2),V(.55,.52,-33.9),.35},{.86,1.25,V(.55,.52,-33.9),V(.72,.62,-34.75),0}} local p=seg[4][4] for _,s in seg do if u>=s[1] and u<s[2] then local w=(u-s[1])/(s[2]-s[1]) p=s[3]:Lerp(s[4],s[5]==0 and 1-(1-w)^2 or w)+V(0,4*s[5]*w*(1-w),0) end end local w=math.min(1,u/1.25) spoon.CFrame=C(p*S)*A(0,7.2*w+.4,0)*A(0,0,(1-w)*9) 
+  local o=k(t,{go,0,go+.15,1,1.5,1,2.1,0}) put(m,1,mix(at(m,1,.95,-.5,.95,0,-.4,.8,-.4,-.7,-.3),at(m,1,.85,.35,1.15,.1,.6,.7,-.2,.4,-.9),o)) end
+ face.JawDrop=k(t,{.6,.1,.8,.5,1.3,.35,2,.1}) face.OuterBrowRaiser=k(t,{.7,0,.9,1,1.8,.5}) face.LipCornerDown=k(t,{.8,0,1.1,.7}) face.EyesLookDown=k(t,{.8,0,1,.9}) setFace() blinks(t,{1.9})
+ local z=k(t,{1.2,0,2.4,1}) shot(V(-.1,4.5-2.2*z,-20),V(-.2+.5*z,3.4-1.5*z,-35),7.6-1.9*z)
+end
+-- 10. "Estaba debajo de mi silla." From the floor: the button between the legs of the chair, and his face beside it.
+local function kneel(t,q) q.x,q.z,q.g,q.yaw=CX-2.0,CZ+.75,G_,yawTo(CX-2.0,CZ+.75,CX+.1,CZ+1.5) q.y=-1.05 q.w=.1 st(m,q) end
+local function under() spoon.CFrame=C(V(.72,.62,-34.75)*S)*A(0,7.6,0) end
+scene[10]=function(t) FOC=V(0,0,-35) build(0,1,false) under() pv(tab,TX-1.7,G_,TZ-1.2) pv(cereal,TX-1.6,TTOP,TZ-1.05,.4) kneel(t,{lean=k(t,{0,.75,.5,1.0,2.4,1.02}),pitch=k(t,{0,-.1,.5,.25,2.4,.3}),turn=k(t,{0,0,.5,-.35,2.4,-.3}),tilt=k(t,{0,0,.6,-.45,1.3,-.5,2.4,-.42})})
+ both(m,on(CX-1.25,G_+.55,CZ+2.0,.3,-.55,.8,0,-1,-.3,1.2),at(m,-1,.8,-.1,1.0,-.1,.4,.9,0,-.6,-.6))
+ face.OuterBrowRaiser=k(t,{.5,0,.75,1}) face.EyeUpperLidRaiser=k(t,{.5,0,.75,1}) face.JawDrop=k(t,{.6,0,.95,.6,2.4,.7}) face.EyesLookLeft=.6 setFace() local z=k(t,{.0,0,1.4,1}) shot(V(.5,1.5,-25.5),V(-.3+.25*z,1.75-.1*z,-35),5.6-.9*z)
+end
+-- 11. "Tres años sentado encima." He stands up slowly. Has anybody seen it?
+scene[11]=function(t) FOC=V(0,0,-35) build(0,1,false) under() local u=k(t,{0,0,.7,1}) st(m,{x=CX-2.1,z=CZ+.9,g=G_,yaw=pi,y=-.9*(1-u),lean=.55*(1-u)+k(t,{1.0,0,1.5,.05,2.6,.02}),pitch=k(t,{0,-.2,.6,.05}),turn=k(t,{0,-.2,.7,0,.95,.85,1.45,.85,1.75,-.85,2.25,-.85,2.5,-.2}),twist=k(t,{.7,0,1,.2,1.45,.2,1.8,-.2,2.3,-.2,2.6,0}),tilt=k(t,{1.5,0,2,.08})}) pv(tab,TX-1.7,G_,TZ-1.2) pv(cereal,TX-1.6,TTOP,TZ-1.05,.4)
+ both(m,mix(lo(m,1),at(m,1,.32,.35,.9,-.55,.75,.1,.1,.1,-1),k(t,{.3,0,.8,1})),at(m,-1,.45,-.2,.85,-.7,.3,.3,0,.1,-1)) face.EyeUpperLidRaiser=.8 face.OuterBrowRaiser=.9 face.LipCornerDown=.5 face.EyesLookLeft=k(t,{.8,0,.95,1,1.45,1,1.6,0}) face.EyesLookRight=k(t,{1.5,0,1.7,1,2.25,1,2.4,0}) setFace()
+ shot(V(-.5,4.9,-20.5),V(-.55,3.6,-35),7.4)
+end
+-- 12. No voice. He moves the chair, steps on the button, and the town comes back: the street, and the wheels of the mayor.
+local T12=1.45 local T12b=4.05
+scene[12]=function(t) if t<T12 then FOC=V(0,0,-35) build(0,1,false) local sl=k(t,{.1,0,.55,1}) pv(chair,CX+2.2*sl,G_,CZ-.3*sl,pi-.35*sl) pv(tab,TX-1.7,G_,TZ-1.2) pv(cereal,TX-1.6,TTOP,TZ-1.05,.4) local pr_=k(t,{1.12,0,1.22,1}) pv(regen,CX,G_-.06-.14*pr_,CZ+.15,pi)
+  local up=k(t,{.55,0,.85,1,1.05,1,1.2,0}) local fw=k(t,{.5,0,1.2,1}) spoon.CFrame=C(V(.72-2.3*ease((t-.15)/.35)*0,.64,-34.75)*S)*A(0,7.6,0) if t>.1 then spoon.CFrame=C(V(-3.0,.45,-33.2)*S)*A(0,1,0) end
+  local x,z=CX-1.75,CZ+.3 body(m,{x=x+.45*fw,z=z,y=G_-.1*fw,yaw=pi-.45,lean=.1+.1*up,pitch=-.38,turn=-.25,feet={[1]={x=x-.1,y=G_,z=z,yaw=pi-.2},[-1]={x=x+1.35*fw-.1,y=G_+.9*up+.3*fw*(1-pr_*.45),z=z+.1,yaw=pi-.45}}}) both(m,at(m,1,1.3,-.1,.5,.7,.2,.4,0,-1,0),at(m,-1,1.2,.15,.6,.7,.3,.4,0,-1,0)) face.JawDrop=.15 face.OuterBrowRaiser=.7 setFace() shot(V(.4,3.6,-22.5),V(.15,2.1,-35),6.4)
+ elseif t<T12b then local u=t-T12 FOC=V(-20,0,-20) build(u+.12,1,true) pv(chair,CX+2.2,G_,CZ-.3,pi-.35) st(m,{x=CX,z=CZ+.1,g=G_+.3,yaw=pi,lean=-.1,pitch=.3}) both(m,wide(m,1),wide(m,-1)) st(ana,{x=-30,z=-9,yaw=.5,lean=-.1,pitch=.35}) both(ana,wide(ana,1),wide(ana,-1)) street(.6+u*.5)
+ else local u=t-T12b FOC=V(-22,0,36) build(99,0,true) local r=ease((u-.55)/.25) local c=O*C(V(-22,.05+1.79*r,36)*S)*A(0,pi*.78,0) jeep:PivotTo(c) wheelsIn(c,u) drive(c,{lean=-.05-.1*r,pitch=.12,turn=k(u,{0,-.5,.5,.4,1,.5})}) feel(mayor,{OuterBrowRaiser=1,EyeUpperLidRaiser=1,JawDrop=k(u,{.3,0,.6,.8})}) shot(V(-20,7.5,64),V(-22,4.9,36),17) end
+end
+-- 13. "Todos abrazaron al alcalde." He does not understand a thing.
+scene[13]=function(t) FOC=V(-22,0,12) build(99,0,true) local X,Z=-22,12 local hug=k(t,{.15,0,.6,1}) local sq=.07*math.sin(t*9)*hug
+ st(mayor,{x=X,z=Z,yaw=pi,roll=sq,lean=-.03,pitch=.04,turn=k(t,{0,-.4,.5,-.3,.9,.45,1.5,.4,2,0}),tilt=k(t,{0,0,.9,.14,1.8,-.1})}) both(mayor,mix(shrug(mayor,1),at(mayor,1,1.05,-.15,1.0,.1,.4,.9,0,.9,-.2),k(t,{.3,0,1,1})),shrug(mayor,-1)) feel(mayor,{OuterBrowRaiser=.9,LipCornerPuller=k(t,{1,0,2,.6}),JawDrop=k(t,{.3,0,.6,.35,1.2,0}),EyesLookLeft=.3})
+ for i,q in {{leo,1},{sol,-1}} do local s=q[2] local x=X+s*(2.6-.75*hug) st(q[1],{x=x,z=Z+.35,yaw=pi+s*1.0,lean=.2*hug,tilt=-s*.25*hug,pitch=-.05,turn=-s*.1}) local M_=q[1] both(M_,at(M_,1,.55,.25,1.15,-.5,.2,.8,-.6,0,-.5),at(M_,-1,.55,.35,1.15,-.5,.2,.8,-.6,0,-.5)) feel(M_,{EyeClosed=.9,LipCornerPuller=1}) end
+ for i,q in {{ana,-4.0,-3.3,0},{mail,4.1,-3.2,.37}} do local M_=q[1] st(M_,{x=X+q[2],z=Z+q[3],yaw=pi+(q[2]>0 and .5 or -.5),lean=-.05,pitch=.15,tilt=.1*math.sin(t*5+i*2)}) local h=.15*math.sin(t*10+i*2.1) both(M_,at(M_,1,.95,1.15+h,.4,.15,1,0,0,.1,1),at(M_,-1,1.0,1.1-h*.6,.4,.2,1,0,0,.1,1)) feel(M_,{LipCornerPuller=1,JawDrop=.5}) end
+ shot(V(X+.3,5.8,Z+18),V(X,4.4,Z),9.6)
+end
+-- 14. "Yo volví a sentarme a desayunar." He pulls the chair back, over the button, and sits.
+scene[14]=function(t) FOC=V(0,0,-35) build(99,0,false) local w=k(t,{.25,0,1.0,1}) pv(chair,CX+2.2*(1-w),G_,CZ-.3*(1-w),pi-.35*(1-w)) local dn=k(t,{1.15,0,1.75,1})
+ if t<1.15 then st(m,{x=CX-.1+2.15*(1-w),z=CZ+1.55,g=G_,yaw=pi-.15,lean=.22*k(t,{0,.6,.3,1,.9,1,1.15,.3}),pitch=-.1,turn=k(t,{0,.1,.5,.2,1.1,0})}) both(m,mix(at(m,1,1.0,-.75,-.35,.1,-.7,-.6,-.6,0,.4),at(m,1,.9,-.5,.8,0,0,1,0,-1,0),k(t,{.95,0,1.15,1})),mix(at(m,-1,1.0,-.75,-.35,.1,-.7,-.6,-.6,0,.4),at(m,-1,.9,-.5,.8,0,0,1,0,-1,0),k(t,{.95,0,1.15,1})))
+ else local e=k(t,{1.7,0,2.0,0,2.7,.75}) local y=1.46+.98-1.46 sit(m,CX,CZ+.1+1.45*(1-dn),G_,pi,.98+2.2*(1-dn)*.67,{lean=.3*math.sin(dn*pi)+.05*dn,pitch=-.05,turn=k(t,{1.2,0,1.9,.25,2.5,0}),tilt=.06}) local a=on(TX+.25,TTOP+.82,TZ-.15,.55,-.55,.2,.2,-.6,-.7,1) local b=at(m,1,.62,.62,1.05,-.75,.15,-.35,0,-.5,-.9) b[4]=1.1 both(m,mix(at(m,1,.9,-.5,.8,0,0,1,0,-1,0),mix(a,b,e),k(t,{1.5,0,1.9,1})),at(m,-1,.72,-.62,.95,-.25,-.35,.8,-.2,-.9,-.1)) end
+ if t>1.85 then spoonIn(m,.15) else spoon.CFrame=C(V(TX+.1,TTOP+.75,TZ+.15)*S)*A(0,.4,1) end
+ face.LipCornerPuller=.9 face.OuterBrowRaiser=.3 blinks(t,{.6,1.6}) setFace() shot(V(.3,4.6,-16.5),V(-.1,4.9,-36),9.4)
+end
+-- 15. No voice. The wall falls again. Everybody turns to look at the mayor.
+local T15=1.35
+scene[15]=function(t) if t<T15 then FOC=V(0,0,-35) local u=t-.22 build(99,u<0 and 0 or falling(u)-.1*math.max(0,1-u/.25),false) DUSTY=u>FALLT-.03 and u<FALLT+.16 breakfast({lean=.05,pitch=.02,turn=k(t,{.9,0,1.05,.3,1.35,.3})},k(t,{0,.75,.35,1,1.35,1})) face.JawDrop=k(t,{0,.35,.3,.45,.45,0}) face.EyeUpperLidRaiser=k(t,{.9,0,1,1}) face.OuterBrowRaiser=k(t,{.9,0,1,1}) setFace() local s=shake(u,FALLT) shot(V(.3,4.6+s,-16.5),V(-.1,4.9+s,-36),9.4)
+ else local u=t-T15 FOC=V(-22,0,12) build(99,1,false) local X,Z=-22,12 st(mayor,{x=X,z=Z,yaw=pi,lean=-.06,pitch=.02,turn=k(u,{0,0,.55,.35,.9,-.35,1.5,0})}) both(mayor,shrug(mayor,1),shrug(mayor,-1)) feel(mayor,{LipCornerPuller=k(u,{0,1,.3,0}),LipCornerDown=k(u,{.3,0,.6,.9}),OuterBrowRaiser=1,EyeUpperLidRaiser=.7})
+  for i,q in {{leo,2.5,.9},{sol,-2.5,.9},{ana,-4.0,-3.0},{mail,4.1,-3.0}} do local M_=q[1] local y=yawTo(q[2],q[3],0,0) local w=k(u,{.1+.07*i,0,.4+.07*i,1}) st(M_,{x=X+q[2],z=Z+q[3],yaw=pi+(y-pi+(y<0 and 2*pi or 0))*.6,lean=.08*w,pitch=-.03,turn=(q[2]>0 and 1 or -1)*(-.5+.95*w)}) both(M_,mix(shrug(M_,1),hip(M_,1),w),mix(shrug(M_,-1),hip(M_,-1),w)) feel(M_,{BrowLowerer=w,LipCornerDown=w}) end shot(V(X+.3,5.8,Z+18),V(X,4.4,Z),9.6) end
+end
+-- 16. "¿Se lo digo?" The spoon in his mouth, and his eyes.
+scene[16]=function(t) FOC=V(0,0,-35) build(99,1,false) breakfast({lean=k(t,{0,.06,2.8,.08}),pitch=.03,turn=k(t,{0,.25,.5,.2,.8,-.2,1.3,-.2,1.7,0,2.8,0}),tilt=k(t,{1.5,0,2,.1,2.8,.05})},k(t,{0,1,2.3,1,2.8,.75}))
+ face.EyesLookLeft=k(t,{0,.9,.55,.9,.7,0}) face.EyesLookRight=k(t,{.6,0,.75,.9,1.3,.9,1.5,0}) face.OuterBrowRaiser=k(t,{0,.6,1.6,.3,1.8,1,2.8,.8}) face.CheekPuff=.3 face.JawDrop=k(t,{2.3,0,2.7,.35}) blinks(t,{1.55,2.2}) setFace() local z=k(t,{0,0,2.8,1}) shot(V(.35,4.5,-22.5+1.2*z),V(-.1,3.75,-35),6.0-.5*z)
+end
+
+local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
+local bits={} for i=0,9 do local b=Instance.new("Frame") b.BorderSizePixel=0 b.Size=UDim2.fromOffset(20,20) b.AnchorPoint=Vector2.new(1,0) b.Position=UDim2.new(1,-4,0,4+i*28) b.Parent=gui bits[i]=b end
+bits[9].BackgroundColor3=Color3.new(1,0,0)
+for _,M_ in CAST do for _,q in M_:GetChildren() do if q:IsA("MeshPart") and (q.Name:find("Leg") or q.Name=="LowerTorso") then q.Material=Enum.Material.Fabric end end end -- plastic trousers shine in patches
+local worn={} for _,M_ in CAST do for _,a in M_:GetChildren() do if a:IsA("Accessory") then local h=a:WaitForChild("Handle") local t for _,z in h:GetChildren() do if z:IsA("Attachment") and M_.Head:FindFirstChild(z.Name) then t=z end end table.insert(worn,{h=h,M=M_,o=M_.Head[t.Name].CFrame*t.CFrame:Inverse()}) end end end
+local SINCE={0} for i=1,#LEN-1 do SINCE[i+1]=SINCE[i]+(VOZ and VOZ[i].n or math.floor(LEN[i]*FPS+.5))/FPS end local n,last=0,nil local EYES={"EyesLookRight","EyesLookLeft","EyesLookDown","EyesLookUp"}
+Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
+ cam.CameraType=Enum.CameraType.Scriptable
+ local sc=RS:GetAttribute("scene") or 1 local still=RS:GetAttribute("still") local i=still or 0
+ if RS:GetAttribute("go") then i=math.min(math.floor(n/(RS:GetAttribute("K") or K)),(VOZ and VOZ[sc].n or math.floor(LEN[sc]*FPS+.5))) n+=1 elseif not still then n=0 end
+ if last~=sc then last=sc L.Ambient=Color3.fromRGB(176,174,172) L.OutdoorAmbient=Color3.fromRGB(190,190,194) end
+ for b=0,8 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
+ local t=i/FPS if VOZ then t=warp(sc,i) end O=BASE SC,TT,LIFE=sc,t,i/FPS+SINCE[sc]
+ far=0 PASS=1 clearFace() OUT() scene[sc](t+.09) -- the eyes arrive before the head
+ PASS=2 clearFace() OUT() scene[sc](t) O=BASE look(C(FOC*S),false)
+ local nr=RS:GetAttribute("near") if nr then local w=RS:GetAttribute("wide") or 8 shot(nr+(RS:GetAttribute("eye") or V(0,2,16)),nr,w) end for _,q in worn do q.h.CFrame=q.M.Head.CFrame*q.o end
+ RS:SetAttribute("far",far) RS:SetAttribute("at",i)
+end)
+-- film({1,2}): films these scenes one after the other. From outside: ReplicatedStorage.Do:Invoke("film",{1,2})
+function _G.film(list) local out={} RS:SetAttribute("still",nil) for _,s in list do RS:SetAttribute("go",false) RS:SetAttribute("scene",s) task.wait(.4) RS:SetAttribute("go",true) local N=VOZ and VOZ[s].n or math.floor(LEN[s]*FPS+.5) local t0=os.clock() repeat task.wait() until (RS:GetAttribute("at") or 0)>=N or os.clock()-t0>60 table.insert(out,s..":"..RS:GetAttribute("at")) end RS:SetAttribute("go",false) return table.concat(out," ") end
+local do_=Instance.new("BindableFunction") do_.Name="Do" do_.OnInvoke=function(what,list) return _G[what](list) end do_.Parent=RS

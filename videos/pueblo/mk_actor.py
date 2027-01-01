@@ -1,0 +1,34 @@
+"""Joins the shared helpers of precio/actor.luau with scenes.luau of this story -> actor.luau"""
+import os
+D=os.path.dirname(os.path.abspath(__file__))
+g=open(D+'/../precio/actor.luau').read().split('\n')
+def find(s,a=0):
+    for i in range(a,len(g)):
+        if g[i].startswith(s): return i
+    raise SystemExit('missing '+s)
+def rng(a,b): i=find(a); return '\n'.join(g[i:find(b,i+1)])+'\n'
+def must(s,a,b):
+    assert a in s,a; return s.replace(a,b)
+s=open(D+'/head.luau').read()
+s+=rng('local function P(x,y,z)','-- feet stay where')
+s=must(s,'O_*V(0,12*S,0)' if 'O_*V(0,12*S,0)' in s else 'O_*V(0,12,0)','O_*V(0,4*S,0)')
+s=must(s,'L.ClockTime=RS:GetAttribute("clock") or 14.2','L.ClockTime=RS:GetAttribute("clock") or 14.6')
+s+='local STEP={} local SC,TT,LIFE=1,0,0 local REST={}\n'
+b=rng('local function planted','-- a hand: {position')
+b=must(b,'(LEAD[M] and math.min(0,q.y or 0) or q.y or 0)','(q.y or 0)')
+b=must(b,'local hopy=LEAD[M] and 0 or math.max(0,q.y or 0)*S','local hopy=(q.hop or 0)*S')
+b=must(b,'(q.feet) then' if '(q.feet) then' in b else 'if q.feet then','if q.feet then')
+s+=b+rng('-- a hand: {position','local VOZ=')
+s+=rng('local VOZ=','-- PROPS')
+s+=rng('local function chin(','scene=' if False else 'local scene={}').replace('\n\n','\n')
+s+=open(D+'/scenes.luau').read()
+t=rng('local gui=Instance.new("ScreenGui")','zzz') if False else '\n'.join(g[find('local gui=Instance.new("ScreenGui")'):])
+a=t.index('for _,q in CAST.B'); e=t.index('local worn'); t=t[:a]+'for _,M_ in CAST do for _,q in M_:GetChildren() do if q:IsA("MeshPart") and (q.Name:find("Leg") or q.Name=="LowerTorso") then q.Material=Enum.Material.Fabric end end end -- plastic trousers shine in patches\n'+t[e:]
+t=must(t,'local t=h:FindFirstChild("HatAttachment") or h:FindFirstChild("HairAttachment") table.insert(worn,{h=h,M=M_,o=M_.Head:WaitForChild(t.Name).CFrame*t.CFrame:Inverse()})','local t for _,z in h:GetChildren() do if z:IsA("Attachment") and M_.Head:FindFirstChild(z.Name) then t=z end end table.insert(worn,{h=h,M=M_,o=M_.Head[t.Name].CFrame*t.CFrame:Inverse()})')
+t=must(t,'for i=1,9 do SINCE','for i=1,#LEN-1 do SINCE')
+a=t.index(' if last~=sc then'); e=t.index(' for b=0,8 do bits'); t=t[:a]+' if last~=sc then last=sc L.Ambient=Color3.fromRGB(176,174,172) L.OutdoorAmbient=Color3.fromRGB(190,190,194) end\n'+t[e:]
+a=t.index(' far=0 PASS=1'); e=t.index(' local nr=RS'); t=t[:a]+''' far=0 PASS=1 clearFace() OUT() scene[sc](t+.09) -- the eyes arrive before the head
+ PASS=2 clearFace() OUT() scene[sc](t) O=BASE look(C(FOC*S),false)
+'''+t[e:]
+s+=t
+open(D+'/actor.luau','w').write(s)

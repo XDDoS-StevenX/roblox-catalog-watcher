@@ -22,12 +22,12 @@ return function()
  for _,p in h2:GetDescendants() do if p:IsA("BasePart") and inside(p,-196.2,-151.2) then local q=p:Clone() q.CFrame+=V(85.5,0,0) if q.BrickColor.Name=="Cool yellow" then q.BrickColor=pink elseif q.BrickColor.Name=="Light stone grey" then q.BrickColor=roof end q.Parent=G.HF end end
  for _,q in {{hc,"HC",-121,-60},{h2,"H2",-196.2,-151.2},{h3,"H3",-281.7,-236.7}} do for _,p in q[1]:GetDescendants() do if p:IsA("BasePart") and inside(p,q[3],q[4]) and p.BrickColor.Name~="Dark green" and p.BrickColor.Name~="Brown" then p.Parent=G[q[2]] end end end
  -- the trees: a brown trunk and its green top
- local tops={} for _,p in src:GetDescendants() do if p:IsA("BasePart") and p.BrickColor.Name=="Dark green" and p.Size.Y>8 then table.insert(tops,p) end end
- for _,t in tops do local a=t.Position if math.abs(a.X+150)<190 and math.abs(a.Z-240)<150 then local m=Instance.new("Model") m.Name="Tree" t.Parent=m for _,p in src:GetDescendants() do if p:IsA("BasePart") and p.BrickColor.Name=="Brown" and p.Size.Y>5 and (V(p.Position.X,0,p.Position.Z)-V(a.X,0,a.Z)).Magnitude<1 then p.Parent=m break end end m.Parent=G.Trees end end
+ local tops,browns={},{} for _,p in src:GetDescendants() do if p:IsA("BasePart") then if p.BrickColor.Name=="Dark green" and p.Size.Y>8 then table.insert(tops,p) elseif p.BrickColor.Name=="Brown" and p.Size.Y>5 then table.insert(browns,p) end end end
+ for _,t in tops do local a=t.Position if math.abs(a.X+150)<190 and math.abs(a.Z-240)<150 then local m=Instance.new("Model") m.Name="Tree" t.Parent=m for _,p in browns do if (V(p.Position.X,0,p.Position.Z)-V(a.X,0,a.Z)).Magnitude<1 then p.Parent=m break end end m.Parent=G.Trees end end task.wait()
  -- the rest of the street; what floats or is far away is left out
  local n=0 for _,p in src:GetDescendants() do if p:IsA("BasePart") and p.Transparency<1 then local a,b=aabb(p) if b.Y<110 and b.X>-520 and a.X<160 and b.Z>20 and a.Z<460 then p.Parent=town n+=1 end end end
  local function place(M) M.WorldPivot=C(O0) M:PivotTo(C()) M:ScaleTo(S) M.Parent=workspace return M end
- place(town) for _,g in G do place(g) end src:Destroy()
+ place(town) for _,g in G do place(g) end src:Destroy() task.wait()
  local set=Instance.new("Model") set.Name="Take" set.Parent=workspace
  -- the actors, R15. Their joints become numbers: actor.luau moves them
  local function actor(name,o) local d=Instance.new("HumanoidDescription") d.HairAccessory=o.hair or "" d.HatAccessory=o.hat or "" d.FaceAccessory=o.face or "" if o.shirt then d.Shirt=o.shirt end if o.pants then d.Pants=o.pants end if o.tee then d.GraphicTShirt=o.tee end
@@ -50,11 +50,15 @@ return function()
  set.WorldPivot=C() set:ScaleTo(S)
  -- props; pivot: where they touch the ground
  local function prop(id,name,k,turn) local q=free(id,name) local c,z=q:GetBoundingBox() q.PrimaryPart=nil q.WorldPivot=C(c.Position-V(0,z.Y/2,0)) q:PivotTo(C()) if turn then q.WorldPivot=turn end q:ScaleTo(k*S) q.Parent=set return q end
- local ch=prop(12112095180,"Chair",.56) for _,p in ch:GetDescendants() do if p:IsA("Seat") then p:Destroy() end end
- prop(184802648,"Table",1.25) prop(4768674370,"Regen",.5) prop(302096566,"Letter",1.15/51)
- local ce=prop(2682737821,"Cereal",.42) local sp for _,p in ce:GetDescendants() do if p:IsA("UnionOperation") and p.BrickColor.Name=="Mid gray" then sp=p end end sp.Name="Spoon" sp.Parent=set for _,p in ce:GetDescendants() do if p:IsA("Accoutrement") then p.Handle.Parent=ce p:Destroy() elseif p:IsA("Camera") then p:Destroy() end end
+ local ch=prop(12112095180,"Chair",1) local function h(y) return y<4.45 and y*.22 or .98+(y-4.45)*.4 end
+ for _,p in ch:GetDescendants() do if p:IsA("Seat") then p:Destroy() elseif p:IsA("BasePart") then local q=p.Position/S local a,b=h(q.Y-p.Size.Y/2/S),h(q.Y+p.Size.Y/2/S) p.Size=V(p.Size.X*.42,(b-a)*S,p.Size.Z*.42) p.Position=V(q.X*.42,(a+b)/2,q.Z*.42)*S end end
+ prop(184802648,"Table",.92) prop(4768674370,"Regen",.55) prop(302096566,"Letter",1.15/51)
+ local ce=prop(2682737821,"Cereal",.52) local sp for _,p in ce:GetDescendants() do if p:IsA("UnionOperation") and p.BrickColor.Name=="Mid gray" then sp=p end end sp.Name="Spoon" sp.Parent=set for _,p in ce:GetDescendants() do if p:IsA("Accoutrement") then p.Handle.Parent=ce p:Destroy() elseif p:IsA("Camera") then p:Destroy() end end
+ local sg=free(10466445450,"s") for _,p in sg:GetDescendants() do if p:IsA("BasePart") then local post=p.Size.X<4.1 and p.Size.Y<2 p.Name=post and "Post" or "Board" p.Size=post and V(7,.3,.3)*S or V(3.2,2.3,.25)*S p.Parent=set end end -- wooden sign by Violaswamp2011
+ local door=Instance.new("Model") door.Name="Door" for _,p in G.HF:GetChildren() do if p:IsA("BasePart") and (p.BrickColor.Name=="Institutional white" and p.Size.Y*p.Size.X*p.Size.Z>40*27 and math.abs(p.Position.X)<S or p.BrickColor.Name=="New Yeller") then p:Clone().Parent=door end end
+ do local c,z=door:GetBoundingBox() door.WorldPivot=C(c.Position-V(z.X/2,z.Y/2,0)) door:PivotTo(C()) door:ScaleTo(.72) door.Parent=set end -- a door of the town's own houses; pivot: the hinge
  local car=free(304762048,"Jeep") for _,p in car:GetDescendants() do if p.Name=="Color" and p.BrickColor.Name=="Bright yellow" then p:Destroy() end end
- local main for _,p in car:GetDescendants() do if p.Name=="MainPart" and p.Size.X==4 then main=p end end car.PrimaryPart=nil car.WorldPivot=main.CFrame.Rotation+main.Position-main.CFrame.UpVector*.5 car:PivotTo(C()) car:ScaleTo(S*.92) car.Parent=set
+ local main for _,p in car:GetDescendants() do if p.Name=="MainPart" and p.Size.X==4 then main=p end end car.PrimaryPart=nil local fr=car:FindFirstChild("Wheel_FrontLeft",true) car.WorldPivot=C(main.Position-V(0,.5,0))*main.CFrame.Rotation*A(0,main.CFrame:PointToObjectSpace(fr.Position).Z>0 and math.pi or 0,0) car:PivotTo(C()) car:ScaleTo(S*.92) car.Parent=set
  local an=Instance.new("Folder",set) an.Name="Anims" for n,id in {run15=913376220,walk15=913402848} do local q=game:GetService("KeyframeSequenceProvider"):GetKeyframeSequenceAsync("rbxassetid://"..id):Clone() q.Name=n q.Parent=an end
  for _,v in L:GetChildren() do if v:IsA("Atmosphere") or v:IsA("Sky") or v:IsA("SunRaysEffect") then v:Destroy() elseif v:IsA("PostEffect") then v.Enabled=false end end
  local sky=game:GetObjects("rbxassetid://64668371")[1] sky=sky:IsA("Sky") and sky or sky:FindFirstChildWhichIsA("Sky",true) -- "Broken Sky", a classic sky shared by Gamefreak1109
