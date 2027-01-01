@@ -194,7 +194,7 @@ scene[3]=function(t) local hit=1.3 local shake=t>hit and math.exp(-(t-hit)*7)*ma
  local g=k(t,{1.26,0,1.42,1,1.75,1,2.25,0}) for _,s in {1,-1} do local a=s==1 and mix(open(m,1),at(m,1,.95,-.2,.9,.05,.2,1,-.5,-.3,.2),k(t,{0,0,.5,1})) or at(m,-1,1.0,-.35,.8,.15,.0,1,-.6,-.3,0) a=mix(a,wide(m,s),k(t,{2.5,0,2.9,s==1 and .9 or .7})) put(m,s,mix(a,at(m,s,s==1 and .5 or .72,s==1 and .5 or .28,1.02,-.25,1,.15,0,0,1),g)) end
  face.JawDrop=math.max(talk(t,.1,1.2),k(t,{1.28,0,1.38,.8,1.7,.3,2.1,.2}),talk(t,2.0,3.5)) face.EyeClosed=k(t,{1.27,0,1.34,1,1.55,1,1.68,0}) face.OuterBrowRaiser=k(t,{0,.3,.5,.6,1.3,.3,1.7,1,3.8,.8}) face.EyeUpperLidRaiser=k(t,{1.65,0,1.8,1,2.6,.6,3.8,.5}) face.EyesLookLeft=k(t,{.2,0,.4,.7,1.3,.4,1.7,.6,2.6,.5,2.8,0}) blinks(t,{.5,2.75}) setFace()
  body(seller,{x=2.47,z=-1.92,yaw=pi+k(t,{0,-.15,.6,.35,3.8,.1}),lean=k(t,{0,.02,1.2,.05,1.4,-.2,1.9,.25,3.8,.2}),pitch=k(t,{0,0,1.3,0,1.45,.1,1.9,-.3,3.8,-.25}),turn=k(t,{0,-.45,.5,.5,1.3,.3,2,.1}),tilt=k(t,{0,.12,.5,0})}) for _,s in {1,-1} do put(seller,s,mix(s==1 and desk(seller,1,1.78,-.6) or hip(seller,-1),at(seller,s,1.1,.6,.9,.2,1,.1,-.2,0,1),k(t,{1.28,0,1.5,1,3.8,.85}))) end feel(seller,{LipCornerPuller=1,JawDrop=k(t,{1.3,0,1.5,.8,3,.5}),OuterBrowRaiser=k(t,{.5,0,.8,.7,1.5,1}),EyeUpperLidRaiser=k(t,{1.3,0,1.5,1})})
- local z=k(t,{0,0,.9,1}) local hitc=.1*shake shot(V(.2+.7*z,7.7,13+.5*z),V(.6+.7*z,4.6+hitc,0),6.5+1.6*z)
+ local z=k(t,{0,0,.9,1}) local hitc=.1*shake shot(V(.2+.75*z,7.7,13+.5*z),V(.6+.85*z,4.6+hitc,0),6.5+2.5*z)
 end
 -- 4. "Con esa sola venta, el promedio sube a más del doble." The sign shoots up; he follows it with his head until he falls backwards.
 scene[4]=function(t) helmAt(HX+.06,TAB,HZ,-.05) bagAt(BX,TAB,BZ,-.2) local h=SIGN+k(t,{.5,-.0,.62,-.18,.95,1.6,1.75,5.9,2.0,5.65,2.25,5.78}) local sh=t<.62 and .012*math.sin(t*60)*k(t,{.1,0,.4,1}) or .05*math.sin((t-1.75)*7)*k(t,{1.6,0,1.8,1,3.6,0}) sign(h,0,sh,t>1.15)
@@ -204,7 +204,7 @@ scene[4]=function(t) helmAt(HX+.06,TAB,HZ,-.05) bagAt(BX,TAB,BZ,-.2) local h=SIG
  face.JawDrop=math.max(talk(t,.1,3.9),k(t,{.9,0,1.5,.7,2.3,.9,3.0,.2})) face.OuterBrowRaiser=k(t,{0,.5,.7,1,3,1,4,.5}) face.EyeUpperLidRaiser=k(t,{.5,0,.8,1,2.8,1,3.4,.2}) face.EyesLookUp=k(t,{.6,0,.9,.8,2.3,.6,2.7,0}) face.EyesLookLeft=k(t,{.2,0,.5,.5,3,.4,3.3,0}) face.LipCornerDown=k(t,{3.2,0,3.6,.4}) blinks(t,{.3,3.15,4.1}) setFace()
  local rub=math.sin(t*9)*.1 body(seller,{x=2.47,z=-1.92,yaw=pi+k(t,{0,.1,.6,-.1}),lean=k(t,{0,.2,1,.05,4.3,.12}),pitch=k(t,{0,-.25,.7,.0,1.6,.4,2.6,.35,3.2,-.05}),turn=k(t,{0,.1,.7,-.5,2.8,-.5,3.4,-.5}),tilt=k(t,{2.8,0,3.4,.12})}) for _,s in {1,-1} do put(seller,s,mix(at(seller,s,1.1,.6,.9,.2,1,.1,-.2,0,1),at(seller,s,.2,-.05+s*rub*.5,1.15+s*rub,-.3,.55,.7,-1,0,-.1),k(t,{.2,0,.8,1}))) end feel(seller,{LipCornerPuller=1,BrowLowerer=.4,JawDrop=k(t,{0,.5,.5,0})})
  body(buyer,{x=4.7,z=.38,yaw=pi-.8,lean=-.06,pitch=k(t,{0,.08,.7,.05,1.6,.4,2.7,.35,3.3,.05}),turn=k(t,{0,.35,.7,-.1,3,-.1,3.5,.1})}) put(buyer,1,hip(buyer,1)) put(buyer,-1,hip(buyer,-1)) feel(buyer,{LipCornerPuller=1,OuterBrowRaiser=.5})
- local z=k(t,{.55,0,1.7,1,3.3,1,4.3,.92}) shot(V(.9,7.7-3.2*z,13.5+1.5*z),V(1.3-.75*z,4.6+2.05*z,0),8.1+1.5*z)
+ local z=k(t,{.55,0,1.7,1,3.3,1,4.3,.92}) shot(V(.95,7.7-3.2*z,13.5+1.5*z),V(1.45-.7*z,4.6+2.05*z,0),9.0+.9*z)
 end
 -- 5. "Pero el casco sigue siendo el mismo." He knocks on it, looks inside, turns it around: nothing new.
 scene[5]=function(t) sign(SIGN+5.75,0,.008*math.sin(t*3),true) bagAt(BX,TAB,BZ,-.2)
@@ -243,7 +243,7 @@ scene[7]=function(t) sign(SIGN+5.75,0,0,true) local caught=2.25 local g=k(t,{.35
  body(m,{x=-.98,z=k(t,{0,1.88,4.7,1.92}),yaw=pi+k(t,{0,.0,1.5,.05,2.4,.95,3.1,.95,3.7,.35,4.7,.3}),lean=k(t,{0,.03,1.2,.06,2.3,-.02,2.7,.08,3.3,.0}),twist=k(t,{1.5,0,2.2,.2,3.1,.2,3.6,0}),pitch=k(t,{0,-.2,1.2,-.16,1.55,.0,2.6,.02,3.5,-.05}),turn=k(t,{0,-.1,.7,.1,1.3,.0,1.55,.1,2.15,.6,3.0,.6,3.5,-.25,4.7,-.2}),tilt=k(t,{0,.1,.8,-.06,1.5,.08,2.4,0,3.0,.1,3.6,-.1})})
  helm.CFrame=m.UpperTorso.CFrame*C(V(0,-.62,-1.5)*S)*A(.12,.25*math.sin(t*1.3),0) local hc=helm.Position for _,s in {1,-1} do local q2=side(m,s,hc,.9,-.1) if s==1 then local sc_=at(m,1,.78+.05*math.sin(t*11),1.25,.35,-.6,.7,-.2,-.5,-.5,-.4) sc_[4]=1.1 q2=mix(q2,sc_,k(t,{.05,1,1.05,1,1.55,0})) end put(m,s,s==1 and mix(q2,at(m,1,.5,.35,1.05,-.5,1,.1,-.3,0,-1),k(t,{3.2,0,3.7,1})) or mix(q2,{hc+V(0,-.66*S,0)+m.UpperTorso.CFrame.RightVector*-.1*S,(m.UpperTorso.CFrame.LookVector+m.UpperTorso.CFrame.RightVector*.4).Unit,V(0,1,0),1.1},k(t,{2.9,0,3.3,1}))) end
  face.JawDrop=talk(t,.1,4.2) face.EyesLookDown=k(t,{0,.6,1.1,.5,1.4,0}) face.EyesLookLeft=k(t,{1.3,0,1.5,.9,2.3,.4,3.0,.5,3.3,0}) face.BrowLowerer=k(t,{2.3,0,2.7,.8,4.7,.6}) face.OuterBrowRaiser=k(t,{1.3,0,1.5,.6,2.3,0}) face.LipCornerDown=k(t,{2.4,0,2.8,.5}) blinks(t,{.9,2.05,3.4}) setFace()
- local z=k(t,{0,0,2.2,1,3.3,1,4.7,.6}) shot(V(-.1,7.2,13.5),V(1.55,4.1,0),8.2-.3*z)
+ local z=k(t,{0,0,2.2,1,3.3,1,4.7,.6}) shot(V(-.1,7.2,13.5),V(1.45,4.1,0),8.9-.3*z)
 end
 -- 8. "Antes de comprar, mira la gráfica de precios." / 9. "¿Un pico solo? Desconfía." One shot: the chart floats above (montar.py); his finger follows it.
 local function chart(t) -- t runs through both scenes
@@ -261,7 +261,7 @@ end
 scene[8]=function(t) sign(-3,0,0,true) chart(t) end scene[9]=function(t) sign(-3,0,0,true) chart(t+3.7) end
 -- 10. "¿Tú lo habrías notado? Ponte a prueba en Spot the Scam, gratis, en Sale Place."
 scene[10]=function(t) helmTable() sign(-3,0,0,true)
- body(m,{x=-.18,z=2.15,yaw=pi+k(t,{0,-.15,1.3,-.1,2.2,.15,3.8,-.12,6.4,-.05}),lean=k(t,{0,.0,.35,-.05,.65,.16,1.5,.1,2.0,-.06,3.0,.02,4.4,.05,6.4,.0}),twist=k(t,{0,-.05,.65,.12,1.6,.05,2.3,0}),pitch=k(t,{0,.05,.65,-.05,1.5,.0,2.1,.25,2.9,.22,3.3,.0,4.5,-.03,4.8,.06,6.4,.02}),turn=k(t,{0,.1,.6,.0,1.6,.05,2.2,-.15,3.0,-.1,3.4,.08,6.4,.0}),tilt=k(t,{0,0,.7,-.12,1.6,-.08,2.3,.06,3.6,-.06,4.6,.09,6.4,-.02})})
+ body(m,{x=-.18,z=2.15,yaw=pi+k(t,{0,-.15,1.3,-.1,2.2,.15,3.8,-.12,6.4,-.05}),lean=k(t,{0,.0,.35,-.05,.65,.16,1.5,.1,2.0,-.06,3.0,.02,4.4,.05,6.4,.0}),twist=k(t,{0,-.05,.65,.12,1.6,.05,2.3,0}),pitch=k(t,{0,.05,.65,-.05,1.5,.0,2.1,.25,2.9,.22,3.3,.0,4.5,-.03,4.8,.06,6.4,.02}),turn=k(t,{0,.1,.6,-.1,1.6,-.05,2.2,-.28,3.0,-.26,3.4,-.2,6.4,-.24}),tilt=k(t,{0,0,.7,-.12,1.6,-.08,2.3,.06,3.6,-.06,4.6,.09,6.4,-.02})})
  local p_=k(t,{.2,0,.6,1,1.45,1,1.95,0}) local up=k(t,{1.75,0,2.2,1,3.0,1,3.5,0}) local th=k(t,{4.1,0,4.7,1})
  put(m,1,mix(mix(mix(hip(m,1),at(m,1,.52,.5+.05*k(t,{.55,0,.7,1,.9,0}),1.55,-.05,.05,1,-.35,-1,0),p_),at(m,1,1.05,.95,.75,.1,1,.1,-.35,0,1),up),at(m,1,.95,.25,1.1,-.1,.35,1,-.2,.9,-.3),k(t,{3.1,0,3.6,1}))) if t>4.6 then local b=k(t,{4.6,0,5.0,1}) local y=.3+.14*math.sin((t-4.8)*5.5)*k(t,{4.8,0,5.1,1,5.9,1,6.3,.2}) put(m,1,mix(at(m,1,.95,.25,1.1,-.1,.35,1,-.2,.9,-.3),at(m,1,1.0,y,1.05,-.1,.45,1,-.2,.9,-.3),b)) end
  put(m,-1,mix(mix(hip(m,-1),at(m,-1,1.25,.15,.8,.5,.35,.6,0,1,-.25),k(t,{2.5,0,3.1,1})),mix(hip(m,-1),at(m,-1,1.25,.35,.75,.45,.7,.5,-.1,.6,-.6),k(t,{4.7,0,5.2,1,6.0,1,6.4,.7})),th))
@@ -278,8 +278,8 @@ local function from(x,y,z,a) O=BASE*C(V(x,y,z)*S)*A(0,a or 0,0) end
 local box=set:WaitForChild("PizzaBox") local function boxOn(p,rot) box:PivotTo(C(p)*(rot or O.Rotation)) end
 local function still_(M_,q) q.feet={[1]={x=q.x or 0,y=0,z=(q.z or 0)+.1,yaw=-.3},[-1]={x=q.x or 0,y=0,z=(q.z or 0)-.1,yaw=.3}} for _,s in {1,-1} do q.feet[s].yaw+=q.yaw or pi end body(M_,q) end
 local gap={0,3.3,7.6,11.4,15.7,19.2,24.1,28.8,32.5,36.8}
-local function waiting(T) -- the hand out, the other on the hip, he looks at the wall, at his hand, at the wall...
- from(GX,1.2,GZ,pi-.55) local c=T%9 still_(pizza,{lean=-.03,twist=.05*math.sin(T*.7),pitch=k(c,{0,.45,1.6,.45,2.0,-.25,3.0,-.25,3.4,.45,6,.5,6.4,.0,7.4,.0,7.8,.45,9,.45}),turn=k(c,{0,0,1.6,0,2.0,-.35,3.0,-.35,3.4,0,6,0,6.4,.6,7.4,.6,7.8,0,9,0}),tilt=k(c,{0,0,4,.12,5.5,-.1,9,0})})
+local function waiting(T,px) -- the hand out, the other on the hip, he looks at the wall, at his hand, at the wall...
+ from(px or GX,1.2,GZ,pi-.55) local c=T%9 still_(pizza,{lean=-.03,twist=.05*math.sin(T*.7),pitch=k(c,{0,.45,1.6,.45,2.0,-.25,3.0,-.25,3.4,.45,6,.5,6.4,.0,7.4,.0,7.8,.45,9,.45}),turn=k(c,{0,0,1.6,0,2.0,-.35,3.0,-.35,3.4,0,6,0,6.4,.6,7.4,.6,7.8,0,9,0}),tilt=k(c,{0,0,4,.12,5.5,-.1,9,0})})
  put(pizza,1,at(pizza,1,.95,.12+.05*math.sin(T*5)*k(c,{4,0,4.3,1,5.2,1,5.5,0}),1.15,0,.15,1,0,1,-.1)) put(pizza,-1,hip(pizza,-1)) end
 -- the blast: Roblox's own Fire and Smoke objects, slowed down with the rest
 local hole=Instance.new("Part") hole.Anchored=true hole.CanCollide=false hole.Transparency=1 hole.Size=V(.2,.2,.2)*S hole.CFrame=away hole.Parent=workspace local trail=hole:Clone() trail.Parent=workspace
@@ -287,16 +287,16 @@ local function puff_(p,size,rise,col) local e=Instance.new("Smoke") e.Size=size 
 local boom,wake=puff_(hole,9,6,"d8d2c8"),puff_(trail,2.2,-3,"e8e4dc") local flame=Instance.new("Fire") flame.Size=16 flame.Heat=14 flame.TimeScale=ts flame.Enabled=false flame.Parent=hole
 local function blast(u,at_,who) if u<0 then boom.Enabled=false wake.Enabled=false flame.Enabled=false return end hole.CFrame=C(at_) trail.CFrame=C(who) flame.Enabled=u<.25 boom.Enabled=u<.35 wake.Enabled=u<.7 end
 local function backstage(sc,T) for _,M_ in {guard,pizza,jumper} do for _,p in M_:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end end boxOn(V(0,-900,0)) set.Launcher.CFrame=away
- if sc==1 then from(0,1.2,0) local dx,dz=GX+8.6,GZ+22 local u=math.min(1,T/3.3) gait(pizza,-8.6+dx*u,-22+dz*u,pi+math.atan2(dx,dz),"walk15",T*.75) put(pizza,1,at(pizza,1,.95,.42,1.0,.1,.2,1,0,1,0)) put(pizza,-1,at(pizza,-1,.95,.42,1.0,.1,.2,1,0,1,0)) local c=pizza.UpperTorso.CFrame boxOn((pizza.RightHand.Position+pizza.LeftHand.Position)/2+c.LookVector*.45*S+V(0,.3*S,0),c.Rotation)
+ if sc==1 then from(0,1.2,0) local dx,dz=GX+8.6,GZ+22 local u=math.min(1,T/3.3) gait(pizza,-8.6+dx*u,-22+dz*u,pi+math.atan2(dx,dz),"walk15",T*1.15) put(pizza,1,at(pizza,1,.95,.42,1.0,.1,.2,1,0,1,0)) put(pizza,-1,at(pizza,-1,.95,.42,1.0,.1,.2,1,0,1,0)) local c=pizza.UpperTorso.CFrame boxOn((pizza.RightHand.Position+pizza.LeftHand.Position)/2+c.LookVector*.45*S+V(0,.3*S,0),c.Rotation)
  elseif sc==2 then from(GX,1.2,GZ,pi-.55) -- he looks up at the wall
   local turnin=1-k(T,{0,0,.4,1}) local thr=1.75 still_(pizza,{yaw=pi+.95*turnin*0,y=k(T,{1.2,0,1.5,-.45,1.72,.0,2.0,0}),lean=k(T,{0,.0,.5,-.1,1.2,.0,1.5,.3,1.75,-.25,2.2,-.05}),pitch=k(T,{0,.0,.4,.5,1.3,.5,1.5,.15,1.8,.55,3.0,.5,3.3,-.2,3.7,-.2,4.1,.45})})
   local call=k(T,{.25,0,.5,1,1.0,1,1.25,0}) local sy=k(T,{0,.1,1.2,.1,1.5,-.55,1.75,1.15,2.1,.9}) local hold_=T<2.5 and 1-k(T,{1.95,0,2.45,1}) or 0
   for _,s in {1,-1} do local q=at(pizza,s,.72,sy,1.15-.35*k(T,{1.5,0,1.75,1}),0,.25,1,0,1,-.2) if s==-1 then q=mix(q,at(pizza,-1,.45,.95,.8,-.2,1,-.2,-.9,0,-.3),call) end put(pizza,s,mix(s==1 and at(pizza,1,.95,.12,1.15,0,.15,1,0,1,-.1) or hip(pizza,-1),q,hold_)) end
   local c=pizza.UpperTorso.CFrame local held=T<thr and (c*V(0,(sy+.15)*S,-(1.5-.35*k(T,{1.5,0,1.75,1}))*S)) local pO=O
-  local top=k(T,{.75,0,1.15,1,3.05,1,3.5,0}) from(7.2,10.8-3.35+(-5)*(1-top),-32.2,-.0) still_(guard,{yaw=pi-.05,lean=k(T,{.9,.1,1.5,.2,2.2,.25,2.5,-.05,3.0,.1}),pitch=k(T,{1,-.35,1.7,-.4,2.2,.1,2.5,-.2,3.0,-.3}),turn=k(T,{2.6,0,2.8,.35,3.0,.3})}) local ct=2.42
-  local gc=guard.UpperTorso.CFrame local got=gc*V(0,(k(T,{2.42,.5,2.8,.15}))*S,-1.35*S) for _,s in {1,-1} do put(guard,s,mix(at(guard,s,1.05,.35,1.05,.1,.5,.8,-.4,.2,.9),side(guard,s,got,.95,-.1),k(T,{1.6,0,2.3,1}))) end
+  local top=k(T,{.75,0,1.15,1,3.05,1,3.5,0}) from(7.2,10.8-3.35+(-5)*(1-top),-32.2,-.0) still_(guard,{z=-1.1*k(T,{2.65,0,3.05,1}),yaw=pi-.05,lean=k(T,{.9,.1,1.5,.2,2.2,.25,2.5,-.05,3.0,.1}),pitch=k(T,{1,-.35,1.7,-.4,2.2,.1,2.5,-.2,3.0,-.3}),turn=k(T,{2.6,0,2.8,.35,3.0,.3})}) local ct=2.42
+  local gc=guard.UpperTorso.CFrame local got=gc*V(0,(k(T,{2.42,.5,2.75,.62,3.0,.5}))*S,-(1.35-.25*k(T,{2.7,0,3.0,1}))*S) for _,s in {1,-1} do put(guard,s,mix(at(guard,s,1.05,.35,1.05,.1,.5,.8,-.4,.2,.9),side(guard,s,got,.95,-.1),k(T,{1.6,0,2.3,1}))) end
   O=pO if T<thr then boxOn(held,c.Rotation) _G.thrown=held elseif T<ct then local a=(c*V(0,1.3*S,-1.15*S)) local u=(T-thr)/(ct-thr) boxOn(a:Lerp(got,u)+V(0,4*1.7*S*u*(1-u),0),c.Rotation:Lerp(gc.Rotation,u)*A(0,u*2*pi,0)) else boxOn(got,gc.Rotation) end if T>3.5 then for _,p in guard:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end boxOn(V(0,-900,0)) end
- else waiting(gap[sc]+T-7.6) end
+ else waiting(gap[sc]+T-7.6,sc==6 and 8.8 or nil) end
  if sc==6 then -- the rocket jump
   local go=1.45 local sx,sz=-4.6,-24.5 local dx,dz=-6.4,-9.5 local len=1.2 local a=math.atan2(dx,dz) local u=math.max(0,T-go) local vy,gv=27,16 from(sx+dx/len*u,1.2+math.max(-14,vy*u-gv*u*u/2),sz+dz/len*u,a)
   local fly_=k(T,{go,0,go+.15,1}) local kick=math.sin(T*13) local tip=-.9*k(T,{go,0,go+1.4,1,go+3,2.2})
@@ -310,6 +310,7 @@ local function backstage(sc,T) for _,M_ in {guard,pizza,jumper} do for _,p in M_
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
 local bits={} for i=0,9 do local b=Instance.new("Frame") b.BorderSizePixel=0 b.Size=UDim2.fromOffset(20,20) b.AnchorPoint=Vector2.new(1,0) b.Position=UDim2.new(1,-4,0,4+i*28) b.Parent=gui bits[i]=b end
 bits[9].BackgroundColor3=Color3.new(1,0,0)
+for _,q in CAST.B and CAST.B:GetChildren() or set.B:GetChildren() do if q:IsA("MeshPart") and (q.Name:find("Leg") or q.Name=="LowerTorso") then q.Material=Enum.Material.Fabric end end -- plastic trousers shone in patches
 local worn={} for _,M_ in CAST do for _,a in M_:GetChildren() do if a:IsA("Accessory") then local h=a:WaitForChild("Handle") local t=h:FindFirstChild("HatAttachment") or h:FindFirstChild("HairAttachment") table.insert(worn,{h=h,M=M_,o=M_.Head:WaitForChild(t.Name).CFrame*t.CFrame:Inverse()}) end end end
 local SINCE={0} for i=1,9 do SINCE[i+1]=SINCE[i]+(VOZ and VOZ[i].n or math.floor(LEN[i]*FPS+.5))/FPS end local n,last=0,nil local EYES={"EyesLookRight","EyesLookLeft","EyesLookDown","EyesLookUp"}
 Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
