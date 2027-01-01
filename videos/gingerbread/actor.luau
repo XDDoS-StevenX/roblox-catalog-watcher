@@ -174,7 +174,7 @@ end
 scene[3]=function(t)
  local p_=math.max(0,1-t/.95) local y=t<.95 and 2.72+3*p_-.8*p_*p_ or 2.72+k(t,{.95,0,1.08,-.35,1.35,.12,1.6,0}) local g=k(t,{.95,0,1.08,1,1.4,0})
  body(m,{y=-.18*g+k(t,{1.6,0,1.75,-.07,1.95,0}),yaw=pi+k(t,{0,.1,1.2,0,2.6,-.08}),lean=k(t,{0,-.14,.9,-.06,1.08,.2,1.5,.02,2.6,.0}),pitch=k(t,{0,.12,.5,.08,.95,-.15,1.15,-.32,1.6,-.2,1.9,.05}),turn=k(t,{0,-.62,.45,-.58,.95,-.08,1.9,.0,2.4,.12}),tilt=k(t,{0,.0,1.7,0,2.3,.1})})
- for _,s in {1,-1} do put(m,s,mix(at(m,s,.95,.1,1.05,0,.35,1,0,1,-.1),tray(-s*.72,(t<.95 and 2.72 or y)-.32,1.1),k(t,{.45,0,.85,1}))) end
+ for _,s in {1,-1} do put(m,s,mix(at(m,s,.95,.1,1.05,0,.35,1,0,1,-.1),tray(-s*.84,(t<.95 and 2.72 or y)-.32,1.1),k(t,{.45,0,.85,1}))) end
  gift:PivotTo(O*C(V(-4.5*p_,y,1.32)*S)*A(0,k(t,{0,-1.2,.95,.25,2.6,.12}),0)*A(0,0,.35*p_))
  face.JawDrop=math.max(talk(t,.1,2.3),k(t,{0,.3,.9,.6,1.3,0})) face.LipCornerPuller=k(t,{0,.4,1.1,.4,1.5,.95}) face.OuterBrowRaiser=k(t,{0,.9,1.0,.8,1.6,.4,2,.7}) face.EyesLookRight=k(t,{0,.6,.6,.5,.95,0}) face.EyesLookDown=k(t,{1.0,0,1.2,.5,1.6,.3,1.85,0}) blinks(t,{1.05,2.1})
  local z=k(t,{0,0,2.6,1}) shot(V(.1,5.0,12),V(0,4.75-.25*z,.3),6.2-1.0*z)
@@ -222,7 +222,7 @@ local function heap(T) if not HEAP.ok then return end local i=T and math.clamp(m
 scene[6]=function(t) crowd(t)
  body(m,{y=k(t,{0,0,1.0,0,1.25,-.1,3.0,-.12,3.5,0}),yaw=pi+k(t,{0,-.1,.4,-.12,1.2,.0,4.6,.0}),lean=k(t,{0,.0,.35,.06,.8,.02,1.1,-.05,1.4,.06,3.0,.05,3.5,.0}),
   pitch=k(t,{0,.05,.25,.28,.42,-.12,.68,-.15,.95,.42,1.15,.45,1.35,-.25,2.9,-.22,3.25,.04,4.0,.02,4.16,-.12,4.32,.12,4.6,.1}),turn=k(t,{0,-.1,.15,-.1,.42,.42,.6,.42,.78,-.36,.9,-.3,1.05,.0,3.05,.0,3.4,.5,3.6,.48,3.95,-.42,4.05,-.38,4.2,.0}),tilt=k(t,{1.2,0,1.5,.08,2.2,-.06,3.0,.02,3.4,0,4.16,.06,4.5,-.05})})
- for _,s in {1,-1} do put(m,s,mix(mix(lo(m,s),s==1 and at(m,1,1.1,.1,1.0,.2,.2,1,0,1,-.1) or wide(m,-1),k(t,s==1 and {0,.55,.4,1} or {0,.3,.45,.3,.8,1})),at(m,s,k(t,{1.2,.42,1.6,.62,2.1,.4}),.3-.2*s+k(t,{1.2,0,1.6,.1*s,2.1,-.12}),.98,-.7,.6,.25,0,.1,-1),k(t,{.95,0,1.2,1}))) end
+ for _,s in {1,-1} do put(m,s,mix(mix(lo(m,s),s==1 and at(m,1,1.1,.1,1.0,.2,.2,1,0,1,-.1) or wide(m,-1),k(t,s==1 and {0,.55,.4,1} or {0,.3,.45,.3,.8,1})),at(m,s,k(t,{1.2,.42,1.6,.62,2.1,.4,3.1,.4,3.5,.6,4.0,.48,4.3,.62}),.3-.2*s+k(t,{1.2,0,1.6,.1*s,2.1,-.12,3.1,-.12,3.5,.16*s,4.0,-.04,4.3,.14}),.98,-.7,.6,.25,0,.1,-1),k(t,{.95,0,1.2,1}))) end
  if t>=3.75 then local u=math.clamp((t-3.75)/.4,0,1) local top=m.Head.CFrame*C(0,m.Head.Size.Y*.5+(H+.2)*S,0) pal.CFrame=top*C(0,(1-u*u)*9*S,0)*A(0,.15,0)*A(0,0,k(t,{3.75,.5,4.15,.12,4.35,-.06,4.6,.03})) end
  face.JawDrop=math.max(talk(t,.1,.95),k(t,{.85,0,1.05,.8,1.3,.2,1.5,0}),talk(t,2.9,4.0)) face.EyeClosed=k(t,{1.2,0,1.35,1,2.95,1,3.12,0}) face.BrowLowerer=k(t,{1.15,0,1.35,1,2.9,1,3.1,0}) face.OuterBrowRaiser=k(t,{0,.3,.3,.8,1.0,1,1.2,0,3.05,0,3.2,.9,4.6,.8}) face.EyeUpperLidRaiser=k(t,{.8,0,.98,1,1.15,0,3.1,0,3.2,.7,4.6,.6}) face.LipCornerDown=k(t,{1.2,0,1.4,.6,3.3,.5,4.6,.5}) face.CheekPuff=k(t,{1.3,0,1.5,.8,2.9,.8,3.1,0})
  face.EyesLookLeft=k(t,{.2,0,.35,.8,.6,.6,.7,0,3.1,0,3.25,.8,3.6,.7,3.75,0}) face.EyesLookRight=k(t,{.6,0,.72,.8,.88,.5,1,0,3.65,0,3.8,.8,4.0,.6,4.1,0}) face.EyesLookDown=k(t,{.3,0,.42,.5,.85,.5,.92,0}) face.EyesLookUp=k(t,{0,.4,.25,.5,.35,0,.9,0,1.0,.8,1.2,.4,4.14,0,4.25,1,4.6,.9}) blinks(t,{.66,3.55,4.45})
@@ -247,12 +247,12 @@ scene[8]=function(t) crowd(99) pal.CFrame=shoulder(m)
  local z=k(t,{0,0,2.3,1}) shot(V(2.4,5.3,11),V(.2,5.0,.2),4.1-.25*z)
 end
 -- 9. "Busca en tu inventario. Para revenderlo necesitas Roblox Plus." At Santa's desk, with his list.
-scene[9]=function(t) local give=k(t,{2.75,0,3.25,1,4.5,1,5.0,.8}) local X,Y,Z=1.42-.22*give,3.335+.32*give,2.5-.1*give stand(pal,X,Y,Z,-.15+.12*give,k(t,{3.1,0,3.5,.09,4.1,-.07,4.7,.04}))
+scene[9]=function(t) local give=k(t,{2.75,0,3.25,1,4.5,1,5.0,.8}) local X,Y,Z=1.42-.32*give,3.335+.3*give,2.5-.65*give stand(pal,X,Y,Z,-.15+.12*give,k(t,{3.1,0,3.5,.09,4.1,-.07,4.7,.04}))
  found.k.Enabled=t>=1.0 local z_=1+.16*k(t,{.98,0,1.1,1,1.4,0}) found.b.Size=UDim2.fromOffset(166*z_,162*z_) found.b.Position=UDim2.fromOffset(313-83*z_,271-81*z_)
  body(m,{z=.0,yaw=pi+k(t,{0,-.05,1.2,.0,5.2,.03}),lean=k(t,{0,.46,.9,.5,1.1,.5,1.55,.1,2.1,.1,2.6,.2,3.2,.16,5.2,.1}),twist=k(t,{0,-.12,.5,.1,.9,.05,1.5,0,5.2,.0}),pitch=k(t,{0,-.42,1.05,-.42,1.4,.02,2.1,.0,2.5,-.16,3.1,.02,5.2,.02}),turn=k(t,{0,-.2,.5,.2,.9,.0,1.4,0,2.1,.0,2.5,.3,3.1,.05,3.8,-.1,4.4,.12,5.0,0}),tilt=k(t,{0,0,1.5,.08,2.4,0,3.5,-.07,4.2,.06,5.0,.0})})
- local yo=k(t,{1.2,0,1.55,1,2.1,1,2.45,0}) local fx=k(t,{0,-1.15,.48,.75,.86,-.09}) local fz=k(t,{0,1.75,.5,1.8,.86,2.5}) local fy=3.5+k(t,{.86,.0,.95,.14,1.02,.0,1.09,.1,1.16,0})
+ local yo=k(t,{1.2,0,1.55,1,2.1,1,2.45,0}) local fx=k(t,{0,-1.25,.48,.2,.86,-.09}) local fz=k(t,{0,1.75,.5,1.8,.86,2.5}) local fy=3.56+k(t,{.86,.0,.95,.14,1.02,.0,1.09,.1,1.16,0})
  local q=on(fx,fy,fz,0,-.16,1,0,-1,0,1.2) q=mix(q,at(m,1,.55,.3,1.3,-.05,.12,1,-.5,.6,0),yo)
- local function side(s) return on(X-s*.8,Y+.42,Z-.12,s*.12,.1,1,s,0,0,1) end local g_=k(t,{2.15,0,2.65,1}) put(m,1,mix(q,side(1),g_)) put(m,-1,mix(on(.95,3.49,1.75,-.1,-.1,1,0,-1,0,1.2),side(-1),g_))
+ local function side(s) return on(X-s*.66,Y+.42,Z-.1,s*.12,.1,1,s,0,0,1) end local g_=k(t,{2.15,0,2.65,1}) put(m,1,mix(q,side(1),g_)) put(m,-1,mix(on(.95,3.49,1.75,-.1,-.1,1,0,-1,0,1.2),side(-1),g_))
  face.JawDrop=talk(t,.1,4.8) face.EyesLookDown=k(t,{0,.6,.9,.5,1.1,0}) face.BrowLowerer=k(t,{0,.35,1.0,.3,1.2,0}) face.OuterBrowRaiser=k(t,{1.1,0,1.4,.9,2.2,.3,3.49,.7,4.8,.3}) face.LipCornerPuller=k(t,{1.1,0,1.5,.5,5.2,.4}) blinks(t,{.95,2.3,3.1,4.6})
  local z=k(t,{0,0,1.3,1}) shot(V(.1,7.4-1.2*z,11),V(.12,4.1+.4*z,.6),5.6-.2*z-.2*k(t,{2.2,0,5.2,1}))
 end
@@ -271,7 +271,7 @@ scene[11]=function(t)
  body(m,{yaw=pi+k(t,{0,-.1,1.4,.0,2.4,-.15,3.2,-.35,4.2,-.3,4.8,-.38,6.2,-.3}),lean=k(t,{0,.08,.6,.0,1.4,.04,1.75,-.06,2.6,.0,4.3,.0,4.7,.07,6.2,.03}),roll=k(t,{0,.03,1,-.03,2.4,0}),
   pitch=k(t,{0,-.05,.5,.0,1.4,-.05,1.7,.2,2.3,.12,2.6,.0,4.2,.03,4.55,.13,5.2,.0}),turn=k(t,{0,0,.35,.2,.7,-.2,1.05,.0,2.5,.1,2.85,.6,3.4,.55,3.8,.25,4.6,.3,5.4,.08,6.2,.2}),tilt=k(t,{0,.1,1,-.08,2.6,.0,3.8,.07,4.6,-.05,5.4,.05,6.2,0})})
  local no=k(t,{0,.75,.3,1,1.15,1,1.5,0}) local wl=k(t,{1.2,0,1.6,1,2.45,1,2.95,0}) local pt=k(t,{4.1,0,4.5,1})
- for _,s in {1,-1} do local q=mix(mix(mix(lo(m,s),hip(m,s),s==1 and k(t,{2.0,0,2.4,1}) or k(t,{4.3,0,4.8,1})),shrug(m,s),no),wide(m,s),wl) if s==1 then q=mix(q,at(m,1,1.2,1.0+k(t,{4.7,0,4.82,.09,4.97,0,5.09,.07,5.25,0}),.85,-.1,1,.1,-.3,0,1),pt) else q=mix(q,open(m,s),k(t,{2.3,0,2.7,.8,4.1,.8,4.6,0})) end put(m,s,q) end
+ for _,s in {1,-1} do local q=mix(mix(mix(lo(m,s),hip(m,s),s==1 and k(t,{2.0,0,2.4,1}) or k(t,{4.3,0,4.8,1})),shrug(m,s),no),wide(m,s),wl) if s==1 then q=mix(q,at(m,1,1.2,1.0+k(t,{4.7,0,4.82,.09,4.97,0,5.09,.07,5.25,0}),.85,-.1,1,.1,-.3,0,1),pt) else q=mix(q,at(m,-1,k(t,{2.7,1.12,3.2,1.34,3.7,1.1,4.1,1.2}),k(t,{2.7,-.05,3.2,.34,3.7,.05,4.1,-.05}),.85,.6,.2,.6,0,1,-.2),k(t,{2.3,0,2.7,.9,4.1,.9,4.6,0})) q=mix(q,wide(m,-1),k(t,{5.0,0,5.4,1})) end put(m,s,q) end
  if t>=2.6 then pal.CFrame=shoulder(m) pal:FindFirstChildWhichIsA("ParticleEmitter",true).Enabled=false end
  face.JawDrop=talk(t,.05,5.7) face.LipCornerDown=k(t,{0,.5,1.1,.5,1.4,0}) face.LipCornerPuller=k(t,{1.4,0,1.7,.7,8.4,.75}) face.OuterBrowRaiser=math.max(k(t,{0,.6,1.2,.4,1.6,.8,2.2,.3}),.9*hop) face.EyeUpperLidRaiser=.8*hop face.EyesLookUp=k(t,{1.5,0,1.65,.5,2.3,.4,2.5,0}) face.EyesLookLeft=k(t,{2.6,0,2.8,.4,3.6,.3,3.9,0}) blinks(t,{1.42,3.75,5.0,5.9})
  local z=k(t,{0,0,2.2,1}) shot(V(.1+1.8*z,5.2,11),V(.15,4.75,.3),5.6-.3*z)
@@ -391,7 +391,7 @@ local function pose15(M_) local o={} for _,q in RIG do local n_=q[3].."RigAttach
 local function between(M_,a,b,w) M_.HumanoidRootPart.CFrame=a[1]:Lerp(b[1],w) for _,q in RIG do joint(M_,q[1],q[2],q[3],a[2][q[2]]:Lerp(b[2][q[2]],w)) end end
 local function smooth(u) u=math.clamp(u,0,1) return u*u*(3-2*u) end
 do local five=back[5] back[5]=function(T) five(T)
- if T>=1.62 then local w=(2.45-T)/.83 local dx,dz=2.2,9.5 for _,n_ in PARTS do N[n_].Transparency=0 end set.IceSword.Transparency=0 gait(N,FX+6.0-dx*w,FZ-dz*w,pi+math.atan2(dx,dz),"run15",T-1.62) local h=set.IceSword h.CFrame=N.RightHand.CFrame*C(N.RightHand.RightGripAttachment.Position)*A(-pi/2,0,0)*h:GetAttribute("Grip"):Inverse() end end end
+ if T>=1.62 then local w=(2.45-T)/.83 local dx,dz=.5,9.5 for _,n_ in PARTS do N[n_].Transparency=0 end set.IceSword.Transparency=0 gait(N,FX+6.0-dx*w,FZ-dz*w,pi+math.atan2(dx,dz),"run15",T-1.62) local h=set.IceSword h.CFrame=N.RightHand.CFrame*C(N.RightHand.RightGripAttachment.Position)*A(-pi/2,0,0)*h:GetAttribute("Grip"):Inverse() end end end
 -- scene 3: he looks at his pal, throws it over his shoulder height like a ball, dusts his hands off and strolls away
 local e3={base=-3*pi/4,cx=5.1,cz=-23,spin=true,u={0,0,.3,-.28,.46,-.3,.64,.5,.85,.55,1.2,.1,1.7,.1},fr={0,-.2,1.3,-.2},yr={0,0,1,0},fl={0,.35,.4,.35,.58,1.0,1.1,1.0,1.28,.3},yl={0,0,.4,0,.49,.4,.58,0,1.1,0,1.19,.15,1.28,0},
  h={0,-.08,.4,-.3,.56,-.25,.7,-.4,1.1,-.1,1.7,-.03},yaw={0,0,.4,-.5,.64,.35,.9,.2,1.15,0,1.4,.1,1.72,.75},tip={0,0,.42,-.1,.64,.14,1.1,0},lean={0,.06,.4,-.2,.64,.22,.85,.25,1.15,.05,1.4,.08,1.7,0},twist={0,0,.4,-.4,.64,.3,.85,.3,1.15,0},roll={0,.04,.4,.08,.64,-.08,1.1,0},
