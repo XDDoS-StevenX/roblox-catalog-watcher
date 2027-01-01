@@ -62,7 +62,7 @@ local function arm(M,s,pos,dir,palm,lim)
  if M==m then far=math.max(far,(goal-a).Magnitude/(r+q)) end
 end
 local STEP={} local SC,TT,LIFE=1,0,0 local REST={}
-local function planted(M,s,q) if q.feet then local F=q.feet[s] return C(V(F.x,HT[M]+F.y,F.z or q.z)*S)*A(0,F.yaw,0) end local g=STEP[M.Name] and STEP[M.Name][SC] if not g then return C(V(q.x or 0,HT[M],q.z or 0)*S)*A(0,q.yaw or pi,0),0 end
+local function planted(M,s,q) if q.feet then local F=q.feet[s] return C(V(F.x,HT[M]+F.y,F.z or q.z)*S)*A(0,F.yaw,0),0 end local g=STEP[M.Name] and STEP[M.Name][SC] if not g then return C(V(q.x or 0,HT[M],q.z or 0)*S)*A(0,q.yaw or pi,0),0 end
  g=g[s] local x,z,w,up,toe=g[1][2],g[1][3],g[1][4],0,0 for i=2,#g do local u=math.clamp((TT-g[i][1])/.34,0,1) local e=u*u*(3-2*u) x+=(g[i][2]-x)*e z+=(g[i][3]-z)*e w+=(g[i][4]-w)*e if u>0 and u<1 then up=math.sin(u*pi) toe=u<.55 and -.5*math.sin(u/.55*pi) or .22*math.sin((u-.55)/.45*pi) end end
  local ft=REST[M][s==1 and "Right" or "Left"].foot.Position return C(V(x,HT[M]+.24*up,z)*S)*A(0,pi+w,0)*C(s*.06*S,0,0)*C(ft)*A(toe,0,0)*C(-ft),up end
 -- body(M, {x,y,z,yaw, lean,twist,roll, pitch,turn,tilt}) ; hands are set after it
