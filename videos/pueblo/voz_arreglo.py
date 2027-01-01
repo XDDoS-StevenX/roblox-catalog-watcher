@@ -33,12 +33,22 @@ def voice(n):
     x, y = starts[a], ends[b - 1]
     piece = sound[max(0, int((x - 0.1) * SR)) : int((y + 0.3) * SR)]
     shift, q = min(0.1, x), TEMPO.get(n, 1)
+    s, e = starts[a:b] - x + shift, ends[a:b] - x + shift
+    # a rest inside the line of more than 0.4 s is shortened to that, from the middle of its silence
+    loud = np.flatnonzero(np.array([np.abs(piece[k : k + 120]).max() for k in range(0, len(piece), 120)]) > 0.01)
+    for k in np.flatnonzero(np.diff(loud) * 120 / SR > 0.4)[::-1]:
+        u, v = loud[k] * 120 / SR + 0.2, loud[k + 1] * 120 / SR - 0.2
+        if loud[k + 1] * 120 / SR > e[-1]:  # a breath after the last word
+            continue
+        print("   shorter rest:", LINES[n][0], f"{v - u:.2f} s")
+        piece = np.concatenate([piece[: int(u * SR)], piece[int(v * SR) :]])
+        s, e = (np.where(z > v, z - (v - u), np.minimum(z, u)) for z in (s, e))
     if q != 1:
         with tempfile.TemporaryDirectory() as d:
             sf.write(d + "/a.wav", piece, SR)
             subprocess.run(["ffmpeg", "-v", "error", "-i", d + "/a.wav", "-af", f"atempo={q}", d + "/b.wav"], check=True)
             piece = sf.read(d + "/b.wav")[0]
-    return piece, (starts[a:b] - x + shift) / q, (ends[a:b] - x + shift) / q
+    return piece, s / q, e / q
 
 
 OPEN = dict(a=0.62, á=0.62, e=0.42, é=0.42, i=0.24, í=0.24, y=0.24, o=0.48, ó=0.48, u=0.26, ú=0.26, m=0, b=0, p=0, v=0.04, f=0.06)
