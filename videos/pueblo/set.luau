@@ -59,7 +59,7 @@ return function()
  local sg=free(10466445450,"s") for _,p in sg:GetDescendants() do if p:IsA("BasePart") then local post=p.Size.X<4.1 and p.Size.Y<2 p.Name=post and "Post" or "Board" p.Size=post and V(7,.3,.3)*S or V(3.2,2.3,.25)*S p.Parent=set end end -- wooden sign by Violaswamp2011
  prop(516522664,"Flash",.62) do local q=set.Flash for _,d in q:GetDescendants() do if d:IsA("SpotLight") then d:Destroy() end end q:FindFirstChildWhichIsA("BasePart",true).Name="Body" end -- Realistic Flashlight by tucann
  prop(84088511852937,"Satchel",1) prop(2864253370,"Frame",1) -- Satchel by cube3D; Wooden Picture Frame by Tix_Guru. Sized below
- for n_,w_ in {Satchel=1.25,Frame=1.35} do local q=set[n_] local z=q:GetExtentsSize()/S q:ScaleTo(q:GetScale()*w_/math.max(z.X,z.Y,z.Z)) end
+ for n_,w_ in {Satchel=1.75,Frame=1.35} do local q=set[n_] local z=q:GetExtentsSize()/S q:ScaleTo(q:GetScale()*w_/math.max(z.X,z.Y,z.Z)) end
  prop(1951249264,"Hammer",.8) set.Hammer:FindFirstChildWhichIsA("BasePart",true).Name="Body" -- Building Hammer by InternalFighter86
  local door=Instance.new("Model") door.Name="Door" for _,p in G.HF:GetChildren() do if p:IsA("BasePart") and (p.BrickColor.Name=="Institutional white" and p.Size.Y*p.Size.X*p.Size.Z>40*27 and math.abs(p.Position.X)<S or p.BrickColor.Name=="New Yeller" and math.abs(p.Position.X)<4*S) and math.abs(p.Position.Z/S+40.5)<1.5 then p:Clone().Parent=door end end
  do local c,z=door:GetBoundingBox() door.WorldPivot=C(c.Position-V(z.X/2,z.Y/2,0)) door:PivotTo(C()) door:ScaleTo(.72) door.Parent=set end -- a door of the town's own houses; pivot: the hinge
