@@ -10,4 +10,4 @@ game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local S,K,FPS=3,5,30 local pi=math.pi
 local BASE=C() -- the grass between the bacon's house (-z) and the street (+z)
 local O=BASE local FOC=V(0,0,-35)
-local LEN={2.6,2.8,3.3,2.9,2.6,3.2,2.6,4.2,2.9,2.4,2.6,5.4,2.6,2.8,3.3,2.8, 2.8,2.2,2.4,2.4,2.8,1.8, 3,2.3,2.6,2.2,2.4,2.5,2.7,2.5,2.0,2.8,1.8,2.7,2.6,2.4,2.4,2.8,2.8,2.6,2.7,2.5,2.7}
+local LEN={2.6,2.8,3.3,2.9,2.6,3.2,2.6,4.2,2.9,2.4,2.6,5.4,2.6,2.8,3.3,2.8, 2.8,2.2,2.4,2.4,2.8,1.8, 3,2.3,2.6,2.2,2.4,2.5,2.7,2.5,2.0,2.8,1.8,2.7,2.6,2.4,2.4,2.8,2.8,2.6,2.7,2.5,2.7,1.9}
