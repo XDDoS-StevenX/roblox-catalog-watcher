@@ -331,7 +331,7 @@ scene[18]=function(t) FOC=V(CX+.8,0,CZ) LOW=2 build(0,1,false) bare() local hit=
  pv(chair,CX,G_+.03*math.abs(f_),CZ,pi-.35,0,.025*f_) local GX,GZ=CX+2.0,CZ-.1
  st(abu,{x=GX,z=GZ,g=G_,yaw=pi/2+.25,y=-.95,lean=.42-.16*up+k(t,{1.5,0,1.9,-.18}),pitch=-.18+.1*up+k(t,{1.5,0,1.9,.15}),turn=k(t,{0,0,1.5,0,1.85,.35,2.2,.35}),tilt=k(t,{0,.1,1.5,.1,1.9,-.08})}) put(abu,-1,on(CX+.55,G_+1.65,CZ+.3,-1,-.2,.1,0,-1,0,1))
  local hp=V(CX+1.02,G_+1.75+1.5*up,CZ-.1) local dir=V(-1,.15+1.5*up,0).Unit -- the handle goes from his fist to the seat
- local wipe=k(t,{1.45,0,1.8,1}) put(abu,1,mix({hp*S,V(-.5,-.6,0),V(0,0,1),1.1},at(abu,1,.35,1.25,.75,-.8,.3,.1,0,.1,-1),wipe)) local h=abu.RightHand.CFrame*V(0,-.28*S,0) if wipe>0 then dir=dir:Lerp(V(-.2,1,.4),wipe).Unit end local x_=dir:Cross(V(0,0,1)).Unit hammer.CFrame=CFrame.fromMatrix(h+dir*.36*S,x_,-dir:Cross(x_):Cross(x_):Cross(x_),dir)
+ local wipe=k(t,{1.45,0,1.8,1}) put(abu,1,mix({hp*S,V(-.5,-.6,0),V(0,0,1),1.1},at(abu,1,.35,1.25,.75,-.8,.3,.1,0,.1,-1),wipe)) local h=abu.RightHand.CFrame*V(0,-.28*S,0) if wipe>0 then dir=dir:Lerp(V(-.2,1,.4),wipe).Unit end local x_=dir:Cross(V(0,0,1)).Unit hammer.CFrame=CFrame.fromMatrix(h+dir*.36*S,x_,dir:Cross(x_),dir)
  feel(abu,{EyeClosed=k(t,{1.5,0,1.7,.8,2.0,.8}),BrowLowerer=k(t,{0,.7,1.5,.7,1.8,0}),LipCornerPuller=k(t,{1.5,0,1.8,.9})})
  shot(V(CX-1.7,.95+.02*f_,CZ+8.2),V(CX+.95,2.35,CZ),4.9) cam.CFrame*=A(0,0,.07) MOOD=DUSK({focus=V(CX+1,2.5,CZ),sharp=3,near=.2,far=.35,rim={9,"ff8a3a",V(CX+5,6,CZ-8),V(CX+1,2.6,CZ)},key={1.5,"ffd9b0",V(CX-4,5,CZ+8),V(CX+1,2.6,CZ)}}) end
 -- 19. Morning, with the boy's eyes: the bowl comes to the table and the old man bends to look at him
