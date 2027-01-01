@@ -208,14 +208,14 @@ end
 scene[4]=function(t) FOC=V(-20,0,36) build(0,1,false) local x=-14-2.6*t-.25*math.sin(t*9) local bump=.012*math.sin(t*18) local c=carAt(x,36,pi/2,false,bump)
  drive(c,{lean=.04,wheel=.5*math.sin(t*3.4),turn=k(t,{0,.1,.9,.35,1.5,.3,2.1,-.25,2.9,-.2}),pitch=k(t,{0,.1,1.5,.12}),tilt=.06*math.sin(t*2)}) feel(mayor,{BrowLowerer=.3,LipCornerDown=.35,OuterBrowRaiser=.3})
  for i,M_ in {leo,sol} do local zz=36+(i==1 and -2.1 or 2.1) O=O*C(0,.05*S,0) gait(M_,x+13.0,zz,pi/2,"walk15",t*1.0+i*.43) O=BASE local u=M_.UpperTorso for _,s in {1,-1} do put(M_,s,{V((x+11.2)*S,3.9*S,(zz-s*.75)*S),V(-.35,1,0),V(-1,0,0),1}) end feel(M_,{BrowLowerer=.8,JawDrop=.25,LipCornerDown=.5,EyeClosed=.3}) end
- local z=k(t,{0,0,2.9,1}) shot(V(x-20+1.5*z,9,53),V(x+2.0,4.2,36),16.5)
+ local z=k(t,{0,0,2.9,1}) shot(V(x-15+1.5*z,12.5,56),V(x+3.2,4.0,36),18.5)
 end
 -- 5. "Y todos le echamos la culpa a él."
 scene[5]=function(t) FOC=V(-22,0,34) build(0,1,false) local c=carAt(-22,36,pi,false) local dn=k(t,{.55,0,1.5,1,2.6,1.15})
  drive(c,{lean=-.02-.12*dn,pitch=k(t,{0,.05,.5,.08,1.5,-.12}),turn=k(t,{0,.35,.35,.4,.6,-.35,.95,-.3,1.25,0,2.6,.05}),tilt=k(t,{1.2,0,1.8,.12}),y=0}) local off=V(0,-.55*dn*S,0) for _,p in mayor:GetChildren() do if p:IsA("BasePart") and not p.Name:find("Foot") and not p.Name:find("Leg") and not p.Name:find("Hand") then p.CFrame+=off*0 end end
  feel(mayor,{InnerBrowRaiser=1,LipCornerDown=k(t,{.5,.1,1,1}),OuterBrowRaiser=k(t,{.4,.2,.7,1,2,.6}),EyesLookLeft=k(t,{0,.8,.45,.8,.6,0}),EyesLookRight=k(t,{.5,0,.6,.8,1,.8,1.2,0})})
- for i,q in {{leo,-25.4,49.4,.0},{sol,-18.8,49.6,.2},{mail,-27.2,29.5,.45},{ana,-17.0,29.3,.6}} do local M_=q[1] local y=yawTo(q[2],q[3],-22,q[3]<36 and 44 or 38) st(M_,{x=q[2],z=q[3],yaw=y,lean=k(t,{q[4],-.03,q[4]+.3,.16}),pitch=.05,tilt=.05*(i%2*2-1)}) local w=k(t,{q[4],0,q[4]+.3,1}) local tmp=at(M_,1,1.0,-.4,.8,.1,.1,1,-.6,-.3,0) point(M_,-22,5,40) local h=M_.RightHand put(M_,1,mix(tmp,{M_.UpperTorso.CFrame*M_.UpperTorso.RightShoulderRigAttachment.Position+(V(-22,5.4,40)*S-M_.UpperTorso.Position).Unit*(1.7+.08*math.sin(t*11+i))*S,(V(-22,5.4,40)*S-M_.UpperTorso.Position).Unit,V(0,-1,0),.3},w)) put(M_,-1,hip(M_,-1)) feel(M_,{BrowLowerer=.9,LipCornerDown=.6,JawDrop=math.max(0,.4*math.sin(t*13+i*2))*w}) end
- local z=k(t,{0,0,2.6,1}) shot(V(-22,10.5,66-2*z),V(-22,5,40),14.5-1.3*z)
+ for i,q in {{leo,-24.9,49.4,.0},{sol,-19.2,49.6,.2},{mail,-27.2,29.5,.45},{ana,-17.0,29.3,.6}} do local M_=q[1] local y=yawTo(q[2],q[3],-22,q[3]<36 and 44 or 38) st(M_,{x=q[2],z=q[3],yaw=y,lean=k(t,{q[4],-.03,q[4]+.3,.16}),pitch=.05,tilt=.05*(i%2*2-1)}) local w=k(t,{q[4],0,q[4]+.3,1}) local tmp=at(M_,1,1.0,-.4,.8,.1,.1,1,-.6,-.3,0) point(M_,-22,5,40) local h=M_.RightHand put(M_,1,mix(tmp,{M_.UpperTorso.CFrame*M_.UpperTorso.RightShoulderRigAttachment.Position+(V(-22,5.4,40)*S-M_.UpperTorso.Position).Unit*(1.7+.08*math.sin(t*11+i))*S,(V(-22,5.4,40)*S-M_.UpperTorso.Position).Unit,V(0,-1,0),.3},w)) put(M_,-1,hip(M_,-1)) feel(M_,{BrowLowerer=.9,LipCornerDown=.6,JawDrop=math.max(0,.4*math.sin(t*13+i*2))*w}) end
+ local z=k(t,{0,0,2.6,1}) shot(V(-22,10.5,66-2*z),V(-22,5,40),14.8-.8*z)
 end
 -- 6 and 7. "Porque hace tres años se perdió el botón REGEN." "El que vuelve a armar todo el pueblo." The sign of the button, and nothing under it.
 local SX,SZ=-20,-4 local function signAt(sw) local o=C(V(SX,0,SZ)*S)*A(0,0,sw or 0) post.CFrame=o*C(V(0,2.4,0)*S)*A(0,0,pi/2) board.CFrame=o*C(V(0,5.4,.28)*S)*A(0,pi,0) end
@@ -234,7 +234,7 @@ scene[8]=function(t) build(0,1,false) local a,b=1.35,2.7
  if t<a then FOC=V(-36,0,-2) -- Leo's legs out of a tree
   local tr=TREE8 or V(-36,18,-10) O=C(V(tr.X,0,tr.Z)*S) local sw=.12*math.sin(t*9) body(leo,{x=.3,z=3.1,y=8.6-3.19,yaw=pi+.2,tip=0,lean=.1,pitch=-.2,turn=.6*math.sin(t*6),tilt=sw,feet={[1]={x=.5,z=3.3+.35*math.sin(t*10),y=5.7+.25*math.sin(t*10),yaw=pi},[-1]={x=.1,z=3.3-.35*math.sin(t*10),y=5.8-.25*math.sin(t*10),yaw=pi+.3}}}) both(leo,at(leo,1,1.0,1.35+.1*math.sin(t*12),.45,-.1,1,.1,0,.1,1),at(leo,-1,.9,1.3-.1*math.sin(t*12),.5,-.1,1,.1,0,.1,1)) feel(leo,{BrowLowerer=.4,JawDrop=.3}) O=BASE shot(V(tr.X+1.5,5.5,tr.Z+22),V(tr.X+.2,10.5,tr.Z),12.5)
  elseif t<b then local u=t-a FOC=V(-85,0,-2) local X,Z=-85.9,2 local function top(x,z) local h=workspace:Raycast(V(x,20,z)*S,V(0,-25,0)*S,ROOF) return h and h.Position.Y/S or 4.6 end local g=math.min(top(X-.35,Z),top(X+.35,Z+.25))
-  body(sol,{x=X,z=Z,y=g-.12,yaw=pi+.1,lean=.22,pitch=-.05,turn=k(u,{0,-.75,.35,-.7,.75,.65,1.35,.7}),tilt=.05,feet={[1]={x=X-.35,z=Z,y=top(X-.35,Z),yaw=pi-.2},[-1]={x=X+.35,z=Z+.25,y=top(X+.35,Z+.25),yaw=pi+.3}}}) both(sol,at(sol,1,.35,1.28,.95,-.8,.2,.2,0,-.9,-.4),hip(sol,-1)) feel(sol,{BrowLowerer=.3,JawDrop=.1}) shot(V(-77,8.5,22),V(-85.6,6.4,1),10.5)
+  body(sol,{x=X,z=Z,y=g-.12,yaw=pi+.1,lean=.22,pitch=-.05,turn=k(u,{0,-.75,.35,-.7,.75,.65,1.35,.7}),tilt=.05,feet={[1]={x=X-.35,z=Z,y=top(X-.35,Z),yaw=pi-.2},[-1]={x=X+.35,z=Z+.25,y=top(X+.35,Z+.25),yaw=pi+.3}}}) both(sol,at(sol,1,.35,1.28,.95,-.8,.2,.2,0,-.9,-.4),hip(sol,-1)) feel(sol,{BrowLowerer=.3,JawDrop=.1}) shot(V(-75,9,24),V(-85.0,5.2,1),14)
  else local u=t-b FOC=V(0,0,-35) LOW=true build(0,1,false) breakfast({lean=-.08,pitch=k(u,{0,-.1,.5,-.05}),turn=k(u,{0,.1,.35,.62,1.5,.6}),tilt=.05},.95,at(m,-1,.8,-.3,1.0,.1,.1,1,-.7,-.3,0)) face.OuterBrowRaiser=k(u,{0,.1,.4,1}) face.EyesLookRight=.5 face.LipCornerDown=.5 setFace() st(mail,{x=TX-2.35,z=TZ+.25,g=G_,yaw=-pi/2,y=-.62,lean=.95,pitch=-.35,turn=.35*math.sin(u*9),tilt=.1*math.sin(u*7)}) both(mail,on(TX-.9,TTOP+.17,TZ+.75,.9,0,-.2,0,-1,0,1.1),on(TX-.9,TTOP+.17,TZ-.6,.9,0,.2,0,-1,0,1.1)) feel(mail,{BrowLowerer=.5,JawDrop=.3}) shot(V(-.6,4.8,-19.5),V(-1.3,3.5,-35),7.6) end
 end
 -- 9. "Y hoy se me cayó la cuchara." It jumps out of his hand, bounces twice and ends under the chair.
@@ -248,9 +248,9 @@ end
 -- 10. "Estaba debajo de mi silla." From the floor: the button between the legs of the chair, and his face beside it.
 local function kneel(t,q) q.x,q.z,q.g,q.yaw=CX-2.0,CZ+.75,G_,yawTo(CX-2.0,CZ+.75,CX+.1,CZ+1.5) q.y=-1.05 q.w=.1 st(m,q) end
 local function under() spoon.CFrame=C(V(.72,.62,-34.75)*S)*A(0,7.6,0) end
-scene[10]=function(t) FOC=V(0,0,-35) LOW=true build(0,1,false) under() pv(tab,TX-1.7,G_,TZ-1.2) pv(cereal,TX-1.6,TTOP,TZ-1.05,.4) kneel(t,{lean=k(t,{0,.75,.5,1.0,2.4,1.02}),pitch=k(t,{0,-.1,.5,.25,2.4,.3}),turn=k(t,{0,0,.5,-.35,2.4,-.3}),tilt=k(t,{0,0,.6,-.45,1.3,-.5,2.4,-.42})})
+scene[10]=function(t) FOC=V(0,0,-35) LOW=true build(0,1,false) under() pv(tab,TX-1.7,G_,TZ-1.2) pv(cereal,TX-1.6,TTOP,TZ-1.05,.4) kneel(t,{lean=k(t,{0,.75,.5,1.0,2.4,1.02}),pitch=k(t,{0,-.1,.5,.38,2.4,.42}),turn=k(t,{0,0,.5,-.35,2.4,-.3}),tilt=k(t,{0,0,.6,-.45,1.3,-.5,2.4,-.42})})
  both(m,on(CX-1.25,G_+.55,CZ+2.0,.3,-.55,.8,0,-1,-.3,1.2),at(m,-1,.8,-.1,1.0,-.1,.4,.9,0,-.6,-.6))
- face.OuterBrowRaiser=k(t,{.5,0,.75,1}) face.EyeUpperLidRaiser=k(t,{.5,0,.75,1}) face.JawDrop=k(t,{.6,0,.95,.6,2.4,.7}) face.EyesLookLeft=.6 setFace() local z=k(t,{.0,0,1.4,1}) shot(V(.6,3.9,-25.5),V(-.25+.25*z,1.75-.1*z,-35),5.6-.9*z)
+ face.OuterBrowRaiser=k(t,{.5,0,.75,1}) face.EyeUpperLidRaiser=k(t,{.5,0,.75,1}) face.JawDrop=k(t,{.6,0,.95,.6,2.4,.7}) face.EyesLookLeft=.6 setFace() local z=k(t,{.0,0,1.4,1}) shot(V(.6,2.6,-25.5),V(-.25+.25*z,1.75-.1*z,-35),5.6-.9*z)
 end
 -- 11. "Tres años sentado encima." He stands up slowly. Has anybody seen it?
 scene[11]=function(t) FOC=V(0,0,-35) LOW=true build(0,1,false) under() local u=k(t,{0,0,.7,1}) st(m,{x=CX-2.1,z=CZ+.9,g=G_,yaw=pi,y=-.9*(1-u),lean=.55*(1-u)+k(t,{1.0,0,1.5,.05,2.6,.02}),pitch=k(t,{0,-.2,.6,.05}),turn=k(t,{0,-.2,.7,0,.95,.5,1.45,.5,1.75,-.5,2.25,-.5,2.5,-.1}),twist=k(t,{.7,0,1,.2,1.45,.2,1.8,-.2,2.3,-.2,2.6,0}),tilt=k(t,{1.5,0,2,.08})}) pv(tab,TX-1.7,G_,TZ-1.2) pv(cereal,TX-1.6,TTOP,TZ-1.05,.4)
