@@ -259,7 +259,7 @@ scene[11]=function(t)
   pitch=k(t,{0,-.05,.5,.0,1.4,-.05,1.7,.2,2.3,.12,2.6,.0,6.9,.03,7.2,.13,7.8,.0}),turn=k(t,{0,0,.35,.2,.7,-.2,1.05,.0,2.5,.1,2.85,.6,3.6,.55,4.0,.25,4.8,.3,5.6,.05,6.3,.25}),tilt=k(t,{0,.1,1,-.08,2.6,.0,3.8,.07,4.9,.05,5.7,-.06,6.9,.03,8.4,0})})
  local no=k(t,{0,.6,.3,1,1.15,1,1.5,0}) local ad=k(t,{4.5,0,4.75,1,6.2,1,6.6,0}) local pt=k(t,{6.8,0,7.15,1})
  for _,s in {1,-1} do local q=mix(lo(m,s),open(m,s),no) if s==1 then q=mix(q,at(m,1,1.42,.72-.06*hop,.6,.15,1,.15,-.5,0,1),ad) q=mix(q,at(m,1,1.2,1.0+k(t,{7.3,0,7.42,.09,7.57,0,7.69,.07,7.85,0}),.85,-.1,1,.1,-.3,0,1),pt) else q=mix(q,open(m,s),math.max(k(t,{3.0,0,3.4,.8,4.2,.8,4.6,0}),ad*.8)) end put(m,s,q) end
- if t>=2.6 then pal.CFrame=shoulder(m) pal:FindFirstChildWhichIsA("ParticleEmitter",true).Enabled=true end if t>=4.75 and t<5.55 then wear(new[1]) elseif t>=5.55 then wear(new[2]) end
+ if t>=2.6 then pal.CFrame=shoulder(m) pal:FindFirstChildWhichIsA("ParticleEmitter",true).Enabled=t<5.1 end if t>=4.75 and t<5.55 then wear(new[1]) elseif t>=5.55 then wear(new[2]) end
  face.JawDrop=talk(t,.05,8.0) face.LipCornerDown=k(t,{0,.5,1.1,.5,1.4,0}) face.LipCornerPuller=k(t,{1.4,0,1.7,.7,8.4,.75}) face.OuterBrowRaiser=math.max(k(t,{0,.6,1.2,.4,1.6,.8,2.2,.3}),.9*hop) face.EyeUpperLidRaiser=.8*hop face.EyesLookUp=k(t,{1.5,0,1.65,.5,2.3,.4,2.5,0}) face.EyesLookLeft=k(t,{2.6,0,2.8,.4,3.6,.3,3.9,0}) blinks(t,{1.42,3.85,5.1,6.7,7.9})
  local z=k(t,{0,0,2.2,1}) shot(V(.1+1.8*z,5.2,11),V(.15,4.75,.3),5.6-.3*z)
 end
@@ -387,7 +387,7 @@ local function held() local h=N.RightHand.CFrame return h*C(-.28*S,-.95*S,0)*A(p
 local left3
 back[3]=function(T) local OUT=.62 fighter(N,-1,math.min(T,OUT),e3,nil) local at_=O:ToObjectSpace(held()) if T>OUT then left3=at_ fighter(N,-1,math.min(T,1.72),e3,nil) end
  if T>1.55 then local a=pose15(N) local u=T-1.55 gait(N,5.17+5.2*u,-23.07-.9*u,-pi/2+.17,"walk15",u*.95+.1) between(N,a,pose15(N),smooth(u/.22)) end
- if T<=OUT then pal2.CFrame=O*at_ else local u=(T-OUT)/.5 local b=C(V(6.5,.22,-20.7)*S)*A(-pi/2,0,-.5) if u>=1 then pal2.CFrame=O*b else local p=at_.Position:Lerp(b.Position,u)+V(0,1.6*S*4*u*(1-u)*.5,0) pal2.CFrame=O*(C(p)*at_.Rotation:Lerp(b.Rotation,smooth(u))*A(0,0,2*pi*smooth(u))) end end end
+ if T<=OUT then pal2.CFrame=O*at_ else local u=(T-OUT)/.5 local b=C(V(6.0,.22,-20.7)*S)*A(-pi/2,0,-.5) if u>=1 then pal2.CFrame=O*b else local p=at_.Position:Lerp(b.Position,u)+V(0,1.6*S*4*u*(1-u)*.5,0) pal2.CFrame=O*(C(p)*at_.Rotation:Lerp(b.Rotation,smooth(u))*A(0,0,2*pi*smooth(u))) end end end
 -- scene 7: up the tower's ladder. A hand and the opposite foot go to the next rung together, then the other two; on top he holds the edge and looks around
 local RUNG={17.2,19.2,21.2,22.4}
 back[7]=function(T) local c=1.25 local function step_(off) local u=T/c-off local n_=math.floor(u) local f_=(u-n_)/.44 local q=n_+smooth(f_) if q>=3 then return 3,0 end return math.max(0,q),(f_<1 and n_>=0) and math.sin(f_*pi) or 0 end
