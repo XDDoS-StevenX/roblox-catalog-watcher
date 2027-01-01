@@ -29,7 +29,7 @@ return function(o)
       local hit=workspace:Raycast(f.Position,V(0,-8*S,0),ray) r.foot[s]={p=f.Position/S,yaw=math.atan2(f.CFrame.LookVector.X,f.CFrame.LookVector.Z),gap=hit and (hit.Distance-math.abs(f.Size.Y)/2)/S or 9,seen=seen(f.Position)} end
      r.stand=near(q.feet[1].Position,(q.r15 and .75 or 1.15)*S) or near(q.feet[2].Position,(q.r15 and .75 or 1.15)*S)
      for n,p in q.parts do if p~=t then rel[n]=c:ToObjectSpace(p.CFrame) end end r.rel=rel
-     if i%2==0 then for n,p in q.parts do probe.Size=p.Size*.62 probe.CFrame=p.CFrame for _,w in workspace:GetPartsInPart(probe,solid) do if real(w) then r.hit[n.." in "..w.Name]=true end end
+     if i%2==0 then for n,p in q.parts do probe.Size=p.Size*.62 probe.CFrame=p.CFrame for _,w in workspace:GetPartsInPart(probe,solid) do if real(w) then r.hit[n.." in "..w.Parent.Name.."."..w.Name]=true end end
        for _,z in people do if z~=q then for _,w in z.parts do if (w.Position-p.Position).Magnitude<2.5*S then local d=w.CFrame:PointToObjectSpace(p.Position) local h=w.Size/2 if math.abs(d.X)<h.X*.8 and math.abs(d.Y)<h.Y*.8 and math.abs(d.Z)<h.Z*.8 then r.hit[n.." in "..z.n] =true end end end end end end end
      table.insert(F[q.n],r) end end
    local now={} for _,e in effects do if e.Enabled and e.Parent and e:IsDescendantOf(workspace) then local a=e:FindFirstAncestorWhichIsA("BasePart") if a and a.Position.Y>-500*S and seen(a.Position) then now[a.Name.."/"..e.Name]=true end end end
