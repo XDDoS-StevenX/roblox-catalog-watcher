@@ -94,7 +94,7 @@ if LANG == "en":
     TEXTS = [(*t[:4], *q) for t, q in zip(TEXTS, SAY)]
     CARDS[0] = (7, 2.0, 4.5, "tienda-en.png", None, 1000, 1490, -1.5, CARD_EN, ((355, 85, 740, 215), 2.3))
 if VOICE.exists():  # with the voice, each text comes in with its first word: (line, word)
-    FIRST = {"es": "0,0 0,4 1,0 1,4 1,10 2,0 2,2 3,0 3,4 4,0 4,2 5,0 6,0 7,0 8,0 9,0 10,0 11,0 12,0 13,0 13,5 14,0 14,3 14,6 14,10",
+    FIRST = {"es": "0,0 0,4 1,0 1,4 1,11 2,0 2,2 3,0 3,4 4,0 4,2 5,0 6,0 7,0 8,0 9,0 10,0 11,0 12,0 13,0 13,5 14,0 14,3 14,6 14,10",
              "en": "0,0 0,5 1,0 1,4 1,11 2,0 2,2 3,0 3,6 4,0 4,2 5,0 6,0 7,0 8,0 9,0 10,0 11,0 12,0 13,0 13,8 14,0 14,3 14,6 14,13"}[LANG].split()
     came = [max(0, SYNC[t[0]]["said"][w] - 0.06) for t, w in zip(TEXTS, FIRST)]
     came = [0 if k == 0 or TEXTS[k - 1][0] != t[0] else came[k] for k, t in enumerate(TEXTS)]
