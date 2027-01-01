@@ -1,4 +1,5 @@
-g=open('/home/user/roblox-catalog-watcher/videos/gingerbread/actor.luau').read().split('\n')
+import os;D=os.path.dirname(os.path.abspath(__file__))
+g=open(D+'/../gingerbread/actor.luau').read().split('\n')
 def find(s,a=0): 
     for i in range(a,len(g)):
         if g[i].startswith(s): return i
@@ -27,7 +28,7 @@ AN=rng('local ANIM={}','local function person')+rng('local RIG=','do local five'
 s=head+rng('local function P(x,y,z)','for _,M in {m,girl}')
 s+='for _,M in CAST do for _,n in {"LeftLowerLeg","RightLowerLeg","LowerTorso","LeftLowerArm","RightLowerArm"} do M[n].Size*=V(.982,1,.982) end end -- no two surfaces in the same place: they would flicker\n'
 s+=must(must(rng('-- the old look','local STEP='),'far=math.max(far','if M==m then far=math.max(far').replace('(r+q))\nend','(r+q)) end\nend'),'L.ClockTime=n==3 and 8.6 or 10','L.ClockTime=RS:GetAttribute("clock") or 14.2')
-s+=open('/tmp/d/steps.luau').read()
+s+=open(D+'/steps.luau').read()
 b=rng('local SC,TT,LIFE','-- a hand: {position')
 b=must(b,'local g=M==m and STEP[SC] or M==girl and HERS if not g then return C(V(q.x or 0,3.183,q.z or 0)*S)','local g=STEP[M.Name] and STEP[M.Name][SC] if not g then return C(V(q.x or 0,HT[M],q.z or 0)*S)')
 b=must(b,'if q.feet then local F=q.feet[s] return C(V(F.x,3.183+F.y','if q.feet then local F=q.feet[s] return C(V(F.x,HT[M]+F.y')
@@ -43,5 +44,5 @@ s+=rng('local pairsOf','local hair,ghair').replace('local function setFace() for
 s+=EY
 s+='local VOZ=RS:FindFirstChild("Voz") and require(RS.Voz) local M,O_,ON=0,0,0\n'+rng('local function talk','-- the pal: H is').replace('\n\n','\n')
 s+=AN
-s+=open('/tmp/d/scenes.luau').read()
-open('/home/user/roblox-catalog-watcher/videos/precio/actor.luau','w').write(s)
+s+=open(D+'/scenes.luau').read()
+open(D+'/actor.luau','w').write(s)
