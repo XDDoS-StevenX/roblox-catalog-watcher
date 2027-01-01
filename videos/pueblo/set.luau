@@ -1,7 +1,8 @@
 -- Filming set of "El pueblo que nadie arregla" (The Town Nobody Fixes): require this module and call it, in an empty place.
 -- Town: "Welcome to the Town of Robloxia (My Version)" (901690176, AmberLuminim), scripts removed, only the street that is seen. Everything x3.
--- Jeep: HVS Car (304762048, awes0meshapes). Button: Regen Button (4768674370, wiki0929). Chair: Classic Wooden Chair (12112095180, xIamNotD3mon).
+-- Jeep: Old Car (173835166, Modelmaker3000000000). Button: Regen Button (4768674370, wiki0929). Chair: Classic Wooden Chair (12112095180, xIamNotD3mon).
 -- Table: Small Wooden table (184802648, wolfbane3333). Cereal: Bacon Flakes with milk (2682737821, coffeeman1256). Letter: giant envelope (302096566, didie78).
+-- Surfaces: free 2010 Roblox textures (93756065730422, idelww): grass, slate, concrete, wood. No extra pieces, no studs.
 -- Nothing here was modelled by us. Take: people and props. Town: what never moves. HC, HF, H2, H3, Trees: what is broken and comes back (actor.luau moves it).
 return function()
  local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local S=3 local L=game:GetService("Lighting")
@@ -57,8 +58,13 @@ return function()
  local sg=free(10466445450,"s") for _,p in sg:GetDescendants() do if p:IsA("BasePart") then local post=p.Size.X<4.1 and p.Size.Y<2 p.Name=post and "Post" or "Board" p.Size=post and V(7,.3,.3)*S or V(3.2,2.3,.25)*S p.Parent=set end end -- wooden sign by Violaswamp2011
  local door=Instance.new("Model") door.Name="Door" for _,p in G.HF:GetChildren() do if p:IsA("BasePart") and (p.BrickColor.Name=="Institutional white" and p.Size.Y*p.Size.X*p.Size.Z>40*27 and math.abs(p.Position.X)<S or p.BrickColor.Name=="New Yeller" and math.abs(p.Position.X)<4*S) and math.abs(p.Position.Z/S+40.5)<1.5 then p:Clone().Parent=door end end
  do local c,z=door:GetBoundingBox() door.WorldPivot=C(c.Position-V(z.X/2,z.Y/2,0)) door:PivotTo(C()) door:ScaleTo(.72) door.Parent=set end -- a door of the town's own houses; pivot: the hinge
- local car=free(304762048,"Jeep") for _,p in car:GetDescendants() do if p.Name=="Color" and p.BrickColor.Name=="Bright yellow" then p:Destroy() end end
- local main for _,p in car:GetDescendants() do if p.Name=="MainPart" and p.Size.X>3 then main=p end end car.PrimaryPart=nil local fr=car:FindFirstChild("Wheel_FrontLeft",true) car.WorldPivot=C(main.Position-V(0,.5,0))*main.CFrame.Rotation*A(0,main.CFrame:PointToObjectSpace(fr.Position).Z>0 and math.pi or 0,0) car:PivotTo(C()) car:ScaleTo(S*.92) car.Parent=set
+ local car=free(173835166,"Jeep") car:PivotTo(C()) for _,p in car:GetDescendants() do if p:IsA("LayerCollector") or p:IsA("Light") or p:IsA("ValueBase") or p:IsA("BasePart") and p.Transparency>.95 and not p:FindFirstChildWhichIsA("Decal") then p:Destroy() end end
+ for _,p in car:GetDescendants() do if p:IsA("BasePart") then local q,m=p.Position,p:FindFirstChildWhichIsA("SpecialMesh") if p.Size==V(3,3,3) then p.Name="Wheel_"..(q.Z>0 and "Front" or "Rear")..(q.X>0 and "Left" or "Right") elseif m and m.MeshId:find("3270017") and (q-V(1.3,4.1,.6)).Magnitude<.5 then p.Name="Steer" end end end
+ car.PrimaryPart=nil car.WorldPivot=C(0,1.26,0)*A(0,math.pi,0) car:PivotTo(C()) car:ScaleTo(S*.95) car.Parent=set -- pivot: under the body; it looks to -Z
+ -- the old surfaces
+ local MS=game:GetService("MaterialService") for _,v in MS:GetChildren() do if v:IsA("MaterialVariant") then v:Destroy() end end for _,r in game:GetObjects("rbxassetid://93756065730422") do for _,v in r:GetDescendants() do if v:IsA("MaterialVariant") then local w=v:Clone() w.StudsPerTile*=S w.Parent=MS end end end
+ local M=Enum.Material local function mat(p,m,n) p.Material=m p.MaterialVariant=n.."_low_10" end local WOOD={Brown=1,["Reddish brown"]=1,["CGA brown"]=1,Nougat=1}
+ for _,g in {town,G.HC,G.HF,G.H2,G.H3,G.Trees} do for i,p in g:GetDescendants() do if p:IsA("BasePart") and p.Transparency<.1 then local n,a=p.BrickColor.Name,p.Size.X*p.Size.Z/S/S if WOOD[n] then mat(p,M.Wood,"wood") elseif n=="Bright green" or n=="Br. yellowish green" then mat(p,M.Grass,"grass") elseif n=="Dark stone grey" and a>1000 then mat(p,M.Slate,"slate") elseif (n:find("grey") or n:find("gray") or n=="Pastel brown") and a>100 then mat(p,M.Concrete,"concrete") elseif a>300 and a<900 and p.Size.Y<4*S then mat(p,M.Slate,"slate") end end if i%1000==0 then task.wait() end end end
  local an=Instance.new("Folder",set) an.Name="Anims" for n,id in {run15=913376220,walk15=913402848} do local q=game:GetService("KeyframeSequenceProvider"):GetKeyframeSequenceAsync("rbxassetid://"..id):Clone() q.Name=n q.Parent=an end
  for _,v in L:GetChildren() do if v:IsA("Atmosphere") or v:IsA("Sky") or v:IsA("SunRaysEffect") then v:Destroy() elseif v:IsA("PostEffect") then v.Enabled=false end end
  local sky=game:GetObjects("rbxassetid://64668371")[1] sky=sky:IsA("Sky") and sky or sky:FindFirstChildWhichIsA("Sky",true) -- "Broken Sky", a classic sky shared by Gamefreak1109

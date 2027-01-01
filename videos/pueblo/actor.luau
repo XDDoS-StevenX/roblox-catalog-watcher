@@ -151,11 +151,11 @@ local LOW=false local TS,TF,TG,TL local function build(u,fall,gate) u=math.min(u
   q.p.CFrame=c end end end
 -- PROPS
 local function pr(n) return set:WaitForChild(n) end local chair,tab,regen,cereal,spoon,letter,door,jeep,post,board=pr("Chair"),pr("Table"),pr("Regen"),pr("Cereal"),pr("Spoon"),pr("Letter"),pr("Door"),pr("Jeep"),pr("Post"),pr("Board")
-for _,p in door:GetDescendants() do if p:IsA("BasePart") then p.Transparency=0 end end for _,p in jeep:GetDescendants() do if p:IsA("Decal") then p.Transparency=1 end end
+for _,p in door:GetDescendants() do if p:IsA("BasePart") then p.Transparency=0 end end
 local LAMP,BULB=Instance.new("Part") LAMP.Anchored=true LAMP.CanCollide=false LAMP.Transparency=1 LAMP.Size=V(1,1,1) LAMP.CFrame=C(V(1,8.5,-50)*S) LAMP.Parent=workspace do local l=Instance.new("PointLight") BULB=l l.Range=50 l.Brightness=.9 l.Color=Color3.fromHex("ffe7c4") l.Parent=LAMP end
 local G_=.4 local CX,CZ=.75,-35 local TX,TZ=-1.72,-34.1 local TTOP=G_+2.21
 local function pv(q,x,y,z,a,b,c) q:PivotTo(O*C(V(x,y,z)*S)*A(0,a or 0,0)*A(b or 0,0,c or 0)) end
-local WH={} for _,p in jeep:GetDescendants() do if p:IsA("BasePart") and p.Name:find("^Wheel_") then table.insert(WH,{p=p,o=jeep:GetPivot():ToObjectSpace(p.CFrame),out=p.Name:find("Left") and -1 or 1}) end end
+local WH,STEER={}, {} do local num,nn={},0 for _,p in jeep:GetDescendants() do if p:IsA("BasePart") then local o=jeep:GetPivot():ToObjectSpace(p.CFrame) if p.Name:find("^Wheel_") then if not num[p.Name] then nn+=1 num[p.Name]=nn end table.insert(WH,{p=p,o=o,i=num[p.Name],out=p.Name:find("Left") and -1 or 1}) elseif p.Name=="Steer" then table.insert(STEER,{p=p,o=o}) end end end end
 local seat=jeep:FindFirstChildWhichIsA("VehicleSeat",true) local SEAT=jeep:GetPivot():ToObjectSpace(seat.CFrame).Position/S
 local G=Instance.new("SurfaceGui") G.Face=Enum.NormalId.Front G.CanvasSize=Vector2.new(640,460) G.LightInfluence=1 G.Parent=board
 do local t=Instance.new("TextLabel",G) t.BackgroundTransparency=1 t.Font=Enum.Font.SourceSansBold t.Text="REGEN" t.TextScaled=true t.TextColor3=Color3.fromHex("fff3d6") t.Size=UDim2.fromOffset(560,210) t.Position=UDim2.fromOffset(40,20) local b=Instance.new("Frame",G) b.BorderSizePixel=0 b.BackgroundColor3=regen:FindFirstChildWhichIsA("BasePart",true).Color b.Size=UDim2.fromOffset(300,150) b.Position=UDim2.fromOffset(170,255) end
@@ -178,9 +178,12 @@ local function mouth(M_) return M_.Head.CFrame*V(0,-.2*S,-.66*S) end
 -- the breakfast. e: 0 the spoon in the bowl, 1 in his mouth
 local function breakfast(q,e,left) sit(m,CX,CZ+.1,G_,pi,.98,q) local a=on(TX+.25,TTOP+.82,TZ-.15,.55,-.55,.2,.2,-.6,-.7,1) local b=at(m,1,.62,.62,1.05,-.75,.15,-.35,0,-.5,-.9) b[4]=1.1 put(m,1,mix(a,b,e)) put(m,-1,left and left() or at(m,-1,.72,-.62,.95,-.25,-.35,.8,-.2,-.9,-.1)) spoonIn(m,.15,e) end
 local function walk(M_,x0,z0,x1,z1,u,t,g,name) local y=yawTo(x0,z0,x1,z1) local o=O O=O*C(0,(g or gy(x0+(x1-x0)*u,z0+(z1-z0)*u))*S,0) gait(M_,x0+(x1-x0)*u,z0+(z1-z0)*u,y,name or "walk15",t) O=o end
-local function carAt(x,z,yaw,wheels,tip) local y=wheels and 1.84 or .05 local c=O*C(V(x,y,z)*S)*A(0,yaw,0)*A(tip or 0,0,0) jeep:PivotTo(c) if not wheels then for _,w in WH do w.p.CFrame=away end end return c end
-local function wheelsIn(c,u) for i,w in WH do local e=ease((u-.08*i)/.55) w.p.CFrame=c*(C(w.out*9*S*(1-e),(1-e)*5*S*math.sin(e*pi),0)*w.o)*A((1-e)*6,0,0) end end
-local function drive(c,q) local o=O O=c sit(mayor,SEAT.X,SEAT.Z+.1,SEAT.Y+.25,0,1.0,q) local w=q.wheel or 0 for _,s in {1,-1} do local a=s*.95+w put(mayor,s,at(mayor,s,.52+.12*math.cos(w),.12+s*.28*math.sin(w),1.25,-.25,.75,.7,-.55,-.1,-.6)) end O=o end
+local CARY,WHEELY=.05,.63 local function carAt(x,z,yaw,wheels,tip) local c=O*C(V(x,wheels and CARY+WHEELY or CARY,z)*S)*A(0,yaw,0)*A(tip or 0,0,0) jeep:PivotTo(c) if not wheels then for _,w in WH do w.p.CFrame=away end end return c end
+local function wheelsIn(c,u) for _,w in WH do local e=ease((u-.09*w.i)/.55) w.p.CFrame=c*C(w.out*9*S*(1-e),(1-e)*5*S*math.sin(e*pi),0)*C(w.o.Position)*A((1-e)*6,0,0)*w.o.Rotation end end
+local function drive(c,q) local o=O O=c q.f1,q.f2=1.7,1.45 sit(mayor,SEAT.X,SEAT.Z+.1,1.0,0,.52,q) local w=q.wheel or 0 for _,p in STEER do p.p.CFrame=c*p.o*A(0,0,w) end local sc=c*STEER[1].o.Position
+ for _,s in {1,-1} do local a=s*.35+w put(mayor,s,{sc+c:VectorToWorldSpace(V(s*.5*math.cos(w)-.0,s*.5*math.sin(-w)+.1,.28))*S,c:VectorToWorldSpace(V(-s*.25,.75,-.7)),c:VectorToWorldSpace(V(-s*.55,-.1,.6))}) end O=o end
+-- steps of somebody who pushes: each foot holds the ground, then jumps ahead. gone: how far the car went; dir -1: he walks backwards
+local function pushing(M_,bx,z,gone,ph,near,yaw,q) local L2=3.0 local f={} for _,s in {1,-1} do local u=gone/L2+ph+(s==1 and 0 or .5) local n,p=math.floor(u),u%1 local hold=.62 local plant=-(n-ph-(s==1 and 0 or .5))*L2+near local e=p>hold and ease((p-hold)/(1-hold)) or 0 f[s]={x=bx+gone+plant-L2*e,y=.0+.38*math.sin(e*pi),z=z+s*.42*(yaw>0 and -1 or 1),yaw=yaw-s*.14} f[s].y+=gy(f[s].x,f[s].z) end q.x,q.z,q.yaw,q.feet=bx,z,yaw,f q.y=(q.y or 0)+.05*math.sin((gone/L2+ph)*4*pi) body(M_,q) end
 local function point(M_,x,y,z) local p=M_.UpperTorso.CFrame local sh=p*M_.UpperTorso.RightShoulderRigAttachment.Position local d=(O*V(x*S,y*S,z*S)-sh).Unit put(M_,1,{sh+d*1.72*S,d,(V(0,-1,0)+p.RightVector*-.4),.3}) end
 local scene={}
 local FALLT=.72 local function falling(t) return t<FALLT and .1+.9*(math.max(0,t)/FALLT)^2.1 or 1+.02*math.exp(-(t-FALLT)*9)*-math.abs(math.sin((t-FALLT)*22)) end
@@ -210,8 +213,10 @@ end
 -- 4. "El alcalde maneja un carro sin ruedas." Two neighbours push it.
 scene[4]=function(t) FOC=V(-20,0,36) build(0,1,false) local gone=3.3*t+.1*math.sin(t*6.6) local x=-13-gone local bump=.012*math.sin(t*18) local c=carAt(x,36,pi/2,false,bump)
  drive(c,{lean=.04,wheel=.5*math.sin(t*3.4),turn=k(t,{0,.1,.9,.35,1.5,.3,2.0,-.25,2.35,-.3,2.9,.15}),pitch=k(t,{0,.1,1.5,.12,2.2,-.08,2.9,.1}),tilt=.06*math.sin(t*2)}) feel(mayor,{BrowLowerer=.3,LipCornerDown=.35,OuterBrowRaiser=.3})
- for i,M_ in {leo,sol} do local zz=36+(i==1 and -2.1 or 2.1) O=O*C(0,gy(x+13,zz)*S,0) gait(M_,x+13.0,zz,pi/2,"walk15",gone/6.8+i*.43) O=BASE local u=M_.UpperTorso for _,s in {1,-1} do put(M_,s,{V((x+11.2)*S,3.9*S,(zz-s*.75)*S),V(-.35,1,0),V(-1,0,0),1}) end feel(M_,{BrowLowerer=.8,JawDrop=.25,LipCornerDown=.5,EyeClosed=.3}) end
- local z=k(t,{0,0,2.9,1}) shot(V(x-15+1.5*z,12.5,56),V(x+3.2,4.0,36),18.5)
+ local push=.06*math.sin(t*6.6) -- Leo bends and shoves with both hands; Sol shoves with his back and digs in his heels
+ pushing(leo,x+10.1,38.0,gone,0,.1,pi/2,{lean=.62+push,pitch=k(t,{0,-.25,1.2,.1,1.7,.15,2.3,-.3}),turn=k(t,{0,.1,1.0,.0,1.3,-.5,1.9,-.45,2.3,0}),y=-.3}) for _,s in {1,-1} do put(leo,s,{V((x+7.9)*S,2.62*S,(38.0-s*.8)*S),V(-1,.25,s*.15),V(0,-1,0),1}) end feel(leo,{BrowLowerer=.9,JawDrop=k(t,{0,.1,.8,.5,1.3,.1,2.2,.6}),LipCornerDown=.5,EyeClosed=.35})
+ pushing(sol,x+9.45,33.9,gone,.27,.9,-pi/2,{lean=-.34-push,pitch=k(t,{0,.35,.9,.3,1.3,-.2,2.0,-.15,2.5,.4}),turn=k(t,{0,-.2,.9,-.3,1.3,.5,2.0,.45,2.5,0}),y=-.35}) for _,s in {1,-1} do put(sol,s,{V((x+8.1)*S,2.6*S,(33.9+s*1.25)*S),V(-.8,-.1,s*.5),V(0,-1,0),1}) end feel(sol,{EyeClosed=k(t,{0,.9,1,.9,1.3,.1,2.1,.1,2.5,.9}),LipStretcher=.8,BrowLowerer=.7,JawDrop=.3})
+ local z=k(t,{0,0,2.9,1}) shot(V(x-13+1.5*z,10.5,58),V(x+2.0,4.6,36),21)
 end
 -- 5. "Y todos le echamos la culpa a él."
 scene[5]=function(t) FOC=V(-22,0,34) build(0,1,false) local c=carAt(-22,36,pi,false) local dn=k(t,{.55,0,1.5,1,2.6,1.15})
@@ -266,7 +271,7 @@ scene[12]=function(t) if t<T12 then FOC=V(0,0,-35) LOW=true build(0,1,false) loc
   local up=k(t,{.55,0,.85,1,1.05,1,1.2,0}) local fw=k(t,{.5,0,1.2,1}) spoon.CFrame=C(V(.72-2.3*ease((t-.15)/.35)*0,.64,-34.75)*S)*A(0,7.6,0) if t>.1 then spoon.CFrame=C(V(-3.0,.45,-33.2)*S)*A(0,1,0) end
   local x,z=CX-1.75,CZ+.3 body(m,{x=x+.45*fw,z=z,y=G_-.1*fw,yaw=pi-.45,lean=.1+.1*up,pitch=-.14,turn=-.05,feet={[1]={x=x-.1,y=G_,z=z,yaw=pi-.2},[-1]={x=x+1.35*fw-.1,y=G_+.9*up+.3*fw*(1-pr_*.45),z=z+.1,yaw=pi-.45}}}) both(m,at(m,1,1.25,-.25+.3*up,.5,.7,.2,.4,0,-1,0),at(m,-1,1.2,-.1+.35*up-.2*pr_,.6,.7,.3,.4,0,-1,0)) face.JawDrop=.15 face.OuterBrowRaiser=.7 setFace() shot(V(2.2,2.9,-26),V(.25,.95,-34.7),3.7)
  elseif t<T12b then local u=t-T12 FOC=V(-20,0,-20) build(u+.12,1,true) pv(chair,CX+2.2,G_,CZ-.3,pi-.35) st(m,{x=CX,z=CZ+.35,g=G_+.17,yaw=pi,lean=-.1,pitch=.3,turn=k(u,{.3,0,.7,.5,1.4,.4,1.8,-.4})}) local wv=.18*math.sin(u*6) both(m,at(m,1,1.3,.2+wv,.7,.65,.3,.6,0,1,-.25),at(m,-1,1.3,.2-wv,.7,.65,.3,.6,0,1,-.25)) st(ana,{x=-30,z=-9,yaw=.5,lean=-.1,pitch=.35}) both(ana,wide(ana,1),wide(ana,-1)) street(.6+u*.5)
- else local u=t-T12b FOC=V(-22,0,36) build(99,0,true) local r=ease((u-.55)/.25) local c=O*C(V(-22,.05+1.79*r,36)*S)*A(0,pi*.78,0) jeep:PivotTo(c) wheelsIn(c,u) drive(c,{lean=-.05-.1*r,pitch=.12,turn=k(u,{0,-.5,.5,.4,.8,.5,1.15,-.3,1.35,-.2})}) feel(mayor,{OuterBrowRaiser=1,EyeUpperLidRaiser=1,JawDrop=k(u,{.3,0,.6,.8})}) shot(V(-20,7.5,64),V(-22,4.9,36),17) end
+ else local u=t-T12b FOC=V(-22,0,36) build(99,0,true) local r=ease((u-.55)/.25) local c=O*C(V(-22,CARY+WHEELY*r,36)*S)*A(0,pi*.78,0) jeep:PivotTo(c) wheelsIn(c,u) drive(c,{lean=-.05-.1*r,pitch=.12,turn=k(u,{0,-.5,.5,.4,.8,.5,1.15,-.3,1.35,-.2})}) feel(mayor,{OuterBrowRaiser=1,EyeUpperLidRaiser=1,JawDrop=k(u,{.3,0,.6,.8})}) shot(V(-20,7.5,64),V(-22,4.9,36),17) end
 end
 -- 13. "Todos abrazaron al alcalde." He does not understand a thing.
 scene[13]=function(t) FOC=V(-22,0,12) build(99,0,true) local X,Z=-22,12 local hug=k(t,{0,.55,.45,1}) local sq=.07*math.sin(t*9)*hug
