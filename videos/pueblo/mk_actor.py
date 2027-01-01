@@ -22,7 +22,7 @@ b=must(b,'*A(0,F.yaw,0) end local g=','*A(0,F.yaw,0),0 end local g=')
 s+=b+rng('-- a hand: {position','local VOZ=')
 s+=rng('local VOZ=','-- PROPS')
 s+=rng('local function chin(','scene=' if False else 'local scene={}').replace('\n\n','\n')
-s+=open(D+'/scenes.luau').read()
+s+=open(D+'/scenes.luau').read()+open(D+'/prueba.luau').read()
 t=rng('local gui=Instance.new("ScreenGui")','zzz') if False else '\n'.join(g[find('local gui=Instance.new("ScreenGui")'):])
 a=t.index('for _,q in CAST.B'); e=t.index('local worn'); t=t[:a]+'for _,M_ in CAST do for _,q in M_:GetChildren() do if q:IsA("MeshPart") and (q.Name:find("Leg") or q.Name=="LowerTorso") then q.Material=Enum.Material.Fabric end end end -- plastic trousers shine in patches\n'+t[e:]
 t=must(t,'local t=h:FindFirstChild("HatAttachment") or h:FindFirstChild("HairAttachment") table.insert(worn,{h=h,M=M_,o=M_.Head:WaitForChild(t.Name).CFrame*t.CFrame:Inverse()})','local t for _,z in h:GetChildren() do if z:IsA("Attachment") and M_.Head:FindFirstChild(z.Name) then t=z end end table.insert(worn,{h=h,M=M_,o=M_.Head[t.Name].CFrame*t.CFrame:Inverse()})')
@@ -30,7 +30,7 @@ t=must(t,'for i=1,9 do SINCE','for i=1,#LEN-1 do SINCE')
 a=t.index(' if last~=sc then'); e=t.index(' for b=0,8 do bits'); t=t[:a]+' if last~=sc then last=sc L.Ambient=Color3.fromRGB(176,174,172) L.OutdoorAmbient=Color3.fromRGB(190,190,194) end\n'+t[e:]
 a=t.index(' far=0 PASS=1'); e=t.index(' local nr=RS'); t=t[:a]+''' local key=sc*1000+i if key==DONE and not RS:GetAttribute("near") then return end DONE=key -- nothing new to draw: spare the computer
  far=0 PASS=1 clearFace() OUT() scene[sc](t+.09) -- the eyes arrive before the head
- PASS=2 clearFace() OUT() scene[sc](t) O=BASE dust(DUSTY) look(C(FOC*S),false)
+ PASS=2 clearFace() OUT() scene[sc](t) O=BASE dust(DUSTY) look(C(FOC*S),false) if MOOD then mood(MOOD) end
 '''+t[e:]
 t=must(t,'math.floor(n/(RS:GetAttribute("K") or K))','math.floor(n/(RS:GetAttribute("K") or K))*(RS:GetAttribute("step") or 1)') # step: a quick draft, one frame of every few
 t=must(t,'Run:BindToRenderStep("take"','local DONE Run:BindToRenderStep("take"')

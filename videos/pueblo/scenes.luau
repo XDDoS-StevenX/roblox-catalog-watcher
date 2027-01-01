@@ -40,7 +40,8 @@ local DUST={} for i=1,5 do local h=Instance.new("Part") h.Anchored=true h.CanCol
 local function dust(on_) for i,d in DUST do d.h.CFrame=C(V(-9+3*i,.6,-29.5+((i==1 or i==5) and -4 or 0))*S) d.e.Enabled=on_ end end
 local DUSTY=false
 -- everything off the stage before each frame
-local function OUT() O=BASE BULB.Enabled=(TS or 0)>3 for _,M_ in CAST do for _,p in M_:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end end for _,q in {letter,door,jeep} do q:PivotTo(away) end post.CFrame=away board.CFrame=away spoon.CFrame=away DUSTY=false LOW=false
+local MOOD,mood local OFF=function() end
+local function OUT() O=BASE BULB.Enabled=(TS or 0)>3 for _,M_ in CAST do for _,p in M_:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end end for _,q in {letter,door,jeep} do q:PivotTo(away) end post.CFrame=away board.CFrame=away spoon.CFrame=away DUSTY=false LOW=false MOOD=nil OFF()
  pv(chair,CX,G_,CZ,pi) pv(tab,TX,G_,TZ) pv(regen,CX,G_-.06,CZ+.4,pi) pv(cereal,TX+.1,TTOP,TZ+.15,.4) end
 -- PEOPLE. Nobody is ever a statue: a slow breath and a slow look, each his own. gy: the height of the street, the path or the grass
 local body0=body local function body(M_,q) local i=ID[M_] q.lean=(q.lean or 0)+.035*math.noise(LIFE*.9,i,.3) q.turn=(q.turn or 0)+.12*math.noise(LIFE*.7,i,7.3) q.tilt=(q.tilt or 0)+.06*math.noise(LIFE*.8,i,3.1) q.pitch=(q.pitch or 0)+.05*math.noise(LIFE*1.1,i,5.7) return body0(M_,q) end

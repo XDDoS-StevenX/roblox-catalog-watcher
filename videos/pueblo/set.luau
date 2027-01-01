@@ -48,6 +48,7 @@ return function()
  actor("Ana",{hair="233621251",shirt=398633584,pants=144076512,color=all("eab892")})
  actor("Leo",{hair="1772336109",shirt=1451301802,pants=129458426,color=all("7c5c46")})
  actor("Sol",{hat="30267476",shirt=382537702,pants=398633812,color=all("cc8e69")})
+ actor("Abu",{hat="131592357",face="1074739650,11884330",shirt=398635081,pants=382537569,color=all("eab892")}) -- the grandfather: Fall Flat Cap, Unconvincing Costume Beard, Nerd Glasses mended with tape, Blue Plaid Shirt, all by Roblox
  set.WorldPivot=C() set:ScaleTo(S)
  -- props; pivot: where they touch the ground
  local function prop(id,name,k,turn) local q=free(id,name) local c,z=q:GetBoundingBox() q.PrimaryPart=nil q.WorldPivot=C(c.Position-V(0,z.Y/2,0)) q:PivotTo(C()) if turn then q.WorldPivot=turn end q:ScaleTo(k*S) q.Parent=set return q end
@@ -56,6 +57,8 @@ return function()
  prop(184802648,"Table",.92) prop(4768674370,"Regen",.55) prop(302096566,"Letter",1.15/51)
  local ce=prop(2682737821,"Cereal",.52) local sp for _,p in ce:GetDescendants() do if p:IsA("UnionOperation") and p.BrickColor.Name=="Mid gray" then sp=p end end sp.Name="Spoon" sp.Parent=set for _,p in ce:GetDescendants() do if p:IsA("Accoutrement") then p.Handle.Parent=ce p:Destroy() elseif p:IsA("Camera") then p:Destroy() end end
  local sg=free(10466445450,"s") for _,p in sg:GetDescendants() do if p:IsA("BasePart") then local post=p.Size.X<4.1 and p.Size.Y<2 p.Name=post and "Post" or "Board" p.Size=post and V(7,.3,.3)*S or V(3.2,2.3,.25)*S p.Parent=set end end -- wooden sign by Violaswamp2011
+ prop(516522664,"Flash",.62) do local q=set.Flash for _,d in q:GetDescendants() do if d:IsA("SpotLight") then d:Destroy() end end q:FindFirstChildWhichIsA("BasePart",true).Name="Body" end -- Realistic Flashlight by tucann
+ prop(1951249264,"Hammer",.8) set.Hammer:FindFirstChildWhichIsA("BasePart",true).Name="Body" -- Building Hammer by InternalFighter86
  local door=Instance.new("Model") door.Name="Door" for _,p in G.HF:GetChildren() do if p:IsA("BasePart") and (p.BrickColor.Name=="Institutional white" and p.Size.Y*p.Size.X*p.Size.Z>40*27 and math.abs(p.Position.X)<S or p.BrickColor.Name=="New Yeller" and math.abs(p.Position.X)<4*S) and math.abs(p.Position.Z/S+40.5)<1.5 then p:Clone().Parent=door end end
  do local c,z=door:GetBoundingBox() door.WorldPivot=C(c.Position-V(z.X/2,z.Y/2,0)) door:PivotTo(C()) door:ScaleTo(.72) door.Parent=set end -- a door of the town's own houses; pivot: the hinge
  local car=free(173835166,"Jeep") do local c,z=car:GetBoundingBox() car.PrimaryPart=nil car.WorldPivot=C(c.Position-V(0,z.Y/2,0)) car:PivotTo(C()) end for _,p in car:GetDescendants() do if p:IsA("LayerCollector") or p:IsA("Light") or p:IsA("ValueBase") or p:IsA("BasePart") and p.Transparency>.95 and not p:FindFirstChildWhichIsA("Decal") then p:Destroy() end end

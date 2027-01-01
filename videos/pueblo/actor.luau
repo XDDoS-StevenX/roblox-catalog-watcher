@@ -2,14 +2,14 @@
 -- Attributes of ReplicatedStorage: scene (1-16), still (a frame, to look at it) or go = true (films from frame 0). Each frame of video lasts
 -- K frames of screen; the squares on the side write its number. The camera lies on its side. Made by mk_actor.py: helpers of videos/precio.
 local set=workspace:WaitForChild("Take") local function who(n) return set:WaitForChild(n) end
-local m,mayor,mail,ana,leo,sol=who("B"),who("Mayor"),who("Mail"),who("Ana"),who("Leo"),who("Sol")
-local CAST={m,mayor,mail,ana,leo,sol} local LEAD={} local ID={} local HT={} for i,M in CAST do LEAD[M]=true ID[M]=i*41 HT[M]=i==1 and 3.183 or 3.192 end
+local m,mayor,mail,ana,leo,sol,abu=who("B"),who("Mayor"),who("Mail"),who("Ana"),who("Leo"),who("Sol"),who("Abu")
+local CAST={m,mayor,mail,ana,leo,sol,abu} local LEAD={} local ID={} local HT={} for i,M in CAST do LEAD[M]=true ID[M]=i*41 HT[M]=i==1 and 3.183 or 3.192 end
 local L=game:GetService("Lighting") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 game:GetService("StarterGui"):SetCoreGuiEnabled(Enum.CoreGuiType.All,false)
 local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local S,K,FPS=3,5,30 local pi=math.pi
 local BASE=C() -- the grass between the bacon's house (-z) and the street (+z)
 local O=BASE local FOC=V(0,0,-35)
-local LEN={2.6,2.8,3.3,2.9,2.6,3.2,2.6,4.2,2.9,2.4,2.6,5.4,2.6,2.8,3.3,2.8}
+local LEN={2.6,2.8,3.3,2.9,2.6,3.2,2.6,4.2,2.9,2.4,2.6,5.4,2.6,2.8,3.3,2.8, 2.8,2.2,2.4,2.4,2.8,1.8}
 local function P(x,y,z) return O*V(x*S,y*S,z*S) end
 local function D(x,y,z) return O:VectorToWorldSpace(V(x,y,z)) end
 -- k(t, {second, value, second, value...}): a smooth curve through the values. It only stops where the movement turns or rests, as an animator would draw it
@@ -164,7 +164,8 @@ local DUST={} for i=1,5 do local h=Instance.new("Part") h.Anchored=true h.CanCol
 local function dust(on_) for i,d in DUST do d.h.CFrame=C(V(-9+3*i,.6,-29.5+((i==1 or i==5) and -4 or 0))*S) d.e.Enabled=on_ end end
 local DUSTY=false
 -- everything off the stage before each frame
-local function OUT() O=BASE BULB.Enabled=(TS or 0)>3 for _,M_ in CAST do for _,p in M_:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end end for _,q in {letter,door,jeep} do q:PivotTo(away) end post.CFrame=away board.CFrame=away spoon.CFrame=away DUSTY=false LOW=false
+local MOOD,mood local OFF=function() end
+local function OUT() O=BASE BULB.Enabled=(TS or 0)>3 for _,M_ in CAST do for _,p in M_:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end end for _,q in {letter,door,jeep} do q:PivotTo(away) end post.CFrame=away board.CFrame=away spoon.CFrame=away DUSTY=false LOW=false MOOD=nil OFF()
  pv(chair,CX,G_,CZ,pi) pv(tab,TX,G_,TZ) pv(regen,CX,G_-.06,CZ+.4,pi) pv(cereal,TX+.1,TTOP,TZ+.15,.4) end
 -- PEOPLE. Nobody is ever a statue: a slow breath and a slow look, each his own. gy: the height of the street, the path or the grass
 local body0=body local function body(M_,q) local i=ID[M_] q.lean=(q.lean or 0)+.035*math.noise(LIFE*.9,i,.3) q.turn=(q.turn or 0)+.12*math.noise(LIFE*.7,i,7.3) q.tilt=(q.tilt or 0)+.06*math.noise(LIFE*.8,i,3.1) q.pitch=(q.pitch or 0)+.05*math.noise(LIFE*1.1,i,5.7) return body0(M_,q) end
@@ -301,6 +302,58 @@ scene[16]=function(t) FOC=V(0,0,-35) build(99,1,false) breakfast({lean=k(t,{0,.0
  face.EyesLookLeft=k(t,{0,.9,.55,.9,.7,0}) face.EyesLookRight=k(t,{.6,0,.75,.9,1.3,.9,1.5,0}) face.OuterBrowRaiser=k(t,{0,.6,1.6,.3,1.8,1,2.8,.8}) face.CheekPuff=k(t,{1.3,.3,1.6,0}) face.LipCornerPuller=k(t,{1.6,0,2.0,1}) face.EyeUpperLidRaiser=k(t,{1.6,0,1.9,.8}) blinks(t,{1.55,2.2}) setFace() local z=k(t,{0,0,2.8,1}) shot(V(.35,4.5,-22.5+1.2*z),V(-.1,3.75,-35),6.0-.5*z)
 end
 
+-- TEST SHOTS of the grandfather story (17-22): light with a feeling, a camera that goes with somebody, things seen in a hand or in a look
+local flash,hammer=pr("Flash"):WaitForChild("Body"),pr("Hammer"):WaitForChild("Body") local RAY=Instance.new("Part") RAY.Anchored=true RAY.CanCollide=false RAY.Transparency=1 RAY.Size=V(.2,.2,.2) RAY.CFrame=away RAY.Parent=workspace
+local SPOT=Instance.new("SpotLight") SPOT.Face=Enum.NormalId.Front SPOT.Angle=46 SPOT.Range=60 SPOT.Brightness=9 SPOT.Color=Color3.fromHex("fff0c4") SPOT.Shadows=true SPOT.Parent=RAY
+local a0,a1=Instance.new("Attachment",RAY),Instance.new("Attachment",RAY) a1.Position=V(0,0,-9*S) local CONE=Instance.new("Beam") CONE.Attachment0=a0 CONE.Attachment1=a1 CONE.FaceCamera=true CONE.Width0=.3*S CONE.Width1=4.6*S CONE.Segments=12 CONE.LightEmission=1 CONE.LightInfluence=0 CONE.Color=ColorSequence.new(Color3.fromHex("fff0c4")) CONE.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.55),NumberSequenceKeypoint.new(.5,.86),NumberSequenceKeypoint.new(1,1)}) CONE.Parent=RAY
+local FILL=Instance.new("Part") FILL.Anchored=true FILL.CanCollide=false FILL.Transparency=1 FILL.Size=V(1,1,1) FILL.Parent=workspace local FL=Instance.new("PointLight",FILL) FL.Enabled=false
+OFF=function() flash.CFrame=away hammer.CFrame=away RAY.CFrame=away SPOT.Enabled=false CONE.Enabled=false FL.Enabled=false sun.DepthOfFieldEffect.NearIntensity=0 sun.DepthOfFieldEffect.InFocusRadius=40 end
+-- the light of a scene, after the usual one. key and rim: {brightness, colour}; fill: {place, brightness, colour, range}
+mood=function(q) local hx=Color3.fromHex L.ClockTime=q.clock or 14.6 L.Brightness=q.sun or 2.5 L.Ambient=hx(q.amb) L.OutdoorAmbient=hx(q.out or q.amb) L.ExposureCompensation=q.exp or 0 L.ColorShift_Top=hx(q.top or "000000") local c=sun.ColorCorrectionEffect c.TintColor=hx(q.tint or "ffffff") c.Contrast=q.con or .12 c.Saturation=q.sat or .1
+ for i,z in {q.rim,q.key} do local l=lamps[i] l.l.Brightness=z[1] l.l.Color=hx(z[2]) if z[3] then l.p.CFrame=CFrame.lookAt(z[3]*S,(z[4] or FOC+V(0,3.5,0))*S) end end
+ air.Parent=q.haze and L or nil if q.haze then air.Density=q.haze[1] air.Haze=q.haze[2] air.Color=hx(q.haze[3]) air.Decay=hx(q.haze[4]) air.Glare=0 end
+ if q.fill then FL.Enabled=true FILL.CFrame=C(q.fill[1]*S) FL.Brightness=q.fill[2] FL.Color=hx(q.fill[3]) FL.Range=(q.fill[4] or 8)*S end
+ local d=sun.DepthOfFieldEffect if q.focus then d.FocusDistance=(cam.CFrame.Position-q.focus*S).Magnitude d.InFocusRadius=(q.sharp or 3)*S d.FarIntensity=q.far or .3 d.NearIntensity=q.near or .5 end end
+local NIGHT=function(t) local q={clock=0,sun=1.2,amb="2c3a63",out="34456f",tint="c9d8ff",exp=.25,con=.16,sat=.08,rim={5,"8fb0ff"},key={.15,"6f8fe0"},haze={.32,1.2,"3a4a78","1c2745"}} for n_,v in t or {} do q[n_]=v end return q end
+local DUSK=function(t) local q={clock=17.4,sun=2.2,amb="8a6a72",out="96747c",top="402000",tint="ffe2c0",exp=.05,con=.14,sat=.2,rim={7,"ff9a4a"},key={.8,"ffd0a0"},haze={.34,1.8,"ffc79a","e0885a"}} for n_,v in t or {} do q[n_]=v end return q end
+-- a hand that aims: the thing it holds looks at a point
+local function aim(M_,s,x,y,z,tx,ty,tz,on_) local c=M_.UpperTorso.CFrame local pos=c*V(s*x*S,y*S,-z*S) local to=V(tx,ty,tz)*S local a=(to-pos).Unit local p=(c.RightVector*-s) p=(p-a*p:Dot(a)).Unit put(M_,s,{pos,p:Cross(a)*s,p,1.1}) local h=M_[(s==1 and "Right" or "Left").."Hand"].CFrame local b=h*V(0,-.28*S,0) flash.CFrame=CFrame.lookAt(b,to)*C(0,0,-.3*S) RAY.CFrame=flash.CFrame*C(0,0,-.62*S) SPOT.Enabled=on_ CONE.Enabled=on_ end
+local function bare() pv(chair,0,-900,0) pv(tab,0,-900,0) pv(cereal,0,-900,0) pv(regen,0,-900,0) end
+-- 17. Night. Over the boy's shoulder: grandpa stands still with the light hanging; he feels the look and starts to search. That is the clue
+scene[17]=function(t) FOC=V(.8,0,-23) LOW=2 build(0,1,false) bare()
+ st(m,{x=-.95,z=-32.4,g=G_,yaw=pi-.12,lean=k(t,{0,.02,1.2,.02,2.0,.1}),turn=k(t,{0,-.1,1.4,-.12,2.1,-.02}),tilt=k(t,{1.5,0,2.2,-.1})}) put(m,1,lo(m,1)) put(m,-1,lo(m,-1))
+ local w=k(t,{.95,0,1.25,1}) local sw=math.max(0,t-1.3) local s_=math.sin(sw*4.2)
+ st(abu,{x=.95,z=-23,yaw=pi+k(t,{0,1.35,.6,1.35,.85,.45,1.05,.45,1.4,1.0}),lean=k(t,{0,.1,.8,.0,1.0,-.02,1.4,.62,2.8,.66}),pitch=k(t,{0,-.25,.55,-.25,.8,.08,1.05,.08,1.4,-.2}),turn=k(t,{0,0,.55,0,.75,-.4,1.05,-.3,1.35,0})+.3*s_*w,tilt=k(t,{0,.08,.8,0})})
+ put(abu,-1,mix(lo(abu,-1),at(abu,-1,1.3,.1,.5,.7,-.2,.4,0,-1,-.1),w)) local tx,tz=1.9-3.0*s_*w,-20.6 aim(abu,1,.75+.1*w,-.75+.35*w,.55+.35*w,k(t,{0,-.4,.9,-.3,1.3,-1.2})*(1-w)+tx*w,0,k(t,{0,-22,1.2,-21.5})*(1-w)+tz*w,true) feel(abu,{InnerBrowRaiser=1,BrowLowerer=.3*w})
+ local z=k(t,{0,0,2.8,1}) shot(V(.95-.15*z,5.3,-39.2+.7*z),V(.35,3.5,-23),6.4) MOOD=NIGHT({focus=V(.9,3,-23),sharp=4,near=.35,far=.25,rim={6,"8fb0ff",V(7,11,-14),V(0,3,-27)},key={1.1,"7f9cf0",V(-6,9,-40),V(0,3,-27)}}) end
+-- 18. Sunset, from the floor: he mends the chair, always the same one
+scene[18]=function(t) FOC=V(CX+.8,0,CZ) LOW=2 build(0,1,false) bare() local hit={.42,.84,1.26} local f_=0 local up=k(t,{0,.2,.2,1,.42,0,.62,.9,.84,0,1.04,1,1.26,0,1.5,.15,2.2,.1}) for _,b in hit do if t>b then f_=math.exp(-(t-b)*13)*math.sin((t-b)*50) end end
+ pv(chair,CX,G_+.03*math.abs(f_),CZ,pi-.35,0,.025*f_) local GX,GZ=CX+2.0,CZ-.1
+ st(abu,{x=GX,z=GZ,g=G_,yaw=pi/2+.25,y=-.95,lean=.42-.16*up+k(t,{1.5,0,1.9,-.18}),pitch=-.18+.1*up+k(t,{1.5,0,1.9,.15}),turn=k(t,{0,0,1.5,0,1.85,.35,2.2,.35}),tilt=k(t,{0,.1,1.5,.1,1.9,-.08})}) put(abu,-1,on(CX+.55,G_+1.65,CZ+.3,-1,-.2,.1,0,-1,0,1))
+ local hp=V(CX+1.02,G_+1.75+1.5*up,CZ-.1) local dir=V(-1,.15+1.5*up,0).Unit -- the handle goes from his fist to the seat
+ local wipe=k(t,{1.45,0,1.8,1}) put(abu,1,mix({hp*S,V(-.5,-.6,0),V(0,0,1),1.1},at(abu,1,.35,1.25,.75,-.8,.3,.1,0,.1,-1),wipe)) local h=abu.RightHand.CFrame*V(0,-.28*S,0) if wipe>0 then dir=dir:Lerp(V(-.2,1,.4),wipe).Unit end local x_=dir:Cross(V(0,0,1)).Unit hammer.CFrame=CFrame.fromMatrix(h+dir*.4*S,x_,dir:Cross(x_)*-1,-dir)
+ feel(abu,{EyeClosed=k(t,{1.5,0,1.7,.8,2.0,.8}),BrowLowerer=k(t,{0,.7,1.5,.7,1.8,0}),LipCornerPuller=k(t,{1.5,0,1.8,.9})})
+ shot(V(CX-1.7,.95+.02*f_,CZ+8.2),V(CX+.95,2.35,CZ),4.9) cam.CFrame*=A(0,0,.07) MOOD=DUSK({focus=V(CX+1,2.5,CZ),sharp=3,near=.2,far=.35,rim={9,"ff8a3a",V(CX+5,6,CZ-8),V(CX+1,2.6,CZ)},key={1.5,"ffd9b0",V(CX-4,5,CZ+8),V(CX+1,2.6,CZ)}}) end
+-- 19. Morning, with the boy's eyes: the bowl comes to the table and the old man bends to look at him
+scene[19]=function(t) FOC=V(-1.8,0,-32.4) LOW=2 build(0,1,false) local e=ease(t/.55) local bx,by,bz=TX+.15,TTOP+1.1*(1-e),TZ+.05+.7*(1-e) pv(chair,0,-900,0) pv(cereal,bx,by,bz,.4) local l=k(t,{.6,0,1.2,1}) st(abu,{x=-2.05,z=-31.9,g=G_,yaw=.35,lean=.3+.22*l,pitch=k(t,{0,-.3,.55,-.3,1.1,.22}),turn=k(t,{0,-.1,1.2,.1}),tilt=k(t,{.6,0,1.25,.2,2.4,.16})})
+ local c_=V(bx,by,bz) local gone_=k(t,{.6,0,1.05,1}) put(abu,1,mix({(c_+V(.62,.3,.1))*S,V(-.3,-.2,-1),V(-1,0,.1),1.1},on(TX+.75,TTOP+.12,TZ+.55,.2,-.1,-1,0,-1,0,1.1),gone_)) put(abu,-1,mix({(c_+V(-.62,.3,.1))*S,V(.3,-.2,-1),V(1,0,.1),1.1},on(TX-.85,TTOP+.12,TZ+.55,-.2,-.1,-1,0,-1,0,1.1),gone_))
+ feel(abu,{InnerBrowRaiser=.5,LipCornerPuller=k(t,{.6,.2,1.2,1}),OuterBrowRaiser=k(t,{.6,0,1.1,.6}),EyeClosed=k(t,{1.5,0,1.57,1,1.64,1,1.75,0})})
+ local z=k(t,{.5,0,1.4,1}) shot(V(.15,4.5,-36.6),V(-1.75,3.55+.3*z,-32.6),4.1-.4*z) MOOD={clock=9.5,sun=2.3,amb="98907e",out="a49c8a",top="2a1a04",tint="fff2dc",con=.1,sat=.16,rim={5,"ffe0a8",V(4,9,-27),V(-2,4,-32)},key={1.2,"fff0d8",V(2,6,-39),V(-2,4,-32)},haze={.28,1.2,"ffeccc","f4cfa0"},focus=V(-2,4,-32.4),sharp=2.5,near=.15,far=.35} end
+-- 20. From the floor, behind the chair: the spoon falls, his face comes down between his knees, and he sees what was under him
+scene[20]=function(t) FOC=V(CX,0,CZ) LOW=2 build(0,1,false) local d=k(t,{.45,0,1.05,1}) local q={lean=.1+2.0*d,pitch=-.15-.35*d,turn=k(t,{1.1,0,1.3,.1}),tilt=k(t,{1.2,0,1.5,.14}),feet={[1]={x=CX-.95,y=G_,z=CZ+1.05,yaw=pi-.3},[-1]={x=CX+.95,y=G_,z=CZ+1.05,yaw=pi+.3}}} sit(m,CX,CZ+.1,G_,pi,.98,q)
+ both(m,mix(at(m,1,.8,-.6,.9,-.1,-.4,.9,-.1,-.9,-.1),on(CX-1.0,G_+.85,CZ+1.5,.2,-.9,-.3,.9,0,-.3,1.2),d),mix(at(m,-1,.8,-.6,.9,-.1,-.4,.9,-.1,-.9,-.1),on(CX+1.0,G_+.6,CZ+1.5,-.2,-.9,-.3,-.9,0,-.3,1.2),d))
+ do local u=math.clamp(t/.3,0,1) local y=u<1 and 2.2-1.75*u*u or .45+.35*math.abs(math.sin((t-.3)*13))*math.exp(-(t-.3)*6) local x=k(t,{.3,CX+.55,.8,CX+.78}) spoon.CFrame=C(V(x,y+.06,CZ+.95)*S)*A(0,1+5*math.min(t,.8),0)*A(0,0,(1-u)*5) end
+ local z=k(t,{1.05,0,1.35,1}) face.OuterBrowRaiser=z face.EyeUpperLidRaiser=z face.JawDrop=k(t,{1.05,0,1.35,.55,2.4,.65}) face.EyesLookUp=.3*z face.BrowLowerer=.4*(1-z) blinks(t,{1.0,1.7}) setFace()
+ local y=k(t,{0,0,2.4,1}) shot(V(CX-.15,1.05,CZ-4.3+.5*y),V(CX,1.2,CZ+1.2),3.7-.4*y) MOOD={clock=9.5,sun=2.2,amb="6e6a78",out="8a8690",tint="fff2e4",con=.16,sat=.16,rim={4,"ffe2b4",V(4,7,CZ+9),V(CX,1,CZ)},key={1,"ffe8d0",V(-4,3,CZ-7),V(CX,1,CZ)},haze={.25,1,"ffeccc","f4cfa0"},fill={V(CX,G_+.9,CZ-.5),k(t,{1.05,.5,1.4,2.6}),"ff5040",3.2},focus=V(CX,1.1,CZ+k(t,{.9,-.2,1.25,1.0})),sharp=.9,near=.35,far=.4} end
+-- 21 and 22. Dusk in the street. "Ya sé. Yo lo puse ahí." His face over the boy's shoulder; then the boy
+local function two(t) build(0,1,false) bare() st(m,{x=-.8,z=-12.7,yaw=0,lean=.03+k(t,{1.5,0,1.8,-.03}),pitch=.02,turn=k(t,{0,-.1,2,-.14})}) put(m,1,lo(m,1)) put(m,-1,lo(m,-1)) end
+local STREET=function(q) return NIGHT({clock=18.3,amb="4a4668",out="5a5478",tint="ffe6dc",exp=.2,rim={7,"ff9468",V(5,7,-22),V(0,4,-14)},key={1.1,"9fb0ff",V(-4,7,-6),V(0,4,-14)},haze={.34,1.6,"8a6a90","d0785a"},fill={V(.6,2.6,-13.4),1.5,"ffd890",5},focus=q,sharp=1.6,near=.3,far=.4}) end
+scene[21]=function(t) FOC=V(0,0,-14) two(t) st(abu,{x=.45,z=-14.6,yaw=pi+.25,lean=k(t,{0,.1,1.3,.1,1.9,.2}),pitch=k(t,{0,-.3,.45,-.34,.95,.0,2.8,.04}),turn=k(t,{0,.35,.5,.3,1.0,0}),tilt=k(t,{.9,0,1.5,.12,2.8,.15})}) aim(abu,1,.7,-.75,.6,-.3,0,-13.2,true)
+ local r=ease((t-1.35)/.5) put(abu,-1,mix(lo(abu,-1),{(m.UpperTorso.CFrame*m.UpperTorso.RightShoulderRigAttachment.Position)+V(0,.42,-.1)*S,V(-.3,-.15,1),V(0,-1,0),1.1},r)) feel(abu,{InnerBrowRaiser=1,BrowLowerer=.15,EyesLookDown=k(t,{0,.8,.6,.8,.85,0}),LipCornerPuller=k(t,{1.4,0,2.0,.55}),JawDrop=math.max(talk(t,.95,1.5),talk(t,1.7,2.5)),EyeClosed=k(t,{.6,0,.7,1,.78,1,.9,0,2.1,0,2.17,1,2.24,1,2.34,0})})
+ local z=k(t,{0,0,2.8,1}) shot(V(-.1+.1*z,4.95,-7.6-.5*z),V(.25,4.25,-14.6),3.7-.35*z) MOOD=STREET(V(.45,4.3,-14.4)) end
+scene[22]=function(t) FOC=V(0,0,-14) two(t+2.8) st(abu,{x=.45,z=-14.6,yaw=pi+.25,lean=.2,pitch=.04}) put(abu,1,lo(abu,1)) put(abu,-1,{(m.UpperTorso.CFrame*m.UpperTorso.RightShoulderRigAttachment.Position)+V(0,.42,-.1)*S,V(-.3,-.15,1),V(0,-1,0),1.1}) abu.Head.CFrame=away
+ face.InnerBrowRaiser=k(t,{.2,0,.6,1}) face.OuterBrowRaiser=k(t,{0,.8,.5,.9,1.3,.1}) face.JawDrop=k(t,{0,.1,.45,.45,1.1,.35,1.5,.08}) face.EyeUpperLidRaiser=k(t,{0,.3,.4,.9,1.2,.2}) face.LipCornerDown=k(t,{.7,0,1.3,.9}) face.EyesLookDown=k(t,{1.1,0,1.4,.7}) blinks(t,{1.0}) setFace()
+ local z=k(t,{0,0,1.8,1}) shot(V(-.35,4.65,-17.2+.4*z),V(-.8,4.45,-12.7),2.3-.25*z) MOOD=STREET(V(-.8,4.4,-13.1)) end
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
 local bits={} for i=0,9 do local b=Instance.new("Frame") b.BorderSizePixel=0 b.Size=UDim2.fromOffset(20,20) b.AnchorPoint=Vector2.new(1,0) b.Position=UDim2.new(1,-4,0,4+i*28) b.Parent=gui bits[i]=b end
 bits[9].BackgroundColor3=Color3.new(1,0,0)
@@ -316,7 +369,7 @@ local DONE Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  local t=i/FPS if VOZ then t=warp(sc,i) end O=BASE SC,TT,LIFE=sc,t,i/FPS+SINCE[sc]
  local key=sc*1000+i if key==DONE and not RS:GetAttribute("near") then return end DONE=key -- nothing new to draw: spare the computer
  far=0 PASS=1 clearFace() OUT() scene[sc](t+.09) -- the eyes arrive before the head
- PASS=2 clearFace() OUT() scene[sc](t) O=BASE dust(DUSTY) look(C(FOC*S),false)
+ PASS=2 clearFace() OUT() scene[sc](t) O=BASE dust(DUSTY) look(C(FOC*S),false) if MOOD then mood(MOOD) end
  local nr=RS:GetAttribute("near") if nr then local w=RS:GetAttribute("wide") or 8 shot(nr+(RS:GetAttribute("eye") or V(0,2,16)),nr,w) end for _,q in worn do q.h.CFrame=q.M.Head.CFrame*q.o end
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
 end)
