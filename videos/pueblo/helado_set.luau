@@ -1,5 +1,5 @@
 -- More people and props for "El helado de mi papa" (helado.luau), added to the set of set.luau. Nothing modelled by us:
--- cone that drips 17512352180 (mrkrabz2020); cart 123619825578669, refrigerator 100466835805942 and cooler 85134989899874 (cube3D); ice bag 337034730 (thetechlover0010); lamp 5722359085 (daholdguy).
+-- cone that drips 17512352180 (mrkrabz2020); ice cream cart 8811941613 (NeedyBrat), retro fridge 6132127449 (Glowziing), cooler 83084738905628 (Northkubb); ice bag 337034730 (thetechlover0010); lamp 5722359085 (daholdguy).
 return function()
  local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local S=3 local set=workspace.Take
  for _,n in {"Papa","Tio","Hela","Cart","Fridge","FDoor","Cooler","Lid","IceBag","Cone","Cube","Lamp"} do local x=set:FindFirstChild(n) if x then x:Destroy() end end
@@ -21,17 +21,21 @@ return function()
  actor("Tio",{hair="376548738",face="158066137",shirt=144076436,pants=129458426,color=all("bdb5a9")})
  actor("Hela",{hat="78033458",color=all("cc8e69",{{"Torso","f6f3ec"},{"UpperArm","f6f3ec"},{"LowerArm","f6f3ec"},{"Leg","e58fa9"},{"Foot","ffffff"}})})
  local function prop(id,name,k,turn) local q=free(id,name) local c,z=q:GetBoundingBox() q.PrimaryPart=nil q.WorldPivot=C(c.Position-V(0,z.Y/2,0)) q:PivotTo(C()) if turn then q.WorldPivot=turn end q:ScaleTo(k*S) q.Parent=set return q end
- prop(123619825578669,"Cart",1.0)
- local f=prop(100466835805942,"Fridge",1) local o={} local body for _,p in f:GetDescendants() do if p:IsA("BasePart") and p.Parent.Name=="Body" and p.Size.Y>5.9*S then body=p end end
- local base=f:GetPivot() local bb,bz=f:GetBoundingBox() local mid=bb.Position -- the model looks to -Z
- local door=Instance.new("Model") door.Name="FDoor" for _,p in f:GetDescendants() do if p.Name=="FreezerDoor" and not p:IsA("BasePart") then for _,q in p:GetDescendants() do if q:IsA("BasePart") then table.insert(o,q) end end end end for _,q in o do q.Parent=door end
- local cut=Instance.new("Part") cut.Anchored=true cut.Size=V(2.7,1.62,2.2)*S cut.CFrame=C(mid+V(0,2.15,-.25)*S) cut.Color=Color3.fromHex("eef4f8") cut.Material=Enum.Material.SmoothPlastic cut.Parent=workspace
- local ok,hollow=pcall(function() return body:SubtractAsync({cut}) end) if ok then hollow.Name="Hollow" hollow.Anchored=true hollow.CanCollide=false hollow.UsePartColor=false hollow.Parent=body.Parent body:Destroy() end cut:Destroy() -- the same fridge, with room inside its freezer
- f.WorldPivot=C(mid-V(0,bz.Y/2,0)) door.WorldPivot=C(mid+V(1.6*S,2.15*S,-1.18*S)) door.Parent=set f:ScaleTo(f:GetScale()*.88) local off=V(1.6,2.15+3.195,-1.18)*.88*S door:ScaleTo(.88) f:PivotTo(C()) door:PivotTo(C(off)) door:SetAttribute("hinge",off)
- local c=prop(85134989899874,"Cooler",1) local lid=Instance.new("Model") lid.Name="Lid" local lp for _,p in c:GetDescendants() do if p:IsA("BasePart") and p.Name=="lid_geom" then lp=p end end lp.Parent=lid lid.WorldPivot=C(lp.Position+V(0,-lp.Size.Y/2,lp.Size.Z/2)) lid:SetAttribute("hinge",lid.WorldPivot.Position) lid.Parent=set
- -- the same cooler, hollow: cut by the server when Play starts, because a cut mesh is not kept with the place
- do local old=game.ServerScriptService:FindFirstChild("CoolerCut") if old then old:Destroy() end local q=Instance.new("Script") q.Name="CoolerCut" q.Source=[[local b=workspace:WaitForChild("Take"):WaitForChild("Cooler"):FindFirstChild("body_geom",true) local cut=Instance.new("Part") cut.Anchored=true cut.Size=Vector3.new(2.35,1.5,1.35)*3 cut.CFrame=b.CFrame*CFrame.new(0,b.Size.Y/2-1.2,0) cut.Parent=workspace local q=b:SubtractAsync({cut}) cut:Destroy() q.Name="CoolerHollow" q.Anchored=true q.CanCollide=false q.PivotOffset=b.PivotOffset q.Parent=game.ReplicatedStorage]] q.Parent=game.ServerScriptService end
+ do local old=game.ServerScriptService:FindFirstChild("CoolerCut") if old then old:Destroy() end end
+ prop(8811941613,"Cart",1)
+ do local q=set.Cart local _,z=q:GetBoundingBox() q:ScaleTo(q:GetScale()*6.1*S/z.Y) end
+ -- the fridge: upper door on its own, hinge and handle changed sides. It looks to -Z and is hollow
+ local f=free(6132127449,"Fridge") local lo_,hi_=math.huge,-math.huge local liner for _,p in f:GetDescendants() do if p:IsA("MeshPart") then lo_=math.min(lo_,p.Position.Y-p.Size.Y/2) hi_=math.max(hi_,p.Position.Y+p.Size.Y/2) if p.Name=="fridge green back" then liner=p end end end
+ local u=(hi_-lo_)/10.822 -- its size against the one it was measured at
+ local mid=liner.Position-V(.0507,-.0055,.7717)*u local door=Instance.new("Model") door.Name="FDoor" local list={} for _,p in f:GetDescendants() do if p:IsA("BasePart") then table.insert(list,p) end end
+ for _,p in list do if p.Name=="PrimaryHinge" then p:Destroy() else local r=(p.Position-mid)/u if math.abs(r.X)>2 then p.CFrame+=V(-2*r.X+.1,0,0)*u end if r.Y>.3 and r.Z<-1 then p.Parent=door end end end
+ local k=.573*S/u f.PrimaryPart=nil f.WorldPivot=C(mid+V(.05,-5.41,.71)*u) door.WorldPivot=C(mid+V(2.95,3,-1.61)*u) f:ScaleTo(k) door:ScaleTo(k) f:PivotTo(C()) local off=V(2.9,8.41,-2.32)*.573*S door:PivotTo(C(off)) door:SetAttribute("hinge",off) f.Parent=set door.Parent=set
+ -- the cooler: what it had inside is taken out, the lid is closed and hinged
+ local c=free(83084738905628,"Cooler") local lid=Instance.new("Model") lid.Name="Lid" local body,lp for _,p in c:GetDescendants() do if p:IsA("BasePart") then local r=p.Size/p.Size.X if p:IsA("MeshPart") and p.Name=="MeshPart" and math.abs(r.Y-.1095)<.01 then lp=p elseif p:IsA("MeshPart") and p.Name=="MeshPart" and math.abs(r.Y-.6093)<.01 then body=p end end end
+ for _,p in c:GetDescendants() do if p:IsA("BasePart") and p~=lp and p~=body and math.abs(p.Size.X/body.Size.X-.9391)>.01 then p:Destroy() end end
+ local w=body.Size.X/8.0414 local H=C(body.Position+V(0,2.3894,2.1087)*w) local open_=lp.CFrame.Rotation lid.WorldPivot=H*open_ lp.Parent=lid lid:PivotTo(H) lid.WorldPivot=H
+ c.PrimaryPart=nil c.WorldPivot=C(body.Position-V(0,2.45,0)*w) local kk=.373*S/w c:ScaleTo(kk) lid:ScaleTo(kk) c:PivotTo(C()) local lh=V(0,4.8394,2.1087)*.373*S lid:PivotTo(C(lh)) lid:SetAttribute("hinge",lh) c.Parent=set lid.Parent=set
  prop(337034730,"IceBag",.52) prop(17512352180,"Cone",1.15) prop(5722359085,"Lamp",.3)
  for _,p in set.IceBag:GetDescendants() do if p:IsA("BasePart") and p.Material==Enum.Material.Ice then local q=p:Clone() q.Name="Cube" q.Size=V(.34,.34,.34)*S q.CFrame=C(0,-900,0) q.Parent=set break end end
- local r={tostring(ok).." "..(ok and "" or tostring(hollow))} for _,n in {"Papa","Tio","Hela","Cart","Fridge","FDoor","Cooler","Lid","IceBag","Cone","Cube","Lamp"} do local x=set:FindFirstChild(n) table.insert(r,n.." "..(x and tostring((x:IsA("Model") and x:GetExtentsSize() or x.Size)/S) or "MISSING")) end return table.concat(r,"\n")
+ local r={"ok".." "} for _,n in {"Papa","Tio","Hela","Cart","Fridge","FDoor","Cooler","Lid","IceBag","Cone","Cube","Lamp"} do local x=set:FindFirstChild(n) table.insert(r,n.." "..(x and tostring((x:IsA("Model") and x:GetExtentsSize() or x.Size)/S) or "MISSING")) end return table.concat(r,"\n")
 end
