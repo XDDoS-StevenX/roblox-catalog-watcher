@@ -481,8 +481,7 @@ scene[44]=function(t) local X,Z=-6,-13 FOC=V(X,0,Z) home() for _,q in {chair,tab
  put(abu,1,lo(abu,1)) put(abu,-1,hip(abu,-1)) put(m,1,lo(m,1)) local top=m.Head.Position/S+V(0,.78,.35) put(m,-1,mix(lo(m,-1),{(top+V(.95,-.05,.3))*S,V(-1,0,-.1),V(0,-1,0),1},h)) feel(abu,{LipCornerPuller=.8}) feel(m,{LipCornerPuller=.9,OuterBrowRaiser=.6*h})
  local z=k(t,{0,0,1.9,1}) shot(V(X-.5,g+4.3,Z+12.5),V(X-.5,g+3.45-.1*z,Z),6.9-.35*z) MOOD=DAY({focus=V(X,4,Z),sharp=3,near=.1,far=.14,key={1,"fff4e0",V(X-4,7,Z+10),V(X,3.5,Z)}}) end
 -- "EL HELADO DE MI PAPA" (45-65). A fight gives each one an ice cream; if it melts before they make up, they never speak again. Set: helado_set.luau
-local papa,tio,hela=who("Papa"),who("Tio"),who("Hela") for i_,M_ in {papa,tio,hela} do table.insert(CAST,M_) LEAD[M_]=true ID[M_]=(9+i_)*41 HT[M_]=3.192 end
-local ICE={} do
+do (function() local papa,tio,hela=who("Papa"),who("Tio"),who("Hela") for i_,M_ in {papa,tio,hela} do table.insert(CAST,M_) LEAD[M_]=true ID[M_]=(9+i_)*41 HT[M_]=3.192 end
 local cart,fridge,fdoor,cooler,lid,bag=pr("Cart"),pr("Fridge"),pr("FDoor"),pr("Cooler"),pr("Lid"),pr("IceBag")
 local cone0=pr("Cone") local CONE_,DROP,CUBE,LAMPS={},{},{},{} for i=1,5 do local q=i==1 and cone0 or cone0:Clone() q.Parent=set CONE_[i]=q end
 local cs=cone0:GetExtentsSize().Y/S -- its pivot is the tip
@@ -598,7 +597,7 @@ scene[64]=function(t) local X,Z=-20,9 FOC=V(X,0,Z) town_() local l=k(t,{.1,0,.55
 scene[65]=function(t) local X,Z=-20,16 FOC=V(X,0,Z) town_() st(m,{x=X-.2,z=Z,yaw=pi,lean=k(t,{0,0,1,.1}),pitch=k(t,{0,-.05,.5,.02}),turn=k(t,{0,-.75,.45,-.7,.85,0,2.8,.03}),tilt=k(t,{0,0,1,-.1,1.9,.12,2.8,.08})}) put(m,1,mix(lo(m,1),open(m,1),k(t,{.9,0,1.4,1,2.3,1,2.8,.7}))) put(m,-1,lo(m,-1)) face.InnerBrowRaiser=1 face.OuterBrowRaiser=k(t,{.7,.1,1.1,.7}) face.LipCornerPuller=k(t,{0,.9,1.6,.45}) face.JawDrop=chat(t,.9,2.2) blinks(t,{.75,2.35}) setFace()
  for i_,M_ in {papa,tio} do local s=i_==1 and 1 or -1 local a=quarrel(M_,1,X+2.2+1.6*s,Z-7,s*(pi/2+.35),t,i_*2.2,0) put(M_,1,at(M_,1,.5,.1+.45*a,1.25,-.1,.6,.8,-.8,-.3,0)) put(M_,-1,at(M_,-1,1.15,-.1+.3*(1-a),.8,.5,.4,.6,0,1,-.2)) feel(M_,{BrowLowerer=.7,JawDrop=.15+.4*a}) end local u=k(t,{.8,0,2.8,1}) local hx_=X-7.8+4.3*u cart:PivotTo(C(V(hx_+2.6,gy(hx_,Z-7),Z-9)*S)*A(0,-pi/2+.1,0)) walk(hela,X-7.8,Z-9,X-3.5,Z-9,u,t*.8) for _,s in {1,-1} do put(hela,s,at(hela,s,.55,-.2,1.25,0,.1,1,0,-1,0)) end feel(hela,{LipCornerPuller=1})
  local z=k(t,{0,0,2.8,1}) shot(V(X-.1,4.0,Z+7.6-.7*z),V(X+.15,3.75,Z),4.7-.4*z) MOOD=DAY({focus=V(X,3.7,Z+.3),sharp=2.5,near=.1,far=.16,key={1.1,"fff4e0",V(X-4,7,Z+9),V(X,3.5,Z)}}) end
-end
+end)() end
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
 local bits={} for i=0,9 do local b=Instance.new("Frame") b.BorderSizePixel=0 b.Size=UDim2.fromOffset(20,20) b.AnchorPoint=Vector2.new(1,0) b.Position=UDim2.new(1,-4,0,4+i*28) b.Parent=gui bits[i]=b end
 bits[9].BackgroundColor3=Color3.new(1,0,0)
