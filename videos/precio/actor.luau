@@ -275,7 +275,7 @@ end
 local GX,GZ=6.6,-25.2 local CAMY=0
 local function from(x,y,z,a) O=BASE*C(V(x,y,z)*S)*A(0,a or 0,0) end
 local box=set:WaitForChild("PizzaBox") local function boxOn(p,rot) box:PivotTo(C(p)*(rot or O.Rotation)) end
-local function still_(M_,q) q.feet={[1]={x=q.x or 0,z=(q.z or 0)+.1,yaw=-.3},[-1]={x=q.x or 0,z=(q.z or 0)-.1,yaw=.3}} for _,s in {1,-1} do q.feet[s].yaw+=q.yaw or pi end body(M_,q) end
+local function still_(M_,q) q.feet={[1]={x=q.x or 0,y=0,z=(q.z or 0)+.1,yaw=-.3},[-1]={x=q.x or 0,y=0,z=(q.z or 0)-.1,yaw=.3}} for _,s in {1,-1} do q.feet[s].yaw+=q.yaw or pi end body(M_,q) end
 local gap={0,3.3,7.6,11.4,15.7,19.2,24.1,28.8,32.5,36.8}
 local function waiting(T) -- the hand out, the other on the hip, he looks at the wall, at his hand, at the wall...
  from(GX,1.2,GZ,pi-.55) local c=T%9 still_(pizza,{lean=-.03,twist=.05*math.sin(T*.7),pitch=k(c,{0,.45,1.6,.45,2.0,-.25,3.0,-.25,3.4,.45,6,.5,6.4,.0,7.4,.0,7.8,.45,9,.45}),turn=k(c,{0,0,1.6,0,2.0,-.35,3.0,-.35,3.4,0,6,0,6.4,.6,7.4,.6,7.8,0,9,0}),tilt=k(c,{0,0,4,.12,5.5,-.1,9,0})})
