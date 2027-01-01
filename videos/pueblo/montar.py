@@ -62,7 +62,7 @@ TEXTS = [
     (6, 1.5, 3.2, LOW, "se perdió el botón/*REGEN*", "the *REGEN* button/got lost"),
     (7, 0.0, 2.6, LOW, "El que *arma*/*todo el pueblo*", "The one that/*rebuilds the town*"),
     (8, 0.0, 1.35, LOW, "Lo buscamos/en *los árboles*", "We looked/*in the trees*"),
-    (8, 1.35, 2.7, LOW, "en *los techos*", "*under the roofs*"),
+    (8, 1.35, 2.7, LOW, "en *los techos*", "*on the roofs*"),
     (8, 2.7, 4.2, LOW, "y hasta en/*mi cereal*", "and even in/*my cereal*"),
     (9, 0.0, 1.0, LOW, "Y hoy", "And today"),
     (9, 1.0, 2.9, LOW, "se me cayó/*la cuchara*", "I dropped/*my spoon*"),
@@ -216,7 +216,7 @@ def scrape(s):
 
 
 def tin(f=2300):
-    return bell(f, 0.45, 9) + 0.4 * bell(f * 1.37, 0.3, 14)
+    return bell(f, 0.45, 9) + 0.4 * bell(f * 1.37, 0.45, 14)
 
 
 def rebuild(s):
