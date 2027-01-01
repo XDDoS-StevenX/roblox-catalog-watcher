@@ -215,7 +215,7 @@ scene[4]=function(t) FOC=V(-20,0,36) build(0,1,false) local gone=3.3*t+.1*math.s
  drive(c,{lean=.04,wheel=.5*math.sin(t*3.4),turn=k(t,{0,.1,.9,.35,1.5,.3,2.0,-.25,2.35,-.3,2.9,.15}),pitch=k(t,{0,.1,1.5,.12,2.2,-.08,2.9,.1}),tilt=.06*math.sin(t*2)}) feel(mayor,{BrowLowerer=.3,LipCornerDown=.35,OuterBrowRaiser=.3})
  local push=.06*math.sin(t*6.6) -- Leo bends and shoves with both hands; Sol shoves with his back and digs in his heels
  pushing(leo,x+10.1,38.0,gone,0,.1,pi/2,{lean=.62+push,pitch=k(t,{0,-.25,1.2,.1,1.7,.15,2.3,-.3}),turn=k(t,{0,.1,1.0,.0,1.3,-.5,1.9,-.45,2.3,0}),y=-.3}) for _,s in {1,-1} do put(leo,s,{V((x+7.9)*S,2.62*S,(38.0-s*.8)*S),V(-1,.25,s*.15),V(0,-1,0),1}) end feel(leo,{BrowLowerer=.9,JawDrop=k(t,{0,.1,.8,.5,1.3,.1,2.2,.6}),LipCornerDown=.5,EyeClosed=.35})
- pushing(sol,x+9.45,33.9,gone,.27,.9,-pi/2,{lean=-.34-push,pitch=k(t,{0,.35,.9,.3,1.3,-.2,2.0,-.15,2.5,.4}),turn=k(t,{0,-.2,.9,-.3,1.3,.5,2.0,.45,2.5,0}),y=-.35}) for _,s in {1,-1} do put(sol,s,{V((x+8.1)*S,2.6*S,(33.9+s*1.25)*S),V(-.8,-.1,s*.5),V(0,-1,0),1}) end feel(sol,{EyeClosed=k(t,{0,.9,1,.9,1.3,.1,2.1,.1,2.5,.9}),LipStretcher=.8,BrowLowerer=.7,JawDrop=.3})
+ pushing(sol,x+9.45,33.9,gone,.27,.9,-pi/2,{lean=-.34-push,pitch=k(t,{0,.35,.9,.3,1.3,-.2,2.0,-.15,2.5,.4}),turn=k(t,{0,-.2,.9,-.3,1.3,.5,2.0,.45,2.5,0}),y=-.35}) for _,s in {1,-1} do put(sol,s,{V((x+8.1)*S,2.6*S,(33.9+s*1.25)*S),V(-.8,-.1,s*.5),V(0,-1,0),1}) end feel(sol,{EyeClosed=k(t,{0,.9,1,.9,1.3,.1,2.1,.1,2.5,.9}),LipCornerPuller=.45,BrowLowerer=.7,JawDrop=.3})
  local z=k(t,{0,0,2.9,1}) shot(V(x-13+1.5*z,10.5,58),V(x+2.0,4.6,36),21)
 end
 -- 5. "Y todos le echamos la culpa a él."
