@@ -378,7 +378,7 @@ local function pose15(M_) local o={} for _,q in RIG do local n_=q[3].."RigAttach
 local function between(M_,a,b,w) M_.HumanoidRootPart.CFrame=a[1]:Lerp(b[1],w) for _,q in RIG do joint(M_,q[1],q[2],q[3],a[2][q[2]]:Lerp(b[2][q[2]],w)) end end
 local function smooth(u) u=math.clamp(u,0,1) return u*u*(3-2*u) end
 -- scene 3: he looks at his pal, throws it over his shoulder height like a ball, dusts his hands off and strolls away
-local e3={base=-3*pi/4,cx=5.5,cz=-23,spin=true,u={0,0,.3,-.28,.46,-.3,.64,.5,.85,.55,1.2,.1,1.7,.1},fr={0,-.2,1.3,-.2},yr={0,0,1,0},fl={0,.35,.4,.35,.58,1.0,1.1,1.0,1.28,.3},yl={0,0,.4,0,.49,.4,.58,0,1.1,0,1.19,.15,1.28,0},
+local e3={base=-3*pi/4,cx=5.1,cz=-23,spin=true,u={0,0,.3,-.28,.46,-.3,.64,.5,.85,.55,1.2,.1,1.7,.1},fr={0,-.2,1.3,-.2},yr={0,0,1,0},fl={0,.35,.4,.35,.58,1.0,1.1,1.0,1.28,.3},yl={0,0,.4,0,.49,.4,.58,0,1.1,0,1.19,.15,1.28,0},
  h={0,-.08,.4,-.3,.56,-.25,.7,-.4,1.1,-.1,1.7,-.03},yaw={0,0,.4,-.5,.64,.35,.9,.2,1.15,0,1.4,.1,1.72,.75},tip={0,0,.42,-.1,.64,.14,1.1,0},lean={0,.06,.4,-.2,.64,.22,.85,.25,1.15,.05,1.4,.08,1.7,0},twist={0,0,.4,-.4,.64,.3,.85,.3,1.15,0},roll={0,.04,.4,.08,.64,-.08,1.1,0},
  pitch={0,-.25,.22,-.2,.4,.1,.64,-.1,1.0,-.25,1.35,-.2,1.6,.1},turn={0,-.45,.2,-.4,.4,.5,.64,-.1,1.0,0,1.3,0,1.5,.35,1.7,0},tilt={0,.12,.3,0,1.0,.1,1.5,0},brow={0,.9,.7,.9,1.1,0},smile={.9,0,1.2,.9},up={1.1,0,1.3,.7},jaw={.3,0,.55,.6,.8,.2,1.3,.1},
  g={{0,1.15,3.35,.75,.25,.95,.1,-.6,.1,-.8},{.2,1.1,3.4,.8,.25,.95,.1,-.6,.1,-.8},{.42,-.85,4.6,1.15,-.45,.85,.1,.85,.45,-.2},{.53,.25,5.3,1.3,.1,1,.1,1,0,-.1},{.63,1.5,4.5,1.25,.95,.3,0,.3,-.95,0},{.76,1.35,2.9,.6,.6,-.8,-.2,-.6,-.6,-.4},{.95,.8,2.9,.3,.85,.1,-.3,0,-.2,-1},{1.04,.95,3.25,.16,.9,.3,-.2,0,-.1,-1},{1.14,.95,2.95,.16,.9,.1,-.2,0,-.1,-1},{1.24,.95,3.25,.16,.9,.3,-.2,0,-.1,-1},{1.34,.95,3.0,.2,.9,.1,-.2,0,-.1,-1},{1.56,.35,2.0,1.15,.25,-1,.05,0,0,-1},{1.8,.3,1.95,1.15,.25,-1,.05,0,0,-1}},
@@ -386,8 +386,8 @@ local e3={base=-3*pi/4,cx=5.5,cz=-23,spin=true,u={0,0,.3,-.28,.46,-.3,.64,.5,.85
 local function held() local h=N.RightHand.CFrame return h*C(-.28*S,-.95*S,0)*A(pi,0,0)*A(0,pi/2,0) end
 local left3
 back[3]=function(T) local OUT=.62 fighter(N,-1,math.min(T,OUT),e3,nil) local at_=O:ToObjectSpace(held()) if T>OUT then left3=at_ fighter(N,-1,math.min(T,1.72),e3,nil) end
- if T>1.55 then local a=pose15(N) local u=T-1.55 gait(N,5.57+5.2*u,-23.07-.9*u,-pi/2+.17,"walk15",u*.95+.1) between(N,a,pose15(N),smooth(u/.22)) end
- if T<=OUT then pal2.CFrame=O*at_ else local u=(T-OUT)/.5 local b=C(V(7.5,.22,-20.3)*S)*A(-pi/2,0,-.5) if u>=1 then pal2.CFrame=O*b else local p=at_.Position:Lerp(b.Position,u)+V(0,1.6*S*4*u*(1-u)*.5,0) pal2.CFrame=O*(C(p)*at_.Rotation:Lerp(b.Rotation,smooth(u))*A(0,0,2*pi*smooth(u))) end end end
+ if T>1.55 then local a=pose15(N) local u=T-1.55 gait(N,5.17+5.2*u,-23.07-.9*u,-pi/2+.17,"walk15",u*.95+.1) between(N,a,pose15(N),smooth(u/.22)) end
+ if T<=OUT then pal2.CFrame=O*at_ else local u=(T-OUT)/.5 local b=C(V(6.5,.22,-20.7)*S)*A(-pi/2,0,-.5) if u>=1 then pal2.CFrame=O*b else local p=at_.Position:Lerp(b.Position,u)+V(0,1.6*S*4*u*(1-u)*.5,0) pal2.CFrame=O*(C(p)*at_.Rotation:Lerp(b.Rotation,smooth(u))*A(0,0,2*pi*smooth(u))) end end end
 -- scene 7: up the tower's ladder. A hand and the opposite foot go to the next rung together, then the other two; on top he holds the edge and looks around
 local RUNG={17.2,19.2,21.2,22.4}
 back[7]=function(T) local c=1.25 local function step_(off) local u=T/c-off local n_=math.floor(u) local f_=(u-n_)/.44 local q=n_+smooth(f_) if q>=3 then return 3,0 end return math.max(0,q),(f_<1 and n_>=0) and math.sin(f_*pi) or 0 end
