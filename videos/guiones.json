@@ -1248,5 +1248,241 @@
       ]
     ],
     "source": "Catálogo (30.000, fuera de venta), wiki (fechas y ventas), foro 4690938 y 4990026."
+  },
+  "1474657": {
+    "es": [
+      [
+        "hook",
+        "Solo una persona en todo Roblox podía encender esta calabaza."
+      ],
+      [
+        "item",
+        "Es la Dusekkar, un sombrero que hicieron para Matt Dusek, uno de los primeros empleados de Roblox."
+      ],
+      [
+        "item",
+        "En la foto de la tienda salía con llamas."
+      ],
+      [
+        "item",
+        "Te la ponías en un juego y... nada."
+      ],
+      [
+        "item",
+        "¿Por qué? Llevaba un código escondido que apagaba el fuego a todos, menos a Matt."
+      ],
+      [
+        "item",
+        "La de Matt también soltaba humo azul."
+      ],
+      [
+        "item",
+        "La tuya, ni fuego ni humo."
+      ],
+      [
+        "item",
+        "En 2025, los jugadores pidieron que lo arreglaran."
+      ],
+      [
+        "item",
+        "¿Y qué pasó? Quitaron el fuego de la foto."
+      ],
+      [
+        "item",
+        "El 28 de diciembre se volvió ^limited: ya solo la venden otros jugadores."
+      ],
+      [
+        "item",
+        "Y la más barata pasa de siete millones de Robux."
+      ],
+      [
+        "ask",
+        "¿Fuego para todos, o solo para Matt?"
+      ],
+      [
+        "game",
+        "¿No tienes siete millones? En ^Sale ^Place te pruebas la Dusekkar gratis. Ahí ves los sombreros nuevos y también te los pruebas gratis. Búscalo en Roblox."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "Only one person in all of Roblox could light this pumpkin."
+      ],
+      [
+        "item",
+        "This is The Dusekkar, a hat made for Matt Dusek, one of Roblox's first employees."
+      ],
+      [
+        "item",
+        "In the store picture, it was on fire."
+      ],
+      [
+        "item",
+        "You put it on in a game, and... nothing."
+      ],
+      [
+        "item",
+        "Why? It had hidden code that turned off the fire for everyone but Matt."
+      ],
+      [
+        "item",
+        "Matt's also gave off blue smoke."
+      ],
+      [
+        "item",
+        "Yours? No fire, no smoke."
+      ],
+      [
+        "item",
+        "In 2025, players asked Roblox to fix it."
+      ],
+      [
+        "item",
+        "So what happened? They took the fire out of the picture."
+      ],
+      [
+        "item",
+        "On December 28, it went limited: now only other players sell it."
+      ],
+      [
+        "item",
+        "And the cheapest one is over seven million Robux."
+      ],
+      [
+        "ask",
+        "Fire for everyone, or only for Matt?"
+      ],
+      [
+        "game",
+        "Don't have seven million? In Sale Place, you can try on The Dusekkar for free. See the new hats and try them on for free too. Search for it on Roblox."
+      ]
+    ]
+  },
+  "11459567378": {
+    "es": [
+      [
+        "hook",
+        "Quizás tienes un ^limited... y no lo sabes."
+      ],
+      [
+        "item",
+        "Es el ^Gingerbread ^Pal, una galleta que va en tu hombro y suelta caramelos."
+      ],
+      [
+        "item",
+        "En 2022, Roblox lo regalaba."
+      ],
+      [
+        "item",
+        "Y esta Navidad volvió, pero por doscientos Robux."
+      ],
+      [
+        "item",
+        "Días después, se volvió ^limited:"
+      ],
+      [
+        "item",
+        "ya solo lo venden otros jugadores."
+      ],
+      [
+        "item",
+        "Se hicieron más de nueve millones."
+      ],
+      [
+        "item",
+        "Ningún otro ^limited tiene tantas copias."
+      ],
+      [
+        "item",
+        "Con tantas, ¿será barato?"
+      ],
+      [
+        "item",
+        "Hoy piden cientos de Robux,"
+      ],
+      [
+        "item",
+        "por algo que fue gratis."
+      ],
+      [
+        "item",
+        "Búscalo en tu inventario."
+      ],
+      [
+        "item",
+        "Para revenderlo necesitas Roblox Plus."
+      ],
+      [
+        "ask",
+        "Si lo tienes, ¿lo vendes o te lo quedas?"
+      ],
+      [
+        "game",
+        "¿No lo tienes? En ^Sale ^Place te lo pruebas gratis. Búscalo en Roblox."
+      ]
+    ],
+    "en": [
+      [
+        "hook",
+        "You might own a limited... and not even know it."
+      ],
+      [
+        "item",
+        "It's the Gingerbread Pal, a cookie that sits on your shoulder and drops candy."
+      ],
+      [
+        "item",
+        "In 2022, Roblox gave it away for free."
+      ],
+      [
+        "item",
+        "And this Christmas it came back, but for two hundred Robux."
+      ],
+      [
+        "item",
+        "Days later, it went limited:"
+      ],
+      [
+        "item",
+        "now only other players sell it."
+      ],
+      [
+        "item",
+        "Over nine million were made."
+      ],
+      [
+        "item",
+        "No other limited has that many copies."
+      ],
+      [
+        "item",
+        "With that many, is it cheap?"
+      ],
+      [
+        "item",
+        "Today, sellers want hundreds of Robux,"
+      ],
+      [
+        "item",
+        "for something that was free."
+      ],
+      [
+        "item",
+        "Check your inventory."
+      ],
+      [
+        "item",
+        "To resell it, you need Roblox Plus."
+      ],
+      [
+        "ask",
+        "If you have it, would you sell it or keep it?"
+      ],
+      [
+        "game",
+        "Don't have it? In Sale Place, you can try it on for free. Search for it on Roblox."
+      ]
+    ]
   }
 }

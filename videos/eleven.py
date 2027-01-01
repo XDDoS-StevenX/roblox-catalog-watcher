@@ -23,9 +23,9 @@ def spelled(said):
     return said.replace("\x01", "").replace("Roebucks", "Robux").replace("Róbux", "Robux")
 
 
-def request(voice, text, lang):
+def request(voice, text, lang, **more):
     """Audio at 24 kHz and when each character of `text` starts and ends."""
-    body = {"text": text, "model_id": CHOICES["model"], "voice_settings": CHOICES["settings"]}
+    body = {"text": text, "model_id": CHOICES["model"], "voice_settings": CHOICES["settings"], **more}
     if CHOICES["model"] != "eleven_multilingual_v2":
         body["language_code"] = lang
     ask = urllib.request.Request(f"{URL}/v1/text-to-speech/{voice}/with-timestamps?output_format=pcm_24000", json.dumps(body).encode(),
@@ -91,6 +91,23 @@ def narrate(voice, lines, lang, folder, again=False):
         clock += len(piece) / SR
         line["end"] = clock
     return np.concatenate(audio), lines
+
+
+def apart(voice, texts, lang, gap=0.5, speed=None):
+    """Every line recorded on its own, knowing what goes before and after it. In one long recording the voice runs some
+    sentences together, and no cut between them is clean. Same shape as request(), with `gap` seconds of silence between lines."""
+    more = {"voice_settings": {**CHOICES["settings"], "speed": speed}} if speed else {}
+    pieces, starts, ends, clock = [], [], [], 0.0
+    for n, text in enumerate(texts):
+        sound, a, b = request(voice, text, lang, previous_text=" ".join(texts[:n])[-300:], next_text=" ".join(texts[n + 1 :])[:300], **more)
+        if n:
+            starts.append(clock - gap)
+            ends.append(clock)
+        starts += [clock + x for x in a]
+        ends += [clock + x for x in b]
+        pieces += [sound, np.zeros(int(gap * SR))]
+        clock += (len(sound) + int(gap * SR)) / SR
+    return np.concatenate(pieces), np.array(starts), np.array(ends)
 
 
 def samples(folder):
