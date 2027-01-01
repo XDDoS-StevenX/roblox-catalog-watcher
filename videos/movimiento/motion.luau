@@ -54,7 +54,7 @@ local function swing(a,b) a=a.Unit b=b.Unit local c=a:Cross(b) if c.Magnitude<1e
 function Mo.leg(M,p,foot) local u,l,f=M[p.."UpperLeg"],M[p.."LowerLeg"],M[p.."Foot"] local hip=u[p.."HipRigAttachment"].WorldPosition local kn=u[p.."KneeRigAttachment"].WorldPosition local an=foot*f[p.."AnkleRigAttachment"].Position
  local a=(kn-hip).Magnitude local b=(l[p.."AnkleRigAttachment"].Position-l[p.."KneeRigAttachment"].Position).Magnitude local ax=an-hip local d=math.clamp(ax.Magnitude,math.abs(a-b)+.01,a+b-.002) ax=ax.Unit
  local fw=(kn-hip)-ax*ax:Dot(kn-hip)+M.LowerTorso.CFrame.LookVector*.12*a fw-=ax*ax:Dot(fw) fw=fw.Unit local x=(a*a-b*b+d*d)/(2*d) local K=hip+ax*x+fw*math.sqrt(math.max(0,a*a-x*x)) local A=hip+ax*d
- u.CFrame=C(hip)*swing(kn-hip,K-hip)*C(-hip)*u.CFrame local j=p.."KneeRigAttachment" local r=u.CFrame*u[j].CFrame l.CFrame=r*l[j].CFrame:Inverse() l.CFrame=C(K)*swing(l[p.."AnkleRigAttachment"].WorldPosition-K,A-K)*C(-K)*l.CFrame f.CFrame=foot end
+ u.CFrame=C(hip)*swing(kn-hip,K-hip)*C(-hip)*u.CFrame local j=p.."KneeRigAttachment" local r=u.CFrame*u[j].CFrame l.CFrame=r*l[j].CFrame:Inverse() l.CFrame=C(K)*swing(l[p.."AnkleRigAttachment"].WorldPosition-K,A-K)*C(-K)*l.CFrame f.CFrame=foot+(A-an) end
 -- steps{{time, rx,rz,ryaw, lx,lz,lyaw},...}: where each foot stands (studs/S from `base`), and when it moves there. Gives the two feet at t
 function Mo.feet(t,keys,lift) local o={} for s=0,1 do local b=2+3*s local x,z,y,up,toe=keys[1][b],keys[1][b+1],keys[1][b+2],0,0 for i=2,#keys do local K=keys[i] if K[b] then local u=math.clamp((t-K[1]-(K.both and s*.16 or 0))/(K.d or .3),0,1) local e=ease(u) local far=math.min(1,V(K[b]-x,0,K[b+1]-z).Magnitude/.5+.35) x+=(K[b]-x)*e z+=(K[b+1]-z)*e y+=(K[b+2]-y)*e if u>0 and u<1 then up=math.sin(u*math.pi)*(lift or .2)*far toe=-.45*math.sin(u*math.pi*1.0)*(1-u)*far end end end o[s==0 and "Right" or "Left"]={x=x,z=z,yaw=y,up=up,toe=toe} end return o end
 -- perform(M,root,list,t,S,o): play() on a body. Between two clips each foot takes a step instead of sliding; o.add(t): more turns on top; o.follow: how much the joins are followed
@@ -71,6 +71,18 @@ local HIGH={} local function sole(M,n) local ok,z=pcall(function() return M[n.."
 function Mo.height(M,S) if not HIGH[M] then Mo.apply(M,C(),{},S) local z=sole(M,"Right") HIGH[M]=(-M.RightFoot.CFrame.Position.Y+(z or .24*S))/S end return HIGH[M] end
 -- the soles never go below the ground
 function Mo.ground(M,y,S,half) half=half or (sole(M,"Right") or .24*S)/S for _,n in {"Left","Right"} do local f=M[n.."Foot"].CFrame local lo=f.Position.Y-half*S if lo<y*S then Mo.leg(M,n,f+V(0,math.max(0,y*S-lo),0)) end end end
+-- plant(M,f,t,len,S,y): f(t) poses the body. The first time it is played whole, without being seen: each foot stays where it is and, when the body has gone too far from it,
+-- takes a step, one foot at a time. Nothing slides. y: the ground in studs; o.key: a name when the same body has more than one scene
+local STEPS={} local function flat(c,y,h) local l=c.LookVector return C(c.X,y+h,c.Z)*CFrame.Angles(0,math.atan2(-l.X,-l.Z),0) end
+local function turn(a,b) local d=math.atan2(-b.LookVector.X,-b.LookVector.Z)-math.atan2(-a.LookVector.X,-a.LookVector.Z) return math.abs((d+math.pi)%(2*math.pi)-math.pi) end
+function Mo.plant(M,f,t,len,S,y,key) key=key or M local P=STEPS[key] local N=math.ceil(len*30)+4
+ if not P then P={} STEPS[key]=P local raw={Left={},Right={}} for k=0,N do f(k/30) for n,r in raw do r[k]=M[n.."Foot"].CFrame end end local h=sole(M,"Left") or .24*S
+  local st={} for n,r in raw do P[n]={} st[n]={L=flat(r[0],y,h)} end
+  for k=0,N do local best,bd for n,q in st do if not q.to then local r=raw[n] local a=flat(r[math.min(N,k+3)],y,h) local d=(a.Position-q.L.Position).Magnitude/S+turn(a,q.L)*.45 if d>.24 and d>(bd or 0) then best,bd=n,d end end end
+   local busy for _,q in st do if q.to and (k-q.k0)/q.n<.75 then busy=true end end
+   if best and (not busy or bd>.75) then local q=st[best] q.n=bd>.75 and 6 or 8 q.k0=k q.from=q.L q.to=flat(raw[best][math.min(N,k+q.n+3)],y,h) q.up=.1+.22*math.min(1,bd) end
+   for n,q in st do local c=q.L if q.to then local u=(k-q.k0)/q.n if u>=1 then q.L=q.to q.to=nil c=q.L else c=q.from:Lerp(q.to,ease(u))+V(0,math.sin(u*math.pi)*q.up*S,0) c*=CFrame.Angles(-.35*math.sin(u*math.pi)*(1-u),0,0) end end P[n][k]=c end end end
+ f(t) local k=math.clamp(t*30,0,N-1) local i=math.floor(k) for n,r in P do Mo.leg(M,n,r[i]:Lerp(r[i+1],k-i)) end end
 -- look(M,point,w): the head turns to a point, as far as a neck can
 function Mo.look(M,p,w,S) local u=M.UpperTorso.CFrame local d=u:VectorToObjectSpace(p-M.Head.CFrame.Position) local yaw=math.clamp(math.atan2(-d.X,-d.Z),-1.15,1.15) local pit=math.clamp(math.atan2(d.Y,math.sqrt(d.X*d.X+d.Z*d.Z)),-.6,.55)
  local n="NeckRigAttachment" local j=u*M.UpperTorso[n].CFrame local now=j:ToObjectSpace(M.Head.CFrame*M.Head[n].CFrame) local want=CFrame.Angles(0,yaw,0)*CFrame.Angles(pit,0,0) M.Head.CFrame=j*now:Lerp(want+now.Position,math.clamp(w,0,1))*M.Head[n].CFrame:Inverse() end
