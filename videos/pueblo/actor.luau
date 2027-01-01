@@ -156,7 +156,7 @@ local LAMP,BULB=Instance.new("Part") LAMP.Anchored=true LAMP.CanCollide=false LA
 local G_=.4 local CX,CZ=.75,-35 local TX,TZ=-1.72,-34.1 local TTOP=G_+2.21
 local function pv(q,x,y,z,a,b,c) q:PivotTo(O*C(V(x,y,z)*S)*A(0,a or 0,0)*A(b or 0,0,c or 0)) end
 local WH,STEER={}, {} do local num,nn={},0 for _,p in jeep:GetDescendants() do if p:IsA("BasePart") then local o=jeep:GetPivot():ToObjectSpace(p.CFrame) if p.Name:find("^Wheel_") then if not num[p.Name] then nn+=1 num[p.Name]=nn end table.insert(WH,{p=p,o=o,i=num[p.Name],out=p.Name:find("Left") and -1 or 1}) elseif p.Name=="Steer" then table.insert(STEER,{p=p,o=o}) end end end end
-local seat=jeep:FindFirstChildWhichIsA("VehicleSeat",true) local SEAT=jeep:GetPivot():ToObjectSpace(seat.CFrame).Position/S
+local seat=jeep:FindFirstChild("VehicleSeat",true) local SEAT=jeep:GetPivot():ToObjectSpace(seat.CFrame).Position/S
 local G=Instance.new("SurfaceGui") G.Face=Enum.NormalId.Front G.CanvasSize=Vector2.new(640,460) G.LightInfluence=1 G.Parent=board
 do local t=Instance.new("TextLabel",G) t.BackgroundTransparency=1 t.Font=Enum.Font.SourceSansBold t.Text="REGEN" t.TextScaled=true t.TextColor3=Color3.fromHex("fff3d6") t.Size=UDim2.fromOffset(560,210) t.Position=UDim2.fromOffset(40,20) local b=Instance.new("Frame",G) b.BorderSizePixel=0 b.BackgroundColor3=regen:FindFirstChildWhichIsA("BasePart",true).Color b.Size=UDim2.fromOffset(300,150) b.Position=UDim2.fromOffset(170,255) end
 -- dust where a wall lands: Roblox's own Smoke
