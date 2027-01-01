@@ -303,7 +303,7 @@ scene[16]=function(t) FOC=V(0,0,-35) build(99,1,false) breakfast({lean=k(t,{0,.0
 end
 
 -- TEST SHOTS of the grandfather story (17-22): light with a feeling, a camera that goes with somebody, things seen in a hand or in a look
-local flash,hammer=pr("Flash"):WaitForChild("Body"),pr("Hammer"):WaitForChild("Body") local RAY=Instance.new("Part") RAY.Anchored=true RAY.CanCollide=false RAY.Transparency=1 RAY.Size=V(.2,.2,.2) RAY.CFrame=away RAY.Parent=workspace
+local flash,hammer=pr("Flash"):FindFirstChild("Body",true),pr("Hammer"):FindFirstChild("Body",true) local RAY=Instance.new("Part") RAY.Anchored=true RAY.CanCollide=false RAY.Transparency=1 RAY.Size=V(.2,.2,.2) RAY.CFrame=away RAY.Parent=workspace
 local SPOT=Instance.new("SpotLight") SPOT.Face=Enum.NormalId.Front SPOT.Angle=46 SPOT.Range=60 SPOT.Brightness=9 SPOT.Color=Color3.fromHex("fff0c4") SPOT.Shadows=true SPOT.Parent=RAY
 local a0,a1=Instance.new("Attachment",RAY),Instance.new("Attachment",RAY) a1.Position=V(0,0,-9*S) local CONE=Instance.new("Beam") CONE.Attachment0=a0 CONE.Attachment1=a1 CONE.FaceCamera=true CONE.Width0=.3*S CONE.Width1=4.6*S CONE.Segments=12 CONE.LightEmission=1 CONE.LightInfluence=0 CONE.Color=ColorSequence.new(Color3.fromHex("fff0c4")) CONE.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.55),NumberSequenceKeypoint.new(.5,.86),NumberSequenceKeypoint.new(1,1)}) CONE.Parent=RAY
 local FILL=Instance.new("Part") FILL.Anchored=true FILL.CanCollide=false FILL.Transparency=1 FILL.Size=V(1,1,1) FILL.Parent=workspace local FL=Instance.new("PointLight",FILL) FL.Enabled=false
