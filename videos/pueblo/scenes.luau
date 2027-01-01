@@ -18,11 +18,11 @@ end
 local away=C(0,-900,0)
 local function ease(u) u=math.clamp(u,0,1) return u*u*(3-2*u) end
 -- state: u=0 broken, u seconds after the button, u=99 all done. fall: angle of the front wall (0 up, 1 on the floor). gate: the house door is there
-local LOW=false local TS,TF,TG,TL local function build(u,fall,gate) u=math.min(u,9) if TS==u and TF==fall and TG==gate and TL==LOW then return end local all=TS~=u TS,TF,TG,TL=u,fall,gate,LOW
+local LOW,WHOLE=false,false local TS,TF,TG,TL,TW local function build(u,fall,gate) u=math.min(u,9) if TS==u and TF==fall and TG==gate and TL==LOW and TW==WHOLE then return end local all=TS~=u or TW~=WHOLE TS,TF,TG,TL,TW=u,fall,gate,LOW,WHOLE
  for _,q in town do if all or q.wall or q.door then local c
   if q.g=="HC" then local w=ease((u-q.d)/.5) c=q.wall and low(q.home,WALL,fall*pi/2) or q.home if u>0 then c=w>=1 and away or C(0,-26*w*S,0)*c*A(w*2,0,w) end
   elseif q.g=="HF" then local w=ease((u-.35-q.d)/.95) if w<=0 then c=away elseif w<1 then c=q.bad:Lerp(q.home,w)+V(0,q.near and 0 or math.sin(w*pi)*7*S,0) else c=q.home end if w>=1 and q.wall then c=low(q.home,WALL,fall*pi/2) end if q.door and not gate then c=away end
-  else local w=ease((u-.25-q.d)/1.0) c=w<=0 and q.bad or w>=1 and q.home or q.bad:Lerp(q.home,w)+V(0,math.sin(w*pi)*6*S,0) end
+  else local w=WHOLE and 1 or ease((u-.25-q.d)/1.0) c=w<=0 and q.bad or w>=1 and q.home or q.bad:Lerp(q.home,w)+V(0,math.sin(w*pi)*6*S,0) end
   if LOW and q.wall and (LOW==2 or c.Position.Z/S>-32.9) then c=away end -- the far end of the fallen wall would stand before a camera on the floor
   q.p.CFrame=c end end end
 -- PROPS
@@ -41,14 +41,14 @@ local function dust(on_) for i,d in DUST do d.h.CFrame=C(V(-9+3*i,.6,-29.5+((i==
 local DUSTY=false
 -- everything off the stage before each frame
 local MOOD,mood local OFF=function() end
-local function OUT() O=BASE BULB.Enabled=(TS or 0)>3 for _,M_ in CAST do for _,p in M_:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end end for _,q in {letter,door,jeep} do q:PivotTo(away) end post.CFrame=away board.CFrame=away spoon.CFrame=away DUSTY=false LOW=false MOOD=nil OFF()
+local function OUT() O=BASE BULB.Enabled=(TS or 0)>3 for _,M_ in CAST do for _,p in M_:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end end for _,q in {letter,door,jeep} do q:PivotTo(away) end post.CFrame=away board.CFrame=away spoon.CFrame=away DUSTY=false LOW=false WHOLE=false MOOD=nil OFF()
  pv(chair,CX,G_,CZ,pi) pv(tab,TX,G_,TZ) pv(regen,CX,G_-.06,CZ+.4,pi) pv(cereal,TX+.1,TTOP,TZ+.15,.4) end
 -- PEOPLE. Nobody is ever a statue: a slow breath and a slow look, each his own. gy: the height of the street, the path or the grass
 local body0=body local function body(M_,q) local i=ID[M_] q.lean=(q.lean or 0)+.035*math.noise(LIFE*.9,i,.3) q.turn=(q.turn or 0)+.12*math.noise(LIFE*.7,i,7.3) q.tilt=(q.tilt or 0)+.06*math.noise(LIFE*.8,i,3.1) q.pitch=(q.pitch or 0)+.05*math.noise(LIFE*1.1,i,5.7) return body0(M_,q) end
 local EARTH=RaycastParams.new() EARTH.FilterType=Enum.RaycastFilterType.Include EARTH.FilterDescendantsInstances={workspace:WaitForChild("Town")} local function gy(x,z) local h=workspace:Raycast(V(x,1.1,z)*S,V(0,-3,0)*S,EARTH) return h and h.Position.Y/S or 0 end
 local function yawTo(x,z,tx,tz) return math.atan2(-(tx-x),-(tz-z)) end
 local function st(M_,q) local y=q.yaw or pi q.g=q.g or gy(q.x,q.z) q.y=(q.g or 0)+(q.y or 0) q.feet={[1]={x=q.x+math.cos(y)*.06,y=q.g or 0,z=q.z-math.sin(y)*.06,yaw=y-.22-(q.w or 0)},[-1]={x=q.x-math.cos(y)*.1+math.sin(y)*.16,y=q.g or 0,z=q.z+math.sin(y)*.1+math.cos(y)*.16,yaw=y+.3+(q.w or 0)}} body(M_,q) end
-local function sit(M_,x,z,g,yaw,h,q) q.x,q.z,q.yaw=x,z,yaw q.y=g+h-1.46 local f=V(-math.sin(yaw),0,-math.cos(yaw)) local r=V(math.cos(yaw),0,-math.sin(yaw)) local a,b=f*(q.f1 or 1.15)+r*.14,f*(q.f2 or .95)-r*.1 q.feet=q.feet or {[1]={x=x+a.X,y=g,z=z+a.Z,yaw=yaw-.2},[-1]={x=x+b.X,y=g,z=z+b.Z,yaw=yaw+.24}} body(M_,q) end
+local function sit(M_,x,z,g,yaw,h,q) q.x,q.z,q.yaw=x,z,yaw q.y=g+h-1.46*(SCL[M_] or 1) local f=V(-math.sin(yaw),0,-math.cos(yaw)) local r=V(math.cos(yaw),0,-math.sin(yaw)) local a,b=f*(q.f1 or 1.15)+r*.14,f*(q.f2 or .95)-r*.1 q.feet=q.feet or {[1]={x=x+a.X,y=g,z=z+a.Z,yaw=yaw-.2},[-1]={x=x+b.X,y=g,z=z+b.Z,yaw=yaw+.24}} body(M_,q) end
 local function both(M_,a,b) put(M_,1,a) put(M_,-1,b or a) end
 local function spoonIn(M_,tip,e) local h=M_.RightHand.CFrame local c=h*C(V(-.18,-.3,-.35)*S)*A(0,pi/2,0)*A(0,0,pi+(tip or .15)) if e and e>.45 then local H=M_.Head.CFrame local mo=H*V(.05*S,-.24*S,-.64*S) local gr=h*V(-.1*S,-.34*S,-.2*S) local x=(gr-mo).Unit local z=x:Cross(V(0,1,0)).Unit c=c:Lerp(CFrame.fromMatrix(mo+x*.36*S,x,z:Cross(x),z),ease((e-.45)/.5)) end spoon.CFrame=c end
 local function mouth(M_) return M_.Head.CFrame*V(0,-.2*S,-.66*S) end

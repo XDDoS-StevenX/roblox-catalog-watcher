@@ -19,10 +19,12 @@ b=must(b,'(LEAD[M] and math.min(0,q.y or 0) or q.y or 0)','(q.y or 0)')
 b=must(b,'local hopy=LEAD[M] and 0 or math.max(0,q.y or 0)*S','local hopy=(q.hop or 0)*S')
 b=must(b,'(q.feet) then' if '(q.feet) then' in b else 'if q.feet then','if q.feet then')
 b=must(b,'*A(0,F.yaw,0) end local g=','*A(0,F.yaw,0),0 end local g=')
-s+=b+rng('-- a hand: {position','local VOZ=')
+h_=rng('-- a hand: {position','local VOZ=')
+h_=must(h_,'local c=M.UpperTorso.CFrame return {c*V(s*x*S,y*S,-z*S)','local c=M.UpperTorso.CFrame local S=S*(SCL[M] or 1) return {c*V(s*x*S,y*S,-z*S)') # a small body has short arms
+s+=b+h_
 s+=rng('local VOZ=','-- PROPS')
 s+=rng('local function chin(','scene=' if False else 'local scene={}').replace('\n\n','\n')
-s+=open(D+'/scenes.luau').read()+open(D+'/prueba.luau').read()
+s+=open(D+'/scenes.luau').read()+open(D+'/prueba.luau').read()+open(D+'/arreglo.luau').read()
 t=rng('local gui=Instance.new("ScreenGui")','zzz') if False else '\n'.join(g[find('local gui=Instance.new("ScreenGui")'):])
 a=t.index('for _,q in CAST.B'); e=t.index('local worn'); t=t[:a]+'for _,M_ in CAST do for _,q in M_:GetChildren() do if q:IsA("MeshPart") and (q.Name:find("Leg") or q.Name=="LowerTorso") then q.Material=Enum.Material.Fabric end end end -- plastic trousers shine in patches\n'+t[e:]
 t=must(t,'local t=h:FindFirstChild("HatAttachment") or h:FindFirstChild("HairAttachment") table.insert(worn,{h=h,M=M_,o=M_.Head:WaitForChild(t.Name).CFrame*t.CFrame:Inverse()})','local t for _,z in h:GetChildren() do if z:IsA("Attachment") and M_.Head:FindFirstChild(z.Name) then t=z end end table.insert(worn,{h=h,M=M_,o=M_.Head[t.Name].CFrame*t.CFrame:Inverse()})')
