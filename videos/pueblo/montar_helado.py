@@ -16,9 +16,9 @@ g = cut(g, "TEXTS = [\n", "TEXTS = [(*t", '''TEXTS = [
     (46, 0.0, 2.4, LOW, "Si se *derrite* antes/de hacer las paces", "If it *melts*/before you make up"),
     (47, 0.0, 2.6, LOW, "no se hablan/*nunca más*", "you never/*speak again*"),
     (48, 0.0, 2.6, LOW, "Por eso aquí las peleas/duran *diez minutos*", "So our fights last/*ten minutes*"),
-    (49, 0.0, 2.8, LOW, "La de mi papá/lleva *once años*", "My dad's has lasted/*eleven years*"),
+    (49, 0.0, 2.8, LOW, "La de mi papá y *su hermano*/lleva *once años*", "My dad and *his brother*/have lasted *eleven years*"),
     (50, 0.9, 2.2, LOW, "«Ese *no se toca*»", "“*Don't touch* that one”"),
-    (51, 0.0, 1.4, LOW, "Peleó con *mi tío*,/el de al lado", "He fought with *my uncle*,/next door"),
+    (51, 0.0, 1.4, LOW, "Su hermano es *mi tío*,/el de al lado", "His brother is *my uncle*,/next door"),
     (51, 1.4, 2.8, LOW, "que compra *hielo*/todos los días", "who buys *ice*/every day"),
     (52, 0.0, 2.8, LOW, "Y ni se *miran*", "They don't even/*look* at each other"),
     (53, 0.0, 2.4, LOW, "Yo creía que era/por *orgullo*", "I thought/it was *pride*"),
@@ -28,10 +28,11 @@ g = cut(g, "TEXTS = [\n", "TEXTS = [(*t", '''TEXTS = [
     (57, 0.0, 2.2, LOW, "*Salió corriendo*", "*He ran*"),
     (58, 0.0, 2.2, LOW, "Y mi tío/*ya venía*", "And my uncle was/*already coming*"),
     (59, 1.1, 2.4, LOW, "«Se me *derrite*»", "“It's *melting*”"),
-    (60, 0.9, 2.5, LOW, "«Por eso/*traje hielo*»", "“That's why/I *brought ice*”"),
+    (60, 0.9, 2.5, LOW, "«Traje *hielo*,/hermano»", "“I brought *ice*,/brother”"),
     (61, 0.0, 3.0, LOW, "Once años/*guardándole un lugar*", "Eleven years/*saving him a spot*"),
     (62, 0.3, 1.65, LOW, "«Creí que seguías/*enojado*»", "“I thought you/were *still mad*”"),
     (62, 1.65, 3.0, LOW, "«*Yo también*»", "“*Me too*”"),
+    (63, 1.3, 2.8, LOW, "Y volvió *la luz*", "And *the lights* came back"),
     (64, 0.0, 1.1, LOW, "Se los *comieron*", "They *ate them*"),
     (64, 1.1, 2.8, LOW, "Sabían *horrible*", "They tasted *awful*"),
     (65, 0.7, 2.8, LOW, "¿Con quién tienes/un helado *guardado*?", "Who are you keeping/an *ice cream* for?"),
@@ -109,7 +110,7 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     add(50, 1.13, knock(), 0.35)
     add(60, 0.55, scrape(0.3), 0.06)
     add(61, 2.25, scrape(0.2), 0.07)
-    for at in (1.1, 1.35, 1.6):  # the light comes back
+    for at in (1.3, 1.5, 1.75):  # the light comes back
         add(63, at, bell(1046, 1.2, 3), 0.06)
     mix = mix[: int(LENGTH * SR)]
     if VOICE.exists():
