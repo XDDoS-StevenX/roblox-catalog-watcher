@@ -58,31 +58,29 @@ TEXTS = [
     (2, 3.7, 5.7, LOW, "y suelta *caramelos*", ""),
     (3, 0.0, 0.95, 1700, "En *2022*", ""),
     (3, 0.95, 2.7, 1700, "Roblox/lo *regalaba*", ""),
-    (4, 0.0, 2.05, TOP, "Y en esta Navidad/*volvió*", ""),
+    (4, 0.0, 2.05, TOP, "Y esta Navidad/*volvió*", ""),
     (4, 2.05, 4.0, TOP, "pero por *{R}200*", ""),
     (5, 0.0, 1.2, TOP, "Días después", ""),
     (5, 1.2, 2.5, TOP, "se volvió *limited*", ""),
     (12, 0.0, 3.0, TOP, "ya solo lo venden/*otros jugadores*", ""),
-    (6, 0.0, 2.0, TOP, "Hay/*nueve millones*", "9.047.989, según el catálogo de Roblox"),
-    (6, 2.0, 4.7, TOP, "es el limited con/*más copias* de Roblox", ""),
-    (7, 0.0, 2.0, TOP, "Con tantos,/¿será *barato*?", ""),
+    (6, 0.0, 2.0, TOP, "Hay más de *nueve*/*millones* de copias", "9.047.989, según el catálogo de Roblox"),
+    (6, 2.0, 4.7, TOP, "ningún otro limited/tiene *tantas*", ""),
+    (7, 0.0, 2.0, TOP, "Con tantas,/¿será *barato*?", ""),
     (7, 2.0, 4.5, TOP, "Hoy piden *cientos*/*de Robux {R}*", ""),
     (8, 0.0, 2.4, LOW, "por algo/que fue *gratis*", ""),
-    (9, 0.0, 2.3, TOP, "Busca en/tu *inventario*", ""),
+    (9, 0.0, 2.3, TOP, "Búscalo en/tu *inventario*", ""),
     (9, 2.3, 5.3, TOP, "para revenderlo/necesitas *Roblox Plus*", "la suscripción de pago de Roblox"),
     (10, 0.0, 1.7, TOP, "Si lo tienes,/*¿lo vendes*", ""),
     (10, 1.7, 3.5, TOP, "o te *lo quedas?*", ""),
-    (11, 0.0, 1.5, LOW, "¿No lo tienes?", ""),
-    (11, 1.5, 2.4, LOW, "En *Sale Place*", ""),
-    (11, 2.4, 4.4, LOW, "te lo pruebas/*gratis*", ""),
-    (11, 4.4, 5.5, LOW, "Y ves los/*sombreros nuevos*", ""),
-    (11, 5.5, 6.9, LOW, "*cuando salen*", ""),
-    (11, 6.9, 8.5, LOW, "Búscalo/en *Roblox*", ""),
+    (11, 0.0, 1.4, LOW, "¿No lo tienes?", ""),
+    (11, 1.4, 2.35, LOW, "En *Sale Place*", ""),
+    (11, 2.35, 4.2, LOW, "te lo pruebas/*gratis*", ""),
+    (11, 4.2, 6.3, LOW, "Búscalo/en *Roblox*", ""),
 ]
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
     (7, 2.0, 4.5, "tienda-es.png", None, 1000, 1490, -1.5, "la tienda de Roblox el 31 de diciembre", ((195, 122, 280, 155), 2.3)),
-    (11, 1.5, 8.5, "icono.png", None, 290, 235, -2, "", None),
+    (11, 1.4, 6.3, "icono.png", None, 290, 235, -2, "", None),
 ]
 if LANG == "en":
     raise SystemExit("The English texts come after the Spanish picture is approved")
@@ -385,13 +383,14 @@ def sound():
     add(2, 2.46, pop(), 0.3)
     add(2, 2.5, candy(), 0.14)
     add(2, 3.75, notes((1318.5, 1567.98, 1975.5, 2637), 0.07, 0.6), 0.14)
-    add(3, 0.25, fall(0.6, 1500, 600), 0.1)  # the present comes down
+    add(3, 0.3, blow(0.4), 0.15)  # the present comes down
     add(3, 0.87, stamp(), 0.4)
     add(3, 1.0, notes((783.99, 1046.5, 1318.5), 0.07, 0.8), 0.17)
     add(4, 0.38, pop(), 0.3)
     add(4, 0.4, candy(), 0.1)
-    add(4, 2.25, stamp(), 0.5)
-    add(4, 2.27, notes((2093, 2637), 0.07, 0.8), 0.14)
+    add(4, 1.86, blow(0.25), 0.15)
+    add(4, 2.1, stamp(), 0.4)
+    add(4, 2.12, notes((2093, 2637), 0.07, 0.8), 0.14)
     add(5, 1.0, blow(0.3), 0.18)
     add(5, 1.3, stamp(), 0.45)
     add(5, 1.32, bell(880), 0.18)
@@ -404,19 +403,20 @@ def sound():
     add(7, 2.3, stamp(), 0.4)
     add(7, 2.32, notes((2093, 2637), 0.07, 0.8), 0.13)
     add(8, 0.9, notes((311.13, 233.08), 0.18, 0.6), 0.15)
-    for at in (0.15, 0.5, 0.85):
+    for at in (0.1, 0.45):
         add(9, at, air(0.14, 2500, 8000) * np.hanning(int(0.14 * SR)), 0.06)  # his finger on the paper
-    add(9, 1.3, notes((783.99, 1046.5), 0.08, 0.7), 0.16)
+    add(9, 1.0, pop(), 0.25)
+    add(9, 1.02, notes((783.99, 1046.5), 0.08, 0.7), 0.16)
     add(10, 0.5, blow(0.5), 0.07)
     add(10, 2.2, notes((659.25, 783.99, 1046.5), 0.08, 0.8), 0.16)
     add(11, 1.5, notes((783.99, 1046.5, 1318.5), 0.07, 0.8), 0.17)
-    for at, f in ((2.6, 987.77), (4.75, 1174.66), (5.55, 1318.5)):
+    for at, f in ((2.6, 987.77),):
         add(11, at, pop(), 0.2)
         add(11, at, bell(f), 0.12)
     # the lives behind the host (actor.luau, back[]), far away and in real seconds
     BACK = [(3, 0.55, blow(0.3), 0.05), (4, 0.92, clang(), 0.17), (4, 1.42, blow(0.22), 0.1), (4, 1.95, clang(), 0.17), (4, 2.18, boom(), 0.13), (4, 3.0, ice(), 0.15),
             (5, 0.3, blow(0.2), 0.1), (5, 0.45, smash(), 0.3), (12, 0.66, clang(), 0.17), (12, 1.0, blow(0.2), 0.08), (12, 1.22, clang(), 0.17), (12, 1.6, ice(), 0.15),
-            (12, 2.12, smash(), 0.3), (11, 6.3, fall(0.3, 500, 900), 0.05)]
+            (12, 2.12, smash(), 0.3), (11, 4.3, fall(0.3, 500, 900), 0.05)]
     for s, sec, y, gain in BACK:
         i = int((SYNC[s]["offset"] / FPS + sec) * SR)
         mix[i : i + len(y)] += (y / np.abs(y).max() * gain)[: len(mix) - i]
