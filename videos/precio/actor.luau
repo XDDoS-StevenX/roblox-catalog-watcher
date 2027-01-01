@@ -232,7 +232,7 @@ scene[6]=function(t) bagAt(BX,TAB,BZ,-.2) local push=k(t,{1.28,0,1.5,1}) local s
  shot(V(-.2,5.2,16),V(.35,6.55-.1*k(t,{3,0,4.9,1}),0),9.6-.35*k(t,{0,0,4.9,1}))
 end
 -- 7. "A veces lo hacen a propósito, para que pagues de más." Behind his back the seller returns the sack. He turns; they pretend.
-scene[7]=function(t) sign(SIGN+5.75,0,0,true) local caught=2.25 local g=k(t,{.35,0,.75,1}) local give=k(t,{.9,0,1.6,1}) local away_=k(t,{1.75,0,2.3,1})
+scene[7]=function(t) sign(SIGN+4.0,0,0,true) local caught=2.25 local g=k(t,{.35,0,.75,1}) local give=k(t,{.9,0,1.6,1}) local away_=k(t,{1.75,0,2.3,1})
  body(seller,{x=k(t,{0,2.85,2.2,2.85,2.6,2.55}),z=-1.85,yaw=pi+k(t,{0,.3,1.6,.65,caught,.5,2.6,-.05}),lean=k(t,{0,.2,.7,.32,1.6,.15,2.15,.05,2.5,-.05}),pitch=k(t,{0,-.2,1.5,-.05,caught,.0,2.55,.42,4.7,.38}),turn=k(t,{0,.1,.5,-.3,.8,.2,2.1,.2,2.25,-.5,2.5,.35,4.7,.4}),tilt=k(t,{2.4,0,2.8,.12,3.6,-.06,4.7,.08}),roll=.03*math.sin((t-2.6)*4)*k(t,{2.6,0,2.8,1})})
  body(buyer,{x=4.6,z=k(t,{0,.38,4.7,.38}),yaw=pi+k(t,{0,-1.0,1.6,-1.1,2.35,-.25,4.7,-.2}),lean=k(t,{0,.05,1.4,.16,1.9,-.04,2.5,-.08}),pitch=k(t,{0,0,1.5,-.2,2.2,.0,2.6,.25}),turn=k(t,{0,-.1,1.7,-.1,2.25,-.3,2.55,.6,3.4,.5,3.7,-.45,4.1,.55}),tilt=k(t,{2.5,0,2.9,-.1})})
  local sx,sy,sz=BX,TAB+.45*g,BZ+(-.35-BZ)*g local p0=V(sx+.15*g,sy,sz) local p1=V(3.6,3.0,-.35) local front=p0:Lerp(p1,give) local cB=buyer.UpperTorso.CFrame local behind=O:PointToObjectSpace(cB*V(.15*S,-1.55*S,1.25*S))/S local hold2=O:PointToObjectSpace(cB*V(0,-1.0*S,-1.45*S))/S
@@ -297,7 +297,7 @@ local function backstage(sc,T) for _,M_ in {guard,pizza,jumper} do for _,p in M_
   local gc=guard.UpperTorso.CFrame local got=gc*V(0,(k(T,{2.42,.5,2.75,.62,3.0,.5}))*S,-(1.35-.25*k(T,{2.7,0,3.0,1}))*S) for _,s in {1,-1} do put(guard,s,mix(at(guard,s,1.05,.35,1.05,.1,.5,.8,-.4,.2,.9),side(guard,s,got,.95,-.1),k(T,{1.6,0,2.3,1}))) end
   O=pO if T<thr then boxOn(held,c.Rotation) _G.thrown=held elseif T<ct then local a=(c*V(0,1.3*S,-1.15*S)) local u=(T-thr)/(ct-thr) boxOn(a:Lerp(got,u)+V(0,4*1.7*S*u*(1-u),0),c.Rotation:Lerp(gc.Rotation,u)*A(0,u*2*pi,0)) else boxOn(got,gc.Rotation) end if T>3.5 or T<.75 then for _,p in guard:GetDescendants() do if p:IsA("BasePart") then p.CFrame=away end end if T>3.5 then boxOn(V(0,-900,0)) end end
  else waiting(gap[sc]+T-7.6,sc==6 and 15 or sc==10 and -1.65 or nil) end
- if sc==6 then -- the rocket jump
+ if sc==6 then T+=.95 -- the rocket jump; it is over when the definition comes in
   local go=1.45 local sx,sz=-4.6,-24.5 local dx,dz=-6.4,-9.5 local len=1.2 local a=math.atan2(dx,dz) local u=math.max(0,T-go) local vy,gv=27,16 from(sx+dx/len*u,1.2+math.max(-14,vy*u-gv*u*u/2),sz+dz/len*u,a)
   local fly_=k(T,{go,0,go+.15,1}) local kick=math.sin(T*13) local tip=-.9*k(T,{go,0,go+1.4,1,go+3,2.2})
   if u<=0 then still_(jumper,{y=k(T,{0,0,.7,0,1.1,-.35,1.3,-.95,go-.03,-.5}),lean=k(T,{0,-.05,.6,.0,1.1,.25,go,.3}),pitch=k(T,{0,.45,.55,.45,.9,-.4,go,-.3}),turn=k(T,{0,.05,.5,-.05})})

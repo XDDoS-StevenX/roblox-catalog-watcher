@@ -58,7 +58,7 @@ TEXTS = [
     (3, 0.0, 1.3, LOW, "¿Y si alguien paga", ""),
     (3, 1.3, 3.8, LOW, "*{R}100,000*/por uno?", "ejemplo inventado"),
     (4, 0.0, 1.5, LOW, "Con esa/*sola venta*", "siguiendo el ejemplo"),
-    (4, 1.5, 4.3, LOW, "el promedio sube a/*más del doble*", "siguiendo el ejemplo"),
+    (4, 1.5, 4.3, LOW, "el promedio sube a/*más del doble*", "en el ejemplo, queda en 2.6 veces lo que era"),
     (5, 0.0, 1.2, 1660, "Pero el casco", ""),
     (5, 1.2, 3.5, 1660, "sigue siendo/*el mismo*", ""),
     (6, 0.0, 2.3, LOW, "A esto le dicen/*\"projected\"*", ""),
@@ -73,20 +73,20 @@ TEXTS = [
     (10, 1.6, 3.7, LOW, "Ponte a prueba en/*Spot the Scam*", ""),
     (10, 3.7, 6.4, LOW, "*gratis*, en/*Sale Place*", "búscalo en Roblox"),
 ]
-CHART = ("Precio promedio por día", "últimos 180 días, página de Roblox, 1 de enero", "ejemplo")
+CHART = ("Precio promedio por día", "últimos 180 días, página de Roblox, 1 de enero", "ejemplo: se sale")
 # Real pictures that float over the actors: scene, from, to, file, crop, width, centre height, tilt, label, marker (box in the crop, second)
 CARDS = [
-    (10, 1.6, 3.7, "scam.png", None, 940, 530, -1.5, "Spot the Scam, un juego de Sale Place", None),
+    (10, 1.6, 3.7, "scam.png", None, 1000, 510, -1.5, "Spot the Scam, un juego de Sale Place", None),
     (10, 3.7, 6.4, "icono.png", None, 400, 560, -2, "Sale Place", None),
 ]
 if LANG == "en":
     SAY = [("The price you see", ""), ("can be/*a lie*", ""), ("The *average price*/of this helmet {L}", "Black Iron Warhelm of Pwnage"), ("is about/*5,800 Robux {R}*", "January 1, Roblox store"),
-           ("What if someone pays", ""), ("*{R}100,000*/for one?", "made-up example"), ("With that/*single sale*", "same example"), ("the average/*more than doubles*", "same example"),
+           ("What if someone pays", ""), ("*{R}100,000*/for one?", "made-up example"), ("With that/*single sale*", "same example"), ("the average/*more than doubles*", "in the example, 2.6 times what it was"),
            ("But the helmet", ""), ("is still/*the same*", ""), ("People call this/*\"projected\"*", ""), ("an *inflated*/average", ""), ("Some do it/*on purpose*", ""), ("so you/*overpay*", ""),
            ("Before you buy", ""), ("check the/*price chart*", ""), ("Just one spike?", ""), ("*Be suspicious*", ""), ("Would *you*/have noticed?", ""), ("Test yourself in/*Spot the Scam*", ""), ("*free*, in/*Sale Place*", "search for it on Roblox")]
     assert len(SAY) == len(TEXTS)
     TEXTS = [(*t[:4], *q) for t, q in zip(TEXTS, SAY)]
-    CHART = ("Average price per day", "last 180 days, Roblox page, January 1", "example")
+    CHART = ("Average price per day", "last 180 days, Roblox page, January 1", "example: off the chart")
     CARDS[0] = (*CARDS[0][:8], "Spot the Scam, a game in Sale Place", None)
 if VOICE.exists():
     sys.exit("write the first word of each text here before using the voice")
@@ -432,7 +432,7 @@ def sound():
     add(10, 3.7, pop(), 0.25)
     add(10, 3.72, notes((880, 1174.66, 1396.9, 1760), 0.07, 0.9), 0.17)
     # far away behind the host (scenes.luau, backstage)
-    for s, sec, y, gain in ((2, 1.72, blow(0.3), 0.06), (2, 2.42, stamp(), 0.07), (6, 1.45, boom(), 0.22), (6, 1.6, fall(1.2, 500, 1100), 0.05), (6, 2.9, fall(0.9, 1100, 350), 0.05)):
+    for s, sec, y, gain in ((2, 1.72, blow(0.3), 0.06), (2, 2.42, stamp(), 0.07), (6, 0.5, boom(), 0.22), (6, 0.65, fall(1.2, 500, 1100), 0.05), (6, 1.95, fall(0.9, 1100, 350), 0.05)):
         add(s, sec, y, gain)
     for s, at, *_ in TEXTS:
         add(s, at, pop(), 0.05)
