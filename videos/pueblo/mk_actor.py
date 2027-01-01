@@ -24,7 +24,7 @@ h_=must(h_,'local c=M.UpperTorso.CFrame return {c*V(s*x*S,y*S,-z*S)','local c=M.
 s+=b+h_
 s+=rng('local VOZ=','-- PROPS')
 s+=rng('local function chin(','scene=' if False else 'local scene={}').replace('\n\n','\n')
-s+=open(D+'/scenes.luau').read()+open(D+'/prueba.luau').read()+open(D+'/arreglo.luau').read()
+s+=open(D+'/scenes.luau').read()+open(D+'/prueba.luau').read()+open(D+'/arreglo.luau').read()+open(D+'/helado.luau').read()
 t=rng('local gui=Instance.new("ScreenGui")','zzz') if False else '\n'.join(g[find('local gui=Instance.new("ScreenGui")'):])
 a=t.index('for _,q in CAST.B'); e=t.index('local worn'); t=t[:a]+'for _,M_ in CAST do for _,q in M_:GetChildren() do if q:IsA("MeshPart") and (q.Name:find("Leg") or q.Name=="LowerTorso") then q.Material=Enum.Material.Fabric end end end -- plastic trousers shine in patches\n'+t[e:]
 t=must(t,'local t=h:FindFirstChild("HatAttachment") or h:FindFirstChild("HairAttachment") table.insert(worn,{h=h,M=M_,o=M_.Head:WaitForChild(t.Name).CFrame*t.CFrame:Inverse()})','local t for _,z in h:GetChildren() do if z:IsA("Attachment") and M_.Head:FindFirstChild(z.Name) then t=z end end table.insert(worn,{h=h,M=M_,o=M_.Head[t.Name].CFrame*t.CFrame:Inverse()})')
