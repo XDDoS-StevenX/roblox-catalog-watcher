@@ -398,14 +398,14 @@ Run:BindToRenderStep("take",Enum.RenderPriority.Last.Value,function()
  cam.CameraType=Enum.CameraType.Scriptable
  local sc=RS:GetAttribute("scene") or 1 local still=RS:GetAttribute("still") local i=still or 0
  if RS:GetAttribute("go") then i=math.min(math.floor(n/(RS:GetAttribute("K") or K)),(VOZ and VOZ[sc].n or math.floor(LEN[sc]*FPS+.5))) n+=1 elseif not still then n=0 end
- if last~=sc then last=sc fightClear() for _,q in many do q.p.CFrame=away end gone(girl) pal2.CFrame=away for _,e in mint do e:Clear() e.ZOffset=sc==10 and -5 or sc==9 and -7.5 or -7 end
+ if last~=sc then last=sc fightClear() for _,q in many do q.p.CFrame=away end gone(girl) pal2.CFrame=away for _,e in mint do e:Clear() e.ZOffset=-7 end
   local warm=WHERE[sc]=="desk" L.Ambient=warm and Color3.fromRGB(240,222,198) or Color3.fromRGB(176,174,172) L.OutdoorAmbient=warm and L.Ambient or Color3.fromRGB(190,190,194) end
  look(PLACE[WHERE[sc]],WHERE[sc]=="desk") for b=0,8 do bits[b].BackgroundColor3=bit32.band(i,2^b)~=0 and Color3.new(1,1,1) or Color3.new() end
  local t=i/FPS if VOZ then t=warp(sc,i) end O=PLACE[WHERE[sc]] SC,TT,LIFE=sc,t,i/FPS
  for _,h in old do h.CFrame=away end for _,h in new do h.CFrame=away end pal.CFrame=away tag.CFrame=away box:PivotTo(away) gift:PivotTo(away) step:PivotTo(away)
  for _,e in mint do e.Enabled=(sc==6 or sc==7 or sc==8 or sc==9 or sc==10) and e:IsDescendantOf(pal) end
  local ahead={} clearFace() scene[sc](t+.09) for _,n_ in {"EyesLookRight","EyesLookLeft","EyesLookDown","EyesLookUp"} do ahead[n_]=face[n_] end -- the eyes arrive before the head
- clearFace() scene[sc](t) for n_,v in ahead do face[n_]=v end backstage(sc,i/FPS) paper.CFrame=tag.CFrame*C(V(0,.343,.176)*S) snow(sc,i/FPS) heap(sc==6 and i/FPS or nil) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace()
+ clearFace() scene[sc](t) for n_,v in ahead do face[n_]=v end backstage(sc,i/FPS) paper.CFrame=tag.CFrame*C(V(0,.343,.176)*S) if WHERE[sc]=="desk" then local z=O:PointToObjectSpace(pal:GetPivot().Position).Z for _,e in mint do e.ZOffset=-(z+.4*S) end end snow(sc,i/FPS) heap(sc==6 and i/FPS or nil) if VOZ and ON>0 then local more=face.JawDrop-M face.JawDrop=M+.2*math.max(0,more) face.Funneler=math.max(face.Funneler,O_*.8) face.Pucker=math.max(face.Pucker,O_*.35) end setFace()
  if RS:GetAttribute("near") then shot(V(1,5.5,-9),V(1,3.3,-26),11) end m.Head.Transparency=0 hairs(m,hair) if sc==12 then hairs(girl,ghair) end
  RS:SetAttribute("far",far) RS:SetAttribute("at",i)
 end)
