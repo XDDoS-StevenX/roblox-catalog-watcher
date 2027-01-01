@@ -34,5 +34,6 @@ a=t.index(' far=0 PASS=1'); e=t.index(' local nr=RS'); t=t[:a]+''' local key=sc*
 '''+t[e:]
 t=must(t,'math.floor(n/(RS:GetAttribute("K") or K))','math.floor(n/(RS:GetAttribute("K") or K))*(RS:GetAttribute("step") or 1)') # step: a quick draft, one frame of every few
 t=must(t,'Run:BindToRenderStep("take"','local DONE Run:BindToRenderStep("take"')
+t=must(t,'task.wait(.4) RS:SetAttribute("go",true)','task.wait(1.6) RS:SetAttribute("go",true)') # the air of Roblox takes a moment to change colour
 s+=t
 open(D+'/actor.luau','w').write(s)
