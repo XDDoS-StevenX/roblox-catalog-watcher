@@ -513,7 +513,7 @@ local function inCooler(i,c,x,z,lift,ti) cone(i,c*C(V(x,KS.Y*.62-.32+(lift or 0)
 -- runs, and holds something in front of his chest
 local function run(M_,x0,z0,x1,z1,u,t,ph) walk(M_,x0,z0,x1,z1,u,t*.78+(ph or 0),nil,"run15") end
 local function carry(M_,c,w) local u=M_.UpperTorso.CFrame for _,s in {1,-1} do put(M_,s,{c*V(s*w*S,.35*S,.05*S),u:VectorToWorldSpace(V(-s*.15,-.5,-.85)),u:VectorToWorldSpace(V(-s,0,-.1)),1.3}) end end
-local function bagAt(c) bag:PivotTo(c) end
+local function bagAt(c) bag:PivotTo(c*CFrame.fromMatrix(V(),V(0,1,0),V(0,0,-1))*C(0,-.26*S,0)) end -- the model lies down
 local N2=function(t) local q={exp=.62} for n_,v in t do q[n_]=v end return NIGHT(q) end
 local ROOM=function(t) local q={clock=9.5,sun=2.3,amb="98907e",out="a49c8a",top="2a1a04",tint="fff2dc",con=.1,sat=.18,rim={4,"ffe0a8",V(10,9,-38),V(3,3,-36)},key={1.1,"fff0d8",V(-1,7,-26),V(FX,4,-37)},haze={.3,1.3,"cfe0f0","f4dcb8"},sharp=3,near=.1,far=.25} for n_,v in t do q[n_]=v end return q end
 
@@ -545,11 +545,11 @@ scene[50]=function(t) FOC=V(FX,0,FZ+3) home_() for _,q in {chair,tab,cereal} do 
  local dh=C(V(FX,G_,FZ)*S)*A(0,pi,0)*C(HINGE*S)*A(0,-o,0)*V(-2.2*S,0,-.35*S) st(papa,{x=FX-2.9,z=-33.9,g=G_,yaw=-.75,lean=k(t,{0,.02,1,.16,1.6,.05}),pitch=-.1,turn=k(t,{0,-.2,1.2,-.25,1.7,-.35}),tilt=-.06}) put(papa,1,mix(lo(papa,1),{dh,V(.9,.1,-.5),V(.3,0,-1),1.3},k(t,{.3,0,.75,1}))) put(papa,-1,lo(papa,-1)) feel(papa,{BrowLowerer=.5,InnerBrowRaiser=1,LipCornerDown=.5,JawDrop=chat(t,1.15,2.0)})
  local z=k(t,{0,0,2.2,1}) shot(V(FX+5.6,4.7,-29.2),V(FX-.9,4.1,-35.6),6.6-.4*z) MOOD=ROOM({focus=V(FX,4.2,-35),sharp=3}) end
 -- 51. The uncle goes by with his bag of ice. His house, the blue one, is behind him
-scene[51]=function(t) local X,Z=-22,-4 FOC=V(X,0,Z) town_() local u=t/2.8 local x=X+4.6-8.4*u walk(tio,X+4.6,Z,X-3.8,Z,u,t*.82) local c=tio.UpperTorso.CFrame*C(V(.1,-.25,-1.05)*S)*A(.12,0,.1) bagAt(c*C(0,-.78*S,0)) carry(tio,c,.55) tio.Head.CFrame=tio.Head.CFrame*A(.05,k(t,{0,0,1.0,0,1.5,-.6,2.1,-.6,2.5,0}),0) feel(tio,{LipCornerDown=.4,InnerBrowRaiser=.8})
+scene[51]=function(t) local X,Z=-22,-4 FOC=V(X,0,Z) town_() local u=t/2.8 local x=X+4.6-8.4*u walk(tio,X+4.6,Z,X-3.8,Z,u,t*.82) local c=tio.UpperTorso.CFrame*C(V(.1,-.25,-1.05)*S)*A(.12,0,.1) bagAt(c) carry(tio,c,.55) tio.Head.CFrame=tio.Head.CFrame*A(.05,k(t,{0,0,1.0,0,1.5,-.6,2.1,-.6,2.5,0}),0) feel(tio,{LipCornerDown=.4,InnerBrowRaiser=.8})
  local z=k(t,{0,0,2.8,1}) shot(V(X+7.5-4*z,4.4,Z+10.5),V(x+.2,3.7,Z),6.2) MOOD=DAY({focus=V(x,4,Z),sharp=3,near=.1,far=.12,key={1,"fff4e0",V(X,8,Z+10),V(X,3.5,Z)}}) end
 -- 52. The two brothers see each other, and look away in the same instant, the same way
 scene[52]=function(t) local X,Z=-20,-6 FOC=V(X,0,Z) town_() local lk=k(t,{0,0,.35,1,1.05,1,1.28,0}) local aw=k(t,{1.08,0,1.34,1,2.05,1,2.3,.55,2.55,1}) for i_,M_ in {papa,tio} do local s=i_==1 and 1 or -1 st(M_,{x=X+2.35*s,z=Z,yaw=pi-.25*s,lean=.02-.06*aw,pitch=.02+.2*aw,turn=s*(-.85*lk+.75*aw),tilt=.05*s}) feel(M_,{BrowLowerer=.6*aw,LipCornerDown=.25+.6*aw,EyeClosed=.75*k(t,{1.2,0,1.4,1,2.05,1,2.25,0,2.5,1}),OuterBrowRaiser=.8*lk,JawDrop=.25*lk}) end
- local cr=k(t,{1.1,0,1.55,1}) put(papa,1,mix(lo(papa,1),at(papa,1,-.25,-.1,.92,-1,.1,.1,0,-.3,-1),cr)) put(papa,-1,mix(lo(papa,-1),at(papa,-1,-.2,.15,1.08,-1,.05,.1,0,-.2,-1),cr)) local c=tio.UpperTorso.CFrame*C(V(0,-.25,-1.05)*S)*A(.12,0,.1) bagAt(c*C(0,-.78*S,0)) carry(tio,c,.55)
+ local cr=k(t,{1.1,0,1.55,1}) put(papa,1,mix(lo(papa,1),at(papa,1,-.25,-.1,.92,-1,.1,.1,0,-.3,-1),cr)) put(papa,-1,mix(lo(papa,-1),at(papa,-1,-.2,.15,1.08,-1,.05,.1,0,-.2,-1),cr)) local c=tio.UpperTorso.CFrame*C(V(0,-.25,-1.05)*S)*A(.12,0,.1) bagAt(c) carry(tio,c,.55)
  local z=k(t,{0,0,2.8,1}) shot(V(X,4.4,Z+12-.7*z),V(X,3.7,Z),7.9-.5*z) MOOD=DAY({focus=V(X,4,Z),sharp=4,near=.1,far=.12,key={1,"fff4e0",V(X-4,8,Z+10),V(X,3.5,Z)}}) end
 -- 53. The boy, chin in hand, and the closed freezer behind him
 scene[53]=function(t) FOC=V(HX,0,HZ) home_() fridge_(0) off(cereal) tab:PivotTo(C(V(CX-.1,G_,CZ+1.9)*S)) sit(m,CX,CZ+.1,G_,pi,1.08,{lean=.26,pitch=k(t,{0,.02,1,-.06}),turn=k(t,{0,-.85,.9,-.8,1.5,.1,2.4,.05}),tilt=k(t,{0,.05,1.5,.16,2.4,.2})}) put(m,1,chin(m,1)) put(m,-1,{V(CX-.75,TTOP+.13,CZ+1.5)*S,V(.8,-.1,.4),V(0,-1,0),1.2}) feel(m,{InnerBrowRaiser=1,LipCornerDown=.5,EyeClosed=k(t,{1.05,0,1.15,1,1.25,0})})
