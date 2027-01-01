@@ -18,16 +18,16 @@ return function()
   for _,v in m:GetDescendants() do if v:IsA("JointInstance") or v:IsA("Constraint") then v:Destroy() end end
   local bc=m:FindFirstChildOfClass("BodyColors") if bc then bc:Destroy() end
   m.Humanoid.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None m.Humanoid.EvaluateStateMachine=false
-  for n,c in o.color or {} do for _,p in m:GetChildren() do if p:IsA("BasePart") and p.Name:find(n) then p.Color=Color3.fromHex(c) end end end
+  for _,q in o.color or {} do for _,p in m:GetChildren() do if p:IsA("BasePart") and p.Name:find(q[1]) then p.Color=Color3.fromHex(q[2]) end end end
   m.Name=name m.Parent=set return m end
  local skin="bdb5a9"
- actor("B",{hair="63690008",shirt=144076358,pants=144076760,body={86500008,86500036,86500054,86500064,86500078},color={["."]=skin}})
+ actor("B",{hair="63690008",shirt=144076358,pants=144076760,body={86500008,86500036,86500054,86500064,86500078},color={{".",skin}}})
  local red={56559353,56559428,56559463,56559496,56559545} -- Redcliff Knight, Roblox, bundle 274
- actor("Seller",{hat="1587191354",body=red,color={Head="eab892"}})
- actor("Buyer",{hat="2666845481",body=red,color={Head="cc8e69"}})
- actor("Guard",{hat="55728929",body=red,color={Head="eab892"}})
- actor("Pizza",{hat="6590412825",color={["."]="f5cd30",Torso="c4281c",UpperArm="c4281c",Leg="1b2a35",Foot="1b2a35"}})
- actor("Jumper",{hat="1028606",color={["."]="f5cd30",Torso="287f47",Leg="a4bd47",Foot="a4bd47"}})
+ actor("Seller",{hat="1587191354",body=red,color={{"Head","eab892"}}})
+ actor("Buyer",{hat="2666845481",body=red,color={{"Head","cc8e69"}}})
+ actor("Guard",{hat="55728929",body=red,color={{"Head","eab892"}}})
+ actor("Pizza",{hat="6590412825",color={{".","f5cd30"},{"Torso","c4281c"},{"UpperArm","c4281c"},{"Leg","1b2a35"},{"Foot","1b2a35"}}})
+ actor("Jumper",{hat="1028606",color={{".","f5cd30"},{"Torso","287f47"},{"Leg","a4bd47"},{"Foot","a4bd47"}}})
  local function item(name,id) local x=IS:LoadAsset(id) local h=x:FindFirstChild("Handle",true) for _,v in h:GetDescendants() do if not (v:IsA("SpecialMesh") or v:IsA("Attachment")) then v:Destroy() end end h.Name=name h.Anchored=true h.CanCollide=false h.Parent=set x:Destroy() return h end
  item("Helm",10351018) item("Helm2",10351018) item("Bag",16722267) item("Launcher",32356064) item("Cone",1082932)
  set.WorldPivot=C() set:ScaleTo(S)
