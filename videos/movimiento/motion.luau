@@ -151,6 +151,8 @@ Mo.FACES={calm={},
  joy={LipCornerPuller=1,JawDrop=.5,CheekRaiser=1,EyeClosed=.35,OuterBrowRaiser=.5},
  tender={LipCornerPuller=.85,EyeClosed=1,InnerBrowRaiser=.6,CheekRaiser=.6},
  sorry={InnerBrowRaiser=1,LipCornerDown=.9,ChinRaiser=.6,EyeClosed=.25},
+ oof={CheekPuff=1,Pucker=.9,EyeUpperLidRaiser=1,OuterBrowRaiser=1,InnerBrowRaiser=1},
+ dizzy={LEyeClosed=.45,LipStretcher=.6,JawDrop=.3,LOuterBrowRaiser=.8,RBrowLowerer=.6},
  bored={EyeClosed=.42,LipCornerDown=.25,LOuterBrowRaiser=.35,Pucker=.15}}
 local SIDES={LipCornerPuller=1,LipCornerDown=1,CheekRaiser=1,CheekPuff=1,OuterBrowRaiser=1,InnerBrowRaiser=1,BrowLowerer=1,EyeUpperLidRaiser=1,EyeClosed=1,LipStretcher=1,UpperLipRaiser=1,NoseWrinkler=1}
 -- face(t,{second,"name",second,"name"...},blinks): controls at t. A change takes 4 frames, the brows first and the mouth after, goes a little past, and hides behind a blink when it is a big one
