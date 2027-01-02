@@ -54,16 +54,17 @@ local function paper(w,h,cw,ch_,col) local p=part(nil,V(w,h,.02),col or "fbf7ec"
 local SHEET,SG=paper(1.15,.9,460,360) kid(SG,130,205,2,"girl") lineF(SG,300,330,430,324,7,"5cb85c") lineF(SG,20,332,240,328,7,"5cb85c") ringF(SG,400,60,26,7,"f1b91e","f9d84a")
 -- seen from its +Z side, in both hands or in one
 local function sheet(c) SHEET.CFrame=c end local function sheetIn(M_,s,c) sheet(c) for _,q in s==0 and {1,-1} or {s} do put(M_,q,{c*V(q*(s==0 and .6 or 0)*S,(s==0 and -.12 or -.5)*S,-.16*S),c:VectorToWorldSpace(V(s==0 and -q*.4 or 0,.9,0)),c:VectorToWorldSpace(V(s==0 and -q*.15 or 0,0,1)),1.3}) end end
+local PUD={} for i=1,5 do PUD[i]=part('Cylinder',V(.04,1,1),'ffffff') end local function puddle(x,z,r) if r<=.02 then return end for i,q in {{0,0,1},{.8,.3,.6},{-.7,.35,.55},{.2,.8,.5},{1.3,-.1,.3}} do PUD[i].Size=V(.04,2*r*q[3],2*r*q[3]*.8)*S PUD[i].CFrame=PO*C(V(x+q[1]*r,.05,z+q[2]*r)*S)*A(0,0,pi/2) end end
 -- MASK --------------------------------------------------------------------------------------------------------
 local REAL={dad,girl,brush,bucket,SHEET,WHITE,swim,ring,may,q1,q2,q3} local masked=false
 local function mask() if masked or not RS:GetAttribute("mask") then return end masked=true local M_=hx("ff00ff") local function f_(p) if p:IsA("BasePart") then p.Color=M_ p.Material=Enum.Material.Neon if p:IsA("MeshPart") then p.TextureID="" end elseif p:IsA("SpecialMesh") then p.TextureId="" p.VertexColor=V(1,0,1) elseif p:IsA("Decal") or p:IsA("SurfaceAppearance") or p:IsA("Shirt") or p:IsA("Pants") or p:IsA("ShirtGraphic") then p:Destroy() end end
  for _,q in REAL do f_(q) for _,p in q:GetDescendants() do f_(p) end end for _,q in ST do q.p.Transparency=1 end SG.Enabled=false end
-local offP=OFF OFF=function() offP() mask() USED=0 UB=0 for _,b in BALL do b.CFrame=away end for _,b in BAR do b.CFrame=away end for _,q in {brush,brush2,bucket,shark,ring,easel} do q:PivotTo(away) end for _,B in BULLS do for _,q in B.q do q.p.CFrame=away end end SHEET.CFrame=away WHITE.CFrame=away for _,q in ST do q.p.CFrame=away end end
+local offP=OFF OFF=function() offP() mask() USED=0 UB=0 for _,b in BALL do b.CFrame=away end for _,b in BAR do b.CFrame=away end for _,q in {brush,brush2,bucket,shark,ring,easel} do q:PivotTo(away) end for _,B in BULLS do for _,q in B.q do q.p.CFrame=away end end SHEET.CFrame=away for _,p in PUD do p.CFrame=away end WHITE.CFrame=away for _,q in ST do q.p.CFrame=away end end
 local function stains() local c=dad.UpperTorso.CFrame if c.Y<-500 then return end for _,q in ST do q.p.CFrame=c*C(0,0,-.5*dad.UpperTorso.Size.Z-.01*S)*q.o*A(0,pi/2,0) end end
 local function buck(x,y,z,rot) local c=PO*C(V(x,y,z)*S)*(rot or C()) bucket:PivotTo(c) WHITE.CFrame=c*C(0,1.22*S,0)*A(0,0,pi/2) end
 -- LIGHT inside the painting: bright, soft, no hard shadows; the lamps come from the side of the camera
 local function PM(f_,e,t) local q={clock=13.2,sun=1.9,amb="a7a9b6",out="aeb0bd",top="2a1a06",tint="fff9ee",con=.1,sat=.22,rim={2.2,"ffe9c0",wl(f_+V(7,8,-8)),wl(f_)},key={1,"fff4e0",wl(e or f_+V(-4,5,9)),wl(f_)},focus=wl(f_),sharp=7,near=.05,far=.07,haze={.03,0,"cfe2f0","ffe9c8"}} for n_,v in t or {} do q[n_]=v end MOOD=DAY(q) end
-local DONE_=scene local function P1(M_,x,z,yaw,q) q=q or {} q.x,q.z,q.yaw,q.g=x,z,yaw,q.g or 0 st(M_,q) end
+local function P1(M_,x,z,yaw,q) q=q or {} q.x,q.z,q.yaw,q.g=x,z,yaw,q.g or 0 st(M_,q) end
 local function kk(t,...) return k(t,{...}) end local BROWN={"6a3909","7d4a16","5a2f08","8a5a26"}
 local DX,DZ,TX_,TZ_=2,-12,-3,-37 -- where dad stands and where the painted one stands
 -- he stands with the wide brush ready, feet apart, low
@@ -98,6 +99,7 @@ SC_(116,4.6,function(t) erase() local hitT=2.75
   if u<h then guard(DX,DZ-4,0,t,1.2,{low=.2,lean=-.12}) hd(dad,-1,t,{0,{1.3,.1,-1}}) act(dad,t,{0,"shock"}) else local v=u-h local L_=.62 local f_=math.min(1,v/L_) local zz=DZ-4+7.5*(1-(1-f_)^1.5)+1.2*ease((v-L_)/.45) local y=3.2*4*f_*(1-f_)*.55 local tip_=f_<1 and -1.1*ease(f_*1.5) or -1.5 -- he flies backwards and slides on his back
      body(dad,{x=DX,z=zz,y=f_<1 and y+.0-2.35*ease((f_-.45)/.55) or -2.6,g=0,yaw=0,tip=tip_,lean=f_<1 and .5 or .12,pitch=f_<1 and .5 or .25,tilt=.15,turn=v>.9 and -.35 or 0,feet={[1]={x=DX+.5,z=zz-2.6-.3*f_,y=f_<1 and y+1.3*(1-f_)+.2 or .1,yaw=0},[-1]={x=DX-.55,z=zz-2.3,y=f_<1 and y+1.0*(1-f_)+.5 or .45,yaw=.15}}}) hd(dad,1,t,{0,{1.9,.2,-.2}}) hd(dad,-1,t,{0,{1.9,.4,-.3}}) act(dad,t,{0,"oof",3.5,"sorry"},{3.3}) 
      local b=math.min(1,v/.8) local bx=C(V(DX+1.5+2.3*b,.1+6*b*(1-b)+.06,DZ+.5*b)*S)*A(v<.8 and v*9 or 7.2,0,1.45) brush:PivotTo(PO*bx) end
-  splash(V(DX,3,DZ-4),u-h,34,V(0,.6,.9),BROWN,6,.35,7) local r=ease((u-h)/1.3) buck(DX-2.2-1.7*r,.58,DZ+1+1.0*r,A(0,.4,0)*A(0,0,pi/2*(u<h and 0 or 1))*A(0,-4*r,0)) if u<h then buck(DX-2.2,0,DZ+1) end for i=1,9 do local w=ease((u-h-.15-.05*i)/.5) if w>0 then local p=part_ end end
+  splash(V(DX,3,DZ-4),u-h,34,V(0,.6,.9),BROWN,6,.35,7) local r=ease((u-h)/1.3) buck(DX-2.2-1.7*r,.58,DZ+1+1.0*r,A(0,.4,0)*A(0,0,pi/2*(u<h and 0 or 1))*A(0,-4*r,0)) if u<h then buck(DX-2.2,0,DZ+1) end
+  puddle(DX-3.4,DZ+2.2,1.5*ease((u-h-.2)/1.4))
   shot(V(DX+3.2,2.3+.1*math.sin(u*50)*math.exp(-math.max(0,u-h)*6)*(u>h and 1 or 0),DZ+10),V(DX-.3,2.9,DZ-2),9.6) PM(V(DX,2,DZ+2),V(DX+4,6,DZ+10),{sharp=14}) end stains() end)
 end)() end
