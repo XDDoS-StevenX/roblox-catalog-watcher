@@ -20,7 +20,8 @@ return function()
   local k=S*(o.k or 1) m.Name=name m.Parent=set m:ScaleTo(1) m.WorldPivot=C() m:ScaleTo(k) local b=m:FindFirstChild("Belt") if b then local off=b:GetAttribute("off") b:SetAttribute("off",off.Rotation+off.Position*k) end return m end
  -- PEOPLE: nobody from the other stories
  local skin={{".","e0ac85"}}
- for _,n in {"QDad","QTwin"} do actor(n,{hair="9174353649",face="494031317",shirt=14001984459,pants=129458426,color=skin}) end
+ for _,n in {"QDad","QTwin"} do actor(n,{hair="7193401217",hat="12590432878",face="494031317",shirt=14001984459,pants=129458426,color=skin}) end
+ for _,n in {"QDad","QTwin"} do local h=set[n].Hair.Handle h.Size*=V(.96,.86,.96) for _,a in h:GetChildren() do if a:IsA("Attachment") then a.Position+=V(0,.12,0) end end end
  actor("QGirl",{hair="7193444640",shirt=1090857373,pants=382537950,k=.78,color=skin})
  actor("QSwim",{hair="7193445686",shirt=9026542858,pants=129459077,color={{".","cf9a72"}}})
  actor("QMayor",{hat="91499836270732",face="16464787717",shirt=8976203321,pants=382537569,color={{".","d9a07c"}}})
