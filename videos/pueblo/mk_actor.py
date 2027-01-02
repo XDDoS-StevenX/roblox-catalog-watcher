@@ -25,7 +25,7 @@ s+=b+h_
 s+=rng('local VOZ=','-- PROPS')
 s+=rng('local function chin(','scene=' if False else 'local scene={}').replace('\n\n','\n')
 s=must(s,'O*C(V(x,3.183,z)*S)*A(0,yaw,0) for _,q in RIG do local v=moved(name,q[2],t,true) or C() joint(M_,q[1],q[2],q[3],v.Rotation+v.Position*S)','O*C(V(x,3.183*(SCL[M_] or 1),z)*S)*A(0,yaw,0) for _,q in RIG do local v=moved(name,q[2],t,true) or C() joint(M_,q[1],q[2],q[3],v.Rotation+v.Position*S*(SCL[M_] or 1))') # a small body walks on the ground, not above it
-s+=open(D+'/scenes.luau').read()+open(D+'/prueba.luau').read()+open(D+'/arreglo.luau').read()+must(open(D+'/helado.luau').read(),'\nend)() end','\n'+open(D+'/hueco.luau').read().rstrip()+'\nend)() end')
+s+=open(D+'/scenes.luau').read()+open(D+'/prueba.luau').read()+open(D+'/arreglo.luau').read()+must(open(D+'/helado.luau').read(),'\nend)() end','\n'+open(D+'/hueco.luau').read().rstrip()[:-len('end)() end')]+open(D+'/pintor.luau').read().rstrip()+'\nend)() end'+'\nend)() end')
 t=rng('local gui=Instance.new("ScreenGui")','zzz') if False else '\n'.join(g[find('local gui=Instance.new("ScreenGui")'):])
 a=t.index('for _,q in CAST.B'); e=t.index('local worn'); t=t[:a]+'for _,M_ in CAST do for _,q in M_:GetChildren() do if q:IsA("MeshPart") and (q.Name:find("Leg") or q.Name=="LowerTorso") then q.Material=Enum.Material.Fabric end end end -- plastic trousers shine in patches\n'+t[e:]
 t=must(t,'local t=h:FindFirstChild("HatAttachment") or h:FindFirstChild("HairAttachment") table.insert(worn,{h=h,M=M_,o=M_.Head:WaitForChild(t.Name).CFrame*t.CFrame:Inverse()})','local t for _,z in h:GetChildren() do if z:IsA("Attachment") and M_.Head:FindFirstChild(z.Name) then t=z end end table.insert(worn,{h=h,M=M_,o=M_.Head[t.Name].CFrame*t.CFrame:Inverse()})')

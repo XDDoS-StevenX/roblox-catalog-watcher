@@ -45,7 +45,7 @@ return function()
  local bak=free(5251351968,"Bakery") place(bak,W,3,-54,math.pi,25)
  local tall=free(16438349425,"Tall") for _,p in tall:GetDescendants() do if p:IsA("Light") then p:Destroy() end end place(vivid(tall),W,-19,-54,math.pi/2,22)
  for i,z in {-17,-37} do local q=free(3135152504,"Shop"..i) for _,p in q:GetDescendants() do if p:IsA("BasePart") then local h,s,v=p.Color:ToHSV() if p.Material==Enum.Material.Brick or s>.25 then p.Color=hx(i==1 and "4f9fc4" or "e08a3c") end elseif p:IsA("Decal") or p:IsA("SurfaceGui") then p:Destroy() end end place(q,W,30,z,math.pi/2,25) end
- place(vivid(town("H2")),W,-31,-30,math.pi/2) place(vivid(town("HF")),W,-31,-10,math.pi/2) place(vivid(town("H3")),W,27,-62,0)
+ for _,q in {{"H2",-31,-38,math.pi/2,.5},{"HF",-31,-14,math.pi/2,.5},{"H3",28,-66,0,.55}} do local m=vivid(town(q[1])) m:ScaleTo(q[5]) place(m,W,q[2],q[3],q[4]) end
  local n=0 for _,t in workspace.Trees:GetChildren() do if n<6 then n+=1 local q=t:Clone() for _,p in q:GetDescendants() do if p:IsA("BasePart") then p.Transparency=0 end end local a=({{-14,-44},{15.5,-8},{-16,-20},{16,-47},{-15,-62},{14,-66}})[n] place(vivid(q),W,a[1],a[2],n) end end
  for i=-3,3 do local b=box(W,i*17,-6,-92+math.abs(i)*3,30,26+4*(i%2),14,({"5f9f52","76b35c","8abf66"})[(i+3)%3+1],nil,nil,"Hill") b.Shape=Enum.PartType.Ball b.Size=V(30,30,30)*S*({.9,1.1,1})[(i+3)%3+1] b.CastShadow=false end
  -- the sky: rows of panels and, over them, long strokes of the brush
