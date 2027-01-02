@@ -24,7 +24,7 @@ return function()
  actor("Mom",{hair="62724852",shirt=398634295,pants=382538503,color={{".","bdb5a9"}}}) actor("Dad",{hair="62234425",shirt=398635081,pants=129458426,color={{".","bdb5a9"}}})
  actor("Unc",{hair="376524487",tee=1034561,pants=382537806,color={{".","bdb5a9"},{"Torso","c4202b"},{"UpperArm","c4202b"}}})
  actor("Lady",{hair="62743701",color=plain("cc8e69","5d7fb0","39415c","2a2a30")})
- actor("Thief",{hair="13477818",hat="173784332",shirt=144076436,pants=382537569,color={{".","eab892"}}})
+ actor("Thief",{hair="13477818",hat="173784332",shirt=144076436,pants=382537569,color={{".","eab892"}}}) do local h=set.Thief.Hair.Handle h.Size*=V(.95,.9,.84) for _,a in h:GetChildren() do if a:IsA("Attachment") then a.Position+=V(0,.22,0) end end end -- the hair stays under the hat
  actor("Nina",{hair="62241601",waist="123589530225962",shirt=120029158258663,pants=139092954162427,k=.8,color={{".","eab892"}}})
  -- one year later: other clothes
  actor("MomB",{hair="62724852",shirt=382537702,pants=144076512,color={{".","bdb5a9"}}}) actor("DadB",{hair="62234425",shirt=382538295,pants=382537569,color={{".","bdb5a9"}}})
@@ -33,7 +33,8 @@ return function()
  local function prop(q,name,long,turn) q.Name=name if turn then q.WorldPivot=C() q:PivotTo(turn) end local c,z=q:GetBoundingBox() c=C(c.Position) local lo,hi=V(1,1,1)*1e9,V(1,1,1)*-1e9
   for _,p in q:GetDescendants() do if p:IsA("BasePart") then local f,s=p.CFrame,p.Size/2 for _,a in {-1,1} do for _,b in {-1,1} do for _,d in {-1,1} do local w=f*V(s.X*a,s.Y*b,s.Z*d) lo,hi=lo:Min(w),hi:Max(w) end end end end end
   q.PrimaryPart=nil q.WorldPivot=C((lo.X+hi.X)/2,lo.Y,(lo.Z+hi.Z)/2) q:PivotTo(C()) local e=hi-lo q:ScaleTo(q:GetScale()*long*S/math.max(e.X,e.Y,e.Z)) q.Parent=set return q end
- prop(free(10708741412,"x"),"Tripod",4.3) prop(free(13124252650,"x"),"Cat",1.9) prop(free(1972763122,"x"),"Bus",27) prop(free(10801681515,"x"),"Burger",.8) prop(free(130324987,"x"),"Pasta",1.15) prop(free(23153972,"x"),"Bench",4.2)
+ prop(free(10708741412,"x"),"Tripod",4.3) prop(free(13124252650,"x"),"Cat",1.9) prop(free(1972763122,"x"),"Bus",27) prop(free(10801681515,"x"),"Burger",.8) prop(free(130324987,"x"),"Pasta",1.15)
+ do local q=free(23153972,"Bench") local c,z=q:GetBoundingBox() q.PrimaryPart=nil q.WorldPivot=C(c.Position-V(0,z.Y/2,0))*c.Rotation q:PivotTo(C()) q:ScaleTo(q:GetScale()*3.9*S/math.max(z.X,z.Z)) q.Parent=set end -- as in salto_set.luau
  do local l=free(9521141955,"x") for _,p in l:GetDescendants() do if p:IsA("BasePart") and p.BrickColor.Name~="Really black" then p:Destroy() end end prop(l,"PLamp",5.2) end
  do local l=free(56937577,"x") for _,p in l:GetDescendants() do if p:IsA("BasePart") and (p.Name=="Plate" or p.Name=="Fruit Bowl") then p:Destroy() end end prop(l,"DTable",6.4,A(0,math.pi/2,0)) end
  do local b=free(3020690457,"x") local body,lid for _,p in b:GetDescendants() do if p:IsA("MeshPart") then p:Destroy() elseif p:IsA("BasePart") then if p.Size.Y>.9 then body=p elseif p.Size.Z>3.2 then lid=p end end end
