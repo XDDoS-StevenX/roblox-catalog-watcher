@@ -97,6 +97,12 @@ function Mo.reach(M,s,hand,w,S) if w<=0 then return end local p=s==1 and "Right"
  local ax=goal-sh local d=math.clamp(ax.Magnitude,math.abs(a-b)+.02,a+b-.01) ax=ax.Unit local T=M.UpperTorso.CFrame local pole=(el-sh).Unit*(1-.6*w)+T:VectorToWorldSpace(V(s*.55,-1,.25))*.6*w pole=(pole-ax*ax:Dot(pole)).Unit
  local x=(a*a-b*b+d*d)/(2*d) local E=sh+ax*x+pole*math.sqrt(math.max(0,a*a-x*x)) local W=sh+ax*d
  u.CFrame=C(sh)*swing(el-sh,E-sh)*C(-sh)*u.CFrame local j=p.."ElbowRigAttachment" l.CFrame=u.CFrame*u[j].CFrame*l[j].CFrame:Inverse() l.CFrame=C(E)*swing(l[p.."WristRigAttachment"].WorldPosition-E,W-E)*C(-E)*l.CFrame g.CFrame=(to.Rotation+W)*C(-wr_.Position) end
+-- hold(M,s,t,keys,S,o): an arm acted by hand, for bodies made of blocks. keys={second,pose,second,pose...}; pose={x,y,z,palm=V}: where the hand is, from the chest (x outwards, z forwards negative).
+-- winds up, goes round the shoulder in an arc, passes a little and settles. The hand always follows the forearm: no broken wrist
+function Mo.hold(M,s,t,keys,S,o) local i=1 while keys[i+2] and t>keys[i+2]-.16 do i+=2 end local a,b=keys[math.max(2,i-1)],keys[i+1] local u=i==1 and 1 or Mo.snap(t,{-9,0,keys[i],1},o) local T=M.UpperTorso.CFrame
+ local side=s==1 and "Right" or "Left" local sh=V(s*1.0,.42,0) local function p(q) return V(q[1]*s,q[2],q[3]) end local A,B=p(a)-sh,p(b)-sh local ax,an=(swing(A,B)):ToAxisAngle() local d=CFrame.fromAxisAngle(ax,an*u)*A if A.Magnitude<1e-3 or an<1e-4 then d=A end d=d.Unit*(A.Magnitude+(B.Magnitude-A.Magnitude)*u)
+ local drift=V(math.sin(t*1.9+s),math.sin(t*2.3+2*s),0)*.018 local pos=T*((sh+d+drift)*S) local pa,pb=a.palm or V(-1,0,0),b.palm or V(-1,0,0) pa,pb=V(pa.X*s,pa.Y,pa.Z),V(pb.X*s,pb.Y,pb.Z) local palm=T:VectorToWorldSpace(pa:Lerp(pb,math.clamp(u,0,1)))
+ local l=M[side.."LowerArm"] local f=(pos-T*(sh*S)).Unit for k=1,3 do local y=-f local x=-palm*s x=(x-y*x:Dot(y)) x=x.Magnitude<.05 and T.RightVector or x.Unit Mo.reach(M,s,CFrame.fromMatrix(pos,x,y),1,S) f=-l.CFrame.UpVector end end
 -- add(...): turns on top of a pose: lean (forward), twist, roll of the chest; pitch, turn, tilt of the head; dip and shift of the hips
 function Mo.turns(q) return {LowerTorso=C(q.shift or 0,-(q.dip or 0),-(q.push or 0))*CFrame.Angles(-(q.hips or 0),0,q.sway or 0),UpperTorso=CFrame.Angles(-(q.lean or 0),q.twist or 0,q.roll or 0),Head=CFrame.Angles(q.pitch or 0,q.turn or 0,q.tilt or 0)} end
 return Mo

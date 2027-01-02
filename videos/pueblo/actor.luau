@@ -614,14 +614,14 @@ scene[65]=function(t) local X,Z=-20,16 FOC=V(X,0,Z) town_() st(m,{x=X-.55,z=Z,ya
  for i_,M_ in {papa,tio} do local s=i_==1 and 1 or -1 local a=quarrel(M_,1,X+2.9+1.6*s,Z-7,s*(pi/2+.35),t,i_*2.2,0) put(M_,1,at(M_,1,.5,.1+.45*a,1.25,-.1,.6,.8,-.8,-.3,0)) put(M_,-1,at(M_,-1,1.15,-.1+.3*(1-a),.8,.5,.4,.6,0,1,-.2)) feel(M_,{BrowLowerer=.7,JawDrop=.15+.4*a}) end local u=k(t,{.8,0,2.8,1}) local hx_=X-8.2+3.2*u cart:PivotTo(C(V(hx_+2.6,gy(hx_,Z-7),Z-9)*S)*A(0,.1,0)) walk(hela,X-8.2,Z-9,X-5,Z-9,u,t*.6) for _,s in {1,-1} do put(hela,s,at(hela,s,.55,-.2,1.25,0,.1,1,0,-1,0)) end feel(hela,{LipCornerPuller=1})
  local z=k(t,{0,0,2.8,1}) shot(V(X-.1,4.0,Z+7.6-.7*z),V(X+.15,3.75,Z),5.0-.4*z) MOOD=DAY({focus=V(X,3.7,Z+.3),sharp=2.5,near=.1,far=.16,key={1.1,"fff4e0",V(X-4,7,Z+9),V(X,3.5,Z)}}) end-- 66. The quarrel of scene 45, acted with movimiento/motion.luau: pelea.luau on the real bodies, town, cart and cones of helado.luau. Joined inside it by mk_actor.py
 -- needs in ReplicatedStorage: Motion (motion.luau), Pelea (pelea.luau), Moves (the KeyframeSequences of clips.mjs, by name): movimiento/cargar.luau puts them there
-LEN[66]=5.5 local Mo_,PE,MV_
+LEN[66]=5.8 local Mo_,PE,MV_
 scene[66]=function(t) if not Mo_ then Mo_=require(RS:WaitForChild("Motion")) PE=require(RS:WaitForChild("Pelea")) MV_={} for _,q in RS:WaitForChild("Moves"):GetChildren() do MV_[q.Name]=Mo_.clip(q) end end
  FOC=V(EX,0,EZ) town_() local g=gy(EX,EZ) cart:PivotTo(C(V(EX+2.9,gy(EX+3,EZ-10),EZ-10)*S)*A(0,.3,0)) if PASS==1 then return end
  local people={leo,ana,hela} local r=PE.frame(math.max(0,t),people,Mo_,MV_,S,C(V(EX,g,EZ)*S))
- for i,c in r.props do cone(i,c*C(0,(.52-.36*cs)*S,0)) end
+ for i,c in r.props do cone(i,c) end
  for i,q in r.face do local M_=people[i] local e={JawDrop=q.jaw or 0,BrowLowerer=.9*(q.angry or 0),LipCornerDown=.5*(q.angry or 0),OuterBrowRaiser=q.up or 0,EyeClosed=q.shut or 0,LipCornerPuller=q.smile or 0}
   if q.look then local d=M_.Head.CFrame:PointToObjectSpace(q.look) local yaw,pit=math.atan2(d.X,-d.Z)/.6,math.atan2(d.Y,math.abs(d.Z))/.5 e.EyesLookRight=math.clamp(yaw,0,.9) e.EyesLookLeft=math.clamp(-yaw,0,.9) e.EyesLookUp=math.clamp(pit,0,.8) e.EyesLookDown=math.clamp(-pit,0,.8) end feel(M_,e) end
- local z=Mo_.curve(t,{0,0,5.5,1}) shot(V(EX+.5,g+4.1,EZ+12-.7*z),V(EX-.15,g+3.1,EZ),8.9-.5*z) MOOD=DAY({focus=V(EX,4,EZ-.5),sharp=4,near=.1,far=.12,key={1,"fff4e0",V(EX-4,8,EZ+10),V(EX,3.5,EZ)}}) end
+ local z=Mo_.curve(t,{0,0,5.8,1}) shot(V(EX+.5,g+4.1,EZ+12-.7*z),V(EX-.15,g+3.1,EZ),8.9-.5*z) MOOD=DAY({focus=V(EX,4,EZ-.5),sharp=4,near=.1,far=.12,key={1,"fff4e0",V(EX-4,8,EZ+10),V(EX,3.5,EZ)}}) end
 end)() end
 local gui=Instance.new("ScreenGui") gui.IgnoreGuiInset=true gui.Parent=game.Players.LocalPlayer:WaitForChild("PlayerGui")
 local bits={} for i=0,9 do local b=Instance.new("Frame") b.BorderSizePixel=0 b.Size=UDim2.fromOffset(20,20) b.AnchorPoint=Vector2.new(1,0) b.Position=UDim2.new(1,-4,0,4+i*28) b.Parent=gui bits[i]=b end
