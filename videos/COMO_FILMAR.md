@@ -40,3 +40,5 @@ The old poses were sums of sines: every joint arrived together and the legs were
 - Skin in hands and feet only shows with a real shirt and trousers; painting the parts paints the whole limb.
 - New props and people of a set: salto_set.luau, in Edit, then cargar.luau.
 - **Calm heads, always** (Steven: "muy rapidos"; they reached 2800 degrees a second, now 150 at most, 170-185 where the chest carries them). The acting asks for a turn, `Mo.calm(rec)` takes the jerks out of the whole path first and `Mo.headAt` puts it on the body, a little after the eyes; then `Mo.gaze`. Example: the two lines with `S_.heads` in salto.luau. audit.luau says HEAD TURNS TOO FAST above 200.
+- **Real clothes on everybody** (Steven, 1 Jan 2027): a shirt and trousers from the catalog, never a body painted in plain colours, background people too. audit.luau says NO REAL CLOTHES.
+- **Nobody walks backwards** unless he steps away from something. Facing right is yaw -pi/2 (or 3pi/2), facing the camera pi, facing left pi/2: turning from the camera to the right is PLUS pi/2. audit.luau says WALKS BACKWARDS.

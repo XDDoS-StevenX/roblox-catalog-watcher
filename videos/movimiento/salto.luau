@@ -67,16 +67,16 @@ function S_.frame(T,M,Mo,CL,S,at) S=S or 1 at=at or C() if not S_.heads and not 
  local seen=cv(t,{.5,0,.62,1}) local fl=cv(t,{1.2,0,1.4,1,2.2,1,2.8,.35,4.1,.35,4.25,1,5.3,1,6.0,0}) local calm=1-seen
  local hq={x=-3.6+.1*w1.weight*(1-.6*seen),z=-4.6,yaw=pi-.1,y=Mo.height(hela,S)-.04,lean=.03+.05*w1.lean*calm-.16*fl,sway=.05*w1.weight*(1-.5*seen),roll=-.04*w1.weight,twist=.06*w1.turn*calm+.18*cv(t,{.5,0,.7,1,1.3,0,1.6,-1,5.3,-1,6,-.5}),tilt=.1*w1.tilt*calm+.08*cv(t,{6,0,6.3,1}),pitch=-.03+.06*w1.pitch*calm}
  local hst=cv(t,{1.22,0,1.36,1}) local up=math.sin(math.clamp((t-1.22)/.14,0,1)*pi)*.16 hq.z-=.35*hst hq.R={x=-4.1,y=0,z=-4.65,yaw=pi+.25} hq.L={x=-3.08,y=up,z=-4.5-.6*hst,yaw=pi-.3}
- local wk=cv(t,{5.0,0,6.25,1}) if t>5.0 then local function HX(x) return cv(x,{5.0,-3.6,6.25,-.2}) end hq.x=HX(t) hq.z=-4.6+.85*wk local be=1-cv(t,{5.0,0,5.35,1}) hq.yaw=pi-.1-(pi/2-.35)*cv(t,{5.0,0,5.6,1})+.55*cv(t,{6.0,0,6.4,1}) hq.lean=hq.lean*be+.1*math.sin(wk*pi)+.1*cv(t,{6.1,0,6.4,1}) hq.twist*=be hq.y-=.06*math.sin(wk*pi)
+ local wk=cv(t,{5.0,0,6.25,1}) if t>5.0 then local function HX(x) return cv(x,{5.0,-3.6,6.25,-.2}) end hq.x=HX(t) hq.z=-4.6+.85*wk local be=1-cv(t,{5.0,0,5.35,1}) hq.yaw=pi-.1+(pi/2-.25)*cv(t,{5.0,0,5.45,1})-.75*cv(t,{5.95,0,6.4,1}) hq.lean=hq.lean*be+.1*math.sin(wk*pi)+.1*cv(t,{6.1,0,6.4,1}) hq.twist*=be hq.y-=.06*math.sin(wk*pi)
   local function ft(list,z0,z1,y0,y1,a,b,c,d) local r=Mo.rows(t,{"x","y","pitch","free"},Mo.falls(list,HX,.8)) r.z=z0+(z1-z0)*cv(t,{a,0,b,.5,c,.5,d,1}) r.yaw=y0+(y1-y0)*cv(t,{a,0,b,1}) r.free*=.5 return r end
-  hq.R=ft({{0,5.06,-4.1},{5.34,5.6,-1.95},{5.86,9,-.65}},-4.65,-3.45,pi+.25,pi/2+.75,5.06,5.34,5.6,5.86) hq.L=ft({{0,5.3,-3.08},{5.6,5.86,-.85},{6.12,9,.3}},-5.1,-4.1,pi-.3,pi/2+.35,5.3,5.6,5.86,6.12) end Mo.figure(hela,S,1,at,hq)
- local lick=cv(t,{.12,0,.42,1,2.5,1,2.9,.25,6.1,.25,6.45,1,6.6,1}) Mo.hand(hela,1,Mo.between({1.0,-.35,-1.15},{.42,.42,-1.28},lick),S) Mo.hand(hela,-1,Mo.between(Mo.between({1.35,-1.0,-.35},{1.2,-.85,-.55},.5+.5*w1.hand),{1.45,.1,-.95},fl),S)
+  hq.R=ft({{0,5.06,-4.1},{5.34,5.6,-1.95},{5.86,9,-.65}},-4.65,-3.45,pi+.25,pi*1.5-.35,5.06,5.34,5.6,5.86) hq.L=ft({{0,5.3,-3.08},{5.6,5.86,-.85},{6.12,9,.3}},-5.1,-4.1,pi-.3,pi*1.5-.6,5.3,5.6,5.86,6.12) end Mo.figure(hela,S,1,at,hq)
+ local lick=cv(t,{.12,0,.42,1,2.5,1,2.9,.25}) Mo.hand(hela,1,Mo.between(Mo.between({1.0,-.35,-1.15},{.42,.42,-1.28},lick),{1.75,.3,-.55},cv(t,{6.0,0,6.3,1.06,6.5,1,6.9,.94})),S) -- he raises his cone to her Mo.hand(hela,-1,Mo.between(Mo.between({1.35,-1.0,-.35},{1.2,-.85,-.55},.5+.5*w1.hand),{1.45,.1,-.95},fl),S)
  local cone=C(hela.RightHand.CFrame.Position-V(0,.02*S,0))*A(.25*lick,0,0)
  -- LOOKS AND FACES: the eyes go first -------------------------------------------------------------------------------------
  local hl,hn,hh=leo.Head.CFrame.Position,nina.Head.CFrame.Position,hela.Head.CFrame.Position local bp=box.Position local cam=P(2,4,12)
  local palm_=leo.RightHand.CFrame.Position local function pick(x,list) local r=list[2] for i=3,#list,2 do if x>=list[i] then r=list[i+1] end end return r end
  local LN={0,hn,2.9,bp,3.25,hn,4.0,hn,4.27,bp,4.5,palm_,5.05,palm_,5.3,bp,5.95,hn,6.4,P(3.5,.5,1.5)} local NL={0,hl,2.45,bp,3.12,hl,3.5,bp,4.9,bp,5.85,bp,6.38,hh}
- local HE={0,P(-1+2*w1.eyes,3.6+1.5*w1.eyesY,4),.12,cone.Position,.52,hn,2.5,bp,3.3,hn,4.3,bp,5.9,hn,6.1,cone.Position,6.6,hn}
+ local HE={0,P(-1+2*w1.eyes,3.6+1.5*w1.eyesY,4),.12,cone.Position,.52,hn,2.5,bp,3.3,hn,4.3,bp,5.9,hn}
  local function head(m,list,w,Sx) local f=function(x) return pick(x,list) end local p=Mo.drag(f,t,.05,3.4,.75) Mo.look(m,p,w,Sx) end
  head(leo,LN,cv(t,{0,.75,2.5,.75,2.7,.55,3.6,.55,4.0,.75,5.0,.8,6.3,.6}),S) head(nina,NL,cv(t,{0,.5,1.1,.35,1.7,.7,4.0,.7,4.2,.6,5.8,.7,6.1,.35,6.4,.55}),SK) head(hela,HE,.8,S)
  if S_.rec then local o={} for i=1,3 do o[i]=(at:Inverse()*M[i].Head.CFrame).Rotation end table.insert(S_.rec,o) return end for i=1,3 do Mo.headAt(M[i],S_.heads[i],T,at) end
