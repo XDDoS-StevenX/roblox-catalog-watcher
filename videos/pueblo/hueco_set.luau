@@ -1,7 +1,7 @@
 -- People and props for "El hueco de la foto" (hueco.luau), added to the set of set.luau. Run in Edit. Nothing modelled by us:
 -- camera on a tripod 10708741412 (DOCTORBLU3); cat 13124252650 (LittleEly); school bus 1972763122 (JuriaanT); burger 10801681515 (Guest_I48o); hanging lamp 9521141955 (Jayking0506), the black one of three;
 -- dinner table 56937577 (legoboy23), without its plates; spaghetti 130324987 (Searchlites); bench 23153972 (Roblox); shoebox 3020690457 (nvkri), without its logo, made hollow; karate belt 123589530225962 (DAYMENSION)
--- Hair and hats by Roblox: 62724852 mom, 62234425 dad, 376524487 uncle, 62743701 lady, 13477818 + ROBLOX U Beanie 173784332 thief, 48395623 Nina. Clothes by Roblox, or plain colours
+-- Hair and hats by Roblox: 62724852 mom, 62234425 dad, 376524487 uncle, 62743701 lady, 13477818 + ROBLOX U Beanie 173784332 thief, 62241601 Nina. Her gi: 120029158258663 (spiketrap), 139092954162427 (ROBLOX TAEKWONDO ASSOCIATION). Other clothes by Roblox, or plain colours
 return function()
  local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local S=3 local set=workspace.Take
  local PEOPLE,PROPS={"Mom","Dad","Unc","Lady","Thief","Nina","MomB","DadB","BB","NinaB"},{"Tripod","Cat","Bus","Burger","PLamp","DTable","Pasta","Bench","Box","BoxLid"}
@@ -25,10 +25,10 @@ return function()
  actor("Unc",{hair="376524487",tee=1034561,pants=382537806,color={{".","bdb5a9"},{"Torso","c4202b"},{"UpperArm","c4202b"}}})
  actor("Lady",{hair="62743701",color=plain("cc8e69","5d7fb0","39415c","2a2a30")})
  actor("Thief",{hair="13477818",hat="173784332",shirt=144076436,pants=382537569,color={{".","eab892"}}})
- local gi={{".","eab892"},{"Torso","f4f1ea"},{"UpperArm","f4f1ea"},{"LowerArm","f4f1ea"},{"Leg","f4f1ea"}} actor("Nina",{hair="48395623",waist="123589530225962",k=.8,color=gi})
+ actor("Nina",{hair="62241601",waist="123589530225962",shirt=120029158258663,pants=139092954162427,k=.8,color={{".","eab892"}}})
  -- one year later: other clothes
  actor("MomB",{hair="62724852",shirt=382537702,pants=144076512,color={{".","bdb5a9"}}}) actor("DadB",{hair="62234425",shirt=382538295,pants=382537569,color={{".","bdb5a9"}}})
- actor("BB",{hair="63690008",shirt=1451301802,pants=129458426,body={86500008,86500036,86500054,86500064,86500078},k=.84,color={{".","bdb5a9"}}}) actor("NinaB",{hair="48395623",shirt=398633584,pants=398634487,k=.84,color={{".","eab892"}}})
+ actor("BB",{hair="63690008",shirt=1451301802,pants=129458426,body={86500008,86500036,86500054,86500064,86500078},k=.84,color={{".","bdb5a9"}}}) actor("NinaB",{hair="62241601",shirt=398633584,pants=398634487,k=.84,color={{".","eab892"}}})
  -- props; pivot: where they touch the ground. long: the size of the longest side, in studs/S
  local function prop(q,name,long,turn) q.Name=name if turn then q.WorldPivot=C() q:PivotTo(turn) end local c,z=q:GetBoundingBox() c=C(c.Position) local lo,hi=V(1,1,1)*1e9,V(1,1,1)*-1e9
   for _,p in q:GetDescendants() do if p:IsA("BasePart") then local f,s=p.CFrame,p.Size/2 for _,a in {-1,1} do for _,b in {-1,1} do for _,d in {-1,1} do local w=f*V(s.X*a,s.Y*b,s.Z*d) lo,hi=lo:Min(w),hi:Max(w) end end end end end

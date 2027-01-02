@@ -38,7 +38,7 @@ local function middle(c) local a=c.UpperTorso.Position.X/S return a end
 do OUT() -- the girl's four shapes. KICK and JUMP are the very frames of the fight
  LIFE=0 local function girl() return still(nina) end
  local function fromFight(T) SA.frame(T,{thief,nina,unc},Mo,nil,S,C()) local c=girl() return shift(c,-middle(c),0,0) end
- local JUMP,KICK=fromFight(1.33),fromFight(4.40)
+ local JUMP,KICK=fromFight(1.33),fromFight(4.60)
  Mo.figure(nina,S,.8,C(),{x=0,y=Mo.height(nina,S*.8)*.8,z=0,yaw=pi,lean=-.05,roll=.12,bank=-.1,tilt=.1,R={x=-1.55,y=.95,z=.15,yaw=pi+.5,pitch=.1,free=.75},L={x=.22,y=0,z=0,yaw=pi-.3}}) Mo.hand(nina,1,{1.55,1.15,-.2,palm=V(0,-1,0)},S*.8) Mo.hand(nina,-1,{1.6,1.05,-.2,palm=V(0,-1,0)},S*.8) local STAR=girl()
  P0(nina,0,.1) Mo.hand(nina,1,{1.0,.2,-1.3},S*.8) Mo.hand(nina,-1,{.8,1.3,-.35,palm=V(0,0,-1)},S*.8) local WAVE=girl()
  P0(mom,-3.15,-.12) put(mom,-1,hip(mom,-1)) P0(dad,3.05,.15) put(dad,1,hip(dad,1)) P0(m,1.05,0) local mo_,da,bo=still(mom,SMILE),still(dad,SMILE),still(m,SMILE)
@@ -123,7 +123,7 @@ scene[81]=function(t) town_() FOC=V(BX_,0,BZ_+6) local X,Z=BX_,BZ_+8.4 bus:Pivot
 -- 82. The fight, by the thread of the movements: salto.luau
 scene[82]=function(t) plaza() local g=gy(PX,PZ) if PASS==1 then return end local r=SA.frame(math.max(0,t),{thief,nina,unc},Mo,nil,S,C(V(PX,g,PZ)*S)) wear() bench:PivotTo(C(V(PX-1.5,g,PZ-.55)*S)*A(0,pi,0)) box:PivotTo(r.box*C(0,-.26*S,0)) boxlid:PivotTo(r.box*C(0,-.26*S,0)) burger:PivotTo(C(unc.RightHand.Position+V(0,.15,0)*S)) for i,M_ in {thief,nina,unc} do local o=table.clone(ZERO) for n,v in r.face[i] do o[n]=v end faceOf(M_,o) end local c,o=r.cam,V(PX,g,PZ) shot(c[1]+o,c[2]+o,c[3]) MOOD=DAY({focus=V(PX+2,4,PZ-.5),sharp=5,near=.1,far=.12,key={1,"fff4e0",V(PX-4,8,PZ+10),V(PX+2,3.5,PZ)}}) end
 -- 83. The kick, held still; beside it, in the mounting, the photo of the mayor
-scene[83]=function(t) scene[82](4.40) end
+scene[83]=function(t) scene[82](4.60) end
 -- the pieces in the air: each one falls its own way
 local function rain(t,x,z,y0,g,n) local r=Random.new(11) for i=1,n or 8 do local q=CU[i] local a,b,c,d=r:NextNumber(-1,1),r:NextNumber(-1,1),r:NextNumber(.75,1.25),r:NextNumber(0,6) local u=math.max(0,t-.05*i) local side=(i%2*2-1) local X=x+side*(.55+.28*i)*math.min(1,u*1.6)+.25*math.sin(u*2.6*c+d) local Z=z+.9+b*1.1 local y=y0+1.9*u-1.45*c*u*u if u*c>1 then y=y0+1.9*u-1.45*c*u*u end y=math.max(y,y0+1.9*u-1.45*u*u*c) local fl=y<=g+.04+.01*i local ty=g+.04+.01*i local e=C(V(X,math.max(y,ty),Z)*S) q.p.CFrame=fl and e*A(0,d,0)*A(-pi/2,0,0) or e*A(.5*math.sin(u*3.1*c+d),.7*math.sin(u*2.3+d)*.8,.6*math.sin(u*2.7*c+d)) if u<=0 then q.p.CFrame=away end end end
 -- 84. The box opens in the air: paper, all of it. He looks inside
