@@ -4,7 +4,7 @@
 -- Hair and hats by Roblox: 62724852 mom, 62234425 dad, 376524487 uncle, 62743701 lady, 13477818 + ROBLOX U Beanie 173784332 thief, 62241601 Nina. Her gi: 120029158258663 (spiketrap), 139092954162427 (ROBLOX TAEKWONDO ASSOCIATION). Other clothes by Roblox, or plain colours
 return function()
  local C,V,A=CFrame.new,Vector3.new,CFrame.Angles local S=3 local set=workspace.Take
- local PEOPLE,PROPS={"Mom","Dad","Unc","Lady","Thief","Nina","MomB","DadB","BB","NinaB"},{"Tripod","Cat","Bus","Burger","PLamp","DTable","Pasta","Bench","Box","BoxLid"}
+ local PEOPLE,PROPS={"Mail","Mom","Dad","Unc","Lady","Thief","Nina","MomB","DadB","BB","NinaB"},{"Tripod","Cat","Bus","Burger","PLamp","DTable","Pasta","Bench","Box","BoxLid"}
  for _,l in {PEOPLE,PROPS} do for _,n in l do local x=set:FindFirstChild(n) if x then x:Destroy() end end end
  local function free(id,name) local x=Instance.new("Model") for _,o in game:GetObjects("rbxassetid://"..id) do o.Parent=x end x.Name=name
   for _,d in x:GetDescendants() do if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ClickDetector") or d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("ParticleEmitter") then d:Destroy() elseif d:IsA("BasePart") then d.Anchored=true d.CanCollide=false d.TopSurface=Enum.SurfaceType.Smooth d.BottomSurface=Enum.SurfaceType.Smooth end end return x end
@@ -21,14 +21,17 @@ return function()
   local k=S*(o.k or 1) m.Name=name m.Parent=set m:ScaleTo(1) m.WorldPivot=C() m:ScaleTo(k) local b=m:FindFirstChild("Belt") if b then local off=b:GetAttribute("off") b:SetAttribute("off",off.Rotation+off.Position*k) end return m end
  local function plain(skin,top,leg,foot,short) local t={{".",skin},{"Torso",top},{"UpperArm",top},{"Leg",leg},{"Foot",foot}} if not short then table.insert(t,{"LowerArm",top}) end return t end
  -- the family has the boy's skin; the uncle wears his own shirt, so he is known from far away
- actor("Mom",{hair="62724852",shirt=398634295,pants=382538503,color={{".","bdb5a9"}}}) actor("Dad",{hair="62234425",shirt=398635081,pants=129458426,color={{".","bdb5a9"}}})
- actor("Unc",{hair="376524487",tee=1034561,pants=382537806,color={{".","bdb5a9"},{"Torso","c4202b"},{"UpperArm","c4202b"}}})
- actor("Lady",{hair="62743701",color=plain("cc8e69","5d7fb0","39415c","2a2a30")})
+ actor("Mom",{hair="62724852",shirt=398634295,pants=382538503,color={{".","e6bd9c"}}}) actor("Dad",{hair="62234425",shirt=398635081,pants=129458426,color={{".","e6bd9c"}}})
+ actor("Unc",{hair="376524487",shirt=6902364805,pants=139640721285969,color={{".","e6bd9c"}}})
+ actor("Lady",{hair="62743701",shirt=10769916745,pants=131681646990405,color={{".","cc8e69"}}})
  actor("Thief",{hair="13477818",hat="173784332",shirt=144076436,pants=382537569,color={{".","eab892"}}}) do local h=set.Thief.Hair.Handle h.Size*=V(.95,.9,.84) for _,a in h:GetChildren() do if a:IsA("Attachment") then a.Position+=V(0,.22,0) end end end -- the hair stays under the hat
  actor("Nina",{hair="62241601",waist="123589530225962",shirt=120029158258663,pants=139092954162427,k=.8,color={{".","eab892"}}})
+ -- real clothes for everybody (Steven, 1 Jan, 8:16 PM: no body in plain colours). The mailman of the other stories, dressed
+ actor("Mail",{hat="32710961",shirt=14979305684,pants=6528834787,color={{".","cc8e69"}}})
+ for _,p in set.B:GetChildren() do if p:IsA("BasePart") then p.Color=Color3.fromHex("e6bd9c") end end -- the boy has the skin of his family
  -- one year later: other clothes
- actor("MomB",{hair="62724852",shirt=382537702,pants=144076512,color={{".","bdb5a9"}}}) actor("DadB",{hair="62234425",shirt=382538295,pants=382537569,color={{".","bdb5a9"}}})
- actor("BB",{hair="63690008",shirt=1451301802,pants=129458426,body={86500008,86500036,86500054,86500064,86500078},k=.84,color={{".","bdb5a9"}}}) actor("NinaB",{hair="62241601",shirt=398633584,pants=398634487,k=.84,color={{".","eab892"}}})
+ actor("MomB",{hair="62724852",shirt=382537702,pants=144076512,color={{".","e6bd9c"}}}) actor("DadB",{hair="62234425",shirt=382538295,pants=382537569,color={{".","e6bd9c"}}})
+ actor("BB",{hair="63690008",shirt=1451301802,pants=129458426,body={86500008,86500036,86500054,86500064,86500078},k=.84,color={{".","e6bd9c"}}}) actor("NinaB",{hair="62241601",shirt=398633584,pants=398634487,k=.84,color={{".","eab892"}}})
  -- props; pivot: where they touch the ground. long: the size of the longest side, in studs/S
  local function prop(q,name,long,turn) q.Name=name if turn then q.WorldPivot=C() q:PivotTo(turn) end local c,z=q:GetBoundingBox() c=C(c.Position) local lo,hi=V(1,1,1)*1e9,V(1,1,1)*-1e9
   for _,p in q:GetDescendants() do if p:IsA("BasePart") then local f,s=p.CFrame,p.Size/2 for _,a in {-1,1} do for _,b in {-1,1} do for _,d in {-1,1} do local w=f*V(s.X*a,s.Y*b,s.Z*d) lo,hi=lo:Min(w),hi:Max(w) end end end end end

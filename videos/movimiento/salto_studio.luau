@@ -1,7 +1,7 @@
 -- 67. The jump over the bench and the kick: salto.luau on the real bodies, in the town of helado.luau. Joined inside it by mk_actor.py
 -- needs the people and props of salto_set.luau in workspace.Take, and in ReplicatedStorage Motion and Salto (cargar.luau)
-LEN[67]=7.4 if set:FindFirstChild("Nina") then local nina,leo2=who("Nina"),who("Leo2")
- for i_,M_ in {nina,leo2} do table.insert(CAST,M_) LEAD[M_]=true ID[M_]=(14+i_)*41 HT[M_]=3.192 for _,n in {"LeftLowerLeg","RightLowerLeg","LowerTorso","LeftLowerArm","RightLowerArm"} do M_[n].Size*=V(.982,1,.982) end end
+LEN[67]=7.4 if set:FindFirstChild("Hela2") then local nina,leo2,hela=who("Nina"),who("Leo2"),who("Hela2")
+ for i_,M_ in {nina,leo2,hela} do table.insert(CAST,M_) LEAD[M_]=true ID[M_]=(14+i_)*41 HT[M_]=3.192 for _,n in {"LeftLowerLeg","RightLowerLeg","LowerTorso","LeftLowerArm","RightLowerArm"} do M_[n].Size*=V(.982,1,.982) end end
  local belt,bench,shoebox=nina.Belt,who("Bench"),who("Box") local BON,BOFF=belt:GetAttribute("on"),belt:GetAttribute("off") local Mo2,SA local USED={} bench:PivotTo(away) shoebox:PivotTo(away)
  local function faceOf(M_,q) local f=M_.Head:FindFirstChildOfClass("FaceControls") if not f then return end for n in USED do if not q[n] then f[n]=0 end end for n,v in q do if n:match("^%u") then USED[n]=true f[n]=v end end end
  local lamp=who("Lamp") local lampAt=lamp and lamp:GetPivot()

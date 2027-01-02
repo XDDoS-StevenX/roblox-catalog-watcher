@@ -24,6 +24,7 @@ return function(o)
  local eye=RaycastParams.new() eye.FilterType=Enum.RaycastFilterType.Include eye.FilterDescendantsInstances=blockers
  local function inown(x,part) local l=part.CFrame:PointToObjectSpace(x) local z=part.Size*.5*.86 return math.abs(l.X)<z.X and math.abs(l.Y)<z.Y and math.abs(l.Z)<z.Z end
  local last
+ for _,q in people do local M=q.M if not (M:FindFirstChildOfClass("Shirt") and M:FindFirstChildOfClass("Pants")) then table.insert(out,q.n.." | NO REAL CLOTHES: a body of plain colours") end end -- Steven, 1 Jan 2027
  for _,sc in o.order do RS:SetAttribute("go",false) RS:SetAttribute("still",0) RS:SetAttribute("scene",sc) task.wait(.3)
   local F={} for _,q in people do F[q.n]={} end local fx={} local first
   for i=0,math.floor(o.len[sc]*FPS+.5) do put(i)
@@ -59,6 +60,8 @@ return function(o)
     if q.r15 then runs(L,function(r) return r.hang[1] and r.hang[2] end,.6*FPS,function(a,b) say(sc,q.n,"BOTH ARMS HANG straight",a.i,b.i) end) end
     local W=math.floor((o.stillSeconds or 1.2)*FPS) if q.host or o.allStill then runs(L,function(_,j) local b=math.min(#L,j+W) local a=b-W if a<1 then return false end return span(a,b,function(r) return r.hand[1] end)<.07 and span(a,b,function(r) return r.hand[2] end)<.07 end,2,function(a,b) say(sc,q.n,"ARMS STILL (both hands, more than "..(o.stillSeconds or 1.2).." s)",a.i,math.min(L[#L].i,b.i+W)) end) end
     -- stiff: crosses the picture or stands there and no joint works
+    do local N=math.floor(.4*FPS) local function back(j) local a,b=L[j-N],L[j] if not a or b.i-a.i~=N then return 0 end local d=(b.c.Position-a.c.Position)/S local f=b.c.LookVector*V(1,0,1) return f.Magnitude<.3 and 0 or -(d*V(1,0,1)):Dot(f.Unit) end -- Steven, 1 Jan 2027: the ice cream man walked backwards
+     runs(L,function(_,j) return back(j)>.45 end,4,function(a,b) say(sc,q.n,"WALKS BACKWARDS (fine only if he steps back from something)",math.max(0,a.i-N),b.i) end) end
     do local lim=o.head or 200 -- Steven, 1 Jan 2027: heads turned too fast. Degrees a second
      local function v(j) local x,y=L[j-1],L[j] if not x or y.i-x.i~=1 then return 0 end local _,g=(x.head:Inverse()*y.head):ToAxisAngle() return math.abs(math.deg(g))*FPS end
      runs(L,function(_,j) return v(j)>lim end,2,function(a,b) local m=0 for j=2,#L do if L[j].i>=a.i and L[j].i<=b.i then m=math.max(m,v(j)) end end say(sc,q.n,"HEAD TURNS TOO FAST",a.i,b.i,string.format("(%d degrees a second)",m)) end) end
