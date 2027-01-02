@@ -63,7 +63,10 @@ def through(im, back):
     extra = np.clip(np.minimum(front[..., 0], front[..., 2]) - front[..., 1], 0, None) * (near > 0.02)
     front[..., 0] -= extra
     front[..., 2] -= extra
-    b = np.asarray(back, np.float32)
+    # the thickness of the paper: a soft shadow inside the hole, from above on the left
+    edge = Image.fromarray((k[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7))
+    dark = 1 - 0.5 * np.roll(1 - np.asarray(edge, np.float32) / 255, (9, 6), (0, 1))[..., None]
+    b = np.asarray(back, np.float32) * dark
     return Image.fromarray(np.clip(front + k * b, 0, 255).astype(np.uint8))
 
 
