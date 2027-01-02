@@ -12,7 +12,7 @@ function S_.frame(t,M,Mo,CL,S) S=S or 1 local cv=Mo.curve local ryo,rien=M[1],M[
  local breath=math.sin(t*1.9)
  local he={x=40,y=HR-.03,z=0,yaw=-pi/2-.5,R={x=40.3,y=0,z=.3},L={x=39.7,y=0,z=-.3}}
  if t<T.whip then -- 1. she holds the sword against her face and does not move: only breath, and the weight that goes slowly to one leg
-  local Y=-pi/2-.62 local o=off(Y,-.16,.33) local p=off(Y,.18,-.36)
+  local Y=-pi/2-.78 local o=off(Y,-.16,.33) local p=off(Y,.18,-.36)
   local br=.018*breath local q={x=.03*w.weight,y=H-.03+br*.5,z=0,yaw=Y,lean=.07-br,twist=.05,pitch=-.3+.03*breath*.5-.05*cv(t,{0,0,3,1}),tilt=-.1,turn=.04,sway=.03,R={x=o.X,y=0,z=o.Z,yaw=Y-.28},L={x=p.X,y=0,z=p.Z,yaw=Y+.16}}
   Mo.figure(ryo,S,1,at,q) local U=ryo.UpperTorso.CFrame
   Mo.hand(ryo,1,{-.02,.12+br,-1.32,palm=V(-.35,0,1)},S) Mo.hand(ryo,-1,{.28,-.58+br,-1.2,palm=V(-.35,0,1)},S)
@@ -40,8 +40,8 @@ function S_.frame(t,M,Mo,CL,S) S=S or 1 local cv=Mo.curve local ryo,rien=M[1],M[
   local u=t-T.flash local Y=pi/2+.42 local X,Z=-.95,1.5 local s=.55*math.exp(-u*1.5) local d=off(Y,-s,0) local f,b=off(Y,1.45,.25),off(Y,-1.35,-.45) local ease_=cv(t,{T.kneel-.2,0,T.kneel+1.4,1})
   local q={x=X+d.X,y=1.95+.02*breath,z=Z+d.Z,yaw=Y,tip=.16,lean=.2-.05*ease_,twist=.35,roll=.06,pitch=.16-.32*ease_,turn=-.25+.1*ease_,R={x=X+f.X+d.X,y=0,z=Z+f.Z+d.Z,yaw=Y-.1},L={x=X+b.X+d.X,y=0,z=Z+b.Z+d.Z,yaw=Y+.9}}
   Mo.figure(ryo,S,1,at,q) local U=ryo.UpperTorso.CFrame Mo.hand(ryo,1,{1.25,1.0-.05*ease_,-1.1,palm=V(-.5,0,-.8)},S)
-  local gp=V(-.45,-.55,-.95) local tip=V(-.8,.1,.62) sheath=along(U*(gp*S),U:VectorToWorldSpace(tip),U.UpVector) local lp=gp+tip.Unit*.4 Mo.hand(ryo,-1,{-lp.X,lp.Y,lp.Z,palm=V(-.4,.7,.5)},S)
-  local h=ryo.RightHand.CFrame.Position local bd=V(-.2,.97,.12).Unit sword=along(h+bd*(.5*S),bd,V(.97,.2,0))
+  local gp=V(-.45,-.55,-.95) local tip=V(-.74,-.02,.7) sheath=along(U*(gp*S),U:VectorToWorldSpace(tip),U.UpVector) local lp=gp+tip.Unit*.4 Mo.hand(ryo,-1,{-lp.X,lp.Y,lp.Z,palm=V(-.4,.7,.5)},S)
+  local h=ryo.RightHand.CFrame.Position local bd=V(.1,.98,.12).Unit sword=along(h+bd*(.5*S),bd,V(.98,-.1,0))
   local k=cv(t,{T.kneel,0,T.kneel+.55,1}) local sit=cv(t,{T.kneel+.45,0,T.kneel+.95,1}) local nod=cv(t,{T.kneel-.75,0,T.kneel-.1,1}) local YR=-pi/2-.62 local hx,hz=2.35,-2.3 local a,c=off(YR,-.05,.34),off(YR,.1,-.36) local a2,c2=off(YR,-.95,.34),off(YR,-.9,-.36)
   he={x=hx,y=HR-.03-.85*k-.42*sit,z=hz,yaw=YR,tip=.06*k,lean=.02+.1*nod+.16*sit,pitch=.05-.4*nod-.12*sit,tilt=.05+.07*sit,twist=-.06,roll=.04*sit,sway=.02,
    R={x=hx+a.X+(a2.X-a.X)*k,y=.16*k,z=hz+a.Z+(a2.Z-a.Z)*k,yaw=YR-.18,pitch=-1.35*k,free=k},L={x=hx+c.X+(c2.X-c.X)*k,y=.16*k,z=hz+c.Z+(c2.Z-c.Z)*k,yaw=YR+.2,pitch=-1.35*k,free=k}}
