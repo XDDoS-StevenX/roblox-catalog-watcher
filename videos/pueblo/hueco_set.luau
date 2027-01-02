@@ -23,8 +23,8 @@ return function()
  -- the family has the boy's skin; the uncle wears his own shirt, so he is known from far away
  -- Nobody from the other stories (Steven, 1 Jan, 8:43 PM). Hair, hats and faces by Roblox
  local fam={{".","e6bd9c"}}
- actor("Boy",{hair="9244145658",shirt=8866492418,pants=382537950,k=.8,color=fam})
- actor("Mom",{hair="62724852",shirt=398634295,pants=382538503,color=fam}) actor("Dad",{hair="62234425",shirt=148279044,pants=129458426,color=fam})
+ actor("Boy",{hair="212967757",shirt=78121192434633,pants=382537950,k=.8,color=fam})
+ actor("Mom",{hair="62724852",shirt=398634295,pants=382538503,color=fam}) actor("Dad",{hair="62234425",shirt=8307177695,pants=129458426,color=fam})
  actor("Unc",{hair="376524487",shirt=6902364805,pants=139640721285969,color=fam})
  actor("Lady",{hair="62743701",shirt=10769916745,pants=131681646990405,color={{".","cc8e69"}}})
  actor("Thief",{hair="13477818",hat="173784332",shirt=107583279445164,pants=398635338,color={{".","eab892"}}}) do local h=set.Thief.Hair.Handle h.Size*=V(.95,.9,.84) for _,a in h:GetChildren() do if a:IsA("Attachment") then a.Position+=V(0,.22,0) end end end -- the hair stays under the hat
@@ -37,7 +37,7 @@ return function()
  for _,p in set.B:GetChildren() do if p:IsA("BasePart") then p.Color=Color3.fromHex("bdb5a9") end end -- as in the other stories
  -- one year later: other clothes
  actor("MomB",{hair="62724852",shirt=3933661573,pants=144076512,color=fam}) actor("DadB",{hair="62234425",shirt=16792648782,pants=129459077,color=fam})
- actor("BB",{hair="9244145658",shirt=140257817,pants=129458426,k=.84,color=fam}) actor("NinaB",{hair="62241601",shirt=382537085,pants=398634487,k=.84,color={{".","eab892"}}})
+ actor("BB",{hair="212967757",shirt=140257817,pants=129458426,k=.84,color=fam}) actor("NinaB",{hair="62241601",shirt=382537085,pants=398634487,k=.84,color={{".","eab892"}}})
  -- props; pivot: where they touch the ground. long: the size of the longest side, in studs/S
  local function prop(q,name,long,turn) q.Name=name if turn then q.WorldPivot=C() q:PivotTo(turn) end local c,z=q:GetBoundingBox() c=C(c.Position) local lo,hi=V(1,1,1)*1e9,V(1,1,1)*-1e9
   for _,p in q:GetDescendants() do if p:IsA("BasePart") then local f,s=p.CFrame,p.Size/2 for _,a in {-1,1} do for _,b in {-1,1} do for _,d in {-1,1} do local w=f*V(s.X*a,s.Y*b,s.Z*d) lo,hi=lo:Min(w),hi:Max(w) end end end end end
