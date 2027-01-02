@@ -19,7 +19,7 @@ return function()
  -- two brothers: the same hair and the same skin. The ice cream man wears Roblox's Ice Cream with Rainbow Sprinkles
  actor("Papa",{hair="376548738",shirt=382538295,pants=382537569,color=all("bdb5a9")})
  actor("Tio",{hair="376548738",face="158066137",shirt=144076436,pants=129458426,color=all("bdb5a9")})
- actor("Hela",{hat="78033458",color=all("cc8e69",{{"Torso","f6f3ec"},{"UpperArm","f6f3ec"},{"LowerArm","f6f3ec"},{"Leg","e58fa9"},{"Foot","ffffff"}})})
+ actor("Hela",{hat="78033458",shirt=102392739735467,pants=72928850897242,color=all("cc8e69")})
  local function prop(id,name,k,turn) local q=free(id,name) if turn==0 then q:PivotTo(C()) turn=nil end local c,z=q:GetBoundingBox() q.PrimaryPart=nil q.WorldPivot=C(c.Position-V(0,z.Y/2,0)) q:PivotTo(C()) if turn then q.WorldPivot=turn end q:ScaleTo(k*S) q.Parent=set return q end
  do local old=game.ServerScriptService:FindFirstChild("CoolerCut") if old then old:Destroy() end end
  prop(8811941613,"Cart",1,0)
