@@ -620,6 +620,7 @@ local mom,dad,unc,lady,thief,nina,momB,dadB,bb,ninaB=who("Mom"),who("Dad"),who("
 for i_,M_ in {mom,dad,unc,lady,thief,nina,momB,dadB,bb,ninaB} do table.insert(CAST,M_) LEAD[M_]=true ID[M_]=(20+i_)*41 HT[M_]=3.192 end for M_,k_ in {[nina]=.8,[bb]=.84,[ninaB]=.84} do SCL[M_]=k_ HT[M_]=(M_==bb and 3.183 or 3.192)*k_ end
 for i=66,70 do LEN[i]=LEN[i] or 1 end for i,x in {3,2.9,3,2.6,2.8,2.5,2.3,2.3,3.4,3,2,7.4,1.2,2.8,3.6,1.7,3,2.9,2.8,2.9,2.9} do LEN[70+i]=x end
 local tripod,cat,bus,burger,plamp,dtable,pasta,bench,box,boxlid=pr("Tripod"),pr("Cat"),pr("Bus"),pr("Burger"),pr("PLamp"),pr("DTable"),pr("Pasta"),pr("Bench"),pr("Box"),pr("BoxLid")
+for _,p in plamp:GetDescendants() do if p:IsA("UnionOperation") and p.Material==Enum.Material.Neon and p.Size.X>.3*S then p.UsePartColor=true p.Color=hx("ffe2a6") elseif p:IsA("Light") then p:Destroy() end end -- the bulb is lit
 local PASTA,SEATS={},{} for i=1,4 do PASTA[i]=i==1 and pasta or pasta:Clone() PASTA[i].Parent=set end for i=1,3 do SEATS[i]=chair:Clone() SEATS[i].Parent=set end
 local belt=nina.Belt local BON,BOFF=belt:GetAttribute("on"),belt:GetAttribute("off") local function wear() belt.CFrame=nina[BON].CFrame*BOFF end
 local PGUI=game.Players.LocalPlayer:WaitForChild("PlayerGui") local KEY,BACK=hx("ff00ff"),hx("4a3626")
@@ -744,7 +745,8 @@ scene[81]=function(t) town_() FOC=V(BX_,0,BZ_+6) local X,Z=BX_,BZ_+8.4 bus:Pivot
 -- 82. The fight, by the thread of the movements: salto.luau
 scene[82]=function(t) plaza() local g=gy(PX,PZ) if PASS==1 then return end local r=SA.frame(math.max(0,t),{thief,nina,unc},Mo,nil,S,C(V(PX,g,PZ)*S)) wear() bench:PivotTo(C(V(PX-1.5,g,PZ-.55)*S)*A(0,pi,0)) box:PivotTo(r.box*C(0,-.26*S,0)) boxlid:PivotTo(r.box*C(0,-.26*S,0)) burger:PivotTo(C(unc.RightHand.Position+V(0,.15,0)*S)) for i,M_ in {thief,nina,unc} do local o=table.clone(ZERO) for n,v in r.face[i] do o[n]=v end faceOf(M_,o) end local c,o=r.cam,V(PX,g,PZ) shot(c[1]+o,c[2]+o,c[3]) MOOD=DAY({focus=V(PX+2,4,PZ-.5),sharp=5,near=.1,far=.12,key={1,"fff4e0",V(PX-4,8,PZ+10),V(PX+2,3.5,PZ)}}) end
 -- 83. The kick, held still; beside it, in the mounting, the photo of the mayor
-scene[83]=function(t) scene[82](4.60) end
+scene[83]=function(t) if t<.59 then scene[82](4.60) local h=nina.LowerTorso.Position/S local z=t/.6*.15 shot(V(h.X+.1,h.Y+.55,PZ+12),V(h.X+.1,h.Y+.45,PZ),4.3-z)
+ else wall() framed(1,"MAY",C(V(0,WY,WZ0)*S),2.0) local z=(t-.6)/.6*.05 shot(V(-.42,WY,-31),V(-.42,WY+.03,WZ0),1.3-z) MOOD=HOME(V(0,WY,WZ0)) end end
 -- the pieces in the air: each one falls its own way
 local function rain(t,x,z,y0,g,n) local r=Random.new(11) for i=1,n or 8 do local q=CU[i] local a,b,c,d=r:NextNumber(-1,1),r:NextNumber(-1,1),r:NextNumber(.75,1.25),r:NextNumber(0,6) local u=math.max(0,t-.05*i) local side=(i%2*2-1) local X=x+side*(.55+.28*i)*math.min(1,u*1.6)+.25*math.sin(u*2.6*c+d) local Z=z+.9+b*1.1 local y=y0+1.9*u-1.45*c*u*u if u*c>1 then y=y0+1.9*u-1.45*c*u*u end y=math.max(y,y0+1.9*u-1.45*u*u*c) local fl=y<=g+.04+.01*i local ty=g+.04+.01*i local e=C(V(X,math.max(y,ty),Z)*S) q.p.CFrame=fl and e*A(0,d,0)*A(-pi/2,0,0) or e*A(.5*math.sin(u*3.1*c+d),.7*math.sin(u*2.3+d)*.8,.6*math.sin(u*2.7*c+d)) if u<=0 then q.p.CFrame=away end end end
 -- 84. The box opens in the air: paper, all of it. He looks inside
