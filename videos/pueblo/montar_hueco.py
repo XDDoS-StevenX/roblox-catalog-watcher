@@ -66,7 +66,7 @@ def through(im, back):
     # the thickness of the paper: a soft shadow inside the hole, from above on the left
     edge = Image.fromarray((k[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7))
     dark = 1 - 0.5 * np.roll(1 - np.asarray(edge, np.float32) / 255, (9, 6), (0, 1))[..., None]
-    b = np.asarray(back, np.float32) * dark
+    b = np.asarray(back, np.float32) * dark * 0.56  # in the shade of the photo: the shape is read at once
     return Image.fromarray(np.clip(front + k * b, 0, 255).astype(np.uint8))
 
 
