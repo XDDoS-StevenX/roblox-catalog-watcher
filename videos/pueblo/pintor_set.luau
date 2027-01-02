@@ -23,7 +23,7 @@ return function()
  for _,n in {"QDad","QTwin"} do actor(n,{hat="56935215",shirt=14001984459,pants=129458426,color=skin}) end
  actor("QGirl",{hair="7193444640",shirt=1090857373,pants=382537950,k=.78,color=skin})
  actor("QSwim",{hair="7193445686",shirt=9026542858,pants=129459077,color={{".","cf9a72"}}})
- actor("QMayor",{hair="3814474927",face="158066137",shirt=8976203321,pants=8976203321,color={{".","d9a07c"}}})
+ actor("QMayor",{hair="3814474927",face="158066137",shirt=8976203321,pants=382537569,color={{".","d9a07c"}}})
  actor("Q1",{hair="9244021842",shirt=15889036105,pants=129459077,color={{".","8d5f45"}}})
  actor("Q2",{hair="6993754725",shirt=105082805467082,pants=398633812,color={{".","eab892"}}})
  actor("Q3",{hair="9174354743",shirt=14853546882,pants=382538503,color={{".","b97f5c"}}})
