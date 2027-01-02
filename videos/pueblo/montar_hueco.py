@@ -12,28 +12,36 @@ def cut(s, a, b, new):
 
 g = g.replace("list(range(1, 17))", "list(range(71, 92))").replace("Pueblo-", "El-hueco-")
 g = cut(g, "TEXTS = [\n", "TEXTS = [(*t", '''TEXTS = [
-    (71, 0.0, 3.0, LOW, "En la foto de mi familia/siempre *falta alguien*", "In my family photo,/someone is *always missing*"),
-    (72, 0.4, 2.5, LOW, "Y estamos *todos*", "And we're *all here*"),
-    (73, 0.0, 1.5, LOW, "En este pueblo,/si *faltas* a la foto", "In this town,/*miss* the photo"),
-    (73, 1.5, 3.5, LOW, "sale tu *hueco*", "and it leaves a *hole*/shaped like *you*"),
-    (74, 0.0, 2.6, LOW, "El de mi tío salió/con *hamburguesa*", "My uncle's/came with *a burger*"),
-    (75, 0.0, 2.8, LOW, "Y el pedazo/te llega *por correo*", "And the missing piece/comes *in the mail*"),
-    (76, 0.0, 2.5, LOW, "Pero el nuestro/*no era de nadie*", "But ours/was *nobody's*"),
-    (77, 0.0, 2.3, LOW, "Probamos con *el gato*", "We tried *the cat*"),
-    (78, 0.0, 2.3, LOW, "Con *el alcalde*", "We tried *the mayor*"),
-    (79, 0.0, 3.0, LOW, "Y cada año el hueco/*crecía conmigo*", "And every year the hole/*grew with me*"),
-    (80, 0.0, 2.5, LOW, "Hasta que llegó/una niña *nueva*", "Then a *new girl*/came to town"),
-    (81, 0.2, 2.0, LOW, "Y le *robaron* la caja", "And someone/*stole* her box"),
-    (83, 0.0, 1.2, 960, "Yo conocía/*esa patada*", "I knew/*that kick*"),
-    (84, 2.5, 3.85, LOW, "No eran *zapatos*", "They weren't *shoes*"),
-    (85, 0.2, 1.8, LOW, "Le llega uno/*cada año*", "She gets one/*every year*"),
-    (85, 1.8, 3.3, LOW, "Nunca supo/*de dónde*", "She never knew/*from where*"),
-    (86, 0.0, 1.7, LOW, "*Corrí* por la foto", "I *ran* for the photo"),
-    (87, 1.75, 3.0, LOW, "*Encajó*", "*It fit*"),
-    (88, 0.0, 2.9, LOW, "Esa noche pusimos/*otro plato*", "That night we set/*one more plate*"),
-    (89, 0.0, 2.8, LOW, "Este año salió/*otro hueco*", "This year there was/*another hole*"),
-    (90, 0.35, 1.45, LOW, "*Chiquito*", "A *tiny* one"),
-    (91, 0.0, 2.9, LOW, "Mándaselo al que/siempre *llega tarde*", "Send this to the one/who's *always late*"),
+    (71, 0.0, 9, LOW, "En la foto de mi familia/siempre *falta alguien*", "In my family photo,/someone is *always missing*"),
+    (72, 0.0, 9, LOW, "Y lo raro es/que *estamos todos*", "And the weird part is,/*we're all here*"),
+    (73, 0.0, 9, LOW, "Es que en este pueblo,/si *no llegas* a la foto", "See, in this town,/if you *miss* the photo"),
+    (73, 0.0, 9, LOW, "sale un *hueco*/con *tu forma*", "it leaves a *hole*/shaped like *you*"),
+    (74, 0.0, 9, LOW, "Mi tío faltó por ir/por una *hamburguesa*", "My uncle missed his/because he went/to get *a burger*"),
+    (75, 0.0, 9, LOW, "Y días después,/el *pedazo que falta*", "And days later,/the *missing piece*"),
+    (75, 0.0, 9, LOW, "te llega/*por correo*", "comes *in the mail*"),
+    (76, 0.0, 9, LOW, "Pero nadie sabía/de quién era/*nuestro hueco*", "But nobody knew/*whose hole*/was in ours"),
+    (77, 0.0, 9, LOW, "Probamos con *el gato*,/y nada", "We tried *the cat*,/and nothing"),
+    (78, 0.0, 9, LOW, "Con *el alcalde*,/y tampoco", "We tried *the mayor*,/and no"),
+    (79, 0.0, 9, LOW, "Y cada año/el hueco *crecía*/igual que yo", "And every year/the hole *grew*/just like me"),
+    (79, 0.0, 9, LOW, "¡Tenía que ser alguien/de *mi edad*!", "It had to be/a kid *my age*!"),
+    (80, 0.0, 9, LOW, "Un día llegó/una niña *sin familia*", "One day, a girl/with *no family*/came to town"),
+    (80, 0.0, 9, LOW, "con una *caja*/que no soltaba", "with a *box*/she never let go of"),
+    (81, 0.0, 9, LOW, "¡Y un ladrón/*se la quitó*!", "And a thief/*took it*!"),
+    (82, 0.0, 9, LOW, "No sabía/con quién *se metía*", "He picked/the *wrong girl*"),
+    (83, 0.0, 9, 960, "¡Yo conocía/*esa patada*!", "I knew/*that kick*!"),
+    (83, 0.0, 9, 960, "¡Era la forma/*del hueco*!", "It was the shape/of *the hole*!"),
+    (84, 0.0, 9, LOW, "En la caja/no había zapatos", "There were no shoes/in that box"),
+    (84, 0.0, 9, LOW, "¡Eran *recortes de ella*!", "They were/*cutouts of her*!"),
+    (85, 0.0, 9, LOW, "Le llegaba uno/*cada año*", "She got one/*every year*"),
+    (85, 0.0, 9, LOW, "y *nunca supo*/de dónde venían", "and *never knew*/where they came from"),
+    (86, 0.0, 9, LOW, "*Corrí* por nuestra foto", "I *ran* to get our photo"),
+    (87, 0.0, 9, LOW, "¡Y *encajó*!", "And *it fit*!"),
+    (87, 0.0, 9, LOW, "La que nos faltaba/*era ella*", "The one we were missing/*was her*"),
+    (88, 0.0, 9, LOW, "Esa noche pusimos/*otro plato*", "That night we set/*one more plate*"),
+    (88, 0.0, 9, LOW, "y se quedó a vivir/*con nosotros*", "and she stayed to live/*with us*"),
+    (89, 0.0, 9, LOW, "Al año siguiente,/salió *otro hueco*", "The next year,/there was *another hole*"),
+    (90, 0.0, 9, LOW, "Uno *chiquito*,/en los brazos/de mi mamá", "A *tiny* one,/in my mom's arms"),
+    (91, 0.0, 9, LOW, "Mándaselo al que siempre/*llega tarde* a la foto", "Send this to the one/who's *always late*/for the photo"),
 ]
 ''')
 g = g.replace('''    im = Image.open(SRC / f"s{scene}" / f"{i:04d}.jpg").convert("RGB")
@@ -78,8 +86,10 @@ def picture(scene, i, t):
     if scene == 83:  # above, the kick; below, the hole of the mayor's year
         top, low = still_(83, min(17, 1 + (i - 1) // 2)), still_(83, min(36, 20 + (i - 1) // 2))
         im = Image.new("RGB", (W, H), "#f6f0e2")
-        im.paste(top.crop((0, 480, W, 480 + 952)), (0, 0))
-        im.paste(low.crop((0, 484, W, 484 + 952)), (0, 968))
+        z = 1 - 0.07 * min(1, i / 90)  # a slow way in
+        a, b = round(W * (1 - z) / 2), round(952 * (1 - z) / 2)
+        im.paste(top.crop((a, 480 + b, W - a, 480 + 952 - b)).resize((W, 952), Image.LANCZOS), (0, 0))
+        im.paste(low.crop((a, 484 + b, W - a, 484 + 952 - b)).resize((W, 952), Image.LANCZOS), (0, 968))
         return im
     im = still_(scene, i)
     a, b = HOLES.get(scene, (9, 9))
@@ -102,7 +112,8 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
         mix[i : i + len(x)] += v * x[: max(0, len(mix) - i)]
 
     def add(scene, at, x, v):
-        put(when(scene, at), x / np.abs(x).max(), v)
+        if when(scene, at) is not None:
+            put(when(scene, at), x / np.abs(x).max(), v)
 
     def pluck(f, s=1.6, k=3.0):
         """A small ukulele."""
@@ -136,8 +147,8 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     o = None
     tune1 = (("C5", 2), ("F5", 3), ("E5", 1), ("D5", 2), (o, 1), ("C5", 2), ("A4", 3), (o, 2), ("D5", 2), ("E5", 2), ("F5", 1), ("G5", 3), ("E5", 2), ("C5", 4), (o, 2))
     tune2 = (("A5", 3), ("G5", 1), ("F5", 2), ("C5", 2), ("D5", 3), ("F5", 3), (o, 2), ("E5", 2), ("F5", 1), ("G5", 1), ("A5", 4), ("F5", 4), (o, 4))
-    strum(when(71, 0.0), when(76, 1.4), (F, D, C, F), tune1, 0.25, 0.062)
-    strum(when(77, 0.0), when(81, 0.85), (D, C, F, C), tune1[7:] + tune1[:7], 0.25, 0.055)
+    strum(when(71, 0.0), when(77, 0.0) - 0.3, (F, D, C, F), tune1, 0.25, 0.062)
+    strum(when(77, 0.0), when(81, 0.8), (D, C, F, C), tune1[7:] + tune1[:7], 0.25, 0.055)
     # the chase and the fight: a drum and a low string, no tune
     x = clock(0.3)
     drum = np.sin(2 * np.pi * np.cumsum(52 + 90 * np.exp(-x * 30)) / SR) * np.exp(-x * 13)
@@ -155,7 +166,7 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     beat_(when(82, 2.9), when(82, KICK) - 0.35, 0.3, 0.12)
     strum(when(84, 2.5), when(86, 0.0), (D, F), ((o, 4),), 0.45, 0.045, False)
     beat_(when(86, 0.0), when(87, 0.0), 0.2, 0.16)
-    strum(when(87, 1.78), LENGTH - 1.3, (F, C, D, F), tune2, 0.25, 0.07)
+    strum(when(87, 1.3), LENGTH - 1.3, (F, C, D, F), tune2, 0.25, 0.07)
     for n, f in enumerate(("F3", "C4", "F4", "A4")):
         put(LENGTH - 1.3 + 0.04 * n, pluck(tone(f), 2.0, 2), 0.1)
     # what is seen
@@ -191,7 +202,7 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     for at in (0.75, 1.0, 1.25):
         add(86, at, knock(), 0.07)
     add(80, 0.55, notes((587.33, 880), 0.12, 0.9), 0.05)
-    for at, f in ((1.14, 660), (1.68, 880), (2.35, 1174.66)):
+    for at, f in ((1.58, 660), (2.33, 880), (3.26, 1174.66)):
         add(79, at, notes((f,), 0.1, 0.6), 0.05)
     add(82, 1.0, blow(0.4), 0.2)
     add(82, 1.88, stamp(), 0.2)
@@ -209,8 +220,8 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     add(84, 1.9, paper(0.25), 0.1)
     for at in np.sort(np.random.default_rng(3).uniform(0.05, 1.9, 16)):
         add(84, at, paper(0.16), 0.035)
-    add(87, 1.78, pop(), 0.2)
-    add(87, 1.8, notes((698.46, 880, 1046.5, 1396.9), 0.07, 1.1), 0.1)
+    add(87, 1.3, pop(), 0.2)
+    add(87, 1.32, notes((698.46, 880, 1046.5, 1396.9), 0.07, 1.1), 0.1)
     add(88, 1.05, tin(1500), 0.05)
     add(90, 0.5, bell(2093, 0.8, 5), 0.06)
     add(90, 1.9, blow(0.45), 0.07)

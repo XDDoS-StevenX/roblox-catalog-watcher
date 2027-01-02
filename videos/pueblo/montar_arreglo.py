@@ -46,7 +46,8 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
         mix[i : i + len(x)] += v * x[: max(0, len(mix) - i)]
 
     def add(scene, at, x, v):
-        put(when(scene, at), x / np.abs(x).max(), v)
+        if when(scene, at) is not None:  # None: that part was cut (acortar.py)
+            put(when(scene, at), x / np.abs(x).max(), v)
 
     def pluck(f, s=1.8, k=2.6):
         """A soft nylon string."""
