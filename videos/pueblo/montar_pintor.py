@@ -13,7 +13,7 @@ def cut(s, a, b, new):
 
 g = g.replace("list(range(1, 17))", "list(range(101, 125))").replace("Pueblo-", "El-cuadro-")
 g = g.replace("LIST = [(s, i)", """CUT = {119: 108}  # the stillness after the stroke
-SKIP = {122: 7}  # he comes through the cloth in those frames
+SKIP = {122: 7, 123: 20}  # he comes through the cloth in those frames
 if not VOICE.exists():
     at = 0
     for q in ORDER:
@@ -42,7 +42,7 @@ g = cut(g, "TEXTS = [\n", "TEXTS = [(*t", '''TEXTS = [
     (110, 0.0, 1.9, LOW, "Afuera todos/*aplaudían*", "Outside, everyone/was *clapping*"),
     (110, 1.9, 9, LOW, "Por fin estaba/*completo*", "It was finally/*complete*"),
     (111, 1.1, 9, LOW, "Solo él/*me vio gritar*", "Only he/*saw me screaming*"),
-    (115, 2.45, 4.35, LOW, "Lo que mi papá borraba", "Whatever my dad erased"),
+    (115, 2.45, 4.35, LOW, "Lo que mi papá/*borraba*", "Whatever my dad/*erased*"),
     (115, 4.35, 9, LOW, "él lo volvía/*a pintar*", "he *painted again*"),
     (116, 1.2, 2.72, LOW, "Para ganar tenía/que *borrarlo todo*", "To win, he had/to *erase it all*"),
     (116, 2.95, 9, LOW, "*Diez años*", "*Ten years* of it"),
