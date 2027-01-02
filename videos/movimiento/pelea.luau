@@ -19,7 +19,7 @@ function S_.frame(t,M,Mo,CL,S,at) S=S or 1 at=at or C() local leo,ana,hela=M[1],
  Mo.hold(leo,-1,t,{0,POINT,.42,JAB,.78,POINT,1.24,{1.3,-.15,-1.05,palm=V(0,.5,-1)},2.1,LOW,T1+.1,REST},S,sn) Mo.hold(leo,1,t,{0,HIP,1.32,OPEN,2.12,HIP,T1+.35,LOW},S,sn)
  -- ANA: listens with her fists on her hips and says no; then it is her turn
  body(ana,AX,pi/2+.68,-1,1.3,{0,-.06,.5,-.16,1.2,.34,1.62,.12,2.18,.42,T1+.12,-.14,T2+.2,0},{0,0,1.2,.3,T1+.16,.0},function(t) local no=cv(t,{.45,0,.6,1,1.0,1,1.15,0}) return {turn=.3*no*math.sin((t-.45)*15),twist=Mo.snap(t,{0,.1,1.2,.26,1.62,-.05},sn),tilt=Mo.snap(t,{0,-.1,1.2,0,1.62,.14,2.18,.08,T2,0},sn)} end)
- Mo.hold(ana,1,t,{0,HIP,1.2,JAB,1.62,{1.55,-.45,-1.2,palm=V(-.1,1,-.1)},2.16,HIP,T1+.16,LOW},S,sn) Mo.hold(ana,-1,t,{0,HIP,1.66,WIDE,2.2,HIP},S,sn)
+ Mo.hold(ana,1,t,{0,HIP,1.2,{2.2,-.05,-1.5,palm=V(0,-1,0)},1.62,{1.55,-.45,-1.2,palm=V(-.1,1,-.1)},2.16,HIP,T1+.16,LOW},S,sn) Mo.hold(ana,-1,t,{0,HIP,1.66,WIDE,2.2,HIP},S,sn)
  -- HELA walks over from his cart
  local z=cv(t,{.3,-8.5,T1-.2,-2.5}) local going=math.clamp((T1-.3-t)/.3,0,1)*math.clamp((t-.25)/.3,0,1) local p=Mo.mix(Mo.pose(idle,t,false,true),Mo.pose(CL.walk15,(z+8.5)/Mo.stride(hela,idle,CL.walk15,.55,S),false,true),.55*going) local nod=Mo.snap(t,{0,0,TOOK+.8,1,TOOK+1.1,.1},sn) local ask=Mo.snap(t,{0,0,T1+.1,.8,T2+.25,1.5,TOOK+.5,.2},slow) for n,c in tn{lean=.1*nod+.12*ask,pitch=-.15*nod+.06*ask,tilt=Mo.snap(t,{0,0,T2+.1,.16,TOOK+.5,-.08},sn)} do p[n]=(p[n] or C())*c end Mo.apply(hela,root(hela,.05,z,pi),p,S)
  for _,m in M do Mo.ground(m,G/S,S) end
