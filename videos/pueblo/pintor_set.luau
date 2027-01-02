@@ -24,7 +24,7 @@ return function()
  for _,n in {"QDad","QTwin"} do local h=set[n].Hair.Handle h.Size*=V(.96,.86,.96) for _,a in h:GetChildren() do if a:IsA("Attachment") then a.Position+=V(0,.12,0) end end h=set[n].Hat.Handle for _,a in h:GetChildren() do if a:IsA("Attachment") then a.Position-=V(0,.16,0) end end end
  actor("QGirl",{hair="9244114211",shirt=1090857373,pants=382537950,k=.78,color=skin})
  actor("QGirl2",{hair="9244114211",shirt=982074715,pants=382538503,k=.78,color=skin}) actor("QGirl3",{hair="9244114211",shirt=105082805467082,pants=382537950,k=.78,color=skin})
- actor("QSwim",{hair="7193445686",shirt=9026542858,color={{".","cf9a72"}}})
+ actor("QSwim",{hair="7193445686",shirt=9026542858,pants=382537950,color={{".","cf9a72"}}})
  actor("QMayor",{hat="91499836270732",face="16464787717",shirt=8976203321,pants=382537569,color={{".","d9a07c"}}})
  actor("Q1",{hair="9244021842",shirt=15889036105,pants=129459077,color={{".","8d5f45"}}})
  actor("Q2",{hair="6993754725",shirt=105082805467082,pants=398633812,color={{".","eab892"}}})
