@@ -12,11 +12,12 @@ def cut(s, a, b, new):
 
 
 g = g.replace("list(range(1, 17))", "list(range(101, 125))").replace("Pueblo-", "El-cuadro-")
-g = g.replace("LIST = [(s, i)", """SKIP = {122: 7}  # he comes through the cloth in those frames
+g = g.replace("LIST = [(s, i)", """CUT = {119: 108}  # the stillness after the stroke
+SKIP = {122: 7}  # he comes through the cloth in those frames
 if not VOICE.exists():
     at = 0
     for q in ORDER:
-        n = SYNC[q]["frames"] - SKIP.get(q, 0)
+        n = CUT.get(q, SYNC[q]["frames"]) - SKIP.get(q, 0)
         z = SKIP.get(q, 0) / FPS
         SYNC[q] = {"scene": q, "offset": at, "frames": n, "warp": [[0, z], [n / FPS, n / FPS + z]]}
         at += n
@@ -35,15 +36,19 @@ g = cut(g, "TEXTS = [\n", "TEXTS = [(*t", '''TEXTS = [
     (107, 0.2, 9, LOW, "Yo sabía *qué*", "I knew *what*"),
     (108, 0.0, 1.5, LOW, "Adentro había/*otro papá*", "There was/*another dad* in there"),
     (108, 1.5, 9, LOW, "Ese sí/*me miró*", "That one/*looked at me*"),
-    (109, 0.0, 2.3, LOW, "Pero nunca soltaba/*el pincel*", "But he never/put *the brush* down"),
-    (109, 2.3, 9, LOW, "Y *tapó*/la salida", "And he *painted over*/the way out"),
+    (109, 0.0, 1.3, LOW, "Pero nunca soltaba/*el pincel*", "But he never/put *the brush* down"),
+    (109, 1.3, 3.1, LOW, "Para él, yo era/lo que *le faltaba*/al cuadro", "To him, I was/what the painting/was *missing*"),
+    (109, 3.1, 9, LOW, "Por eso *tapó*/la salida", "So he *painted over*/the way out"),
     (110, 0.0, 1.9, LOW, "Afuera todos/*aplaudían*", "Outside, everyone/was *clapping*"),
     (110, 1.9, 9, LOW, "Por fin estaba/*completo*", "It was finally/*complete*"),
     (111, 1.1, 9, LOW, "Solo él/*me vio gritar*", "Only he/*saw me screaming*"),
-    (116, 1.75, 2.45, LOW, "Para ganar tenía/que *borrarlo todo*", "To win, he had/to *erase it all*"),
-    (116, 3.1, 9, LOW, "*Diez años*", "*Ten years* of it"),
+    (115, 2.45, 4.35, LOW, "Lo que mi papá borraba", "Whatever my dad erased"),
+    (115, 4.35, 9, LOW, "él lo volvía/*a pintar*", "he *painted again*"),
+    (116, 1.2, 2.72, LOW, "Para ganar tenía/que *borrarlo todo*", "To win, he had/to *erase it all*"),
+    (116, 2.95, 9, LOW, "*Diez años*", "*Ten years* of it"),
     (117, 0.5, 9, LOW, "¿Mañana?", "Tomorrow?"),
-    (118, 2.55, 3.28, LOW, "*Hoy*", "*Today*"),
+    (118, 2.45, 3.95, 1500, "*Hoy*", "*Today*"),
+    (121, 3.5, 5.3, LOW, "Y la salida/*volvió a abrirse*", "And the way out/*opened again*"),
     (122, 1.5, 9, LOW, "No quedó *nada*", "There was *nothing* left"),
 ]
 ''')
@@ -52,6 +57,7 @@ g = g.replace('''    im = Image.open(SRC / f"s{scene}" / f"{i:04d}.jpg").convert
 ''', '''    t = acting(scene, i)
     im = picture(scene, i, t)
 ''')
+g = g.replace("size, top = 116, 930", 'size, top = 210 if text in ("*Hoy*", "*Today*") else 116, 930')
 g = g.replace("def frame(n):", '''import cv2
 import pincel
 
@@ -148,12 +154,8 @@ def picture(scene, i, t):
             elif i < TOUCH:
                 s = stroke(LINE, 23, -99)[..., None]
                 world = world * (1 - s) + 255 * s
-            elif i < TOUCH + 3:
-                world = sketch(a)
-                s = stroke(LINE, 23, -99)[..., None]
-                world = world * (1 - s) + np.float32((216, 57, 47)) * s if i == TOUCH else world * (1 - s) + 255 * s
             else:
-                world = shake(split(world, k, i - TOUCH - 2), i - TOUCH - 3, 26)
+                world = shake(split(world, k, i - TOUCH + 1), i - TOUCH, 26)
         if scene == 121 and i <= 37:  # the world stays cut
             world = split(world, k, 20)
         a = a * k[..., None] + world * (1 - k[..., None])
