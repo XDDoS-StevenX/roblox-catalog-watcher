@@ -30,3 +30,12 @@ The old poses were sums of sines: every joint arrived together and the legs were
    `movimiento/cargar.luau` loads actor, Motion, acting and emotes in a COPY of the filming place.
 6. Traps: turn bodies about 45 degrees towards the camera; two people never mirror each other (other clip, other second, other height of the hand);
    in a handover the receiver's hand waits beside the giver's and only closes in when the giver lets go; `T*(v)*S` scales the world position, write `T*(v*S)`.
+
+### Action, faces and waiting (motion.luau sections 5 to 7; example: movimiento/salto.luau, scene 67)
+- `Mo.rows(t,names,rows)`: a table of keys, one row per moment. `Mo.figure(M,S,k,at,q)`: body from hips, chest, head and the two feet said in world units (k = .8 for a child). `Mo.falls(list,X,k)`: steps that land and stay where they land.
+- Hold the top of a jump and of a kick with a story-time `warp`: 8 to 12 frames almost still, the rest fast. Wind-up first, the other person reacts while the hit still lasts.
+- `Mo.face(t,{second,"name",...},blinks)` + `Mo.gaze`: brows first, mouth after, big changes behind a blink. Set FaceControls with it directly (see salto_studio.luau); LidTightener does not exist there.
+- `Mo.wait(t,seed)`: somebody waiting moves unevenly and never in a loop; give him something to do and a reaction of his own.
+- Side silhouettes: nobody dressed in the same colour behind; look for posts between the camera and the faces (ray from the camera).
+- Skin in hands and feet only shows with a real shirt and trousers; painting the parts paints the whole limb.
+- New props and people of a set: salto_set.luau, in Edit, then cargar.luau.
