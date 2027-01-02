@@ -31,16 +31,18 @@ function S_.frame(T,M,Mo,CL,S,at) S=S or 1 at=at or C() if not S_.heads and not 
   {3.52,2.2,.1,.15,.1,0,.1,-.3},{3.64,1.72,.25,.35,.2,0,.0,-.55},{3.76,2.5,.0,.1,0,0,0,.5},{3.92,3.6,0,0,0,0,0,2.6},{4.08,3.95,0,0,0,0,0,4.9},{4.24,3.8,0,0,0,0,0,7.1},{4.32,3.68,0,0,0,0,0,7.55},{4.39,3.66,0,0,0,0,0,7.58},{4.52,3.3,.1,0,0,0,0,7.3},{4.68,2.3,.1,0,0,0,0,6.9},{4.8,1.75,.2,0,0,0,0,6.75},{5.05,2.4,.0,.0,0,0,.1,6.75},{7.7,2.48,0,0,0,0,.1,6.75}})
  q.x=t<1.8 and GIRL.X(t) or cv(t,{1.8,2.1,2.1,1.95,2.5,1.9,3.3,1.9,3.64,1.7,3.8,1.75,4.1,1.95,4.32,2.0,4.39,2.03,4.55,1.95,4.8,1.9,5.05,1.9,7.7,1.9})
  q.bank=cv(t,{3.7,0,3.95,-.12,4.18,-.25,4.32,-.95,4.39,-.98,4.6,-.35,4.75,0})
- local zz=-.55 q.z=zz q.yaw=-pi/2-(q.yawd or 0)
+ local zz=-.55 q.z=zz+cv(t,{3.3,0,3.64,.35,3.76,1.05,4.2,1.05,4.32,.72,4.42,.7,4.75,.32}) -- round the arm that holds the box, on the side of the camera
+ q.yaw=-pi/2-(q.yawd or 0)
  local f=GIRL.f local R,L=Mo.rows(t,f,GIRL.R),Mo.rows(t,f,GIRL.L)
  local fly=cv(t,{3.7,0,3.84,1,4.5,1,4.72,0})
  if t>3.3 then -- she gathers herself, spins with her knees up, one leg shoots out, lands
   R=Mo.rows(t,f,{{3.3,2.3,0,0,0},{3.66,2.3,0,0,0},{3.72,2.3,.05,-.6,.2},{3.8,2.25,.5,-.7,1},{4.5,2.35,.9,-.4,1},{4.7,2.4,0,.05,0},{4.78,2.4,0,0,0},{7.7,2.4,0,0,0}})
   L=Mo.rows(t,f,{{3.3,1.55,0,0,0},{3.4,1.35,.2,-.1,.1},{3.5,1.1,0,0,0},{3.68,1.1,0,-.3,0},{3.76,1.2,.2,-.8,.6},{3.86,1.5,.9,-.6,1},{4.5,2.2,1.6,-.4,1},{4.74,1.45,0,.05,0},{4.82,1.45,0,0,0},{7.7,1.45,0,0,0}}) end
- local open_=cv(t,{2.2,0,2.45,1,3.4,1,3.7,0,4.6,0,4.8,1}) R.z=zz+.3*K L.z=zz-.3*K-.24*open_  q.R=R q.L=L
+ R.z=zz+.3*K+cv(t,{3.72,0,3.82,.32}) L.z=zz-.3*K-.24*cv(t,{2.2,0,2.45,1,3.4,1,3.5,0,4.6,0,4.8,1})+cv(t,{3.4,0,3.5,.35})
+ local open_=cv(t,{2.2,0,2.45,1,3.4,1,3.7,0,4.6,0,4.8,1})   q.R=R q.L=L
  if fly>0 then local Y=q.yaw -- in the air the feet go with the body
    local function near(F,f_,r,y) local p=off(Y,f_*K,r*K) F.x+=(q.x+p.X-F.x)*fly F.z+=(q.z+p.Z-F.z)*fly F.y+=(q.y+y*K-F.y)*fly F.free=math.max(F.free or 0,fly) F.yaw=Y end
-   near(R,.5,.3-.25*cv(t,{4.15,0,4.32,1}),-2.15+.5*cv(t,{4.15,0,4.32,1})) near(L,.35,-.3,-2.3) local ex=cv(t,{4.17,0,4.31,1,4.41,1,4.58,0}) L.x+=(4.5-L.x)*ex L.y+=(3.05-L.y)*ex L.z+=(-.42-L.z)*ex end
+   near(R,.5,.3-.25*cv(t,{4.15,0,4.32,1}),-2.15+.5*cv(t,{4.15,0,4.32,1})) near(L,.35,-.3,-2.3) local ex=cv(t,{4.17,0,4.31,1,4.4,1,4.52,0}) L.x+=(4.4-L.x)*ex L.y+=(3.05-L.y)*ex L.z+=(-.42-L.z)*ex end
  q.sway0=0 q.lean+=.02*w1.lean q.roll=.04*w1.tilt*open_ q.sway=.03*w1.weight*open_+q.sway0 Mo.figure(nina,S,K,at,q)
  local ph=(t-.28)/.4*2*pi local run=math.cos(ph) -- arms against the legs
  local function arm(s) local r=Mo.between(PULL,PUMP,.5+.5*run*-s) local o=s==1
@@ -56,14 +58,14 @@ function S_.frame(T,M,Mo,CL,S,at) S=S or 1 at=at or C() if not S_.heads and not 
  l.y=Mo.height(leo,S)-l.dip l.z=-.35 l.yaw=LY+(l.yawd or 0) l.twist=-l.twist l.turn=.05*w3.turn l.sway=.04*w3.weight l.tilt=.05*w3.tilt
  local lf={"x","z","y","pitch","yaw"} local RF=Mo.rows(t,lf,{{0,3.95,-.95,0,0,LY+.1},{1.28,3.95,-.95,0,0,LY+.1},{1.4,4.6,-1.0,.25,-.1,LY+.1},{1.5,5.2,-1.0,0,0,LY+.05},{7.7,5.2,-1.0,0,0,LY+.05}})
  local LF=Mo.rows(t,lf,{{0,3.45,.3,0,0,LY+.35},{1.5,3.45,.3,0,0,LY+.35},{1.62,3.9,.3,.2,-.1,LY+.35},{1.74,4.35,.3,0,0,LY+.35},{7.7,4.35,.3,0,0,LY+.35}}) l.R=RF l.L=LF
- local SPIN=cv(t,{4.4,0,4.5,1.2,4.75,8.4,4.95,12.2,5.12,4*pi}) -- two turns like a top
+ local SPIN=cv(t,{4.42,0,4.52,.8,4.75,8.0,4.95,12.2,5.12,4*pi}) -- two turns like a top
  if t>4.27 then local H=Mo.height(leo,S) local diz=cv(t,{5.1,0,5.3,1,5.7,1,6.2,.25,6.6,0}) local hitbox=cv(t,{5.7,0,5.76,1,5.95,-.25,6.15,0})
-  local z_=Mo.rows(t,{"x","y","tip","lean","pitch","yawd","bank"},{{4.27,4.85,H-.1,0,0,0,0,0},{4.32,5.1,H-.02,.05,.15,.1,-.2,0},{4.345,5.3,H+.12,.12,.4,.1,-.3,0},{4.385,5.38,H+.2,.14,.45,.1,-.3,0},{4.5,5.75,H+.5,.05,.25,0,0,-.1},{4.7,6.3,H+.55,-.1,0,0,0,.12},{4.88,6.9,2.5,-.2,.1,0,.1,0},{4.98,7.1,1.42,-.3,.3,-.1,.15,0},{5.1,7.3,1.5,-.22,.1,.1,.15,0},{5.3,7.45,1.42,-.18,.05,0,.3,0},{7.7,7.45,1.42,-.18,.05,0,.3,0}})
+  local z_=Mo.rows(t,{"x","y","tip","lean","pitch","yawd","bank"},{{4.27,4.85,H-.1,0,0,0,0,0},{4.32,5.25,H-.02,.05,.15,.1,-.2,0},{4.345,5.6,H+.12,.12,.4,.1,-.3,0},{4.385,5.7,H+.2,.14,.45,.1,-.3,0},{4.5,6.2,H+.5,.05,.25,0,0,-.1},{4.7,6.7,H+.55,-.1,0,0,0,.12},{4.88,7.05,2.5,-.2,.1,0,.1,0},{4.98,7.2,1.6,-.3,.3,-.1,.15,0},{5.1,7.3,1.66,-.22,.1,.1,.15,0},{5.3,7.45,1.58,-.18,.05,0,.3,0},{7.7,7.45,1.58,-.18,.05,0,.3,0}})
   for n,v in z_ do l[n]=v end l.y-=.05*math.max(0,hitbox) l.twist=0 l.turn=0 l.roll=.2*diz*math.sin((t-5.1)*8.5) l.lean+=.13*diz*math.cos((t-5.1)*8.5)+.14*math.max(0,hitbox) l.tilt=.22*diz*math.sin((t-5.1)*8.5-.7)+cv(t,{6.95,0,7.25,.16,7.65,.12,7.95,-.1}) l.sway=0 l.yaw=LY+l.yawd+SPIN
-  local up=cv(t,{4.3,0,4.345,1}) local sit=cv(t,{4.74,0,4.96,1}) local Y=l.yaw for n,r in {R=.32,L=-.32} do local F=l[n] local a=off(Y,1.15,r) local b=off(Y,1.95,r*2.3) local p=a:Lerp(b,sit) local y=(l.y-2.45+.22*(r>0 and 1 or -1)*(1-sit)) y+=(.12+(n=="R" and .1*math.max(0,hitbox) or .05*math.max(0,hitbox))-y)*sit F.x+=(l.x+p.X-F.x)*up F.z+=(l.z+p.Z-F.z)*up F.y+=(y-F.y)*up F.yaw=Y F.free=up end end Mo.figure(leo,S,1,at,l)
+  local up=cv(t,{4.3,0,4.345,1}) local sit=cv(t,{4.74,0,4.96,1}) local Y=l.yaw for n,r in {R=.32,L=-.32} do local F=l[n] local a=off(Y,1.15,r) local b=off(Y,1.95,r*2.3) local p=a:Lerp(b,sit) local y=(l.y-2.45+.22*(r>0 and 1 or -1)*(1-sit)) y+=(.34+(n=="R" and .1*math.max(0,hitbox) or .05*math.max(0,hitbox))-y)*sit F.x+=(l.x+p.X-F.x)*up F.z+=(l.z+p.Z-F.z)*up F.y+=(y-F.y)*up F.yaw=Y F.free=up end end Mo.figure(leo,S,1,at,l)
  local BH=1.18 local shake=cv(t,{0,1,.55,1,.8,0}) local wob=.16*shake*math.sin(t*15) local lift=cv(t,{1.55,0,1.72,-.12,1.98,1.04,2.1,1}) -- the box: two hands, then up on the far one
  local hold={BH,.05+wob*.6,-1.2,palm=V(-1,0,0)} local bob=.14*cv(t,{2.7,0,2.8,1,2.95,0,3.1,0,3.18,.7,3.36,0}) local hiR={1.5,1.6+bob,-1.15,palm=V(0,1,0)} -- twice he shakes it at her: come and get it
- local P_=V(0,1,0) local rh=t<4.27 and Mo.between(hold,hiR,lift) or Mo.path(t,{4.27,hiR,4.345,{1.75,1.35,-.6},4.385,{1.8,1.35,-.6},4.5,{2.1,.8,-.5},4.64,{2.45,.4,.1},4.84,{2.45,.45,.1},4.98,{1.7,-.9,.4},5.12,{1.5,-1.3,.55},6.25,{1.5,-1.3,.55},6.62,{1.0,-.9,-.9,palm=P_},6.85,{.5,-.45,-1.25,palm=P_},7.05,{.45,-.05,-1.4,palm=V(-.5,.3,1)},7.7,{.45,.05,-1.4,palm=V(-.5,.3,1)},8.2,{.5,.0,-1.35,palm=V(-.5,.3,1)}})
+ local P_=V(0,1,0) local rh=t<4.27 and Mo.between(hold,Mo.between(hiR,{1.55,1.95,-.6,palm=P_},cv(t,{3.55,0,3.8,1})),lift) or Mo.path(t,{4.27,{1.55,1.95,-.6,palm=P_},4.345,{1.75,1.35,-.6},4.385,{1.8,1.35,-.6},4.5,{2.0,1.2,-.1},4.64,{2.45,.4,.1},4.84,{2.45,.45,.1},4.98,{1.7,-.9,.4},5.12,{1.5,-1.3,.55},6.25,{1.5,-1.3,.55},6.62,{1.0,-.9,-.9,palm=P_},6.85,{.5,-.45,-1.25,palm=P_},7.05,{.45,-.05,-1.4,palm=V(-.5,.3,1)},7.7,{.45,.05,-1.4,palm=V(-.5,.3,1)},8.2,{.5,.0,-1.35,palm=V(-.5,.3,1)}})
  local lh=Mo.path(t,{1.55,{BH,.05,-1.2},1.8,{1.4,-.1,-1.25,palm=V(0,0,-1)},2.15,{1.35,-.35,-1.35,palm=V(0,0,-1)},2.4,{1.3,-.85,-.55,palm=V(-.6,0,.6)},3.75,{1.3,-.85,-.55,palm=V(-.6,0,.6)},4.1,{1.5,-.35,-.9},4.27,{1.6,-.4,-.7},4.345,{2.0,-.2,.55},4.385,{2.05,-.1,.6},4.5,{2.3,.2,.3},4.64,{2.45,.4,.1},4.84,{2.45,.45,.1},4.98,{1.7,-.9,.4},5.12,{1.5,-1.3,.55},7.7,{1.5,-1.3,.55}}) if t<1.55 then lh={BH,.05-wob*.6,-1.2} end
  Mo.hand(leo,1,rh,S) Mo.hand(leo,-1,lh,S)
  -- THE BOX ------------------------------------------------------------------------------------------------------------------
@@ -105,6 +107,6 @@ function S_.frame(T,M,Mo,CL,S,at) S=S or 1 at=at or C() if not S_.heads and not 
  for i,o in face do o.jaw=o.JawDrop or 0 o.angry=o.LeftBrowLowerer or 0 o.up=o.LeftOuterBrowRaiser or 0 o.shut=o.RightEyeClosed or 0 end
  -- the bench, for the rehearsal
  local bench=C(BX*S,0,-.55*S)*A(0,pi,0) for _,b_ in {{.433,.173,3.9,.691,.78,0,0},{.433,.173,3.9,.258,.78,0,0},{.433,.173,3.9,-.176,.78,0,0},{.433,.173,3.9,-.304,1.201,0,-1.23},{.433,.173,3.9,-.447,1.61,0,-1.23},{.433,.173,3.9,-.59,2.018,0,-1.23},{1.3,.69,.433,.258,.347,1.73,0},{1.3,.69,.433,.258,.347,-1.73,0}} do table.insert(boxes,{c=bench*C(V(b_[4],b_[5],b_[6])*S)*A(0,0,b_[7]),s=V(b_[1],b_[2],b_[3]),k="#a5542a"}) end
- local cm if T<CUT2 then local z=cv(T,{0,0,CUT2,1}) cm={V(-.15+1.25*z,3.9,13),V(-.15+1.25*z,3.3,-.5),11-.9*z} elseif T<CUT3 then local z=cv(T,{CUT2,0,CUT3,1}) cm={V(3.5+.2*z,3.4,9),V(3.35,4.0,-.5),6.9-.5*z} elseif T<CUT4 then local z=cv(T,{CUT3,0,CUT4,1}) cm={V(3.2,3.5,13),V(3.25,3.65,-.5),8.6-.9*z} else local z=cv(T,{CUT4,0,5.95,1}) local y=cv(T,{5.9,0,8.5,1}) cm={V(5.3+1.9*z,3.9,13),V(5.3+1.9*z,3.3-.55*z,-.4),7.6-.6*z-1.0*y} end
+ local cm if T<CUT2 then local z=cv(T,{0,0,CUT2,1}) cm={V(-.15+1.25*z,3.9,13),V(-.15+1.25*z,3.3,-.5),11-.9*z} elseif T<CUT3 then local z=cv(T,{CUT2,0,CUT3,1}) cm={V(3.5+.2*z,3.4,9),V(3.35,4.0,-.5),6.9-.5*z} elseif T<CUT4 then local z=cv(T,{CUT3,0,CUT4,1}) cm={V(3.2,3.5,13),V(3.35,3.65,-.5),8.7-.8*z} else local z=cv(T,{CUT4,0,5.95,1}) local y=cv(T,{5.9,0,8.5,1}) cm={V(5.3+1.9*z,3.9,13),V(5.3+1.9*z,3.3-.55*z,-.4),7.6-.6*z-1.0*y} end
  return {props={cone},boxes=boxes,face=face,cam=cm,t=t,box=box,lid=lid,paper=paper} end
 return S_
