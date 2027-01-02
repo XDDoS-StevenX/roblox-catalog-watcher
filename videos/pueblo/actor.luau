@@ -654,7 +654,7 @@ do OUT() -- the girl's four shapes. KICK and JUMP are the very frames of the fig
  LIFE=0 local function girl() return still(nina) end
  local function fromFight(T) SA.frame(T,{thief,nina,unc},Mo,nil,S,C()) local c=girl() return shift(c,-middle(c),0,0) end
  local JUMP,KICK=fromFight(1.33),fromFight(4.60)
- st(nina,{x=0,z=0,yaw=pi,g=0,lean=.02,turn=1.15,tilt=.05,L={x=-.95,z=0},R={x=.95,z=0}}) Mo.hand(nina,1,{1.55,1.35,-.25,palm=V(0,0,-1)},S*.8) Mo.hand(nina,-1,{1.75,.35,-.25,palm=V(0,-1,0)},S*.8) local STAR=girl()
+ body(nina,{x=0,y=-.22,z=0,yaw=pi,g=0,lean=.02,turn=1.15,tilt=.05,feet={[1]={x=-.85,y=0,z=0,yaw=pi-.4},[-1]={x=.85,y=0,z=0,yaw=pi+.4}}}) Mo.hand(nina,1,{1.55,1.35,-.25,palm=V(0,0,-1)},S*.8) Mo.hand(nina,-1,{1.75,.35,-.25,palm=V(0,-1,0)},S*.8) local STAR=girl()
  P0(nina,0,.1) Mo.hand(nina,1,{1.15,-.9,-.3},S*.8) Mo.hand(nina,-1,{1.5,1.35,-.25,palm=V(0,0,-1)},S*.8) local WAVE=girl()
  P0(mom,-3.45,-.12) put(mom,1,hip(mom,1)) P0(dad,3.45,.15) put(dad,-1,hip(dad,-1)) P0(m,1.2,0) local mo_,da,bo=still(mom,SMILE),still(dad,SMILE),still(m,SMILE)
  photo("FAM",{mo_,da,bo},shift(STAR:Clone(),-1.1)) PH.FAM.cut=shift(STAR:Clone(),-1.1)
