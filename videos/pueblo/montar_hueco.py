@@ -84,7 +84,8 @@ def picture(scene, i, t):
     im = still_(scene, i)
     a, b = HOLES.get(scene, (9, 9))
     if a <= t < b:
-        im = through(im, Image.open(SRC / "plate" / f"s{scene}" / f"{i:04d}.jpg").convert("RGB"))
+        back = SRC / "plate" / f"s{scene}"
+        im = through(im, Image.open(next(p for p in (back / f"{j:04d}.jpg" for j in (i, i - 1, i - 2)) if p.exists())).convert("RGB"))
     if scene in FLASH:
         n = round((t - FLASH[scene]) * FPS)
         if 0 <= n < 6:
