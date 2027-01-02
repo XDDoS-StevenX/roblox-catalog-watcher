@@ -2,7 +2,8 @@
 -- A hole is filled with KEY: each scene with a photo in somebody's hands is filmed twice, the second time with the attribute plate = true (no photo), and montar_hueco.py puts behind the hole what is really behind it
 if set:FindFirstChild("Nina") then (function() local Mo,SA=require(RS:WaitForChild("Motion")),require(RS:WaitForChild("Salto"))
 local mom,dad,unc,lady,thief,nina,momB,dadB,bb,ninaB=who("Mom"),who("Dad"),who("Unc"),who("Lady"),who("Thief"),who("Nina"),who("MomB"),who("DadB"),who("BB"),who("NinaB")
-for i_,M_ in {mom,dad,unc,lady,thief,nina,momB,dadB,bb,ninaB} do table.insert(CAST,M_) LEAD[M_]=true ID[M_]=(20+i_)*41 HT[M_]=3.192 end for M_,k_ in {[nina]=.8,[bb]=.84,[ninaB]=.84} do SCL[M_]=k_ HT[M_]=(M_==bb and 3.183 or 3.192)*k_ end
+local m,mayor,mail,ana,leo,sol=who("Boy"),who("Mayor2"),who("Mail2"),who("N1"),who("N2"),who("N3") -- a cast of its own (Steven, 1 Jan, 8:43 PM: different characters in each story)
+for i_,M_ in {mom,dad,unc,lady,thief,nina,momB,dadB,bb,ninaB,m,mayor,mail,ana,leo,sol} do table.insert(CAST,M_) LEAD[M_]=true ID[M_]=(20+i_)*41 HT[M_]=3.192 end for M_,k_ in {[nina]=.8,[bb]=.84,[ninaB]=.84,[m]=.8} do SCL[M_]=k_ HT[M_]=3.192*k_ end
 for i=66,70 do LEN[i]=LEN[i] or 1 end for i,x in {3,2.9,3,2.6,2.8,2.5,2.3,2.3,3.4,3,2,7.4,1.2,2.8,3.6,1.7,3,2.9,2.8,2.9,2.9} do LEN[70+i]=x end
 local tripod,cat,bus,burger,plamp,dtable,pasta,bench,box,boxlid=pr("Tripod"),pr("Cat"),pr("Bus"),pr("Burger"),pr("PLamp"),pr("DTable"),pr("Pasta"),pr("Bench"),pr("Box"),pr("BoxLid")
 for _,p in plamp:GetDescendants() do if p:IsA("UnionOperation") and p.Material==Enum.Material.Neon and p.Size.X>.3*S then p.UsePartColor=true p.Color=hx("ffe2a6") elseif p:IsA("Light") then p:Destroy() end end -- the bulb is lit
