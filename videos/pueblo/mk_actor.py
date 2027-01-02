@@ -39,4 +39,15 @@ t=must(t,'math.floor(n/(RS:GetAttribute("K") or K))','math.floor(n/(RS:GetAttrib
 t=must(t,'Run:BindToRenderStep("take"','local DONE Run:BindToRenderStep("take"')
 t=must(t,'task.wait(.4) RS:SetAttribute("go",true)','task.wait(1.6) RS:SetAttribute("go",true)') # the air of Roblox takes a moment to change colour
 s+=t
+# Studio takes scripts of up to 200,000 letters: the acting of the stories already filmed stays out. STORY=old keeps it
+if os.environ.get('STORY') != 'old':
+    import re
+    o=[]; skip=False
+    for l in s.split('\n'):
+        if re.match(r'scene\[\d+\]=function',l): skip=True; continue
+        if skip and (l.startswith(' ') or l==''): continue
+        if skip and l.rstrip()=='end': skip=False; continue
+        skip=False
+        if not l.startswith('-- '): o.append(l)
+    s='\n'.join(o)
 open(D+'/actor.luau','w').write(s)
