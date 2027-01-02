@@ -1485,53 +1485,502 @@
       ]
     ]
   },
-  "arreglo": {"es": [["item", "En este pueblo, si arreglas algo, vuelve a su primer día."], ["item", "El cartero arregló su bolsa. Volvió vacía."], ["item", "Ana y Leo arreglaron su matrimonio. Ahora se hablan de usted."], ["item", "Nadie arreglaba como mi abuelo."], ["item", "Hasta que un día... dejó de arreglar."], ["item", "En mi casa todo está roto."], ["item", "¡Qué grande estás! Otra vez."], ["item", "Una noche busqué su martillo."], ["item", "Y encontré una foto."], ["item", "Éramos él y yo. Yo era más grande... que ahora."], ["item", "Hace ocho años te rompiste."], ["item", "Y yo te arreglé."], ["item", "Quedaste como nuevo."], ["item", "No sabías quién era yo."], ["item", "Así que te enseñé todo otra vez."], ["item", "Esa silla la rompiste tú. El tú de antes."], ["item", "Ya no quiero que la arregle."], ["item", "¿Tú me habrías arreglado?"]], "en": [["item", "In this town, if you fix something, it goes back to its first day."], ["item", "The mailman fixed his bag. It came back empty."], ["item", "Ana and Leo fixed their marriage. Now they shake hands."], ["item", "Nobody fixed things like my grandpa."], ["item", "Until one day... he stopped."], ["item", "In my house, everything is broken."], ["item", "You're so big! Again."], ["item", "One night I looked for his hammer."], ["item", "And I found a photo."], ["item", "It was him and me. I was bigger... than I am now."], ["item", "Eight years ago, you broke."], ["item", "And I fixed you."], ["item", "You were like new."], ["item", "You didn't know who I was."], ["item", "So I taught you everything again."], ["item", "You broke that chair. The old you."], ["item", "I don't want him to fix it anymore."], ["item", "Would you have fixed me?"]]},
-  "helado": {
+  "arreglo": {
     "es": [
-      ["item", "En este pueblo, si peleas con alguien, les dan un helado."],
-      ["item", "Si se derrite antes de hacer las paces... no se hablan nunca más."],
-      ["item", "Por eso aquí las peleas duran diez minutos."],
-      ["item", "La de mi papá y su hermano lleva once años."],
-      ["item", "¡Ese no se toca!"],
-      ["item", "Su hermano es mi tío, el de al lado, que compra hielo todos los días."],
-      ["item", "Y ni se miran."],
-      ["item", "Yo creía que era por orgullo."],
-      ["item", "Hasta que una noche... se fue la luz."],
-      ["item", "Y el helado empezó a derretirse."],
-      ["item", "Nunca vi a mi papá con tanto miedo."],
-      ["item", "Salió corriendo."],
-      ["item", "Y mi tío ya venía."],
-      ["item", "¡Se me derrite!"],
-      ["item", "Traje hielo, hermano."],
-      ["item", "Once años guardándole un lugar."],
-      ["item", "Creí que seguías enojado."],
-      ["item", "Yo también."],
-      ["item", "Y volvió la luz."],
-      ["item", "Se los comieron. Sabían horrible."],
-      ["item", "¿Con quién tienes un helado guardado?"]
+      [
+        "item",
+        "En este pueblo, si arreglas algo, vuelve a su primer día."
+      ],
+      [
+        "item",
+        "El cartero arregló su bolsa. Volvió vacía."
+      ],
+      [
+        "item",
+        "Ana y Leo arreglaron su matrimonio. Ahora se hablan de usted."
+      ],
+      [
+        "item",
+        "Nadie arreglaba como mi abuelo."
+      ],
+      [
+        "item",
+        "Hasta que un día... dejó de arreglar."
+      ],
+      [
+        "item",
+        "En mi casa todo está roto."
+      ],
+      [
+        "item",
+        "¡Qué grande estás! Otra vez."
+      ],
+      [
+        "item",
+        "Una noche busqué su martillo."
+      ],
+      [
+        "item",
+        "Y encontré una foto."
+      ],
+      [
+        "item",
+        "Éramos él y yo. Yo era más grande... que ahora."
+      ],
+      [
+        "item",
+        "Hace ocho años te rompiste."
+      ],
+      [
+        "item",
+        "Y yo te arreglé."
+      ],
+      [
+        "item",
+        "Quedaste como nuevo."
+      ],
+      [
+        "item",
+        "No sabías quién era yo."
+      ],
+      [
+        "item",
+        "Así que te enseñé todo otra vez."
+      ],
+      [
+        "item",
+        "Esa silla la rompiste tú. El tú de antes."
+      ],
+      [
+        "item",
+        "Ya no quiero que la arregle."
+      ],
+      [
+        "item",
+        "¿Tú me habrías arreglado?"
+      ]
     ],
     "en": [
-      ["item", "In this town, if you fight with someone, you each get an ice cream."],
-      ["item", "If it melts before you make up... you never speak again."],
-      ["item", "So our fights last ten minutes."],
-      ["item", "My dad's fight has lasted eleven years."],
-      ["item", "Don't touch that one!"],
-      ["item", "It's with his brother, my uncle next door, who buys ice every day."],
-      ["item", "They don't even look at each other."],
-      ["item", "I thought it was pride."],
-      ["item", "Until one night... the power went out."],
-      ["item", "And the ice cream started melting."],
-      ["item", "I had never seen my dad so scared."],
-      ["item", "He ran."],
-      ["item", "And my uncle was already coming."],
-      ["item", "It's melting!"],
-      ["item", "I brought ice, brother."],
-      ["item", "Eleven years saving him a spot."],
-      ["item", "I thought you were still mad."],
-      ["item", "Me too."],
-      ["item", "And the lights came back."],
-      ["item", "They ate them. They tasted awful."],
-      ["item", "Who are you keeping an ice cream for?"]
+      [
+        "item",
+        "In this town, if you fix something, it goes back to its first day."
+      ],
+      [
+        "item",
+        "The mailman fixed his bag. It came back empty."
+      ],
+      [
+        "item",
+        "Ana and Leo fixed their marriage. Now they shake hands."
+      ],
+      [
+        "item",
+        "Nobody fixed things like my grandpa."
+      ],
+      [
+        "item",
+        "Until one day... he stopped."
+      ],
+      [
+        "item",
+        "In my house, everything is broken."
+      ],
+      [
+        "item",
+        "You're so big! Again."
+      ],
+      [
+        "item",
+        "One night I looked for his hammer."
+      ],
+      [
+        "item",
+        "And I found a photo."
+      ],
+      [
+        "item",
+        "It was him and me. I was bigger... than I am now."
+      ],
+      [
+        "item",
+        "Eight years ago, you broke."
+      ],
+      [
+        "item",
+        "And I fixed you."
+      ],
+      [
+        "item",
+        "You were like new."
+      ],
+      [
+        "item",
+        "You didn't know who I was."
+      ],
+      [
+        "item",
+        "So I taught you everything again."
+      ],
+      [
+        "item",
+        "You broke that chair. The old you."
+      ],
+      [
+        "item",
+        "I don't want him to fix it anymore."
+      ],
+      [
+        "item",
+        "Would you have fixed me?"
+      ]
+    ]
+  },
+  "helado": {
+    "es": [
+      [
+        "item",
+        "En este pueblo, si peleas con alguien, les dan un helado."
+      ],
+      [
+        "item",
+        "Si se derrite antes de hacer las paces... no se hablan nunca más."
+      ],
+      [
+        "item",
+        "Por eso aquí las peleas duran diez minutos."
+      ],
+      [
+        "item",
+        "La de mi papá y su hermano lleva once años."
+      ],
+      [
+        "item",
+        "¡Ese no se toca!"
+      ],
+      [
+        "item",
+        "Su hermano es mi tío, el de al lado, que compra hielo todos los días."
+      ],
+      [
+        "item",
+        "Y ni se miran."
+      ],
+      [
+        "item",
+        "Yo creía que era por orgullo."
+      ],
+      [
+        "item",
+        "Hasta que una noche... se fue la luz."
+      ],
+      [
+        "item",
+        "Y el helado empezó a derretirse."
+      ],
+      [
+        "item",
+        "Nunca vi a mi papá con tanto miedo."
+      ],
+      [
+        "item",
+        "Salió corriendo."
+      ],
+      [
+        "item",
+        "Y mi tío ya venía."
+      ],
+      [
+        "item",
+        "¡Se me derrite!"
+      ],
+      [
+        "item",
+        "Traje hielo, hermano."
+      ],
+      [
+        "item",
+        "Once años guardándole un lugar."
+      ],
+      [
+        "item",
+        "Creí que seguías enojado."
+      ],
+      [
+        "item",
+        "Yo también."
+      ],
+      [
+        "item",
+        "Y volvió la luz."
+      ],
+      [
+        "item",
+        "Se los comieron. Sabían horrible."
+      ],
+      [
+        "item",
+        "¿Con quién tienes un helado guardado?"
+      ]
+    ],
+    "en": [
+      [
+        "item",
+        "In this town, if you fight with someone, you each get an ice cream."
+      ],
+      [
+        "item",
+        "If it melts before you make up... you never speak again."
+      ],
+      [
+        "item",
+        "So our fights last ten minutes."
+      ],
+      [
+        "item",
+        "My dad's fight has lasted eleven years."
+      ],
+      [
+        "item",
+        "Don't touch that one!"
+      ],
+      [
+        "item",
+        "It's with his brother, my uncle next door, who buys ice every day."
+      ],
+      [
+        "item",
+        "They don't even look at each other."
+      ],
+      [
+        "item",
+        "I thought it was pride."
+      ],
+      [
+        "item",
+        "Until one night... the power went out."
+      ],
+      [
+        "item",
+        "And the ice cream started melting."
+      ],
+      [
+        "item",
+        "I had never seen my dad so scared."
+      ],
+      [
+        "item",
+        "He ran."
+      ],
+      [
+        "item",
+        "And my uncle was already coming."
+      ],
+      [
+        "item",
+        "It's melting!"
+      ],
+      [
+        "item",
+        "I brought ice, brother."
+      ],
+      [
+        "item",
+        "Eleven years saving him a spot."
+      ],
+      [
+        "item",
+        "I thought you were still mad."
+      ],
+      [
+        "item",
+        "Me too."
+      ],
+      [
+        "item",
+        "And the lights came back."
+      ],
+      [
+        "item",
+        "They ate them. They tasted awful."
+      ],
+      [
+        "item",
+        "Who are you keeping an ice cream for?"
+      ]
+    ]
+  },
+  "hueco": {
+    "es": [
+      [
+        "item",
+        "En la foto de mi familia siempre falta alguien."
+      ],
+      [
+        "item",
+        "Y estamos todos."
+      ],
+      [
+        "item",
+        "En este pueblo, si faltas a la foto... sale tu hueco."
+      ],
+      [
+        "item",
+        "El de mi tío salió con hamburguesa."
+      ],
+      [
+        "item",
+        "Y el pedazo te llega por correo."
+      ],
+      [
+        "item",
+        "Pero el nuestro no era de nadie."
+      ],
+      [
+        "item",
+        "Probamos con el gato."
+      ],
+      [
+        "item",
+        "Con el alcalde."
+      ],
+      [
+        "item",
+        "Y cada año el hueco crecía conmigo."
+      ],
+      [
+        "item",
+        "Hasta que llegó una niña nueva."
+      ],
+      [
+        "item",
+        "Y le robaron la caja."
+      ],
+      [
+        "item",
+        "¡Yo conocía esa patada!"
+      ],
+      [
+        "item",
+        "No eran zapatos."
+      ],
+      [
+        "item",
+        "Me llega uno cada año."
+      ],
+      [
+        "item",
+        "Nunca supe de dónde."
+      ],
+      [
+        "item",
+        "Corrí por la foto."
+      ],
+      [
+        "item",
+        "Encajó."
+      ],
+      [
+        "item",
+        "Esa noche pusimos otro plato."
+      ],
+      [
+        "item",
+        "Este año salió otro hueco."
+      ],
+      [
+        "item",
+        "Chiquito."
+      ],
+      [
+        "item",
+        "Mándaselo al que siempre llega tarde."
+      ]
+    ],
+    "en": [
+      [
+        "item",
+        "In my family photo, someone is always missing."
+      ],
+      [
+        "item",
+        "And we're all here."
+      ],
+      [
+        "item",
+        "In this town, if you miss the photo... it leaves your hole."
+      ],
+      [
+        "item",
+        "My uncle's came with a burger."
+      ],
+      [
+        "item",
+        "And the missing piece comes in the mail."
+      ],
+      [
+        "item",
+        "But ours was nobody's."
+      ],
+      [
+        "item",
+        "We tried the cat."
+      ],
+      [
+        "item",
+        "We tried the mayor."
+      ],
+      [
+        "item",
+        "And every year the hole grew with me."
+      ],
+      [
+        "item",
+        "Then a new girl came to town."
+      ],
+      [
+        "item",
+        "And someone stole her box."
+      ],
+      [
+        "item",
+        "I knew that kick!"
+      ],
+      [
+        "item",
+        "They weren't shoes."
+      ],
+      [
+        "item",
+        "I get one every year."
+      ],
+      [
+        "item",
+        "I never knew from where."
+      ],
+      [
+        "item",
+        "I ran for the photo."
+      ],
+      [
+        "item",
+        "It fit."
+      ],
+      [
+        "item",
+        "That night we set one more plate."
+      ],
+      [
+        "item",
+        "This year there was another hole."
+      ],
+      [
+        "item",
+        "A tiny one."
+      ],
+      [
+        "item",
+        "Send this to the one who's always late."
+      ]
     ]
   }
 }
