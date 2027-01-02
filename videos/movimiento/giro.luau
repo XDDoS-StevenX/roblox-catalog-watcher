@@ -76,7 +76,7 @@ function S_.frame(T,M,Mo,CL,S,at) S=S or 1 at=at or C() if not S_.heads and not 
  local lid,paper=box,nil if t>=4.3 then local u=t-4.3 local D=5.72-4.3 -- up out of the picture, and down on his head, upside down, like a hat. The lid goes its own way
   local hd=leo.Head.CFrame local onHead=hd*C(0,S_.hat*S,0)*A(.1,.35,pi-.1) local from=S_.from or C(3.5*S,5.6*S,-.72*S) local k=math.min(1,u/D) local to=onHead.Position
   if t>=5.72 then box=onHead else local g=17 local x=at:Inverse()*to/S local p0=V(3.55,5.6,-.72) local vy=(x.Y-p0.Y+.5*g*D*D)/D box=at*C(V(p0.X+(x.X-p0.X)*k,p0.Y+vy*u-.5*g*u*u,p0.Z+(x.Z-p0.Z)*k)*S)*(A(0,LY+pi/2-.15,0):Lerp(onHead.Rotation*A(0,0,pi),k))*A(.35*math.sin(k*pi),0,-k*3*pi) end
-  local v=math.min(u,1.3) local ly=math.max(-.2,5.6+6.2*v-.5*13*v*v) lid=at*C(V(3.55+1.6*v,ly,-.72-1.1*v)*S)*A(0,LY+pi/2-.15+1.2*v,0)*A(ly>-.2 and v*7 or 0,0,0)
+  local v=math.min(u,1.54) local ly=math.max(-.2,5.6+6.2*v-.5*13*v*v) lid=at*C(V(3.55+1.6*v,ly,-.72-1.1*v)*S)*A(0,LY+pi/2-.15+1.2*v,0)*A(ly>-.2 and v*7 or 0,0,0)
   -- the piece that finds his face: it swings down, sticks a moment, slides off into his hand
   local face_=hd*C(0,.02*S,-.68*S) local air=cv(t,{5.3,0,6.15,1}) local sl=cv(t,{6.45,0,6.8,1}) local h=leo.RightHand.CFrame.Position local e=C(h+V(0,.58*S,0))*(hd.Rotation)
   if t>5.0 then local w=(1-air) paper=(face_+V(.9*math.sin(t*6)*w+1.1*w,6.5*w,.5*w)*S)*A(.7*w*math.sin(t*7),.5*w*math.sin(t*5),.6*w*math.sin(t*6+1)) if sl>0 then paper=paper:Lerp(e,sl)*C(0,0,-.25*math.sin(sl*pi)*S) end paper=paper*A(0,pi,0) end end
