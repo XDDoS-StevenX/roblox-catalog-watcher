@@ -12,11 +12,11 @@ function S_.frame(t,M,Mo,CL,S) S=S or 1 local cv=Mo.curve local ryo,rien=M[1],M[
  local breath=math.sin(t*1.9)
  local he={x=40,y=HR-.03,z=0,yaw=-pi/2-.5,R={x=40.3,y=0,z=.3},L={x=39.7,y=0,z=-.3}}
  if t<T.whip then -- 1. she holds the sword against her face and does not move: only breath, and the weight that goes slowly to one leg
-  local Y=-pi/2-.78 local o=off(Y,-.16,.33) local p=off(Y,.18,-.36)
+  local Y=-pi/2-.7 local o=off(Y,-.16,.33) local p=off(Y,.18,-.36)
   local br=.018*breath local q={x=.03*w.weight,y=H-.03+br*.5,z=0,yaw=Y,lean=.07-br,twist=.05,pitch=-.3+.03*breath*.5-.05*cv(t,{0,0,3,1}),tilt=-.1,turn=.04,sway=.03,R={x=o.X,y=0,z=o.Z,yaw=Y-.28},L={x=p.X,y=0,z=p.Z,yaw=Y+.16}}
   Mo.figure(ryo,S,1,at,q) local U=ryo.UpperTorso.CFrame
-  Mo.hand(ryo,1,{-.02,.12+br,-1.32,palm=V(-.35,0,1)},S) Mo.hand(ryo,-1,{.28,-.58+br,-1.2,palm=V(-.35,0,1)},S)
-  local g=U*(V(.06,1.12,-.98)*S) local foot=g+V(.02,-4,-.03)*S sword=along(g,(foot-g),U.LookVector*-1) sheath=sword
+  Mo.hand(ryo,1,{-.2,.12+br,-1.3,palm=V(-.35,0,1)},S) Mo.hand(ryo,-1,{.5,-.58+br,-1.25,palm=V(-.35,0,1)},S)
+  local g=U*(V(-.36,1.12,-.98)*S) local foot=g+V(.02,-4,-.03)*S sword=along(g,(foot-g),U.LookVector*-1) sheath=sword
   if t<T.close then local z=cv(t,{0,0,T.close,1}) cam={V(.3,3.7-.3*z,15),V(.25-.2*z,4.5-1.6*z,0),3.9+3.9*z} else local z=cv(t,{T.close,0,T.whip,1}) cam={V(2.6,4.35,11),V(.28,3.92,0),2.75-.16*z} end
   face[1]=Mo.face(t,{0,"rest",T.gleam-.06,"cut"},{})
  elseif t<T.hands then -- 2. the stance: she lands low, slides a little, and then nothing for more than a second. 3. she coils
@@ -45,7 +45,7 @@ function S_.frame(t,M,Mo,CL,S) S=S or 1 local cv=Mo.curve local ryo,rien=M[1],M[
   local k=cv(t,{T.kneel,0,T.kneel+.55,1}) local sit=cv(t,{T.kneel+.45,0,T.kneel+.95,1}) local nod=cv(t,{T.kneel-.75,0,T.kneel-.1,1}) local YR=-pi/2-.62 local hx,hz=2.35,-2.3 local a,c=off(YR,-.05,.34),off(YR,.1,-.36) local a2,c2=off(YR,-.95,.34),off(YR,-.9,-.36)
   he={x=hx,y=HR-.03-.85*k-.42*sit,z=hz,yaw=YR,tip=.06*k,lean=.02+.1*nod+.16*sit,pitch=.05-.4*nod-.12*sit,tilt=.05+.07*sit,twist=-.06,roll=.04*sit,sway=.02,
    R={x=hx+a.X+(a2.X-a.X)*k,y=.16*k,z=hz+a.Z+(a2.Z-a.Z)*k,yaw=YR-.18,pitch=-1.35*k,free=k},L={x=hx+c.X+(c2.X-c.X)*k,y=.16*k,z=hz+c.Z+(c2.Z-c.Z)*k,yaw=YR+.2,pitch=-1.35*k,free=k}}
-  local z=cv(t,{T.flash,0,S_.len,1}) cam={V(0,3.5,16),V(0,3.7,-.5),8.2+1.2*z} face[1]=Mo.face(t,{0,"cut",T.kneel+.3,"rest"},{}) face[2]=Mo.face(t,{0,"calm",T.kneel-.85,"late"},{T.kneel-.5}) end
+  local z=cv(t,{T.flash,0,S_.len,1}) cam={V(-.3,3.3,16),V(-.3,3.0,-.5),8.3+1.0*z} face[1]=Mo.face(t,{0,"cut",T.kneel+.3,"rest"},{}) face[2]=Mo.face(t,{0,"calm",T.kneel-.85,"late"},{T.kneel-.5}) end
  Mo.figure(rien,S,1,at,he) if t>=T.flash then local k=cv(t,{T.kneel-.1,0,T.kneel+.75,1}) Mo.hand(rien,1,Mo.between({.35,.05,-1.0,palm=V(-.3,0,1)},{1.12,-1.0,-.45},k),S) Mo.hand(rien,-1,Mo.between({1.2,-1.05,-.12},{1.15,-1.05,-.35},k),S) else Mo.hand(rien,1,{1.2,-1,-.1},S) Mo.hand(rien,-1,{1.2,-1,-.1},S) end
  local k=S_.sword*S local boxes={} local function box(c,l,x,y,w_,col) table.insert(boxes,{c=c*C((x)*S,y*S,0),s=V(l,w_,w_),k=col}) end box(sword,1.35,-.7,0,.16,"#a02020") box(sword,.05,0,0,.42,"#caa24a") box(sword,3.9,1.98,0,.08,"#eeeeee") box(sheath,4,2,.02,.17,"#3a3a8c")
  for i=1,2 do local o=face[i] or {} face[i]=o o.jaw=o.JawDrop or 0 o.angry=o.LeftBrowLowerer or 0 o.up=0 o.shut=o.RightEyeClosed or 0 end
