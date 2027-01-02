@@ -13,21 +13,21 @@ def cut(s, a, b, new):
 g = g.replace("list(range(1, 17))", "list(range(71, 92))").replace("Pueblo-", "El-hueco-")
 g = cut(g, "TEXTS = [\n", "TEXTS = [(*t", '''TEXTS = [
     (71, 0.0, 3.0, LOW, "En la foto de mi familia/siempre *falta alguien*", "In my family photo,/someone is *always missing*"),
-    (72, 0.0, 2.9, LOW, "Y estamos *todos*", "And we're *all here*"),
-    (73, 0.0, 1.5, LOW, "En este pueblo,/si *faltas* a la foto", "In this town,/if you *miss* the photo"),
-    (73, 1.5, 3.0, LOW, "sale tu *hueco*", "it leaves your *hole*"),
+    (72, 0.4, 2.5, LOW, "Y estamos *todos*", "And we're *all here*"),
+    (73, 0.0, 1.5, LOW, "En este pueblo,/si *faltas* a la foto", "In this town,/*miss* the photo"),
+    (73, 1.5, 3.5, LOW, "sale tu *hueco*", "and it leaves a *hole*/shaped like *you*"),
     (74, 0.0, 2.6, LOW, "El de mi tío salió/con *hamburguesa*", "My uncle's/came with *a burger*"),
     (75, 0.0, 2.8, LOW, "Y el pedazo/te llega *por correo*", "And the missing piece/comes *in the mail*"),
     (76, 0.0, 2.5, LOW, "Pero el nuestro/*no era de nadie*", "But ours/was *nobody's*"),
     (77, 0.0, 2.3, LOW, "Probamos con *el gato*", "We tried *the cat*"),
     (78, 0.0, 2.3, LOW, "Con *el alcalde*", "We tried *the mayor*"),
-    (79, 0.0, 3.4, LOW, "Y cada año el hueco/*crecía conmigo*", "And every year the hole/*grew with me*"),
-    (80, 0.0, 3.0, LOW, "Hasta que llegó/una niña *nueva*", "Then a *new girl*/came to town"),
-    (81, 0.6, 2.0, LOW, "Y le *robaron* la caja", "And someone/*stole* her box"),
+    (79, 0.0, 3.0, LOW, "Y cada año el hueco/*crecía conmigo*", "And every year the hole/*grew with me*"),
+    (80, 0.0, 2.5, LOW, "Hasta que llegó/una niña *nueva*", "Then a *new girl*/came to town"),
+    (81, 0.2, 2.0, LOW, "Y le *robaron* la caja", "And someone/*stole* her box"),
     (83, 0.0, 1.2, 960, "Yo conocía/*esa patada*", "I knew/*that kick*"),
-    (84, 0.9, 2.8, LOW, "No eran *zapatos*", "They weren't *shoes*"),
-    (85, 0.0, 1.3, LOW, "«Me llega uno/*cada año*»", "“I get one/*every year*”"),
-    (85, 1.3, 3.6, LOW, "«Nunca supe/*de dónde*»", "“I never knew/*from where*”"),
+    (84, 2.5, 3.85, LOW, "No eran *zapatos*", "They weren't *shoes*"),
+    (85, 0.2, 1.8, LOW, "Le llega uno/*cada año*", "She gets one/*every year*"),
+    (85, 1.8, 3.3, LOW, "Nunca supo/*de dónde*", "She never knew/*from where*"),
     (86, 0.0, 1.7, LOW, "*Corrí* por la foto", "I *ran* for the photo"),
     (87, 1.75, 3.0, LOW, "*Encajó*", "*It fit*"),
     (88, 0.0, 2.9, LOW, "Esa noche pusimos/*otro plato*", "That night we set/*one more plate*"),
@@ -42,7 +42,7 @@ g = g.replace('''    im = Image.open(SRC / f"s{scene}" / f"{i:04d}.jpg").convert
     im = picture(scene, i, t)
 ''')
 g = g.replace("def frame(n):", '''# scene: from, to (seconds) with a photo in somebody's hands, a magenta hole in it
-HOLES = {71: (0, 9), 73: (1.49, 9), 74: (0, 9), 75: (1.29, 9), 76: (0, 9), 86: (0, 9), 87: (0, 9), 90: (0, 1.44)}
+HOLES = {71: (0, 9), 73: (1.49, 9), 74: (0, 9), 75: (1.29, 9), 76: (0, 9), 87: (0, 9), 90: (0, 1.44)}
 FLASH = {73: 0.55, 89: 0.5}
 
 
@@ -150,10 +150,10 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
             if n % 2 == 0:
                 put(t, pluck(tone(("D2", "D2", "F2", "C2")[(n // 4) % 4]) * 1, 0.5, 6), v * 0.5)
             n, t = n + 1, t + step
-    KICK = 4.6
+    KICK = 4.53
     beat_(when(81, 0.95), when(82, 1.9), 0.2, 0.2)
     beat_(when(82, 2.9), when(82, KICK) - 0.35, 0.3, 0.12)
-    strum(when(84, 0.95), when(86, 0.0), (D, F), ((o, 4),), 0.45, 0.045, False)
+    strum(when(84, 2.5), when(86, 0.0), (D, F), ((o, 4),), 0.45, 0.045, False)
     beat_(when(86, 0.0), when(87, 0.0), 0.2, 0.16)
     strum(when(87, 1.78), LENGTH - 1.3, (F, C, D, F), tune2, 0.25, 0.07)
     for n, f in enumerate(("F3", "C4", "F4", "A4")):
@@ -174,7 +174,7 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
         add(s, at, bell(3100, 0.5, 9), 0.03)
     for s, at, v in ((71, 1.1, 0.06), (73, 1.5, 0.07), (74, 0.9, 0.05), (75, 0.35, 0.09), (75, 1.35, 0.06), (76, 1.55, 0.05), (85, 0.3, 0.07), (89, 1.2, 0.07), (90, 0.05, 0.05)):
         add(s, at, paper(0.3), v)
-    for s, a, b, gap, v in ((71, 1.5, 2.9, 0.19, 0.05), (72, 0.6, 2.3, 0.19, 0.04), (73, 0.6, 1.45, 0.19, 0.08), (79, 0.1, 3.0, 0.5, 0.06), (80, 0.1, 1.25, 0.4, 0.06), (81, 1.05, 1.95, 0.17, 0.12), (86, 0.05, 1.65, 0.17, 0.12), (91, 0.1, 1.85, 0.19, 0.06)):
+    for s, a, b, gap, v in ((71, 1.5, 2.9, 0.19, 0.05), (73, 0.6, 1.45, 0.19, 0.08), (81, 1.05, 1.95, 0.17, 0.12), (86, 0.62, 0.98, 0.09, 0.14), (91, 0.05, 0.95, 0.19, 0.06)):
         for at in np.arange(a, b, gap):
             add(s, at, step_(), v)
     for at in (0.62, 1.2, 1.75):
@@ -186,6 +186,13 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     add(80, 0.0, blow(0.7), 0.08)
     add(81, 0.8, blow(0.22), 0.16)
     # the fight: 1.33 top of the jump, 1.9 lands, 4.6 the kick
+    add(86, 0.25, paper(0.2), 0.09)
+    add(86, 0.6, blow(0.4), 0.26)
+    for at in (0.75, 1.0, 1.25):
+        add(86, at, knock(), 0.07)
+    add(80, 0.55, notes((587.33, 880), 0.12, 0.9), 0.05)
+    for at, f in ((1.14, 660), (1.68, 880), (2.35, 1174.66)):
+        add(79, at, notes((f,), 0.1, 0.6), 0.05)
     add(82, 1.0, blow(0.4), 0.2)
     add(82, 1.88, stamp(), 0.2)
     add(82, KICK - 0.16, blow(0.22), 0.3)
@@ -193,7 +200,13 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     add(82, KICK + 0.01, knock(), 0.3)
     add(83, 0.0, boom(), 0.35)
     add(83, 0.0, bell(1174.66, 1.0, 3.5), 0.05)
-    add(84, 0.45, stamp(), 0.22)
+    # he flies like a top, sits down, the box is his hat, a paper on his face
+    add(84, 0.0, blow(0.55), 0.24)
+    for n in range(4):
+        add(84, 0.05 + 0.13 * n, blow(0.12), 0.1)
+    add(84, 0.58, stamp(), 0.3)
+    add(84, 1.15, knock(), 0.24)
+    add(84, 1.9, paper(0.25), 0.1)
     for at in np.sort(np.random.default_rng(3).uniform(0.05, 1.9, 16)):
         add(84, at, paper(0.16), 0.035)
     add(87, 1.78, pop(), 0.2)
