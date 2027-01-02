@@ -137,7 +137,7 @@ local function fight(T) plaza() local g=gy(PX,PZ) if PASS==1 then return end loc
 LEN[82]=4.6 scene[82]=function(t) fight(t) end
 -- 83. The kick, held still (SA.hit); beside it, in the mounting, the photo of the mayor
 scene[83]=function(t) if t<.59 then fight(SA.hit) local h=nina.LowerTorso.Position/S local z=t/.6*.15 shot(V(h.X-.05,h.Y+.65,PZ+12),V(h.X-.05,h.Y+.5,PZ),5.7-z)
- else wall() framed(1,"MAY",C(V(0,WY,WZ0)*S),2.0) local z=(t-.6)/.6*.05 shot(V(-.03,WY+.22,-31),V(-.03,WY+.25,WZ0),2.06-z) MOOD=HOME(V(0,WY,WZ0)) end end
+ else wall() framed(1,"MAY",C(V(0,WY,WZ0)*S),2.0) local z=(t-.6)/.6*.05 shot(V(-.03,WY+.22,-31),V(-.03,WY+.25,WZ0),1.24-z) MOOD=HOME(V(0,WY,WZ0)) end end
 -- out of the box at once, up and apart, and down like leaves, before and behind him; none in front of his face
 local function burst(u,x,z,y0,g) local r=Random.new(5) for i=2,8 do local q=CU[i] local a,c,d=r:NextNumber(.85,1.15),r:NextNumber(.9,1.25),r:NextNumber(0,6) local far=({-3.1,2.9,-2.2,3.6,-1.6,2.1,-3.9})[i-1] local w=math.max(0,u-.03*i) local X=x+far*(1-math.exp(-w*2.6))+.3*math.sin(w*3*c+d)*math.min(1,w*2) local y=y0+2.6*a*math.min(w,.45)-math.max(0,w-.3)^1.25*2.5*c local ty=g+.04+.01*i local fl=y<=ty local e=C(V(X,math.max(y,ty),z+({1.3,.9,-1.2,1.1,-1.5,-1.0,-.8})[i-1])*S) if u>0 then q.p.CFrame=fl and e*A(0,d,0)*A(-pi/2,0,0) or e*A(.45*math.sin(w*3.1*c+d),.55*math.sin(w*2.3+d),.6*math.sin(w*2.7*c+d)) end end end
 -- 84. He flies, lands sitting; the box is his hat, it rains paper, one piece finds his face
