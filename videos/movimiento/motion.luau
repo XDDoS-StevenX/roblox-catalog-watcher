@@ -140,6 +140,9 @@ function Mo.wait(t,seed) local function ch(k,gap,go) local T,i=-gap*math.abs(mat
 -- 7. FACES ------------------------------------------------------------------------------------------------------------------
 -- names of Roblox's FaceControls; L/R before a name: only that side. Two sides that are not the same look alive
 Mo.FACES={calm={},
+ rest={EyeClosed=1,LipsTogether=.3},
+ cut={EyeClosed=.42,BrowLowerer=.9,LipPresser=.4},
+ late={InnerBrowRaiser=1,EyeUpperLidRaiser=.5,JawDrop=.16},
  smug={LLipCornerPuller=.95,RLipCornerPuller=.3,LOuterBrowRaiser=.9,RBrowLowerer=.5,EyeClosed=.28,RCheekRaiser=.3},
  tease={LipCornerPuller=.9,JawDrop=.45,OuterBrowRaiser=.7,LEyeClosed=.35,CheekRaiser=.5},
  stern={BrowLowerer=1,LipCornerDown=.45,EyeClosed=.16,LipPresser=.5},
