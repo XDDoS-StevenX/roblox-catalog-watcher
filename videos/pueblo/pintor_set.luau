@@ -20,10 +20,10 @@ return function()
   local k=S*(o.k or 1) m.Name=name m.Parent=set m:ScaleTo(1) m.WorldPivot=C() m:ScaleTo(k) local b=m:FindFirstChild("Belt") if b then local off=b:GetAttribute("off") b:SetAttribute("off",off.Rotation+off.Position*k) end return m end
  -- PEOPLE: nobody from the other stories
  local skin={{".","e0ac85"}}
- for _,n in {"QDad","QTwin"} do actor(n,{hat="56935215",shirt=14001984459,pants=129458426,color=skin}) end
+ for _,n in {"QDad","QTwin"} do actor(n,{hair="9174353649",face="494031317",shirt=14001984459,pants=129458426,color=skin}) end
  actor("QGirl",{hair="7193444640",shirt=1090857373,pants=382537950,k=.78,color=skin})
  actor("QSwim",{hair="7193445686",shirt=9026542858,pants=129459077,color={{".","cf9a72"}}})
- actor("QMayor",{hair="3814474927",face="158066137",shirt=8976203321,pants=382537569,color={{".","d9a07c"}}})
+ actor("QMayor",{hat="91499836270732",face="16464787717",shirt=8976203321,pants=382537569,color={{".","d9a07c"}}})
  actor("Q1",{hair="9244021842",shirt=15889036105,pants=129459077,color={{".","8d5f45"}}})
  actor("Q2",{hair="6993754725",shirt=105082805467082,pants=398633812,color={{".","eab892"}}})
  actor("Q3",{hair="9174354743",shirt=14853546882,pants=382538503,color={{".","b97f5c"}}})
@@ -50,8 +50,8 @@ return function()
  for i=-3,3 do local b=box(W,i*17,-6,-92+math.abs(i)*3,30,26+4*(i%2),14,({"5f9f52","76b35c","8abf66"})[(i+3)%3+1],nil,nil,"Hill") b.Shape=Enum.PartType.Ball b.Size=V(30,30,30)*S*({.9,1.1,1})[(i+3)%3+1] b.CastShadow=false end
  -- the sky: rows of panels and, over them, long strokes of the brush
  local R0,CZ=88,-30 local ROWS={"fbe3b4","f6dcc0","cfe2ea","9fd0ee","79bcec","5ba8e4","4a98dc"}
- for r=1,7 do local e0,e1=math.rad(-4+(r-1)*13.5),math.rad(-4+r*13.5) for i=0,23 do local a=i/24*2*math.pi local e=(e0+e1)/2 local d=V(math.sin(a)*math.cos(e),math.sin(e),math.cos(a)*math.cos(e)) local w=2*R0*math.cos(math.max(0,e0))*math.tan(math.pi/24)+1.5 local pos=d*R0 local cf=CFrame.lookAt(pos*S,V()) local p=box(W,0,0,0,w,R0*(e1-e0)+1.5,.3,shade(hx(ROWS[r]),rng:NextNumber(-.02,.02)),nil,nil,"Sky") p.CFrame=PO*C(V(0,0,CZ)*S)*cf p.CastShadow=false p.Material=Enum.Material.Neon p.Color=p.Color:Lerp(Color3.new(0,0,0),.12)
-   for k=1,3 do local q=box(W,0,0,0,rng:NextNumber(9,24),rng:NextNumber(.5,1.3),.06,shade(hx(ROWS[math.clamp(r+rng:NextInteger(-1,1),1,7)]),rng:NextNumber(-.04,.05)):Lerp(Color3.new(0,0,0),.1),Enum.Material.Neon,nil,"SkyStroke") q.CFrame=p.CFrame*C(V(rng:NextNumber(-w/2,w/2),rng:NextNumber(-9,9),-.4-.1*k)*S)*A(0,0,.35*math.sin(a*3+r)) q.CastShadow=false end end end
+ for r=1,7 do local e0,e1=math.rad(-4+(r-1)*13.5),math.rad(-4+r*13.5) for i=0,23 do local a=i/24*2*math.pi local e=(e0+e1)/2 local d=V(math.sin(a)*math.cos(e),math.sin(e),math.cos(a)*math.cos(e)) local w=2*R0*math.cos(math.max(0,e0))*math.tan(math.pi/24)+1.5 local pos=d*R0 local cf=CFrame.lookAt(pos*S,V()) local p=box(W,0,0,0,w,R0*(e1-e0)+1.5,.3,shade(hx(ROWS[r]),rng:NextNumber(-.02,.02)),nil,nil,"Sky") p.CFrame=PO*C(V(0,0,CZ)*S)*cf p.CastShadow=false p.Material=Enum.Material.Neon p.Color=p.Color:Lerp(Color3.new(0,0,0),.36)
+   for k=1,3 do local q=box(W,0,0,0,rng:NextNumber(9,24),rng:NextNumber(.5,1.3),.06,shade(hx(ROWS[math.clamp(r+rng:NextInteger(-1,1),1,7)]),rng:NextNumber(-.04,.05)):Lerp(Color3.new(0,0,0),.33),Enum.Material.Neon,nil,"SkyStroke") q.CFrame=p.CFrame*C(V(rng:NextNumber(-w/2,w/2),rng:NextNumber(-9,9),-.4-.1*k)*S)*A(0,0,.35*math.sin(a*3+r)) q.CastShadow=false end end end
  do local p=box(W,0,0,0,9,9,.2,"fff0a8",Enum.Material.Neon,nil,"Sun") p.Shape=Enum.PartType.Cylinder p.Size=V(.3,11,11)*S local e,a=math.rad(27),math.rad(197) local d=V(math.sin(a)*math.cos(e),math.sin(e),math.cos(a)*math.cos(e)) p.CFrame=PO*C(V(0,0,CZ)*S)*CFrame.lookAt(d*(R0-2)*S,V())*A(0,math.pi/2,0) p.CastShadow=false end
  -- the edge of the picture, seen from inside: a yellow wall round the way out
  for _,q in {{-16,15,20,30},{16,15,20,30},{0,21.5,12,17}} do box(W,q[1],q[2],-.75,q[3],q[4],.3,"dca545",nil,nil,"Edge") for k=1,16 do box(W,q[1]+rng:NextNumber(-q[3]/2+2,q[3]/2-2),q[2]+rng:NextNumber(-q[4]/2+.5,q[4]/2-.5),-.93-.005*k,rng:NextNumber(2,4),rng:NextNumber(.25,.6),.02,shade(hx("dca545"),rng:NextNumber(-.12,.1)),nil,A(0,0,rng:NextNumber(-.15,.15)),"Edge") end end
