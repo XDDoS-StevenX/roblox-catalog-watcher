@@ -12,6 +12,15 @@ def cut(s, a, b, new):
 
 
 g = g.replace("list(range(1, 17))", "list(range(101, 125))").replace("Pueblo-", "El-cuadro-")
+g = g.replace("LIST = [(s, i)", """SKIP = {122: 7}  # he comes through the cloth in those frames
+if not VOICE.exists():
+    at = 0
+    for q in ORDER:
+        n = SYNC[q]["frames"] - SKIP.get(q, 0)
+        z = SKIP.get(q, 0) / FPS
+        SYNC[q] = {"scene": q, "offset": at, "frames": n, "warp": [[0, z], [n / FPS, n / FPS + z]]}
+        at += n
+LIST = [(s, i)""", 1)
 g = cut(g, "TEXTS = [\n", "TEXTS = [(*t", '''TEXTS = [
     (101, 0.0, 2.1, LOW, "Mi papá solo miraba/*su cuadro*", "My dad only looked/at *his painting*"),
     (101, 2.1, 9, LOW, "Así que *me metí*/en el cuadro", "So I *got inside*/the painting"),
@@ -123,6 +132,7 @@ def shake(a, n, size):
 
 
 def picture(scene, i, t):
+    i = round(t * FPS) + 1  # the frame of the take
     a = load(scene, i).astype(np.float32)
     m = load(scene, i, "mask") if scene <= 121 and scene != 111 else None
     if m is not None:
@@ -144,6 +154,8 @@ def picture(scene, i, t):
                 world = world * (1 - s) + np.float32((216, 57, 47)) * s if i == TOUCH else world * (1 - s) + 255 * s
             else:
                 world = shake(split(world, k, i - TOUCH - 2), i - TOUCH - 3, 26)
+        if scene == 121 and i <= 37:  # the world stays cut
+            world = split(world, k, 20)
         a = a * k[..., None] + world * (1 - k[..., None])
     if scene == 116 and i > 92:  # a corner of the sleeve comes out of his palm
         b = a[1300:1560, 430:720]
