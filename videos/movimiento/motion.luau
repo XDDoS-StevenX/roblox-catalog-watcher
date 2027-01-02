@@ -161,4 +161,16 @@ function Mo.face(t,q,blinks) local o={} local function put(name,w) for n,v in Mo
  for _,b in blinks or {} do local c=Mo.curve(t,{b-.07,0,b,1,b+.03,1,b+.12,0}) for _,s in {"Left","Right"} do o[s.."EyeClosed"]=math.max(o[s.."EyeClosed"] or 0,c) end end for k,v in o do o[k]=math.clamp(v,0,1) end return o end
 -- gaze(M,point,o): adds to the controls o the eyes that look at a point
 function Mo.gaze(M,p,o) local d=M.Head.CFrame:PointToObjectSpace(p) local yaw,pit=math.atan2(d.X,-d.Z)/.6,math.atan2(d.Y,math.sqrt(d.X*d.X+d.Z*d.Z))/.5 o.EyesLookRight=math.clamp(yaw,0,.95) o.EyesLookLeft=math.clamp(-yaw,0,.95) o.EyesLookUp=math.clamp(pit,0,.9) o.EyesLookDown=math.clamp(-pit,0,.9) return o end
+-- 8. CALM HEADS (Steven, 1 Jan 2027: "los movimientos de cabeza son muy rapidos") -----------------------------------------------
+-- calm(rec,max): rec[frame][person] is the turn of each head at 30 a second, as the acting asks for it; gives back, per person, the same path without jerks: no turn faster than max degrees a second
+Mo.HEADMAX=150
+function Mo.calm(rec,max) max=math.rad(max or Mo.HEADMAX)/30 local out={} local n=#rec for k=1,#rec[1] do local raw={} for i=1,n do raw[i]=rec[i][k] end local sig={} for i=1,n do sig[i]=4 end local r
+  for pass=1,24 do r={} for i=1,n do local sum,tot=Vector3.new(),0 local s=sig[i] local w=math.ceil(s*2.5) for j=-w,w do local q=raw[math.clamp(i+j,1,n)] local g=math.exp(-.5*(j/s)^2) sum+=log(raw[i]:Inverse()*q)*g tot+=g end r[i]=raw[i]*exp(sum/tot) end
+   local bad=false local nx={} for i=1,n do nx[i]=sig[i] end for i=2,n do if log(r[i-1]:Inverse()*r[i]).Magnitude>max then bad=true for j=math.max(1,i-9),math.min(n,i+9) do nx[j]=math.max(nx[j],sig[j]*(1+.14*(1-math.abs(j-i)/10))) end end end sig=nx if not bad then break end end
+  out[k]=r end return out end
+-- headAt(M,path,t,at,S): puts the calm head on the body, as far as a neck can; a little late, because the eyes go first. Before Mo.gaze
+function Mo.headAt(M,r,t,at,late) local x=math.clamp((t-(late or .1))*30+1,1,#r) local i=math.min(math.floor(x),#r-1) local R=at.Rotation*r[i]:Lerp(r[i+1],x-i) local n="NeckRigAttachment" local j=M.UpperTorso.CFrame*M.UpperTorso[n].CFrame local q=j.Rotation:Inverse()*R
+ local d=q.LookVector local yaw,pit=math.atan2(-d.X,-d.Z),math.asin(math.clamp(d.Y,-1,1)) local b=CFrame.Angles(0,yaw,0)*CFrame.Angles(pit,0,0) local u=(b:Inverse()*q).RightVector local roll=math.atan2(u.Y,u.X)
+ local function soft(v,m) local a=math.abs(v) local k=m*.7 if a<=k then return v end return (v<0 and -1 or 1)*(k+(m-k)*(1-math.exp(-(a-k)/(m-k)))) end -- a neck gives way little by little
+ M.Head.CFrame=j*CFrame.Angles(0,soft(yaw,1.25),0)*CFrame.Angles(soft(pit,.75),0,0)*CFrame.Angles(0,0,soft(roll,.4))*M.Head[n].CFrame:Inverse() end
 return Mo

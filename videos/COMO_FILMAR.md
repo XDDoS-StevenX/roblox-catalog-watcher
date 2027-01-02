@@ -39,3 +39,4 @@ The old poses were sums of sines: every joint arrived together and the legs were
 - Side silhouettes: nobody dressed in the same colour behind; look for posts between the camera and the faces (ray from the camera).
 - Skin in hands and feet only shows with a real shirt and trousers; painting the parts paints the whole limb.
 - New props and people of a set: salto_set.luau, in Edit, then cargar.luau.
+- **Calm heads, always** (Steven: "muy rapidos"; they reached 2800 degrees a second, now 150 at most, 170-185 where the chest carries them). The acting asks for a turn, `Mo.calm(rec)` takes the jerks out of the whole path first and `Mo.headAt` puts it on the body, a little after the eyes; then `Mo.gaze`. Example: the two lines with `S_.heads` in salto.luau. audit.luau says HEAD TURNS TOO FAST above 200.

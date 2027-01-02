@@ -19,7 +19,8 @@ local function setup(Mo)
 local FWD,BACK={.95,.35,-1.5,palm=V(-1,0,0)},{1.15,.15,1.35,palm=V(-1,0,0)} local PUMP,PULL={.8,.0,-1.25},{1.2,-.55,.65}
 local GUARD={.85,-.05,-1.15} local GUARD2={.95,-.35,-.85} local LOOSE={1.45,-1.05,-.45} local SIDE={1.75,-.55,-.1}
 local sn={go=.13,past=.15,settle=.32} local slow={go=.22,past=.08,settle=.3}
-function S_.frame(T,M,Mo,CL,S,at) S=S or 1 at=at or C() local leo,nina,hela=M[1],M[2],M[3] local cv=Mo.curve local t=warp(Mo,T) GIRL=GIRL or setup(Mo) local SK=S*K
+function S_.frame(T,M,Mo,CL,S,at) S=S or 1 at=at or C() if not S_.heads and not S_.rec then S_.rec={} for i=0,math.floor(S_.len*30) do S_.frame(i/30,M,Mo,CL,S,at) end S_.heads=Mo.calm(S_.rec) S_.rec=nil end -- the whole path of each head first, to take the jerks out
+ local leo,nina,hela=M[1],M[2],M[3] local cv=Mo.curve local t=warp(Mo,T) GIRL=GIRL or setup(Mo) local SK=S*K
  local boxes,face={}, {} local w1,w3=Mo.wait(t,1.3),Mo.wait(t,4.7)
  local function P(x,y,z) return at*(V(x,y,z)*S) end
  -- NINA ------------------------------------------------------------------------------------------------------------------
@@ -66,7 +67,7 @@ function S_.frame(T,M,Mo,CL,S,at) S=S or 1 at=at or C() local leo,nina,hela=M[1]
  local seen=cv(t,{.5,0,.62,1}) local fl=cv(t,{1.2,0,1.4,1,2.2,1,2.8,.35,4.1,.35,4.25,1,5.3,1,6.0,0}) local calm=1-seen
  local hq={x=-3.6+.1*w1.weight*(1-.6*seen),z=-4.6,yaw=pi-.1,y=Mo.height(hela,S)-.04,lean=.03+.05*w1.lean*calm-.16*fl,sway=.05*w1.weight*(1-.5*seen),roll=-.04*w1.weight,twist=.06*w1.turn*calm+.18*cv(t,{.5,0,.7,1,1.3,0,1.6,-1,5.3,-1,6,-.5}),tilt=.1*w1.tilt*calm+.08*cv(t,{6,0,6.3,1}),pitch=-.03+.06*w1.pitch*calm}
  local hst=cv(t,{1.22,0,1.36,1}) local up=math.sin(math.clamp((t-1.22)/.14,0,1)*pi)*.16 hq.z-=.35*hst hq.R={x=-4.1,y=0,z=-4.65,yaw=pi+.25} hq.L={x=-3.08,y=up,z=-4.5-.6*hst,yaw=pi-.3}
- local wk=cv(t,{5.0,0,6.25,1}) if t>5.0 then local function HX(x) return cv(x,{5.0,-3.6,6.25,-.2}) end hq.x=HX(t) hq.z=-4.6+.85*wk hq.yaw=pi-.1-(pi/2-.35)*cv(t,{5.0,0,5.3,1})+.55*cv(t,{6.0,0,6.4,1}) hq.lean=.1*math.sin(wk*pi)+.1*cv(t,{6.1,0,6.4,1}) hq.twist=0 hq.y-=.06*math.sin(wk*pi)
+ local wk=cv(t,{5.0,0,6.25,1}) if t>5.0 then local function HX(x) return cv(x,{5.0,-3.6,6.25,-.2}) end hq.x=HX(t) hq.z=-4.6+.85*wk local be=1-cv(t,{5.0,0,5.35,1}) hq.yaw=pi-.1-(pi/2-.35)*cv(t,{5.0,0,5.6,1})+.55*cv(t,{6.0,0,6.4,1}) hq.lean=hq.lean*be+.1*math.sin(wk*pi)+.1*cv(t,{6.1,0,6.4,1}) hq.twist*=be hq.y-=.06*math.sin(wk*pi)
   local function ft(list,z0,z1,y0,y1,a,b,c,d) local r=Mo.rows(t,{"x","y","pitch","free"},Mo.falls(list,HX,.8)) r.z=z0+(z1-z0)*cv(t,{a,0,b,.5,c,.5,d,1}) r.yaw=y0+(y1-y0)*cv(t,{a,0,b,1}) r.free*=.5 return r end
   hq.R=ft({{0,5.06,-4.1},{5.34,5.6,-1.95},{5.86,9,-.65}},-4.65,-3.45,pi+.25,pi/2+.75,5.06,5.34,5.6,5.86) hq.L=ft({{0,5.3,-3.08},{5.6,5.86,-.85},{6.12,9,.3}},-5.1,-4.1,pi-.3,pi/2+.35,5.3,5.6,5.86,6.12) end Mo.figure(hela,S,1,at,hq)
  local lick=cv(t,{.12,0,.42,1,2.5,1,2.9,.25,6.1,.25,6.45,1,6.6,1}) Mo.hand(hela,1,Mo.between({1.0,-.35,-1.15},{.42,.42,-1.28},lick),S) Mo.hand(hela,-1,Mo.between(Mo.between({1.35,-1.0,-.35},{1.2,-.85,-.55},.5+.5*w1.hand),{1.45,.1,-.95},fl),S)
@@ -78,6 +79,7 @@ function S_.frame(T,M,Mo,CL,S,at) S=S or 1 at=at or C() local leo,nina,hela=M[1]
  local HE={0,P(-1+2*w1.eyes,3.6+1.5*w1.eyesY,4),.12,cone.Position,.52,hn,2.5,bp,3.3,hn,4.3,bp,5.9,hn,6.1,cone.Position,6.6,hn}
  local function head(m,list,w,Sx) local f=function(x) return pick(x,list) end local p=Mo.drag(f,t,.05,3.4,.75) Mo.look(m,p,w,Sx) end
  head(leo,LN,cv(t,{0,.75,2.5,.75,2.7,.55,3.6,.55,4.0,.75,5.0,.8,6.3,.6}),S) head(nina,NL,cv(t,{0,.5,1.1,.35,1.7,.7,4.0,.7,4.2,.6,5.8,.7,6.1,.35,6.4,.55}),SK) head(hela,HE,.8,S)
+ if S_.rec then local o={} for i=1,3 do o[i]=(at:Inverse()*M[i].Head.CFrame).Rotation end table.insert(S_.rec,o) return end for i=1,3 do Mo.headAt(M[i],S_.heads[i],T,at) end
  face[1]=Mo.face(t,{0,"tease",1.0,"shock",1.85,"smug",4.17,"shock",4.95,"puzzled",5.5,"shock",5.98,"sorry"},{.55,1.0,1.86,2.95,3.3,4.95,5.22,5.98,6.5})
  face[2]=Mo.face(t,{0,"stern",.72,"effort",1.5,"stern",2.52,"puzzled",3.08,"idea",3.7,"stern",4.02,"effort",4.5,"stern",4.95,"scared",5.82,"joy",6.15,"tender",6.62,"joy"},{.5,1.72,2.5,3.1,3.6,4.8,6.6})
  face[3]=Mo.face(t,{0,"bored",.56,"puzzled",1.0,"shock",2.6,"scared",4.28,"shock",5.95,"joy"},{.3,1.9,2.6,3.5,5.2,5.95})

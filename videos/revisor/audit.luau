@@ -37,7 +37,7 @@ return function(o)
       if q.host then r.far=RS:GetAttribute("far") or 0 end
       local hd=q.head local fz=-hd.Size.Z/2*1.02 for nm,x in {mouth=V(0,-.24*hd.Size.Y,fz),["right eye"]=V(.17*hd.Size.X,.08*hd.Size.Y,fz),["left eye"]=V(-.17*hd.Size.X,.08*hd.Size.Y,fz)} do local w=hd.CFrame*x local d=w-cam.CFrame.Position if d:Dot(hd.CFrame.LookVector)<0 and hd.CFrame.LookVector:Dot(d.Unit)<-.25 then local z=workspace:Raycast(cam.CFrame.Position,d*.995,eye) if z then r.cov=(r.cov or "")..nm.." behind "..z.Instance.Name..", " end end end end
      r.stand=near(q.feet[1].Position,(q.r15 and .75 or 1.15)*S) or near(q.feet[2].Position,(q.r15 and .75 or 1.15)*S)
-     for n,p in q.parts do if p~=t then rel[n]=c:ToObjectSpace(p.CFrame) end end r.rel=rel
+     for n,p in q.parts do if p~=t then rel[n]=c:ToObjectSpace(p.CFrame) end end r.rel=rel r.head=q.head.CFrame.Rotation
      if i%2==0 then for n,p in q.parts do probe.Size=p.Size*.45 probe.CFrame=p.CFrame for _,w in workspace:GetPartsInPart(probe,solid) do if real(w) then r.hit[n.." in "..w.Parent.Name.."."..w.Name]=true end end
        for _,z in people do if z~=q then for _,w in z.parts do if (w.Position-p.Position).Magnitude<2.5*S then local d=w.CFrame:PointToObjectSpace(p.Position) local h=w.Size/2 if math.abs(d.X)<h.X*.8 and math.abs(d.Y)<h.Y*.8 and math.abs(d.Z)<h.Z*.8 then r.hit[n.." in "..z.n] =true end end end end end end end
      table.insert(F[q.n],r) end end
@@ -59,6 +59,9 @@ return function(o)
     if q.r15 then runs(L,function(r) return r.hang[1] and r.hang[2] end,.6*FPS,function(a,b) say(sc,q.n,"BOTH ARMS HANG straight",a.i,b.i) end) end
     local W=math.floor((o.stillSeconds or 1.2)*FPS) if q.host or o.allStill then runs(L,function(_,j) local b=math.min(#L,j+W) local a=b-W if a<1 then return false end return span(a,b,function(r) return r.hand[1] end)<.07 and span(a,b,function(r) return r.hand[2] end)<.07 end,2,function(a,b) say(sc,q.n,"ARMS STILL (both hands, more than "..(o.stillSeconds or 1.2).." s)",a.i,math.min(L[#L].i,b.i+W)) end) end
     -- stiff: crosses the picture or stands there and no joint works
+    do local lim=o.head or 200 -- Steven, 1 Jan 2027: heads turned too fast. Degrees a second
+     local function v(j) local x,y=L[j-1],L[j] if not x or y.i-x.i~=1 then return 0 end local _,g=(x.head:Inverse()*y.head):ToAxisAngle() return math.abs(math.deg(g))*FPS end
+     runs(L,function(_,j) return v(j)>lim end,2,function(a,b) local m=0 for j=2,#L do if L[j].i>=a.i and L[j].i<=b.i then m=math.max(m,v(j)) end end say(sc,q.n,"HEAD TURNS TOO FAST",a.i,b.i,string.format("(%d degrees a second)",m)) end) end
     if not q.host then local N=math.floor(.7*FPS) runs(L,function(_,j) local b=math.min(#L,j+N) local a=b-N if a<1 then return false end local m=0 for n,c in L[a].rel do for z=a,b,3 do local _,g=c:ToObjectSpace(L[z].rel[n] or c):ToAxisAngle() m=math.max(m,math.abs(g)) end end return m<math.rad(7) end,2,function(a,b) say(sc,q.n,"STIFF BODY: no joint moves",a.i,math.min(L[#L].i,b.i+N)) end) if not q.r15 then say(sc,q.n,"STIFF BODY: R6, no elbows, knees or waist",L[1].i,L[#L].i) end end
     -- feet
     if q.r15 then local twins,slide=0,{} for j=2,#L do local a,b=L[j-1],L[j] local c=b.foot local d=math.abs(c[1].yaw-c[2].yaw) d=math.min(d,2*math.pi-d) local look=b.c.LookVector local dz=math.abs((c[1].p-c[2].p):Dot(V(look.X,0,look.Z).Unit)) if d<math.rad(7) and dz<.09 then twins+=1 end
