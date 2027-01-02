@@ -105,4 +105,60 @@ function Mo.hold(M,s,t,keys,S,o) local i=1 while keys[i+2] and t>keys[i+2]-.16 d
  local l=M[side.."LowerArm"] local f=(pos-T*(sh*S)).Unit for k=1,3 do local y=-f local x=-palm*s x=(x-y*x:Dot(y)) x=x.Magnitude<.05 and T.RightVector or x.Unit Mo.reach(M,s,CFrame.fromMatrix(pos,x,y),1,S) f=-l.CFrame.UpVector end end
 -- add(...): turns on top of a pose: lean (forward), twist, roll of the chest; pitch, turn, tilt of the head; dip and shift of the hips
 function Mo.turns(q) return {LowerTorso=C(q.shift or 0,-(q.dip or 0),-(q.push or 0))*CFrame.Angles(-(q.hips or 0),0,q.sway or 0),UpperTorso=CFrame.Angles(-(q.lean or 0),q.twist or 0,q.roll or 0),Head=CFrame.Angles(q.pitch or 0,q.turn or 0,q.tilt or 0)} end
+-- 5. ACTION: whole bodies drawn from rows of keys, with every foot said by name. For runs, jumps, kicks and landings --------------
+-- rows(t,names,{{second,v1,v2...},...}): one smooth curve for each column; false = no key of this column there. Two equal keys one after the other hold still
+function Mo.rows(t,names,list) local o={} for c,n in names do local q={} for _,r in list do if r[c+1]~=false and r[c+1]~=nil then table.insert(q,r[1]) table.insert(q,r[c+1]) end end if #q>=2 then o[n]=Mo.curve(t,q) end end return o end
+-- falls(list,X,k): rows {second,x,y,pitch,free} of one running foot. list={{touches,leaves,x,y},...}; X(t): where the body is; k: size of the body. In between: heel up behind, knee through, reach
+function Mo.falls(list,X,k) local o={} for i,f in list do local y=f[4] or 0 table.insert(o,{f[1],f[3],y,0,0}) table.insert(o,{f[2]-.05,f[3],y,-.1,0}) table.insert(o,{f[2],f[3],y+.02,-.6,.2})
+  local g=list[i+1] if g then local d=g[1]-f[2] local y2=g[4] or 0 table.insert(o,{f[2]+.27*d,X(f[2]+.27*d)-.8*k,y+.75*k,-.5,1}) table.insert(o,{f[2]+.62*d,X(f[2]+.62*d)+.15*k,math.max(y,y2)+.72*k,-.1,1}) table.insert(o,{f[2]+.9*d,X(f[2]+.9*d)+.72*k,y2+.16*k,.2,.3}) end end return o end
+-- figure(M,S,k,at,q): S studs of a unit, k size of this body, `at` the place. q={x,y,z: the root, yaw, tip: falls forward (+) or back, bank; lean,twist,roll: chest; pitch,turn,tilt: head; push,sway: hips;
+--  R=,L={x,y,z: middle of the sole, yaw, pitch: toe up +, free: 0 the sole is where it says, 1 in the air: the foot follows the shin}}. A standing foot is never pulled: the body comes down to it
+function Mo.figure(M,S,k,at,q) local K=S*k local pose=Mo.turns{lean=q.lean,twist=q.twist,roll=q.roll,pitch=q.pitch,turn=q.turn,tilt=q.tilt,push=q.push,sway=q.sway,hips=q.hips}
+ local h=sole(M,"Right") or .156*K local root=at*C(q.x*S,q.y*S,(q.z or 0)*S)*CFrame.Angles(0,q.yaw or 0,0)*CFrame.Angles(-(q.tip or 0),0,q.bank or 0) Mo.apply(M,root,pose,K)
+ local to={} local drop=0 for n,f in {Right=q.R,Left=q.L} do local p=f.pitch or 0 local e=p<0 and -.45*K or .45*K local c=at*C(f.x*S,f.y*S+h,f.z*S)*CFrame.Angles(0,f.yaw or q.yaw or 0,0)*C(0,-h,e)*CFrame.Angles(p,0,0)*C(0,h,-e) to[n]=c
+  local u,l=M[n.."UpperLeg"],M[n.."LowerLeg"] local hip=u[n.."HipRigAttachment"].WorldPosition local an=c*M[n.."Foot"][n.."AnkleRigAttachment"].Position local len=(u[n.."KneeRigAttachment"].Position-u[n.."HipRigAttachment"].Position).Magnitude+(l[n.."AnkleRigAttachment"].Position-l[n.."KneeRigAttachment"].Position).Magnitude
+  local flat_=V(an.X-hip.X,0,an.Z-hip.Z).Magnitude drop=math.max(drop,(1-(f.free or 0))*((hip.Y-an.Y)-math.sqrt(math.max(.04*K*K,(len*.995)^2-flat_*flat_)))) end
+ if drop>0 then Mo.apply(M,root-V(0,drop,0),pose,K) end for n,c in to do Mo.step(M,n,c,q[n=="Right" and "R" or "L"].free or 0) end end
+-- step(M,side,foot,free): like leg, for legs that go anywhere: the knee always bends the way a knee does, also with the foot above the hip
+function Mo.step(M,p,foot,free) local u,l,f=M[p.."UpperLeg"],M[p.."LowerLeg"],M[p.."Foot"] local hip=u[p.."HipRigAttachment"].WorldPosition local kn=u[p.."KneeRigAttachment"].WorldPosition local at_=f[p.."AnkleRigAttachment"].Position local an=foot*at_
+ local a=(kn-hip).Magnitude local b=(l[p.."AnkleRigAttachment"].Position-l[p.."KneeRigAttachment"].Position).Magnitude local ax=an-hip local d=math.clamp(ax.Magnitude,math.abs(a-b)+.25*a,(a+b)*.998) ax=ax.Unit local R=M.LowerTorso.CFrame.RightVector
+ local fw=R:Cross(ax) fw-=ax*ax:Dot(fw) fw=fw.Unit local x=(a*a-b*b+d*d)/(2*d) local K=hip+ax*x+fw*math.sqrt(math.max(0,a*a-x*x)) local A=hip+ax*d
+ local function bone(part,from,to,top) local y=(from-to).Unit local r=(R-y*R:Dot(y)).Unit local c=CFrame.fromMatrix(V(0,0,0),r,y) part.CFrame=c.Rotation+(from-c*top) end
+ bone(u,hip,K,u[p.."HipRigAttachment"].Position) bone(l,K,A,l[p.."KneeRigAttachment"].Position) local air=l.CFrame.Rotation*CFrame.Angles(-.35,0,0) local rot=foot.Rotation:Lerp(air,free) f.CFrame=rot+(A-rot*at_) end
+-- hand(M,s,pose,S): an arm in one pose of hold(), or between two of them: pass the result of Mo.between
+function Mo.between(a,b,u) local pa,pb=a.palm or V(-1,0,0),b.palm or V(-1,0,0) return {a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,a[3]+(b[3]-a[3])*u,palm=pa:Lerp(pb,math.clamp(u,0,1))} end
+function Mo.hand(M,s,pose,S) Mo.hold(M,s,0,{0,pose},S) end
+-- path(t,{second,pose,second,pose...}): the hand moves through the poses without stopping (hold stops in each one)
+function Mo.path(t,q) local r={} for c=1,3 do local l={} for i=1,#q,2 do table.insert(l,q[i]) table.insert(l,q[i+1][c]) end r[c]=Mo.curve(t,l) end local i=1 while q[i+2] and t>q[i+2] do i+=2 end local a,b=q[i+1],q[i+3] or q[i+1] local u=q[i+2] and math.clamp((t-q[i])/(q[i+2]-q[i]),0,1) or 0 r.palm=(a.palm or V(-1,0,0)):Lerp(b.palm or V(-1,0,0),u) return r end
+
+-- 6. SOMEBODY WHO WAITS -----------------------------------------------------------------------------------------------------
+-- wait(t,seed): small changes at uneven moments, never a loop: the weight goes to the other leg, the head leans, the eyes find something else. Everything between -1 and 1
+function Mo.wait(t,seed) local function ch(k,gap,go) local T,i=-gap*math.abs(math.sin(seed*7.3+k*3.1)),0 local function val(i) local x=math.sin(seed*12.9+k*78.2+i*37.7)*43758.5 return (x-math.floor(x))*2-1 end
+  while true do local d=gap*(.65+.7*math.abs(val(i+50))) if T+d>t then break end T+=d i+=1 end local a,b=val(i-1),val(i) return a+(b-a)*ease((t-T)/go) end
+ return {weight=ch(1,1.9,.55),lean=ch(2,2.3,.6),turn=ch(3,1.25,.28),tilt=ch(4,1.7,.4),pitch=ch(5,1.45,.3),eyes=ch(3,1.25,.07),eyesY=ch(5,1.45,.07),hand=ch(6,2.1,.45)} end
+
+-- 7. FACES ------------------------------------------------------------------------------------------------------------------
+-- names of Roblox's FaceControls; L/R before a name: only that side. Two sides that are not the same look alive
+Mo.FACES={calm={},
+ smug={LLipCornerPuller=.95,RLipCornerPuller=.3,LOuterBrowRaiser=.9,RBrowLowerer=.5,EyeClosed=.28,RCheekRaiser=.3},
+ tease={LipCornerPuller=.9,JawDrop=.45,OuterBrowRaiser=.7,LEyeClosed=.35,CheekRaiser=.5},
+ stern={BrowLowerer=1,LipCornerDown=.45,LidTightener=.6,LipPresser=.5},
+ effort={BrowLowerer=1,LidTightener=.9,LipStretcher=.8,JawDrop=.22,UpperLipRaiser=.7,NoseWrinkler=.8},
+ shock={JawDrop=.95,InnerBrowRaiser=1,OuterBrowRaiser=1,EyeUpperLidRaiser=1},
+ scared={InnerBrowRaiser=1,LOuterBrowRaiser=.3,EyeUpperLidRaiser=1,LipStretcher=.9,JawDrop=.3,LipCornerDown=.6},
+ puzzled={LBrowLowerer=.8,ROuterBrowRaiser=1,RInnerBrowRaiser=.8,LipCornerDown=.3,Pucker=.35,LipsTogether=.4},
+ idea={LLipCornerPuller=.7,RLipCornerPuller=.25,ROuterBrowRaiser=1,LBrowLowerer=.45,LidTightener=.3},
+ joy={LipCornerPuller=1,JawDrop=.5,CheekRaiser=1,EyeClosed=.35,OuterBrowRaiser=.5},
+ tender={LipCornerPuller=.85,EyeClosed=1,InnerBrowRaiser=.6,CheekRaiser=.6},
+ sorry={InnerBrowRaiser=1,LipCornerDown=.9,ChinRaiser=.6,EyeClosed=.25},
+ bored={EyeClosed=.42,LipCornerDown=.25,LOuterBrowRaiser=.35,Pucker=.15}}
+local SIDES={LipCornerPuller=1,LipCornerDown=1,CheekRaiser=1,CheekPuff=1,OuterBrowRaiser=1,InnerBrowRaiser=1,BrowLowerer=1,EyeUpperLidRaiser=1,EyeClosed=1,LidTightener=1,LipStretcher=1,UpperLipRaiser=1,NoseWrinkler=1}
+-- face(t,{second,"name",second,"name"...},blinks): controls at t. A change takes 4 frames, the brows first and the mouth after, goes a little past, and hides behind a blink when it is a big one
+function Mo.face(t,q,blinks) local o={} local function put(name,w) for n,v in Mo.FACES[name] do local side,base=n:sub(1,1),n:sub(2) if not ((side=="L" or side=="R") and SIDES[base]) then side,base="",n end
+   if SIDES[base] then if side~="R" then o["Left"..base]=(o["Left"..base] or 0)+v*w end if side~="L" then o["Right"..base]=(o["Right"..base] or 0)+v*w end else o[base]=(o[base] or 0)+v*w end end end
+ local n=#q/2 for i=1,n do local function w(T0,T1) local a=i==1 and 1 or ease((t-T0)/.13)*(1+.18*math.exp(-math.max(0,t-T0-.13)*9)*(t>T0+.13 and 1 or 0)) local b=q[i*2+1] and ease((t-T1)/.13) or 0 return a*(1-b) end
+  local brow,mouth=w(q[i*2-1],q[i*2+1]),w(q[i*2-1]+.05,(q[i*2+1] or 0)+.05) if brow+mouth>1e-3 then local keep=o o={} put(q[i*2],1) for k,v in o do keep[k]=(keep[k] or 0)+v*((k:find("Brow") or k:find("Lid") or k:find("Eye")) and brow or mouth) end o=keep end end
+ for _,b in blinks or {} do local c=Mo.curve(t,{b-.07,0,b,1,b+.03,1,b+.12,0}) for _,s in {"Left","Right"} do o[s.."EyeClosed"]=math.max(o[s.."EyeClosed"] or 0,c) end end for k,v in o do o[k]=math.clamp(v,0,1) end return o end
+-- gaze(M,point,o): adds to the controls o the eyes that look at a point
+function Mo.gaze(M,p,o) local d=M.Head.CFrame:PointToObjectSpace(p) local yaw,pit=math.atan2(d.X,-d.Z)/.6,math.atan2(d.Y,math.sqrt(d.X*d.X+d.Z*d.Z))/.5 o.EyesLookRight=math.clamp(yaw,0,.95) o.EyesLookLeft=math.clamp(-yaw,0,.95) o.EyesLookUp=math.clamp(pit,0,.9) o.EyesLookDown=math.clamp(-pit,0,.9) return o end
 return Mo
