@@ -30,11 +30,10 @@ g = cut(g, "TEXTS = [\n", "TEXTS = [(*t", '''TEXTS = [
     (82, 0.0, 9, LOW, "No sabía/con quién *se metía*", "He picked/the *wrong girl*"),
     (83, 0.0, 9, 960, "¡Yo conocía/*esa patada*!", "I knew/*that kick*!"),
     (83, 0.0, 9, 960, "¡Era la forma/*del hueco*!", "It was the shape/of *the hole*!"),
-    (84, 0.0, 9, LOW, "En la caja/no había zapatos", "There were no shoes/in that box"),
-    (84, 0.0, 9, LOW, "¡Eran *recortes de ella*!", "They were/*cutouts of her*!"),
-    (85, 0.0, 9, LOW, "Le llegaba uno/*cada año*", "She got one/*every year*"),
-    (85, 0.0, 9, LOW, "y *nunca supo*/de dónde venían", "and *never knew*/where they came from"),
-    (86, 0.0, 9, LOW, "*Corrí* por nuestra foto", "I *ran* to get our photo"),
+    (84, 0.0, 9, LOW, "¡La caja estaba llena/de *recortes de ella*!", "That box was full/of *cutouts of her*!"),
+    (85, 0.0, 9, LOW, "Le llegaba uno *por correo*/cada año", "One came *in the mail*/every year"),
+    (85, 0.0, 9, LOW, "y *nunca supo*/de dónde venían", "and she *never knew*/where from"),
+    (86, 0.0, 9, LOW, "*Corrí* por nuestras fotos", "I *ran* to get our photos"),
     (87, 0.0, 9, LOW, "¡Y *encajó*!", "And *it fit*!"),
     (87, 0.0, 9, LOW, "La que nos faltaba/*era ella*", "The one we were missing/*was her*"),
     (88, 0.0, 9, LOW, "Esa noche pusimos/*otro plato*", "That night we set/*one more plate*"),
@@ -166,7 +165,7 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     beat_(when(82, 2.9), when(82, KICK) - 0.35, 0.3, 0.12)
     strum(when(84, 2.5), when(86, 0.0), (D, F), ((o, 4),), 0.45, 0.045, False)
     beat_(when(86, 0.0), when(87, 0.0), 0.2, 0.16)
-    strum(when(87, 1.3), LENGTH - 1.3, (F, C, D, F), tune2, 0.25, 0.07)
+    strum(when(87, 0.75), LENGTH - 1.3, (F, C, D, F), tune2, 0.25, 0.07)
     for n, f in enumerate(("F3", "C4", "F4", "A4")):
         put(LENGTH - 1.3 + 0.04 * n, pluck(tone(f), 2.0, 2), 0.1)
     # what is seen
@@ -183,9 +182,9 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     for s, at in FLASH.items():
         add(s, at - 0.05, shutter(), 0.3)
         add(s, at, bell(3100, 0.5, 9), 0.03)
-    for s, at, v in ((71, 1.1, 0.06), (73, 1.5, 0.07), (74, 0.9, 0.05), (75, 0.35, 0.09), (75, 1.35, 0.06), (76, 1.55, 0.05), (85, 0.3, 0.07), (89, 1.2, 0.07), (90, 0.05, 0.05)):
+    for s, at, v in ((79, 0.7, 0.07), (79, 1.36, 0.07), (85, 2.0, 0.05), (73, 1.5, 0.07), (74, 0.9, 0.05), (75, 0.35, 0.09), (75, 1.35, 0.06), (76, 1.55, 0.05), (85, 0.3, 0.07), (89, 1.2, 0.07), (90, 0.05, 0.05)):
         add(s, at, paper(0.3), v)
-    for s, a, b, gap, v in ((71, 1.5, 2.9, 0.19, 0.05), (73, 0.6, 1.45, 0.19, 0.08), (81, 1.05, 1.95, 0.17, 0.12), (86, 0.62, 0.98, 0.09, 0.14), (91, 0.05, 0.95, 0.19, 0.06)):
+    for s, a, b, gap, v in ((73, 0.6, 1.45, 0.19, 0.08), (81, 1.05, 1.95, 0.17, 0.12), (86, 0.62, 0.98, 0.09, 0.14), (91, 0.05, 0.95, 0.19, 0.06)):
         for at in np.arange(a, b, gap):
             add(s, at, step_(), v)
     for at in (0.62, 1.2, 1.75):
@@ -202,7 +201,7 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     for at in (0.75, 1.0, 1.25):
         add(86, at, knock(), 0.07)
     add(80, 0.55, notes((587.33, 880), 0.12, 0.9), 0.05)
-    for at, f in ((1.58, 660), (2.33, 880), (3.26, 1174.66)):
+    for at, f in ((0.1, 660), (0.78, 880), (1.44, 1174.66)):
         add(79, at, notes((f,), 0.1, 0.6), 0.05)
     add(82, 1.0, blow(0.4), 0.2)
     add(82, 1.88, stamp(), 0.2)
@@ -220,9 +219,10 @@ g = cut(g, "def sound():", 'if __name__ == "__main__"', '''def sound():
     add(84, 1.9, paper(0.25), 0.1)
     for at in np.sort(np.random.default_rng(3).uniform(0.05, 1.9, 16)):
         add(84, at, paper(0.16), 0.035)
-    add(87, 1.3, pop(), 0.2)
-    add(87, 1.32, notes((698.46, 880, 1046.5, 1396.9), 0.07, 1.1), 0.1)
-    add(88, 1.05, tin(1500), 0.05)
+    add(87, 0.75, pop(), 0.2)
+    add(87, 1.9, pop(), 0.2)
+    add(87, 1.92, notes((698.46, 880, 1046.5, 1396.9), 0.07, 1.1), 0.1)
+    add(88, 1.0, tin(1500), 0.12)
     add(90, 0.5, bell(2093, 0.8, 5), 0.06)
     add(90, 1.9, blow(0.45), 0.07)
     add(90, 1.45 + 0.45 + 0.62, stamp(), 0.35)
