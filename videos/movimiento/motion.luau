@@ -142,17 +142,17 @@ function Mo.wait(t,seed) local function ch(k,gap,go) local T,i=-gap*math.abs(mat
 Mo.FACES={calm={},
  smug={LLipCornerPuller=.95,RLipCornerPuller=.3,LOuterBrowRaiser=.9,RBrowLowerer=.5,EyeClosed=.28,RCheekRaiser=.3},
  tease={LipCornerPuller=.9,JawDrop=.45,OuterBrowRaiser=.7,LEyeClosed=.35,CheekRaiser=.5},
- stern={BrowLowerer=1,LipCornerDown=.45,LidTightener=.6,LipPresser=.5},
- effort={BrowLowerer=1,LidTightener=.9,LipStretcher=.8,JawDrop=.22,UpperLipRaiser=.7,NoseWrinkler=.8},
+ stern={BrowLowerer=1,LipCornerDown=.45,EyeClosed=.16,LipPresser=.5},
+ effort={BrowLowerer=1,EyeClosed=.3,LipStretcher=.8,JawDrop=.22,UpperLipRaiser=.7,NoseWrinkler=.8},
  shock={JawDrop=.95,InnerBrowRaiser=1,OuterBrowRaiser=1,EyeUpperLidRaiser=1},
  scared={InnerBrowRaiser=1,LOuterBrowRaiser=.3,EyeUpperLidRaiser=1,LipStretcher=.9,JawDrop=.3,LipCornerDown=.6},
  puzzled={LBrowLowerer=.8,ROuterBrowRaiser=1,RInnerBrowRaiser=.8,LipCornerDown=.3,Pucker=.35,LipsTogether=.4},
- idea={LLipCornerPuller=.7,RLipCornerPuller=.25,ROuterBrowRaiser=1,LBrowLowerer=.45,LidTightener=.3},
+ idea={LLipCornerPuller=.7,RLipCornerPuller=.25,ROuterBrowRaiser=1,LBrowLowerer=.45,EyeClosed=.1},
  joy={LipCornerPuller=1,JawDrop=.5,CheekRaiser=1,EyeClosed=.35,OuterBrowRaiser=.5},
  tender={LipCornerPuller=.85,EyeClosed=1,InnerBrowRaiser=.6,CheekRaiser=.6},
  sorry={InnerBrowRaiser=1,LipCornerDown=.9,ChinRaiser=.6,EyeClosed=.25},
  bored={EyeClosed=.42,LipCornerDown=.25,LOuterBrowRaiser=.35,Pucker=.15}}
-local SIDES={LipCornerPuller=1,LipCornerDown=1,CheekRaiser=1,CheekPuff=1,OuterBrowRaiser=1,InnerBrowRaiser=1,BrowLowerer=1,EyeUpperLidRaiser=1,EyeClosed=1,LidTightener=1,LipStretcher=1,UpperLipRaiser=1,NoseWrinkler=1}
+local SIDES={LipCornerPuller=1,LipCornerDown=1,CheekRaiser=1,CheekPuff=1,OuterBrowRaiser=1,InnerBrowRaiser=1,BrowLowerer=1,EyeUpperLidRaiser=1,EyeClosed=1,LipStretcher=1,UpperLipRaiser=1,NoseWrinkler=1}
 -- face(t,{second,"name",second,"name"...},blinks): controls at t. A change takes 4 frames, the brows first and the mouth after, goes a little past, and hides behind a blink when it is a big one
 function Mo.face(t,q,blinks) local o={} local function put(name,w) for n,v in Mo.FACES[name] do local side,base=n:sub(1,1),n:sub(2) if not ((side=="L" or side=="R") and SIDES[base]) then side,base="",n end
    if SIDES[base] then if side~="R" then o["Left"..base]=(o["Left"..base] or 0)+v*w end if side~="L" then o["Right"..base]=(o["Right"..base] or 0)+v*w end else o[base]=(o[base] or 0)+v*w end end end
