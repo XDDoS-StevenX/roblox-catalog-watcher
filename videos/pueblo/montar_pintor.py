@@ -145,6 +145,16 @@ def picture(scene, i, t):
             else:
                 world = shake(split(world, k, i - TOUCH - 2), i - TOUCH - 3, 26)
         a = a * k[..., None] + world * (1 - k[..., None])
+    if scene == 116 and i > 92:  # a corner of the sleeve comes out of his palm
+        b = a[1300:1560, 430:720]
+        n, lab, st, _ = cv2.connectedComponentsWithStats((b.max(2) < 165).astype(np.uint8), connectivity=8)
+        spot = np.zeros(b.shape[:2], np.uint8)
+        for q in range(1, n):
+            x, y, w, h, area = st[q]
+            if 30 < area < 4000 and x > 0 and y > 0 and x + w < b.shape[1] and y + h < b.shape[0]:
+                spot[lab == q] = 1
+        if spot.any():
+            a[1300:1560, 430:720] = cv2.inpaint(np.clip(b, 0, 255).astype(np.uint8), cv2.dilate(spot, np.ones((9, 9), np.uint8)), 5, cv2.INPAINT_TELEA)
     if scene == 116:
         a = shake(a, i - 82, 30)
     if scene == 112:
